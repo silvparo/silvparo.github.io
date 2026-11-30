@@ -59,8 +59,8 @@ header .logo,header nav,header nav a{display:flex;align-items:center;line-height
 @media(max-width:650px){header{height:64px;min-height:64px;flex-basis:64px;padding:0}}
 @media(max-width:350px){header{width:calc(100% - 20px);gap:6px}header nav{gap:7px}header .logo{font-size:12px}}
 
-/* Wordmark matches the Our approach heading typography. */
-header .logo{font-family:Arial,Helvetica,sans-serif;font-weight:500;text-transform:none;font-size:30px;line-height:1.08}
+/* Editorial serif wordmark. */
+header .logo{font-family:"Bodoni 72",Didot,"Times New Roman",serif;font-weight:400;text-transform:none;font-size:30px;line-height:1.08}
 @media(max-width:650px){header .logo{font-size:clamp(18px,4.5vw,25px)}}
 @media(max-width:350px){header .logo{font-size:17px}}
 
@@ -72,3 +72,22 @@ footer::after{top:0;bottom:0}
 @media(max-width:420px){footer{flex-direction:column;flex-wrap:nowrap;justify-content:center;gap:3px}.footer-links{justify-content:center}}
 
 @media(max-width:480px){header .logo{font-size:clamp(15px,4vw,19px)}header nav{gap:8px}}
+
+/* Compact square consent checkboxes, consistent on mobile and desktop. */
+.check input[type="checkbox"] {
+  -webkit-appearance: none; appearance: none;
+  display: inline-grid; place-content: center;
+  box-sizing: border-box; flex: 0 0 13px;
+  width: 13px; height: 13px; min-width: 13px; min-height: 13px;
+  max-width: 13px; max-height: 13px;
+  padding: 0; margin: 4px 0 0; border: 1px solid #777;
+  border-radius: 0; background: #fff; cursor: pointer;
+}
+.check input[type="checkbox"]:checked { background: #171717; border-color: #171717; }
+.check input[type="checkbox"]:checked::after {
+  content: ""; width: 7px; height: 4px; border-left: 1.5px solid #fff;
+  border-bottom: 1.5px solid #fff; transform: translateY(-1px) rotate(-45deg);
+}
+.check input[type="checkbox"]:focus-visible { outline: 2px solid #171717; outline-offset: 2px; }
+.check { align-items: flex-start; gap: 8px; cursor: pointer; }
+.check span { min-width: 0; }
