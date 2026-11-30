@@ -96,3 +96,8 @@ footer::after{top:0;bottom:0}
 @media(max-width:650px){header .logo{font-size:clamp(20px,5.8vw,28px)}}
 @media(max-width:420px){header{width:calc(100% - 24px);gap:8px}header nav{gap:8px;font-size:12px}}
 @media(max-width:350px){header .logo{font-size:20px}header nav{gap:6px;font-size:11px}}
+
+/* Identical consent layout for all form checkboxes. */
+.check { display: grid; grid-template-columns: 13px minmax(0, 1fr); align-items: start; gap: 8px; }
+.check input[type="checkbox"] { justify-self: start; align-self: start; margin: 4px 0 0; }
+.check > span { display: block; min-width: 0; }
