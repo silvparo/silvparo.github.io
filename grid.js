@@ -1,5 +1,5 @@
 // Align each full-width rule's center to the nearest mesh intersection row.
-const rules = [...document.querySelectorAll('header, footer, .section, fieldset')];
+const rules = [...document.querySelectorAll('.section:not(.apply .section)')];
 function alignGrid(){
   for(const el of rules){
     const r=el.getBoundingClientRect();
