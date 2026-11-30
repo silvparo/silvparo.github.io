@@ -91,3 +91,8 @@ footer::after{top:0;bottom:0}
 .check input[type="checkbox"]:focus-visible { outline: 2px solid #171717; outline-offset: 2px; }
 .check { align-items: flex-start; gap: 8px; cursor: pointer; }
 .check span { min-width: 0; }
+
+/* Larger mobile wordmark; preserve the 64px header. */
+@media(max-width:650px){header .logo{font-size:clamp(20px,5.8vw,28px)}}
+@media(max-width:420px){header{width:calc(100% - 24px);gap:8px}header nav{gap:8px;font-size:12px}}
+@media(max-width:350px){header .logo{font-size:20px}header nav{gap:6px;font-size:11px}}
