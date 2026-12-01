@@ -101,3 +101,14 @@ footer::after{top:0;bottom:0}
 .check { display: grid; grid-template-columns: 13px minmax(0, 1fr); align-items: start; gap: 8px; }
 .check input[type="checkbox"] { justify-self: start; align-self: start; margin: 4px 0 0; }
 .check > span { display: block; min-width: 0; }
+
+/* Consistent dropdown chevron inset on the application form. */
+.apply select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23171717' stroke-width='1.4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 12px 8px;
+}
