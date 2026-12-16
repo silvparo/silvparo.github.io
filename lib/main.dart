@@ -63,8 +63,9 @@ class _AppViewState extends State<_AppView> {
                   if (mounted && loading) setState(() => loading = false);
                 },
                 onReceivedError: (_, request, error) {
-                  if (mounted && request.isForMainFrame == true)
+                  if (mounted && request.isForMainFrame == true) {
                     setState(() => loading = false);
+                  }
                 },
               ),
             ),
