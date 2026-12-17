@@ -334,7 +334,7 @@ input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appear
 .filter-group>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .filter-group:first-of-type>div{grid-template-columns:1.4fr 1fr 1fr}
 .filter-group label{display:block;position:relative;cursor:pointer;min-width:0}
-#location-form .filter-group input{position:absolute;opacity:0;inset:0;height:100%;cursor:pointer;margin:0}
+:is(#location-form,#meetup-form) .filter-group input{position:absolute;opacity:0;inset:0;height:100%;cursor:pointer;margin:0}
 .filter-group span{display:grid;place-items:center;min-height:44px;height:100%;text-align:center;padding:8px 5px;border-radius:11px;border:1px solid #dedee3;font-size:14px;line-height:1.2}
 .filter-group input:checked+span{color:#bd1230;background:#fff1f4;border-color:var(--red);font-weight:600}
 .filter-group input:focus-visible+span{outline:2px solid var(--ink);outline-offset:1px}
@@ -522,11 +522,9 @@ body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select
 .match-profile-top{position:sticky;top:0;z-index:10;background:white;padding:calc(6px + env(safe-area-inset-top)) 0 6px;margin-left:-10px}
 .meetup-form .field,.meetup-form input{min-width:0;max-width:100%}
 @media(max-width:390px){.meetup-form .grid2{grid-template-columns:1fr}}
-.meetup-form .bill-choice{margin:16px 0;padding:0;border:0;min-width:0}
-.bill-choice legend{padding:0;font-weight:600;font-size:14px}
-.bill-choice label{display:flex;align-items:center;gap:10px;min-height:44px;margin:8px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:15px;cursor:pointer}
-.bill-choice label:has(:checked){border-color:var(--red);background:#fff4f5}
-.bill-choice input[type=radio]{appearance:auto;width:18px;height:18px;min-height:0;margin:0;padding:0;accent-color:var(--red)}
+.meetup-form .bill-choice{margin:16px 0}
+.meetup-form .bill-choice>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)}
+.meetup-form .bill-choice input{width:100%}
 .thread-planner .date-summary{display:block;min-width:0;background:none;color:var(--ink);text-align:right;padding:3px 0;border-radius:0}
 .thread-planner .date-summary[hidden],.thread-planner:has(.date-summary:not([hidden])) .presence{display:none}
 .date-summary strong,.date-summary small{display:block;overflow:hidden;text-overflow:ellipsis}
@@ -1233,9 +1231,9 @@ function updateDateSummary(){
  summary.innerHTML=`<strong>${status} · ${E(when)}</strong><small>${E(m.meeting_place)}</small>`;
 }
 function renderMessages(force=false){const el=document.getElementById('chat-body');if(!el)return;updateDateSummary();const bottom=el.scrollHeight-el.scrollTop-el.clientHeight<80;const items=[...messages.map(x=>({...x,kind:'message'})),...meetups.filter(m=>m.match_id===currentMatch).map(x=>({...x,kind:'meetup'}))].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));const html=items.length?items.map(x=>x.kind==='meetup'?meetupCard(x):`<div class="bubble ${x.sender===user.id?'mine':''}">${E(x.body)}<time>${E(new Date(x.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}</time></div>`).join(''):`<div class="starter"><strong>You matched!</strong>Pick a question to edit before sending.<button type="button" data-action="starter">What’s one dish you’d travel for?</button><button type="button" data-action="starter">Where’s your favourite spot for a first date?</button><button type="button" data-action="starter">Would you rather meet for brunch or dinner?</button></div>`;if(el.innerHTML!==html)el.innerHTML=html;if(force||bottom)el.scrollTop=el.scrollHeight}
-function proposeMeetup(){if(!currentMatch)return;const now=new Date();now.setMinutes(now.getMinutes()-now.getTimezoneOffset());const day=now.toISOString().slice(0,10);dialog(`<h2>Send date invitation</h2><p>Suggest a time and a public meeting point for ${E(targetPerson().name)}.</p><form id="meetup-form" class="meetup-form" data-match="${E(currentMatch)}"><div class="field"><label for="meeting-place">Meetup place</label><input id="meeting-place" name="place" placeholder="Main station, outside the entrance" required maxlength="250"></div><div class="grid2"><div class="field"><label for="meeting-date">Date</label><input id="meeting-date" name="date" type="date" min="${day}" required></div><div class="field"><label for="meeting-time">Time</label><input id="meeting-time" name="time" type="time" required></div></div><div class="field"><label for="restaurant">Restaurant afterwards (optional)</label><input id="restaurant" name="restaurant" maxlength="250" placeholder="Restaurant name or address"></div><fieldset class="bill-choice"><legend>Who pays?</legend>
-<label><input type="radio" name="payer" value="me" required>I’ll pay</label>
-<label><input type="radio" name="payer" value="date" required>I’d like my date to pay</label>
+function proposeMeetup(){if(!currentMatch)return;const now=new Date();now.setMinutes(now.getMinutes()-now.getTimezoneOffset());const day=now.toISOString().slice(0,10);dialog(`<h2>Send date invitation</h2><p>Suggest a time and a public meeting point for ${E(targetPerson().name)}.</p><form id="meetup-form" class="meetup-form" data-match="${E(currentMatch)}"><div class="field"><label for="meeting-place">Meetup place</label><input id="meeting-place" name="place" placeholder="Main station, outside the entrance" required maxlength="250"></div><div class="grid2"><div class="field"><label for="meeting-date">Date</label><input id="meeting-date" name="date" type="date" min="${day}" required></div><div class="field"><label for="meeting-time">Time</label><input id="meeting-time" name="time" type="time" required></div></div><div class="field"><label for="restaurant">Restaurant afterwards (optional)</label><input id="restaurant" name="restaurant" maxlength="250" placeholder="Restaurant name or address"></div><fieldset class="filter-group bill-choice"><legend>Who pays?</legend><div>
+<label><input type="radio" name="payer" value="me" required><span>I’ll pay</span></label>
+<label><input type="radio" name="payer" value="date" required><span>I’d like my date to pay</span></label></div>
 </fieldset><div class="meetup-form-note">Times use your local time zone. Your date is confirmed when both of you agree.</div><button type="submit" class="btn full">Send date invitation</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`)}
 async function submitMeetup(form){const f=new FormData(form),id=form.dataset.match;if(!id||id!==currentMatch)throw Error('Open the conversation again.');const payer=f.get('payer');
  if(!['me','date'].includes(payer))throw Error('Choose who pays.');
