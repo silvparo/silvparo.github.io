@@ -230,9 +230,8 @@ body{font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45}h1,h
 .pass-card .pass-label .icon{display:inline-flex}
 .pass-card .pass-label svg{fill:currentColor;width:20px;height:20px}
 .plus-benefits{list-style:none;padding:0;margin:18px 0 24px}
-.plus-benefits li{position:relative;padding:15px 0 15px 38px;border-top:1px solid #eddad0}
-.plus-benefits li:last-child{border-bottom:1px solid #eddad0}
-.plus-benefits li:before{content:'✓';display:grid;place-items:center;position:absolute;left:0;top:14px;height:25px;width:25px;color:white;background:var(--red);border-radius:50%;font-size:14px;font-weight:700}
+.plus-benefits li{padding:14px 0}
+.plus-benefits li+li{border-top:1px solid var(--line)}
 .plus-benefits strong{font-size:17px;line-height:1.4}
 .plus-benefits span{display:block;font-size:14px;line-height:1.5;color:#635752;margin-top:4px}
 .pass-card .plus-price{border-top:1px solid #edd4cb;padding-top:15px;margin-top:15px}
@@ -642,7 +641,6 @@ function planCard(preview=false){
   <ul class="plus-benefits">
    <li><strong>${q.premium} likes a day</strong><span>${q.premium-q.free} more than the free plan. Likes reset at midnight UTC.</span></li>
    <li><strong>See who liked you</strong><span>View their profiles before you decide whether to like them back.</span></li>
-   <li><strong>One pass across all devices</strong><span>Use FoodDate+ on iOS, Android and the web with the same account.</span></li>
   </ul>
   ${active?'':`<div class="plus-price"><strong>${price}</strong> for ${q.days} days</div>`}
   <p>${status}</p>${action}</section>`;
