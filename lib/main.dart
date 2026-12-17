@@ -347,7 +347,6 @@ body{font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45}h1,h
 .empty p{margin:var(--space-3) auto var(--space-6)}
 .empty .btn+.btn{margin-top:var(--space-2)}
 
-.settings{max-width:calc(640px + 2 * var(--gutter))}
 .settings-group{margin:0 0 var(--space-8)}
 .settings-group:last-child{margin-bottom:0}
 .settings-group h2{margin:0 0 var(--space-2);line-height:1.5}
@@ -600,7 +599,7 @@ body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select
 .swipe-actions .btn{display:flex;align-items:center;justify-content:center;line-height:1}
 .swipe-actions .btn svg{display:block;width:20px;height:20px;flex:none}
 @media(min-width:761px){
- .app.discover-page{max-width:calc(520px + 2 * var(--gutter))}
+ .app.discover-page,.app.inbox,.app.settings{max-width:calc(520px + 2 * var(--gutter))}
  .discover-page .profile-photo{width:100%;height:auto;aspect-ratio:4/4.25}
  .discover-page.has-candidate .swipe-actions{position:sticky;bottom:0;z-index:15;background:white;padding:12px 0;margin:12px 0 0;border-top:1px solid var(--line)}
 }
@@ -701,7 +700,6 @@ body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select
 .profile-details .presence[data-online=true]:before{background:#249758}
 .profile-details .profile-options{position:absolute;right:0;top:13px;background:#f5f5f6;color:var(--ink);backdrop-filter:none}
 .profile-details .profile-options svg{fill:currentColor}
-.app.inbox{max-width:760px}
 .conversation-list .match-row{padding:16px 0;gap:14px;border-radius:0}
 .conversation-list .meta{min-width:0;flex:1}
 .conversation-list .avatar{display:grid;width:56px;height:56px;margin:0}
