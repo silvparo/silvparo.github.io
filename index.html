@@ -271,11 +271,20 @@ html{scrollbar-gutter:stable}
 .secret-likes span:nth-child(2){filter:blur(6px) hue-rotate(120deg)}
 .city-picker{position:relative;min-width:0}
 .city-picker:after{content:'';position:absolute;right:18px;top:18px;width:7px;height:7px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
-.city-picker #city{padding-right:42px}
+.city-picker input{padding-right:42px}
 #city-list{position:absolute;z-index:9;left:0;right:0;top:calc(100% + 4px);background:white;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 22px #0002;max-height:min(220px,32dvh);overflow-y:auto;overscroll-behavior:contain}
 #city-list [role=option]{padding:12px 16px;cursor:pointer;overflow-wrap:anywhere}
 #city-list [aria-selected=true],#city-list [role=option]:hover{color:var(--red);background:var(--redlight)}
 #city-note:empty{display:none}.city-retry{color:var(--red);background:none;font-weight:600}
+.filters-title,.filters-footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.filters-title{margin-bottom:16px}.filters-title h2,.filters-title .btn,.filters-footer .btn{margin:0}
+.filter-ages{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.filters-footer{position:sticky;bottom:-1px;background:white;padding:10px 0 0;border-top:1px solid var(--line)}
+.dialog:has(#location-form){width:100%;max-width:460px}
+#location-form .field{min-width:0;margin-bottom:14px}
+#location-form select,#location-form input{min-width:0;width:100%;font-size:16px}
+#location-form #city-list{max-height:160px}
+@media(max-width:380px){.filters-footer .btn{padding-inline:6px}}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
 <script>
@@ -343,16 +352,17 @@ function setupField(k,label,type='text',extra=''){return `<div class="field"><la
 function choice(k,opts){return `<div class="choice" role="group" aria-label="${E(k)}">${Object.entries(opts).map(([v,l])=>`<button type="button" data-action="choice" data-field="${k}" data-value="${v}" aria-pressed="${draft[k]===v}" class="${draft[k]===v?'selected':''}">${E(l)}</button>`).join('')}</div>`}
 const cityLists=new Map();
 const searchName=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ø/g,'o').replace(/ł/g,'l').replace(/ß/g,'ss').trim();
-function cityField(){
+function cityField(model=draft,filter=false){
+ const id=filter?"town":"city";
  return `<div class="field city-field">
- <label for="city">Which city are you closest to?</label>
+ <label for="${id}">${filter?'City':'Which city are you closest to?'}</label>
  <div class="city-picker">
- <input id="city" type="text" role="combobox" aria-autocomplete="list" aria-controls="city-list" aria-expanded="false" aria-describedby="city-note" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" required value="${E(draft.city)}">
+ <input id="${id}" type="text" role="combobox" aria-autocomplete="list" aria-controls="city-list" aria-expanded="false" aria-describedby="city-note" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" ${filter?"":"required"} value="${E(model.city)}">
  <div id="city-list" role="listbox" aria-label="Cities" hidden></div></div>
  <small class="muted" id="city-note" role="status"></small></div>`;
 }
-function bindCity(){
- const country=root.querySelector('#country'),input=root.querySelector('#city'),list=root.querySelector('#city-list'),note=root.querySelector('#city-note');
+function bindCity(model=draft,scope=root,filter=false){
+ const country=scope.querySelector(filter?'#region':'#country'),input=scope.querySelector(filter?'#town':'#city'),list=scope.querySelector('#city-list'),note=scope.querySelector('#city-note');
  let options=[],shown=[],active=-1,ready=false,request=0;
  function close(){
   list.hidden=true;active=-1;
@@ -367,7 +377,7 @@ function bindCity(){
  }
  function choose(i){
   if(!shown[i])return;
-  draft.city=input.value=shown[i].name;
+  model.city=input.value=shown[i].name;
   close();note.textContent='';input.blur();
  }
  function suggest(){
@@ -382,7 +392,7 @@ function bindCity(){
  async function load(){
   const region=country.value,token=++request;
   close();ready=false;options=[];input.disabled=!region;
-  input.placeholder=region?'Search for a city':'Select a country first';
+  input.placeholder=region?(filter?'Any city':'Search for a city'):'Select a country first';
   note.textContent=region?'Loading cities…':'';
   if(!region)return;
   try{
@@ -401,14 +411,14 @@ function bindCity(){
   }
  }
  function changeCountry(){
-  if(country.value===draft.country)return;
-  draft.country=country.value;draft.city=input.value='';load();
+  if(country.value===model.country)return;
+  model.country=country.value;model.city=input.value='';load();
  }
  country.addEventListener('input',changeCountry);country.addEventListener('change',changeCountry);
- input.oninput=()=>{draft.city='';suggest()};
- input.onfocus=()=>{if(draft.city)input.select();suggest()};
+ input.oninput=()=>{model.city='';suggest()};
+ input.onfocus=()=>{if(model.city)input.select();suggest()};
  input.onclick=suggest;
- input.onblur=()=>{close();if(ready)note.textContent=input.value&&!draft.city?'Select a city from the list.':''};
+ input.onblur=()=>{close();if(ready)note.textContent=input.value&&!model.city?'Select a city from the list.':''};
  input.onkeydown=e=>{
   if(e.isComposing)return;
   if(e.key==='Escape'){close();return}
@@ -509,19 +519,64 @@ function heartbeat(){
 setInterval(heartbeat,60000);
 document.addEventListener('visibilitychange',heartbeat);
 function locationKey(){return 'fooddate-location-'+user.id}
-function locationFilter(){
- try{const f=JSON.parse(localStorage.getItem(locationKey()));if(typeof f?.region==='string'&&typeof f.town==='string')return f}catch{}
- return {region:'',town:''};
+const filterDefaults={region:'',town:'',min_age:null,max_age:null,interested:'all',payment:'any',recent:'any'};
+const interests={all:'Everyone',woman:'Women',man:'Men',nonbinary:'Non-binary',other:'Other'};
+const payments={any:'Doesn’t matter',pay:'I pay',notpay:'They pay'};
+const activity={any:'Anyone',online:'Online now',day:'Last 24 hours',week:'Last 7 days'};
+const localFilters=new Map();
+function discoverFilters(){
+ const f={...filterDefaults},key=locationKey();
+ let saved=localFilters.get(key);
+ if(!saved)try{saved=JSON.parse(localStorage.getItem(key))}catch{}
+ if(!saved)return f;
+ if(countries.includes(saved.region)){
+  f.region=saved.region;
+  if(typeof saved.town==='string')f.town=saved.town;
+ }
+ for(const k of ['min_age','max_age'])if(Number.isInteger(saved[k])&&saved[k]>=18&&saved[k]<=99)f[k]=saved[k];
+ if(Object.hasOwn(interests,saved.interested)&&(!profile?.want||profile.want==='all'||profile.want===saved.interested))f.interested=saved.interested;
+ if(Object.hasOwn(payments,saved.payment))f.payment=saved.payment;
+ if(Object.hasOwn(activity,saved.recent))f.recent=saved.recent;
+ return f;
+}
+function activeFilters(f){
+ return [f.region,f.town,f.min_age||f.max_age,f.interested!=='all',f.payment!=='any',f.recent!=='any'].filter(Boolean).length;
 }
 function filterDialog(){
- const {region,town}=locationFilter();
- dialog(`<h2>Discover by location</h2><form id="location-form">
- <div class="field"><label for="region">Country</label><select id="region" name="region"><option value="">Any country</option>${countries.map(c=>`<option ${c===region?'selected':''}>${E(c)}</option>`).join('')}</select></div>
- <div class="field"><label for="town">City</label><input id="town" name="town" maxlength="80" placeholder="Any city" value="${E(town)}"></div>
- <button type="submit" class="btn full">Apply filters</button><button type="button" class="btn secondary full" data-action="clear-location">Clear filters</button></form>`);
+ const f=discoverFilters();
+ const select=(key,label,values)=>`<div class="field"><label for="${key}">${label}</label><select id="${key}" name="${key}">${Object.entries(values).map(([v,text])=>`<option value="${E(v)}" ${v===f[key]?'selected':''} ${key==='interested'&&preference!=='all'&&v!=='all'&&v!==preference?'disabled':''}>${E(text)}</option>`).join('')}</select></div>`;
+ const age=(key,label,hint)=>`<div class="field"><label for="${key}">${label}</label><input type="number" inputmode="numeric" min="18" max="99" id="${key}" name="${key}" placeholder="${hint}" value="${f[key]??''}"></div>`;
+ const preference=profile?.want||'all';
+ const choices=preference==='all'?interests:{...interests,all:'Profile default · '+interests[preference]};
+ dialog(`<div class="filters-title"><h2>Discover filters</h2><button type="button" aria-label="Close filters" class="btn ghost" data-action="close-dialog">✕</button></div>
+ <form id="location-form">
+ <div class="grid2 filter-ages">${age('min_age','Minimum age','18')}${age('max_age','Maximum age','Any')}</div>
+ ${select('region','Country',Object.fromEntries([['','Any country'],...countries.map(c=>[c,c])]))}
+ ${cityField({city:f.town},true)}
+ ${select('interested','Interested in',choices)}
+ ${preference==='all'?'':`<p class="muted small">Your profile is set to ${E(interests[preference])}. <button type="button" class="city-retry" data-action="edit">Edit profile</button> to change this.</p>`}
+ ${select('payment','Payment preference',payments)}
+ ${select('recent','Recently active',activity)}
+ <div class="filters-footer"><button type="button" class="btn ghost" data-action="clear-location">Reset filters</button><button type="submit" class="btn">Apply filters</button></div></form>`);
+ const form=overlay.querySelector('form');
+ form.cityModel={country:f.region,city:f.town};
+ bindCity(form.cityModel,form,true);
 }
-async function changeLocation(region,town){
- localStorage.setItem(locationKey(),JSON.stringify({region,town}));
+async function applyFilters(form){
+ const next={...filterDefaults};
+ if(form){
+  for(const k of ['region','interested','payment','recent'])next[k]=form.elements[k].value;
+  for(const k of ['min_age','max_age'])next[k]=form.elements[k].valueAsNumber||null;
+  if(next.min_age&&next.max_age&&next.min_age>next.max_age){
+   form.elements.max_age.focus();toast('Maximum age must be at least the minimum age.');return;
+  }
+  if(form.querySelector('#town').value.trim()&&!form.cityModel.city){
+   form.querySelector('#town').focus();toast('Choose a city from the list or leave it blank.');return;
+  }
+  next.town=form.cityModel.city;
+ }
+ const key=locationKey();localFilters.set(key,next);
+ try{if(form)localStorage.setItem(key,JSON.stringify(next));else localStorage.removeItem(key)}catch{}
  closeDialog();await navigate('discover');
 }
 async function loadLikes(){
@@ -540,7 +595,7 @@ function likesPanel(){
  return `<section class="status-panel"><h2>${n?n+(n===1?' person likes you':' people like you'):'No new likes yet'}</h2>
  ${n?`<div class="secret-likes" aria-hidden="true">${'<span></span>'.repeat(Math.min(n,3))}</div>${nativeApp?'<p>Keep discovering people to find a mutual match.</p>':'<button class="btn" data-action="premium">See who liked you with FoodDate+</button>'}`:'<p>When someone likes you, they’ll appear here.</p><button class="btn" data-action="nav" data-value="discover">Discover people</button>'}</section>`;
 }
-function renderDiscover(){const likes=page==='likes',f=locationFilter(),where=[f.town,f.region].filter(Boolean).join(', '),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;root.innerHTML=`${top()}<main class="app discover-page ${p?'has-candidate':''}"><div class="app-heading"><div><h1>${likes?'Likes you'+(incomingTotal?' ('+incomingTotal+')':''):'Discover'}</h1>${likes?'':`<button class="location-filter" data-action="location">⌖ ${E(where||'Filter by location')}</button>`}</div>${ready?likeSummary():''}</div><div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():p?personCard(p,false,`<div class="swipe-actions"><button class="btn secondary" data-action="swipe" data-value="no">${icon('x')} Pass</button><button class="btn" data-action="swipe" data-value="yes">${icon('heart')} Date</button></div>`):`<div class="empty"><div class="big">♡</div><h2>You’re all caught up.</h2><p>${where?'No more profiles in '+E(where)+'. Try a wider location.':'There are no more profiles to show with your current preferences.'} Check again or update your profile.</p><button class="btn full" data-action="refresh">Refresh profiles</button><button class="btn ghost full" data-action="edit">Edit preferences</button></div>`}</section></div></main>`;if(p){bindGallery();bindSwipe()}}
+function renderDiscover(){const likes=page==='likes',count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;root.innerHTML=`${top()}<main class="app discover-page ${p?'has-candidate':''}"><div class="app-heading"><div><h1>${likes?'Likes you'+(incomingTotal?' ('+incomingTotal+')':''):'Discover'}</h1>${likes?'':`<button class="location-filter" data-action="location">Filters${count?' ('+count+')':''}</button>`}</div>${ready?likeSummary():''}</div><div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():p?personCard(p,false,`<div class="swipe-actions"><button class="btn secondary" data-action="swipe" data-value="no">${icon('x')} Pass</button><button class="btn" data-action="swipe" data-value="yes">${icon('heart')} Date</button></div>`):`<div class="empty"><div class="big">♡</div><h2>You’re all caught up.</h2><p>${count?'No more profiles match your filters.':'There are no more profiles to show with your current preferences.'}</p>${count?'<button class="btn secondary full" data-action="clear-location">Reset filters</button>':''}<button class="btn full" data-action="refresh">Refresh profiles</button><button class="btn ghost full" data-action="edit">Edit preferences</button></div>`}</section></div></main>`;if(p){bindGallery();bindSwipe()}}
 function renderMatches(){const m=matches.find(x=>x.id===currentMatch);if(currentMatch&&!m)currentMatch=null;root.innerHTML=`${top()}<main class="app"><div class="app-heading"><div><h1>Matches</h1></div><span class="small muted">${matches.length} ${matches.length===1?'match':'matches'}</span></div>${matches.length?`<section class="match-layout ${m?'open':''}"><div class="match-list"><div class="match-list-title">Your conversations</div>${matches.map(x=>`<button data-action="open-match" data-value="${E(x.id)}" class="match-row ${x.id===currentMatch?'active':''}">${avatar(x.person)}<div class="meta"><strong>${E(x.person.name)}</strong><p>${E(x.last||'You matched! Say hello.')}</p></div><span class="muted">›</span></button>`).join('')}</div><div class="chat">${m?`<div class="chat-head"><button class="back-chat" data-action="close-chat" aria-label="Back to matches">‹</button>${avatar(m.person)}<div class="chat-name"><strong>${E(m.person.name)}, ${E(m.person.age)}</strong><div class="small muted">${E(m.person.city)}</div>${presence(m.person)}</div><button class="safety-link" data-action="safety" aria-label="Conversation options">Options ···</button></div><div class="chat-body" id="chat-body"></div><div class="meetup-toolbar"><button data-action="propose-meetup">${icon('pin')} Propose a meetup</button><span class="small muted">Meet before the meal</span></div><form class="chat-form" id="chat-form"><input class="input" name="message" placeholder="Write a message…" maxlength="2000" required autocomplete="off" aria-label="Message"><button class="btn" type="submit" aria-label="Send message">${icon('send')}</button></form>`:'<div class="chat-placeholder"><div style="font-size:38px;margin-bottom:10px">♡</div>Select a match to start chatting.</div>'}</div></section>`:`<div class="empty"><div class="big">♡</div><h2>No matches yet.</h2><p>When someone you want to date likes you back, you’ll find them here.</p><button class="btn" data-action="nav" data-value="discover">Discover profiles</button></div>`}</main>`;if(m)renderMessages(true)}
 function meetupStatus(m){return m.status==='pending'&&new Date(m.meeting_at).getTime()<=Date.now()?'expired':m.status}
 function meetupCard(m){const mine=m.proposer===user.id, status=meetupStatus(m), labels={pending:'Awaiting acceptance',accepted:'Accepted',declined:'Declined',cancelled:'Cancelled',expired:'Expired'}, date=new Date(m.meeting_at).toLocaleString([], {weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZoneName:'short'});let actions='';const action=(label,v,primary=false)=>`<button class="btn ${primary?'':'secondary'}" data-action="meetup-response" data-value="${E(v)}" data-id="${E(m.id)}">${label}</button>`;if(status==='pending'){actions=mine?action('Withdraw proposal','cancelled'):action('Decline','declined')+action('Accept meetup','accepted',true);}else if(status==='accepted'&&new Date(m.meeting_at).getTime()>Date.now())actions=action('Cancel meetup','cancelled');return `<article class="meetup-card ${mine?'mine':''}"><div class="meetup-card-head"><span>${icon('pin')} Meetup proposal</span><span class="meetup-state ${E(status)}">${labels[status]||'Unknown'}</span></div><div class="meetup-details"><div><small>Meetup place</small><strong>${E(m.meeting_place)}</strong></div><div><small>Date & time · your local time</small><strong>${E(date)}</strong></div>${m.restaurant?`<div><small>Restaurant afterwards</small><strong>${E(m.restaurant)}</strong></div>`:''}<p>${status==='pending'?(mine?'Waiting for your date to accept.':'Accept to confirm your meetup together.'):status==='accepted'?'You both agreed to meet.':status==='expired'?'The proposed time has passed.':'This meetup is no longer planned.'}</p></div>${''}${actions?`<div class="meetup-actions">${actions}</div>`:''}<time>${E(new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}</time></article>`}
@@ -563,7 +618,7 @@ async function loadCandidates(){const request=++viewRequest;await fetchQuota();{
  candidates=[];
  if(profile.moderation_status==='approved'){
   heartbeat();
-  const {data,error:e}=await db.rpc('discover_nearby',locationFilter());if(e)throw e;
+  const {data,error:e}=await db.rpc('discover_filtered',discoverFilters());if(e)throw e;
   if(request!==viewRequest||member!==user?.id)return;candidates=data||[];
  }await preparePhotos([profile,...candidates])}candidateIndex=0;photoIndex=0}
 async function saveProfile(){{for(let i=0;i<draft.photos.length;i++){if(draft.photos[i].startsWith('data:image/')){const blob=await (await fetch(draft.photos[i])).blob();draft.photos[i]=await storePhoto(blob)}}}const row={id:user.id,name:draft.name.trim(),birthdate:draft.birthdate,gender:draft.gender,want:draft.want,country:draft.country.trim(),city:draft.city.trim(),likes:[draft.likes.join(', ').trim()],dislikes:(draft.dislikes||[]).join(', ').trim()?[(draft.dislikes||[]).join(', ').trim()]:[],pay:draft.pay,photos:draft.photos};{const {error:e}=await db.from('profiles').upsert(row);if(e)throw e}profile={...row,moderation_status:'approved'};const wasEditing=editing;editing=false;signupOpen=false;credentials={email:'',password:'',consent:false};if(pendingFor(user.email))clearPending();page=wasEditing?'settings':'discover';await loadCandidates();render()}
@@ -620,11 +675,11 @@ case'starter':{
  if(field){if(!field.value.trim())field.value=b.textContent;field.focus()}
  break}
 case'retry-init':b.disabled=true;if(nativeApp)await init();else location.reload();break;
-case'premium':await openPremium();break;case'buy-premium':await buyPremium(b);break;case'propose-meetup':proposeMeetup();break;case'meetup-response':b.disabled=true;try{await respondMeetup(b.dataset.id,v)}finally{b.disabled=false}break;case'settings':if(!user||!profile||editing)break;stopPoll();page='settings';renderSettings();await fetchQuota();await checkCheckout();if(page==='settings'&&user)renderSettings();break;case'start-signup':startSignup();break;case'exit-setup':if(setupBusy)break;if(signupOpen&&!user){signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();window.scrollTo(0,0)}else if(user&&!profile)await logout();break;case'legal':legal(v);break;case'safety':safetyMenu();break;case'block':dialog(`<h2>Block ${E(safetyTarget.name)}?</h2><p>You will no longer see each other in discovery or be able to chat. Existing matches and messages are removed.</p><button class="btn full" data-action="confirm-block">Block account</button><button class="btn secondary full" data-action="close-dialog">Cancel</button>`);break;case'confirm-block':b.disabled=true;try{await blockPerson()}finally{b.disabled=false}break;case'blocked':await blockedList();break;case'unblock':await rpc('unblock_person',{target_id:v});await blockedList();break;case'report':dialog(`<h2>Report ${E(safetyTarget.name)}</h2><p>${'Your report is sent to the moderation queue.'}</p><form id="report-form"><div class="field"><label for="reason">Reason</label><select id="reason" name="reason" required>${reasonOptions.map(x=>`<option>${E(x)}</option>`).join('')}</select></div><div class="field"><label for="details">Details (optional)</label><textarea id="details" name="details" maxlength="2000"></textarea></div><button class="btn full" type="submit">Submit report</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'delete-account':dialog(`<h2>Permanently delete your account?</h2><p>Your profile, photos, matches, messages, meetup proposals and login will be deleted. This cannot be undone. Safety reports may be retained where necessary.</p><form id="delete-form">${'<div class="field"><label for="delete-password">Confirm password</label><input id="delete-password" name="password" type="password" required autocomplete="current-password"></div>'}<label class="consent"><input type="checkbox" required> I understand this action is permanent.</label><button class="btn full" type="submit">Delete my account</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'password':dialog(`<h2>Change password</h2><form id="password-form"><div class="field"><label for="old-password">Current password</label><input id="old-password" name="old" type="password" autocomplete="current-password" required></div><div class="field"><label for="new-password">New password</label><input id="new-password" name="new" type="password" autocomplete="new-password" minlength="8" required></div><button class="btn full" type="submit">Update password</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'auth-tab':authTab=v;renderAuth();break;case'logout':await logout();break;case'choice':setDraft(b.dataset.field,v);b.closest('.choice').querySelectorAll('button').forEach(el=>{const active=el===b;el.classList.toggle('selected',active);el.setAttribute('aria-pressed',String(active))});break;case'photo':if(setupBusy||photoBusy)break;photoSlot=+b.dataset.index;document.getElementById('photo-input').click();break;case'remove-photo':if(setupBusy||photoBusy)break;draft.photos.splice(+b.dataset.index,1);renderSetup();break;case'location':filterDialog();break;case'clear-location':await changeLocation('','');break;case'nav':if(!loading)await navigate(v);break;case'edit':editing=true;draft=structuredClone(profile);step=0;renderSetup();window.scrollTo(0,0);break;case'cancel-edit':editing=false;draft=structuredClone(profile);page='settings';renderSettings();window.scrollTo(0,0);break;case'photo-index':showPhoto(+b.dataset.index);break;case'photo-prev':showPhoto(photoIndex-1);break;case'photo-next':showPhoto(photoIndex+1);break;case'swipe':await swipe(v);break;case'refresh':{
+case'premium':await openPremium();break;case'buy-premium':await buyPremium(b);break;case'propose-meetup':proposeMeetup();break;case'meetup-response':b.disabled=true;try{await respondMeetup(b.dataset.id,v)}finally{b.disabled=false}break;case'settings':if(!user||!profile||editing)break;stopPoll();page='settings';renderSettings();await fetchQuota();await checkCheckout();if(page==='settings'&&user)renderSettings();break;case'start-signup':startSignup();break;case'exit-setup':if(setupBusy)break;if(signupOpen&&!user){signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();window.scrollTo(0,0)}else if(user&&!profile)await logout();break;case'legal':legal(v);break;case'safety':safetyMenu();break;case'block':dialog(`<h2>Block ${E(safetyTarget.name)}?</h2><p>You will no longer see each other in discovery or be able to chat. Existing matches and messages are removed.</p><button class="btn full" data-action="confirm-block">Block account</button><button class="btn secondary full" data-action="close-dialog">Cancel</button>`);break;case'confirm-block':b.disabled=true;try{await blockPerson()}finally{b.disabled=false}break;case'blocked':await blockedList();break;case'unblock':await rpc('unblock_person',{target_id:v});await blockedList();break;case'report':dialog(`<h2>Report ${E(safetyTarget.name)}</h2><p>${'Your report is sent to the moderation queue.'}</p><form id="report-form"><div class="field"><label for="reason">Reason</label><select id="reason" name="reason" required>${reasonOptions.map(x=>`<option>${E(x)}</option>`).join('')}</select></div><div class="field"><label for="details">Details (optional)</label><textarea id="details" name="details" maxlength="2000"></textarea></div><button class="btn full" type="submit">Submit report</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'delete-account':dialog(`<h2>Permanently delete your account?</h2><p>Your profile, photos, matches, messages, meetup proposals and login will be deleted. This cannot be undone. Safety reports may be retained where necessary.</p><form id="delete-form">${'<div class="field"><label for="delete-password">Confirm password</label><input id="delete-password" name="password" type="password" required autocomplete="current-password"></div>'}<label class="consent"><input type="checkbox" required> I understand this action is permanent.</label><button class="btn full" type="submit">Delete my account</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'password':dialog(`<h2>Change password</h2><form id="password-form"><div class="field"><label for="old-password">Current password</label><input id="old-password" name="old" type="password" autocomplete="current-password" required></div><div class="field"><label for="new-password">New password</label><input id="new-password" name="new" type="password" autocomplete="new-password" minlength="8" required></div><button class="btn full" type="submit">Update password</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'auth-tab':authTab=v;renderAuth();break;case'logout':await logout();break;case'choice':setDraft(b.dataset.field,v);b.closest('.choice').querySelectorAll('button').forEach(el=>{const active=el===b;el.classList.toggle('selected',active);el.setAttribute('aria-pressed',String(active))});break;case'photo':if(setupBusy||photoBusy)break;photoSlot=+b.dataset.index;document.getElementById('photo-input').click();break;case'remove-photo':if(setupBusy||photoBusy)break;draft.photos.splice(+b.dataset.index,1);renderSetup();break;case'location':filterDialog();break;case'clear-location':await applyFilters();break;case'nav':if(!loading)await navigate(v);break;case'edit':closeDialog();editing=true;draft=structuredClone(profile);step=0;renderSetup();window.scrollTo(0,0);break;case'cancel-edit':editing=false;draft=structuredClone(profile);page='settings';renderSettings();window.scrollTo(0,0);break;case'photo-index':showPhoto(+b.dataset.index);break;case'photo-prev':showPhoto(photoIndex-1);break;case'photo-next':showPhoto(photoIndex+1);break;case'swipe':await swipe(v);break;case'refresh':{
  b.disabled=true;const label=b.textContent;b.textContent='Checking…';
  try{await loadCandidates();if(page==='discover'&&user&&!editing){renderDiscover();}}
  finally{b.disabled=false;b.textContent=label}break}case'close-dialog':closeDialog();break;case'match-chat':closeDialog();await navigate('matches');await openMatch(v);break;case'open-match':await openMatch(v);break;case'close-chat':currentMatch=null;generation++;messages=[];renderMatches();break;case'unmatch':dialog(`<h2>Remove this match?</h2><p>Your conversation will be deleted for both people. You won’t be able to undo this.</p><button class="btn full" data-action="confirm-unmatch">Remove match</button><button class="btn secondary full" data-action="close-dialog">Cancel</button>`);break;case'confirm-unmatch':b.disabled=true;try{await removeMatch()}finally{b.disabled=false}break}}catch(err){error(err.message||'Something went wrong.')}});
-document.addEventListener('submit',async e=>{e.preventDefault();const form=e.target;const btn=form.querySelector('button[type=submit]');if(btn?.disabled)return;if(btn)btn.disabled=true;try{if(form.id==='location-form'){await changeLocation(form.elements.region.value,form.elements.town.value.trim())}else if(form.id==='setup-form'){if(setupBusy||photoBusy){error('Please finish adding your photo first.');return}const invalid=validateSetup();if(invalid){setupError(...invalid);return}error('');setupBusy=true;try{if(signupOpen&&!user)await createAccount();else await saveProfile();window.scrollTo(0,0)}finally{setupBusy=false}}else if(form.id==='auth-form')await authSubmit(form);else if(form.id==='meetup-form'){await submitMeetup(form)}else if(form.id==='delete-form'){await deleteAccount(String(new FormData(form).get('password')||''))}else if(form.id==='report-form'){const f=new FormData(form);const r={target_id:safetyTarget.id,reason:String(f.get('reason')),details:String(f.get('details')),related_match:page==='matches'?currentMatch:null};await rpc('report_person',r);dialog(`<h2>Report ${'submitted'}</h2><p>${'Your report is in the moderation queue.'} You can also block this member.</p><button class="btn full" data-action="block">Block member</button><button class="btn secondary full" data-action="close-dialog">Close</button>`)}else if(form.id==='password-form'){const f=new FormData(form),old=String(f.get('old')),next=String(f.get('new'));{const {error:e}=await db.auth.signInWithPassword({email:user.email,password:old});if(e)throw Error('Incorrect current password.');const {error:err}=await db.auth.updateUser({password:next});if(err)throw err}closeDialog();toast('Password updated.')}else if(form.id==='chat-form'){const body=String(new FormData(form).get('message')).trim();const id=currentMatch;if(!body||!id)return;{const {error:e}=await db.from('messages').insert({match_id:id,sender:user.id,body});if(e)throw e}form.reset();await loadMessages(id);renderMessages(true)}}catch(err){error(err.message||'Something went wrong.')}finally{if(btn)btn.disabled=false}});
+document.addEventListener('submit',async e=>{e.preventDefault();const form=e.target;const btn=form.querySelector('button[type=submit]');if(btn?.disabled)return;if(btn)btn.disabled=true;try{if(form.id==='location-form'){await applyFilters(form)}else if(form.id==='setup-form'){if(setupBusy||photoBusy){error('Please finish adding your photo first.');return}const invalid=validateSetup();if(invalid){setupError(...invalid);return}error('');setupBusy=true;try{if(signupOpen&&!user)await createAccount();else await saveProfile();window.scrollTo(0,0)}finally{setupBusy=false}}else if(form.id==='auth-form')await authSubmit(form);else if(form.id==='meetup-form'){await submitMeetup(form)}else if(form.id==='delete-form'){await deleteAccount(String(new FormData(form).get('password')||''))}else if(form.id==='report-form'){const f=new FormData(form);const r={target_id:safetyTarget.id,reason:String(f.get('reason')),details:String(f.get('details')),related_match:page==='matches'?currentMatch:null};await rpc('report_person',r);dialog(`<h2>Report ${'submitted'}</h2><p>${'Your report is in the moderation queue.'} You can also block this member.</p><button class="btn full" data-action="block">Block member</button><button class="btn secondary full" data-action="close-dialog">Close</button>`)}else if(form.id==='password-form'){const f=new FormData(form),old=String(f.get('old')),next=String(f.get('new'));{const {error:e}=await db.auth.signInWithPassword({email:user.email,password:old});if(e)throw Error('Incorrect current password.');const {error:err}=await db.auth.updateUser({password:next});if(err)throw err}closeDialog();toast('Password updated.')}else if(form.id==='chat-form'){const body=String(new FormData(form).get('message')).trim();const id=currentMatch;if(!body||!id)return;{const {error:e}=await db.from('messages').insert({match_id:id,sender:user.id,body});if(e)throw e}form.reset();await loadMessages(id);renderMessages(true)}}catch(err){error(err.message||'Something went wrong.')}finally{if(btn)btn.disabled=false}});
 let initAttempt=0;
 async function init(){try{{const sdk='https://esm.sh/@supabase/supabase-js@2';const {createClient}=await Promise.race([import(initAttempt++?sdk+'?retry='+initAttempt:sdk),new Promise((_,reject)=>setTimeout(()=>reject(Error('Network timeout')),12000))]);db=createClient(SUPABASE_URL,SUPABASE_KEY);const {data,error:e}=await db.auth.getSession();if(e)throw e;user=data.session?.user||null}if(user){await loadProfile();await handleReturn().catch(()=>toast('Check Settings for your current plan.'))}else renderAuth() }catch(e){
  stopPoll();user=null;profile=null;
