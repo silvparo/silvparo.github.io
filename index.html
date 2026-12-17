@@ -474,6 +474,9 @@ body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select
 .pass-card .preview-amount{white-space:nowrap;font-variant-numeric:tabular-nums}
 .pass-card .btn[data-action=preview-purchase]{padding-inline:8px;letter-spacing:-.01em}
 @media(max-height:740px){.plus-content{padding-bottom:18px}.plus-content .plus-benefits li{padding:9px 0}.plus-content .plus-pitch{margin-bottom:12px}}
+.chat-demo{display:inline-block;background:var(--redlight);color:var(--red);margin-left:7px;padding:3px 7px;border-radius:12px;font-weight:600;font-size:11px;line-height:1.2;vertical-align:middle}
+.chat-name .chat-demo{margin:3px 0 0}
+.meetup-toolbar.preview-warning{display:block;text-align:center;font-size:12px;color:var(--muted);padding:9px}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
 <script>
@@ -516,7 +519,12 @@ const blank=()=>({name:'',birthdate:'',gender:'',want:'',country:'',city:'',like
 const countries=["Afghanistan", "Albania", "Algeria", "American Samoa", "Andorra", "Angola", "Anguilla", "Antarctica", "Antigua & Barbuda", "Argentina", "Armenia", "Aruba", "Australia", "Austria", "Azerbaijan", "Åland Islands", "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bermuda", "Bhutan", "Bolivia", "Bosnia & Herzegovina", "Botswana", "Bouvet Island", "Brazil", "British Indian Ocean Territory", "British Virgin Islands", "Brunei", "Bulgaria", "Burkina Faso", "Burundi", "Cabo Verde", "Cambodia", "Cameroon", "Canada", "Caribbean Netherlands", "Cayman Islands", "Central African Republic", "Chad", "Chile", "China", "Christmas Island", "Cocos (Keeling) Islands", "Colombia", "Comoros", "Cook Islands", "Costa Rica", "Côte d’Ivoire", "Croatia", "Cuba", "Curaçao", "Cyprus", "Czechia", "Democratic Republic of the Congo", "Denmark", "Djibouti", "Dominica", "Dominican Republic", "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Eswatini", "Ethiopia", "Falkland Islands", "Faroe Islands", "Fiji", "Finland", "France", "French Guiana", "French Polynesia", "French Southern Territories", "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Gibraltar", "Greece", "Greenland", "Grenada", "Guadeloupe", "Guam", "Guatemala", "Guernsey", "Guinea", "Guinea-Bissau", "Guyana", "Haiti", "Heard & McDonald Islands", "Honduras", "Hong Kong", "Hungary", "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland", "Isle of Man", "Israel", "Italy", "Jamaica", "Japan", "Jersey", "Jordan", "Kazakhstan", "Kenya", "Kiribati", "Kosovo", "Kuwait", "Kyrgyzstan", "Laos", "Latvia", "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg", "Macao", "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali", "Malta", "Marshall Islands", "Martinique", "Mauritania", "Mauritius", "Mayotte", "Mexico", "Micronesia", "Moldova", "Monaco", "Mongolia", "Montenegro", "Montserrat", "Morocco", "Mozambique", "Myanmar", "Namibia", "Nauru", "Nepal", "Netherlands", "New Caledonia", "New Zealand", "Nicaragua", "Niger", "Nigeria", "Niue", "Norfolk Island", "North Korea", "North Macedonia", "Northern Mariana Islands", "Norway", "Oman", "Pakistan", "Palau", "Palestine", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Pitcairn Islands", "Poland", "Portugal", "Puerto Rico", "Qatar", "Republic of the Congo", "Réunion", "Romania", "Russia", "Rwanda", "Samoa", "San Marino", "Saudi Arabia", "São Tomé & Príncipe", "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Sint Maarten", "Slovakia", "Slovenia", "Solomon Islands", "Somalia", "South Africa", "South Georgia & South Sandwich Islands", "South Korea", "South Sudan", "Spain", "Sri Lanka", "St. Barthélemy", "St. Helena", "St. Kitts & Nevis", "St. Lucia", "St. Martin", "St. Pierre & Miquelon", "St. Vincent & Grenadines", "Sudan", "Suriname", "Svalbard & Jan Mayen", "Sweden", "Switzerland", "Syria", "Taiwan", "Tajikistan", "Tanzania", "Thailand", "Timor-Leste", "Togo", "Tokelau", "Tonga", "Trinidad & Tobago", "Tunisia", "Turkmenistan", "Turks & Caicos Islands", "Tuvalu", "Türkiye (Turkey)", "U.S. Outlying Islands", "U.S. Virgin Islands", "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Uruguay", "Uzbekistan", "Vanuatu", "Vatican City", "Venezuela", "Vietnam", "Wallis & Futuna", "Western Sahara", "Yemen", "Zambia", "Zimbabwe"].filter(c=>!['Antarctica','Bouvet Island','Heard & McDonald Islands','U.S. Outlying Islands'].includes(c));
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,3300)}
 function error(t){const n=document.getElementById('notice');if(n)n.textContent=t;else toast(t)}
-function avatar(p){return `<div class="avatar">${E(p?.name?.[0]||'?')}${p?.photos?.[0]&&imgURL(p.photos[0])?`<img src="${imgURL(p.photos[0])}" alt="" onerror="this.remove()">`:''}</div>`}
+function avatar(p){
+ if(p?.id?.startsWith('sample-')){
+  const i=Number(p.id.slice(7));
+  return `<div class="avatar" style="background-image:url(https://fooddate.app/samples/swiss-${Math.floor(i/4)}.jpg);background-size:300% 400%;background-position:0 ${(i%4)*100/3}%"></div>`;
+ }
+ return `<div class="avatar">${E(p?.name?.[0]||'?')}${p?.photos?.[0]&&imgURL(p.photos[0])?`<img src="${imgURL(p.photos[0])}" alt="" onerror="this.remove()">`:''}</div>`}
 function logo(){return '<span class="logo"><img class="brand-mark" src="favicon.svg" alt="" width="40" height="40"><span class="brand-name">FoodDate</span></span>'}
 let alertOwner='',alerts=[],alertRead=new Set(),alertRequest=0,alertLoaded=false;
 const alertKey=a=>[a.kind,a.chat,a.event_time].join('/');
@@ -833,6 +841,61 @@ function heartbeat(){
 setInterval(heartbeat,60000);
 document.addEventListener('visibilitychange',heartbeat);
 let previewOwner=null;
+let chatPreviewOwner=null;
+const testChats=new Map();
+const isPreviewChat=id=>typeof id==='string'&&id.startsWith('sample-');
+const chatPreviewEnabled=()=>!!user&&chatPreviewOwner===user.id;
+async function initPreviewChats(){
+ const owner=user?.id;
+ if(chatPreviewOwner===owner)return;
+ chatPreviewOwner=null;testChats.clear();
+ if(!owner||!globalThis.crypto?.subtle)return;
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(owner));
+ if(owner!==user?.id||Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')!=='66e841a3449318cb13742457c49aa2f019b8a1dd9fecd80b473a457ffbdbe139')return;
+ chatPreviewOwner=owner;
+ let ids=['sample-0','sample-1'];
+ try{
+  const saved=JSON.parse(localStorage.getItem('fooddate-test-matches-'+owner));
+  if(Array.isArray(saved))ids=saved;
+ }catch{}
+ const people=sampleCards(filterDefaults);
+ for(const id of ids){
+  const person=people.find(p=>p.id===id);
+  if(person)addPreviewChat(person,false);
+ }
+}
+function persistPreviewIds(){
+ try{localStorage.setItem('fooddate-test-matches-'+user.id,JSON.stringify([...testChats.keys()]))}catch{}
+}
+function addPreviewChat(person,save=true){
+ if(!chatPreviewEnabled()||!isPreviewChat(person.id))return;
+ const id=person.id;
+ if(!testChats.has(id)){
+  const lines=id==='sample-0'?['Important question. Do you share dessert?','Only if we order two 😄','Deal. I know a spot in Zürich with homemade tiramisu. Thursday?']:
+   id==='sample-1'?['Pizza by the lake in Zug? I know a little place with a wood-fired oven.','I’m in. What’s your go-to topping?','Basil, mozzarella and a little chilli oil. What about you?']:
+   ['Hey! What would you order for a first date in '+person.city+'?'];
+  const thread=lines.map((body,i)=>({body,sender:i===1?user.id:id,created_at:new Date(Date.now()-(lines.length-i)*60000).toISOString()}));
+  testChats.set(id,{person,thread});
+ }
+ if(save)persistPreviewIds();
+ return id;
+}
+function previewMatches(){
+ if(!chatPreviewEnabled())return [];
+ return [...testChats].map(([id,{person,thread}])=>({id,person,last:thread.at(-1).body})).sort((a,b)=>testChats.get(b.id).thread.at(-1).created_at.localeCompare(testChats.get(a.id).thread.at(-1).created_at));
+}
+function sendPreviewMessage(id,body){
+ if(!chatPreviewEnabled()||!testChats.has(id))return;
+ const {thread}=testChats.get(id);
+ thread.push({body,sender:user.id,created_at:new Date().toISOString()});
+ messages=thread;
+ const item=matches.find(m=>m.id===id);
+ if(item)item.last=body;
+ renderMessages(true);
+ const snippet=root.querySelector('.match-row.active .meta p');
+ if(snippet)snippet.textContent=body;
+}
+
 const hiddenSamples=new Set();
 const sampleTarget=()=>safetyTarget?.id?.startsWith('sample-');
 function hideSample(){
@@ -1013,7 +1076,9 @@ function renderDiscover(keepHeading=false){const likes=page==='likes',preview=!l
  }else root.innerHTML=html;
  if(p){bindGallery();bindSwipe()}
 }
-function renderMatches(){const m=matches.find(x=>x.id===currentMatch);if(currentMatch&&!m)currentMatch=null;root.innerHTML=`${top()}<main class="app"><div class="app-heading"><div><h1>Matches</h1></div><span class="small muted">${matches.length} ${matches.length===1?'match':'matches'}</span></div>${m?"":datesList()}${matches.length?`<section class="match-layout ${m?'open':''}"><div class="match-list"><div class="match-list-title">Your conversations</div>${matches.map(x=>`<button data-action="open-match" data-value="${E(x.id)}" class="match-row ${x.id===currentMatch?'active':''}">${avatar(x.person)}<div class="meta"><strong>${E(x.person.name)}</strong><p>${E(x.last||'You matched! Say hello.')}</p></div><span class="muted">›</span></button>`).join('')}</div><div class="chat">${m?`<div class="chat-head"><button class="back-chat" data-action="close-chat" aria-label="Back to matches">‹</button>${avatar(m.person)}<div class="chat-name"><strong>${E(m.person.name)}, ${E(m.person.age)}</strong><div class="small muted">${E(m.person.city)}</div>${presence(m.person)}</div><button class="safety-link" data-action="safety" aria-label="Conversation options">Options ···</button></div><div class="chat-body" id="chat-body"></div><div class="meetup-toolbar"><button data-action="propose-meetup">${icon('pin')} Propose a meetup</button><span class="small muted">Meet before the meal</span></div><form class="chat-form" id="chat-form"><input class="input" name="message" placeholder="Write a message…" maxlength="2000" required autocomplete="off" aria-label="Message"><button class="btn" type="submit" aria-label="Send message">${icon('send')}</button></form>`:'<div class="chat-placeholder">Select a match to start chatting.</div>'}</div></section>`:`<div class="status-panel"><h2>No matches yet.</h2><p>When someone you want to date likes you back, you’ll find them here.</p><button class="btn" data-action="nav" data-value="discover">Discover profiles</button></div>`}</main>`;if(m)renderMessages(true)}
+function renderMatches(){const m=matches.find(x=>x.id===currentMatch);
+ const preview=isPreviewChat(m?.id),realCount=matches.filter(x=>!isPreviewChat(x.id)).length,examples=matches.length-realCount;
+ if(currentMatch&&!m)currentMatch=null;root.innerHTML=`${top()}<main class="app"><div class="app-heading"><div><h1>Matches</h1></div><span class="small muted">${realCount} ${realCount===1?'match':'matches'}${examples?' · '+examples+' previews':''}</span></div>${m?"":datesList()}${matches.length?`<section class="match-layout ${m?'open':''}"><div class="match-list"><div class="match-list-title">Your conversations</div>${matches.map(x=>`<button data-action="open-match" data-value="${E(x.id)}" class="match-row ${x.id===currentMatch?'active':''}">${avatar(x.person)}<div class="meta"><strong>${E(x.person.name)}</strong>${isPreviewChat(x.id)?'<span class="chat-demo">Preview</span>':''}<p>${E(x.last||'You matched! Say hello.')}</p></div><span class="muted">›</span></button>`).join('')}</div><div class="chat">${m?`<div class="chat-head"><button class="back-chat" data-action="close-chat" aria-label="Back to matches">‹</button>${avatar(m.person)}<div class="chat-name"><strong>${E(m.person.name)}, ${E(m.person.age)}</strong><div class="small muted">${E(m.person.city)}</div>${preview?'<span class="chat-demo">Preview</span>':presence(m.person)}</div>${preview?'<button class="safety-link" data-action="remove-preview">Remove</button>':'<button class="safety-link" data-action="safety" aria-label="Conversation options">Options ···</button>'}</div><div class="chat-body" id="chat-body"></div>${preview?'<div class="meetup-toolbar preview-warning">Fictional chat · Messages stay in this session.</div>':`<div class="meetup-toolbar"><button data-action="propose-meetup">${icon('pin')} Propose a meetup</button><span class="small muted">Meet before the meal</span></div>` }<form class="chat-form" id="chat-form" data-chat="${E(m.id)}"><input class="input" name="message" placeholder="Write a message…" maxlength="2000" required autocomplete="off" aria-label="Message"><button class="btn" type="submit" aria-label="Send message">${icon('send')}</button></form>`:'<div class="chat-placeholder">Select a match to start chatting.</div>'}</div></section>`:`<div class="status-panel"><h2>No matches yet.</h2><p>When someone you want to date likes you back, you’ll find them here.</p><button class="btn" data-action="nav" data-value="discover">Discover profiles</button></div>`}</main>`;if(m)renderMessages(true)}
 function meetupStatus(m){return m.status==='pending'&&new Date(m.meeting_at).getTime()<=Date.now()?'expired':m.status}
 function meetupCard(m){const mine=m.proposer===user.id, status=meetupStatus(m), labels={pending:'Awaiting acceptance',accepted:'Accepted',declined:'Declined',cancelled:'Cancelled',expired:'Expired'}, date=new Date(m.meeting_at).toLocaleString([], {weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZoneName:'short'});let actions='';const action=(label,v,primary=false)=>`<button class="btn ${primary?'':'secondary'}" data-action="meetup-response" data-value="${E(v)}" data-id="${E(m.id)}">${label}</button>`;if(status==='pending'){actions=mine?action('Withdraw proposal','cancelled'):action('Decline','declined')+action('Accept meetup','accepted',true);}else if(status==='accepted'&&new Date(m.meeting_at).getTime()>Date.now())actions=action('Cancel meetup','cancelled');return `<article class="meetup-card ${mine?'mine':''}"><div class="meetup-card-head"><span>${icon('pin')} Meetup proposal</span><span class="meetup-state ${E(status)}">${labels[status]||'Unknown'}</span></div><div class="meetup-details"><div><small>Meetup place</small><strong>${E(m.meeting_place)}</strong></div><div><small>Date & time · your local time</small><strong>${E(date)}</strong></div>${m.restaurant?`<div><small>Restaurant afterwards</small><strong>${E(m.restaurant)}</strong></div>`:''}<p>${status==='pending'?(mine?'Waiting for your date to accept.':'Accept to confirm your meetup together.'):status==='accepted'?'You both agreed to meet.':status==='expired'?'The proposed time has passed.':'This meetup is no longer planned.'}</p></div>${''}${actions?`<div class="meetup-actions">${actions}</div>`:''}<time>${E(new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}</time></article>`}
 function renderMessages(force=false){const el=document.getElementById('chat-body');if(!el)return;const bottom=el.scrollHeight-el.scrollTop-el.clientHeight<80;const items=[...messages.map(x=>({...x,kind:'message'})),...meetups.filter(m=>m.match_id===currentMatch).map(x=>({...x,kind:'meetup'}))].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));const html=items.length?items.map(x=>x.kind==='meetup'?meetupCard(x):`<div class="bubble ${x.sender===user.id?'mine':''}">${E(x.body)}<time>${E(new Date(x.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}</time></div>`).join(''):`<div class="starter"><strong>You matched!</strong>Pick a question to edit before sending.<button type="button" data-action="starter">What’s one dish you’d travel for?</button><button type="button" data-action="starter">Where’s your favourite spot for a first date?</button><button type="button" data-action="starter">Would you rather meet for brunch or dinner?</button></div>`;if(el.innerHTML!==html)el.innerHTML=html;if(force||bottom)el.scrollTop=el.scrollHeight}
@@ -1026,7 +1091,7 @@ function rememberPending(email){try{sessionStorage.setItem('fooddate.pending-sig
 function pendingFor(email){try{const p=JSON.parse(sessionStorage.getItem('fooddate.pending-signup')||'null');if(p&&Date.now()-p.createdAt>86400000){clearPending();return null}return p&&p.email===String(email||'').toLowerCase()?p.draft:null}catch{return null}}
 function clearPending(){try{sessionStorage.removeItem('fooddate.pending-signup')}catch{}}
 function startSignup(){signupOpen=true;credentials={email:'',password:'',consent:false};draft=blank();editing=false;renderSetup();window.scrollTo(0,0)}
-async function loadProfile(){{const {data,error:e}=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();if(e)throw e;profile=data||null}draft=profile?structuredClone(profile):pendingFor(user.email)||blank();step=0;editing=false;signupOpen=false;page='discover';if(profile){syncDevice("refresh").catch(()=>{});if(pendingFor(user.email))clearPending();await loadCandidates()}else if(pendingFor(user.email)){try{await saveProfile();return}catch(e){renderSetup();error('Account verified. Finish saving your profile: '+e.message);return}}render()}
+async function loadProfile(){{const {data,error:e}=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();if(e)throw e;profile=data||null}draft=profile?structuredClone(profile):pendingFor(user.email)||blank();step=0;editing=false;signupOpen=false;page='discover';if(profile){await initPreviewChats();syncDevice("refresh").catch(()=>{});if(pendingFor(user.email))clearPending();await loadCandidates()}else if(pendingFor(user.email)){try{await saveProfile();return}catch(e){renderSetup();error('Account verified. Finish saving your profile: '+e.message);return}}render()}
 async function loadCandidates(){const request=++viewRequest;await fetchQuota();{const member=user.id;
  const {data:status,error:statusError}=await db.from('profiles').select('moderation_status').eq('id',member).maybeSingle();
  if(statusError)throw statusError;
@@ -1045,14 +1110,21 @@ async function loadCandidates(){const request=++viewRequest;await fetchQuota();{
 async function saveProfile(){if(draft.photos.length!==3)throw Error('Add all 3 profile photos.');const photos=[...draft.photos];for(let i=0;i<photos.length;i++){if(photos[i].startsWith('data:image/')){const blob=await (await fetch(photos[i])).blob();photos[i]=await storePhoto(blob)}}const row={id:user.id,name:draft.name.trim(),birthdate:draft.birthdate,gender:draft.gender,want:draft.want,country:draft.country.trim(),city:draft.city.trim(),likes:[draft.likes.join(', ').trim()],dislikes:(draft.dislikes||[]).join(', ').trim()?[(draft.dislikes||[]).join(', ').trim()]:[],pay:draft.pay,photos};{const {error:e}=await db.from('profiles').upsert(row);if(e)throw e}profile={...row,moderation_status:'approved'};const wasEditing=editing;editing=false;signupOpen=false;credentials={email:'',password:'',consent:false};if(pendingFor(user.email))clearPending();page=wasEditing?'settings':'discover';if(wasEditing){renderSettings();return}await loadCandidates();render()}
 async function loadMatches(){
  const owner=user.id,request=++matchRequest;
+
  const [{data,error},dates]=await Promise.all([db.rpc('my_matches'),upcomingDates().catch(()=>null)]);
  if(owner!==user?.id||request!==matchRequest)return;
  if(error)throw error;
  plannedDates=dates;
- matches=(data||[]).map(m=>({id:m.id,person:m.person,last:m.last_message}));
+ matches=(data||[]).map(m=>({id:m.id,person:m.person,last:m.last_message})).concat(previewMatches());
  await preparePhotos(matches.map(m=>m.person));
 }
-async function loadMessages(id){const g=++generation;let result,plans;{const [chat,meet]=await Promise.all([db.from('messages').select('id,sender,body,created_at').eq('match_id',id).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(300),db.from('meetups').select('*').eq('match_id',id).order('created_at',{ascending:false}).limit(100)]);if(chat.error)throw chat.error;if(meet.error)throw meet.error;result=(chat.data||[]).reverse();plans=meet.data||[]}if(g===generation&&currentMatch===id){messages=result;meetups=plans;renderMessages()}}
+async function loadMessages(id){
+ const g=++generation;
+ if(isPreviewChat(id)){
+  if(currentMatch===id&&chatPreviewEnabled()){messages=testChats.get(id)?.thread||[];meetups=[];renderMessages()}
+  return;
+ }
+ let result,plans;{const [chat,meet]=await Promise.all([db.from('messages').select('id,sender,body,created_at').eq('match_id',id).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(300),db.from('meetups').select('*').eq('match_id',id).order('created_at',{ascending:false}).limit(100)]);if(chat.error)throw chat.error;if(meet.error)throw meet.error;result=(chat.data||[]).reverse();plans=meet.data||[]}if(g===generation&&currentMatch===id){messages=result;meetups=plans;renderMessages()}}
 function stopPoll(){clearInterval(poll);poll=null;generation++}
 function startPoll(){stopPoll();poll=setInterval(async()=>{if(page!=='matches'||!user)return;try{const before=JSON.stringify([matches,plannedDates]);await loadMatches();if(page!=='matches'||!user)return;if(currentMatch&&!matches.some(m=>m.id===currentMatch)){currentMatch=null;messages=[];renderMatches();toast('This match is no longer available.');return}if(before!==JSON.stringify([matches,plannedDates])){const input=document.querySelector('#chat-form input');const text=input?.value||'', focused=document.activeElement===input;renderMatches();const next=document.querySelector('#chat-form input');if(next){next.value=text;if(focused)next.focus()}}if(currentMatch)await loadMessages(currentMatch)}catch(e){console.warn(e.message)}},3500)}
 async function navigate(p){if(p!=='discover')previewOwner=null;viewRequest++;stopPoll();page=p;candidates=[];likesExpiry=0;incomingTotal=0;root.innerHTML=top()+'<main class="app" aria-busy="true"></main>';photoIndex=0;currentMatch=null;messages=[];try{if(p==='matches'){await loadMatches();if(page===p)startPoll()}else if(p==='discover')await loadCandidates();else if(p==='likes')await loadLikes()}catch(e){if(page===p)root.innerHTML=top()+'<main class="app status-panel"><h2>Couldn’t load this page</h2><button class="btn" data-action="nav" data-value="'+E(p)+'">Try again</button></main>';return}if(page!==p)return;render();window.scrollTo(0,0)}
@@ -1120,6 +1192,7 @@ async function swipe(v){
   renderDiscover();
   window.scrollTo({top:0,left:0,behavior:'instant'});
   if(!reduceMotion())document.getElementById('swipe-card')?.classList.add('arriving');
+  if(yes&&sample&&chatPreviewEnabled())matchId=addPreviewChat(p);
   if(matchId)matchDialog(p,matchId);
   else if(yes&&quota&&!leftToday()&&!quota.expires)void openPremium();
  }catch(e){
@@ -1183,7 +1256,11 @@ function closeDialog(){
  if(!overlay.firstElementChild)return;
  overlay.innerHTML='';root.inert=false;document.documentElement.classList.remove('modal-open');document.body.style.top='';window.scrollTo(0,overlayScroll)
 }
-function matchDialog(p,id){dialog(`${avatar(p)}<div class="eyebrow">It’s mutual</div><h2>It’s a FoodDate!</h2><p>You and ${E(p.name)} both want to go on a date. Time to decide what’s on the menu.</p><button class="btn full" data-action="match-chat" data-value="${E(id)}">Start chatting</button><button class="btn secondary full" data-action="close-dialog">Keep discovering</button>`)}
+function matchDialog(p,id){
+ if(isPreviewChat(id)){
+  dialog(`${avatar(p)}<div class="eyebrow">Swiss test profile</div><h2>Preview match with ${E(p.name)}</h2><p>Try a fictional conversation. No messages will be delivered.</p><button class="btn full" data-action="match-chat" data-value="${E(id)}">Preview chat</button><button class="btn secondary full" data-action="close-dialog">Keep discovering</button>`);return;
+ }
+ dialog(`${avatar(p)}<div class="eyebrow">It’s mutual</div><h2>It’s a FoodDate!</h2><p>You and ${E(p.name)} both want to go on a date. Time to decide what’s on the menu.</p><button class="btn full" data-action="match-chat" data-value="${E(id)}">Start chatting</button><button class="btn secondary full" data-action="close-dialog">Keep discovering</button>`)}
 async function openMatch(id){currentMatch=id;messages=[];meetups=[];renderMatches();await loadMessages(id);renderMessages(true)}
 async function removeMatch(){const id=currentMatch;if(!id)return;{const {error:e}=await db.rpc('remove_match',{match_to_remove:id});if(e)throw e}currentMatch=null;messages=[];await loadMatches();closeDialog();renderMatches();refreshAlerts();toast('Match removed.')}
 async function uploadPhoto(file){if(!file||setupBusy||photoBusy)return;const target=draft;photoBusy=true;try{if(!file.type.startsWith('image/'))throw Error('Choose an image file.');if(file.size>20*1024*1024)throw Error('Choose an image smaller than 20 MB.');const bitmap=await createImageBitmap(file);const scale=Math.min(1,1000/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();if(draft!==target)return;const url=canvas.toDataURL('image/jpeg',.72);draft.photos[Math.min(photoSlot,draft.photos.length)]=url;renderSetup()}finally{photoBusy=false}}
@@ -1191,7 +1268,7 @@ async function storePhoto(blob){const path=`${user.id}/${crypto.randomUUID()}.jp
 
 async function authSubmit(form){const fd=new FormData(form),email=String(fd.get('email')).trim().toLowerCase(),pass=String(fd.get('password'));{const result=await db.auth.signInWithPassword({email,password:pass});if(result.error)throw result.error;user=result.data.user}await loadProfile()}
 async function createAccount(){const email=credentials.email.trim().toLowerCase(),pass=credentials.password;{const result=await db.auth.signUp({email,password:pass,options:{data:{terms_version:'2026-12-16',adult_confirmed:true}}});if(result.error)throw result.error;if(!result.data.session){const saved=rememberPending(email);signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();document.getElementById('email').value=email;error(saved?'Check your email to confirm your account, then log in here to finish creating your profile.':'Check your email to confirm your account, then log in. You may need to enter your profile details again.');window.scrollTo(0,0);return}user=result.data.user}signupOpen=false;credentials={email:'',password:'',consent:false};try{await saveProfile()}catch(e){renderSetup();throw e}}
-async function logout(){previewOwner=null;plannedDates=[];matchRequest++;if(pushDevice())await syncDevice('disable').catch(()=>pushCommand('disable').catch(()=>{}));clearAlerts();candidates=[];likesExpiry=0;incomingTotal=0;quota=null;checkoutReady=false;stopPoll();photoLinks.clear();{const {error:e}=await db.auth.signOut();if(e)throw e}user=null;profile=null;draft=null;editing=false;signupOpen=false;credentials={email:'',password:'',consent:false};clearPending();currentMatch=null;messages=[];closeDialog();renderAuth()}
+async function logout(){chatPreviewOwner=null;testChats.clear();previewOwner=null;plannedDates=[];matchRequest++;if(pushDevice())await syncDevice('disable').catch(()=>pushCommand('disable').catch(()=>{}));clearAlerts();candidates=[];likesExpiry=0;incomingTotal=0;quota=null;checkoutReady=false;stopPoll();photoLinks.clear();{const {error:e}=await db.auth.signOut();if(e)throw e}user=null;profile=null;draft=null;editing=false;signupOpen=false;credentials={email:'',password:'',consent:false};clearPending();currentMatch=null;messages=[];closeDialog();renderAuth()}
 let photoSlot=0;
 let safetyTarget=null;
 const reasonOptions=['Harassment or abuse','Inappropriate photo or text','Underage user','Fake profile or scam','Copyright or intellectual property','Other'];
@@ -1297,10 +1374,14 @@ case'save-edits':{
 case'edit':closeDialog();page='edit';editing=true;draft=structuredClone(profile);step=0;renderSetup();window.scrollTo(0,0);break;case'cancel-edit':editing=false;draft=structuredClone(profile);page='settings';renderSettings();window.scrollTo(0,0);break;case'photo-index':showPhoto(+b.dataset.index);break;case'photo-prev':showPhoto(photoIndex-1);break;case'photo-next':showPhoto(photoIndex+1);break;case'swipe':await swipe(v);break;case'refresh':{
  b.disabled=true;const label=b.textContent;b.textContent='Checking…';
  try{await loadCandidates();if(page==='discover'&&user&&!editing){renderDiscover();}}
- finally{b.disabled=false;b.textContent=label}break}case'close-dialog':closeDialog();break;case'match-chat':closeDialog();await navigate('matches');await openMatch(v);break;case'open-match':await openMatch(v);break;case'close-chat':currentMatch=null;generation++;messages=[];renderMatches();break;case'unmatch':dialog(`<h2>Remove this match?</h2><p>Your conversation will be deleted for both people. You won’t be able to undo this.</p><button class="btn full" data-action="confirm-unmatch">Remove match</button><button class="btn secondary full" data-action="close-dialog">Cancel</button>`);break;case'confirm-unmatch':b.disabled=true;try{await removeMatch()}finally{b.disabled=false}break}}catch(err){error(err.message||'Something went wrong.')}});
+ finally{b.disabled=false;b.textContent=label}break}case'close-dialog':closeDialog();break;case'match-chat':closeDialog();await navigate('matches');await openMatch(v);break;case'remove-preview':{
+ if(!chatPreviewEnabled()||!isPreviewChat(currentMatch))break;
+ testChats.delete(currentMatch);persistPreviewIds();matches=matches.filter(x=>x.id!==currentMatch);
+ currentMatch=null;generation++;messages=[];meetups=[];renderMatches();break}
+case'open-match':await openMatch(v);break;case'close-chat':currentMatch=null;generation++;messages=[];renderMatches();break;case'unmatch':dialog(`<h2>Remove this match?</h2><p>Your conversation will be deleted for both people. You won’t be able to undo this.</p><button class="btn full" data-action="confirm-unmatch">Remove match</button><button class="btn secondary full" data-action="close-dialog">Cancel</button>`);break;case'confirm-unmatch':b.disabled=true;try{await removeMatch()}finally{b.disabled=false}break}}catch(err){error(err.message||'Something went wrong.')}});
 document.addEventListener('submit',async e=>{e.preventDefault();const form=e.target;const btn=form.querySelector('button[type=submit]');if(btn?.disabled)return;if(btn)btn.disabled=true;try{if(form.id==='location-form'){await applyFilters(form)}else if(form.id==='setup-form'){if(setupBusy||photoBusy){error('Please finish adding your photo first.');return}const invalid=validateSetup();if(invalid){setupError(...invalid);return}error('');setupBusy=true;try{if(editing)previewProfile(true);else if(signupOpen&&!user)await createAccount();else await saveProfile();window.scrollTo(0,0)}finally{setupBusy=false}}else if(form.id==='auth-form')await authSubmit(form);else if(form.id==='meetup-form'){await submitMeetup(form)}else if(form.id==='delete-form'){await deleteAccount(String(new FormData(form).get('password')||''))}else if(form.id==='report-form'){const f=new FormData(form);const r={target_id:safetyTarget.id,reason:String(f.get('reason')),details:String(f.get('details')),related_match:page==='matches'?currentMatch:null};if(sampleTarget()){
  hideSample();dialog('<h2>Test report complete</h2><p>Profile hidden for this preview. Nothing was sent to moderation.</p><button class="btn full" data-action="close-dialog">Done</button>');return
-}await rpc('report_person',r);dialog(`<h2>Report ${'submitted'}</h2><p>${'Your report is in the moderation queue.'} You can also block this member.</p><button class="btn full" data-action="block">Block member</button><button class="btn secondary full" data-action="close-dialog">Close</button>`)}else if(form.id==='password-form'){const f=new FormData(form),old=String(f.get('old')),next=String(f.get('new'));{const {error:e}=await db.auth.signInWithPassword({email:user.email,password:old});if(e)throw Error('Incorrect current password.');const {error:err}=await db.auth.updateUser({password:next});if(err)throw err}closeDialog();toast('Password updated.')}else if(form.id==='chat-form'){const body=String(new FormData(form).get('message')).trim();const id=currentMatch;if(!body||!id)return;{const {error:e}=await db.from('messages').insert({match_id:id,sender:user.id,body});if(e)throw e}form.reset();await loadMessages(id);renderMessages(true)}}catch(err){error(err.message||'Something went wrong.')}finally{if(btn)btn.disabled=false}});
+}await rpc('report_person',r);dialog(`<h2>Report ${'submitted'}</h2><p>${'Your report is in the moderation queue.'} You can also block this member.</p><button class="btn full" data-action="block">Block member</button><button class="btn secondary full" data-action="close-dialog">Close</button>`)}else if(form.id==='password-form'){const f=new FormData(form),old=String(f.get('old')),next=String(f.get('new'));{const {error:e}=await db.auth.signInWithPassword({email:user.email,password:old});if(e)throw Error('Incorrect current password.');const {error:err}=await db.auth.updateUser({password:next});if(err)throw err}closeDialog();toast('Password updated.')}else if(form.id==='chat-form'){const body=String(new FormData(form).get('message')).trim();const id=currentMatch;if(!body||!id||form.dataset.chat!==id)return;if(isPreviewChat(id)){sendPreviewMessage(id,body);form.reset();return}{const {error:e}=await db.from('messages').insert({match_id:id,sender:user.id,body});if(e)throw e}form.reset();await loadMessages(id);renderMessages(true)}}catch(err){error(err.message||'Something went wrong.')}finally{if(btn)btn.disabled=false}});
 let initAttempt=0;
 async function init(){try{{const sdk='https://esm.sh/@supabase/supabase-js@2';const {createClient}=await Promise.race([import(initAttempt++?sdk+'?retry='+initAttempt:sdk),new Promise((_,reject)=>setTimeout(()=>reject(Error('Network timeout')),12000))]);db=createClient(SUPABASE_URL,SUPABASE_KEY);const {data,error:e}=await db.auth.getSession();if(e)throw e;user=data.session?.user||null}if(user){await loadProfile();await handleReturn().catch(()=>toast('Check Settings for your current plan.'))}else renderAuth() }catch(e){
  stopPoll();user=null;profile=null;
