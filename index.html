@@ -644,7 +644,8 @@ setInterval(()=>{if(user&&profile&&!document.hidden)refreshAlerts()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAlerts()});
 function headerAction(){
  if(page==='settings')return '';
- if(page!=='discover')return `<button type="button" class="settings-wheel" data-action="settings" aria-label="Settings" title="Settings">${icon('settings')}</button>`;
+ if(page==='profile')return `<button type="button" class="settings-wheel" data-action="settings" aria-label="Settings" title="Settings">${icon('settings')}</button>`;
+ if(page!=='discover')return likeSummary();
  const count=activeFilters(discoverFilters());
  return `<button class="location-filter" data-action="location">${icon('filters')}Filters${count?' ('+count+')':''}</button>`;
 }
