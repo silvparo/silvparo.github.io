@@ -498,7 +498,6 @@ html{scrollbar-gutter:stable}
 #city-note:empty{display:none}.city-retry{color:var(--red);background:none;font-weight:600}
 .filters-title,.filters-footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .filters-title{margin-bottom:16px}.filters-title h2,.filters-title .btn,.filters-footer .btn{margin:0}
-.filter-ages{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .filters-footer{position:sticky;bottom:-1px;background:white;padding:10px 0 0;border-top:1px solid var(--line)}
 .dialog:has(#location-form){width:100%;max-width:460px}
 #location-form .field{min-width:0;margin-bottom:14px}
@@ -542,9 +541,7 @@ input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appear
 .filters-title .btn{display:grid;place-items:center;min-height:36px;width:36px;padding:0;color:var(--ink);background:#f4f4f6;border-radius:50%}
 #location-form .city-field{margin-bottom:6px}
 #location-form .filter-tip{font-size:13px;color:var(--muted);line-height:1.4;margin:0 0 20px}
-.filter-ages label,.filter-group legend,#location-form .city-field label{font-size:14px;font-weight:600;color:var(--ink)}
-.filter-ages label{display:grid;gap:8px;min-width:0}
-.filter-ages input{padding:11px 14px;min-height:46px;font-weight:400;background:white;color:var(--ink);border:1px solid #dedee3;border-radius:10px}
+.filter-group legend,#location-form .city-field label{font-size:14px;font-weight:600;color:var(--ink)}
 .filter-group{border:none;margin:22px 0 0;padding:0;min-width:0}
 .filter-group legend{padding:0;margin-bottom:9px}
 .filter-group>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -563,9 +560,6 @@ html:not(.native-app) :is(button,a,[role=button],[role=option],label,[data-actio
 }
 html:not(.native-app) .nav button{transition:none}
 #location-form h3{font-size:15px;margin:18px 0 10px}
-#location-form .filter-ages{background:#f7f7f9;padding:12px;border-radius:14px}
-#location-form .filter-ages label{color:var(--muted);font-size:12px}
-#location-form .filter-ages input{width:100%;min-width:0;font-size:16px}
 #location-form .filter-group:first-of-type>div{grid-template-columns:repeat(3,minmax(0,1fr))}
 #location-form .filters-footer{z-index:2;gap:6px}
 #location-form .filters-footer .btn{font-size:14px}
@@ -581,6 +575,15 @@ html:not(.native-app) .nav button{transition:none}
 .radius-label output{color:var(--red);font-variant-numeric:tabular-nums}
 .radius-block p,.radius-ends{color:var(--muted);font-size:13px}
 .radius-block p{margin:4px 0 0}
+.age-block{margin-top:12px}
+.age-track{position:relative;height:44px;touch-action:pan-y;cursor:pointer;user-select:none}
+.age-track:before{content:"";position:absolute;inset:19px 10px;height:6px;border-radius:8px;background:linear-gradient(to right,#dedde1 var(--from),var(--red) var(--from),var(--red) var(--to),#dedde1 var(--to))}
+#location-form .age-track input{position:absolute;inset:0;height:44px;margin:0;padding:0;border:0;background:transparent;appearance:none;-webkit-appearance:none;pointer-events:none}
+.age-track input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--red)}
+.age-track input::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--red)}
+.age-track input:focus-visible{z-index:1}
+.age-track input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px white,0 0 0 5px var(--red)}
+.age-track input:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px white,0 0 0 5px var(--red)}
 #location-form #radius{display:block;accent-color:var(--red);cursor:pointer;height:38px;padding:0;margin:0;touch-action:pan-y}
 body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select,textarea):focus{border-color:var(--red);outline:none;box-shadow:none}
 /* Keep swipe controls outside the card's transform and opacity layers. */
@@ -971,17 +974,55 @@ function discoverFilters(){
  if(!saved)return f;
  if(radii.includes(saved.radius_km))f.radius_km=saved.radius_km;
  for(const k of ['min_age','max_age'])if(Number.isInteger(saved[k])&&saved[k]>=18&&saved[k]<=99)f[k]=saved[k];
+ if(f.min_age===18)f.min_age=null;
  if(Object.hasOwn(payments,saved.payment))f.payment=saved.payment;
  if(Object.hasOwn(activity,saved.recent))f.recent=saved.recent;
  return f;
 }
 function activeFilters(f){
- return [f.radius_km,f.min_age,f.max_age,f.payment!=='any',f.recent!=='any'].filter(Boolean).length;
+ return [f.radius_km,f.min_age||f.max_age,f.payment!=='any',f.recent!=='any'].filter(Boolean).length;
+}
+function selectedAges(form){
+ const low=form.elements.min_age.valueAsNumber,high=form.elements.max_age.valueAsNumber;
+ return {min_age:low===18?null:low,max_age:high===100?null:high};
+}
+function bindAgeRange(form){
+ const track=form.querySelector('.age-track'),low=form.elements.min_age,high=form.elements.max_age;
+ let drag=null;
+ const at=e=>{
+  const rect=track.getBoundingClientRect();
+  return Math.max(18,Math.min(100,18+82*(e.clientX-rect.left-10)/(rect.width-20)));
+ };
+ function move(e){
+  if(!drag||drag.id!==e.pointerId)return;
+  const age=at(e);
+  if(!drag.handle)drag.handle=age<drag.start?low:high;
+  drag.handle.value=Math.round(age);
+  form.oninput({target:drag.handle});
+ }
+ track.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  const start=at(e),mid=(low.valueAsNumber+high.valueAsNumber)/2;
+  const handle=low.value===high.value&&Math.abs(start-mid)<3?null:start<mid?low:high;
+  drag={id:e.pointerId,start,handle};
+  track.setPointerCapture(e.pointerId);
+  if(handle)move(e);
+ };
+ track.onpointermove=move;
+ track.onpointerup=track.onpointercancel=track.onlostpointercapture=()=>{drag=null};
+ return changed=>{
+  if(changed===high)high.value=Math.max(low.valueAsNumber,high.valueAsNumber);
+  low.value=Math.min(99,low.valueAsNumber,high.valueAsNumber);
+  const a=low.valueAsNumber,b=high.valueAsNumber;
+  track.style.setProperty('--from',((a-18)/82*100)+'%');
+  track.style.setProperty('--to',((b-18)/82*100)+'%');
+  high.setAttribute('aria-valuetext',b===100?'No upper limit':b+' years');
+  form.querySelector('#age-value').textContent=b===100?a+'+':a===b?String(a):a+'–'+b;
+ };
 }
 function filterDialog(){
  const f=discoverFilters();
  const group=(key,label,values)=>`<fieldset class="filter-group"><legend>${label}</legend><div>${Object.entries(values).map(([v,text])=>`<label><input type="radio" name="${key}" value="${v}" ${v===f[key]?'checked':''}><span>${E(text)}</span></label>`).join('')}</div></fieldset>`;
- const age=(key,label,hint)=>`<label>${label}<input type="number" inputmode="numeric" min="18" max="99" id="${key}" name="${key}" placeholder="${hint}" value="${f[key]??''}"></label>`;
  dialog(`<div class="filters-title"><h2>Discover filters</h2><button type="button" aria-label="Close filters" class="btn ghost" data-action="close-dialog">✕</button></div>
  <form id="location-form">
  <div class="radius-block">
@@ -989,18 +1030,25 @@ function filterDialog(){
  <p>From ${E(inPreview()?previewCity():profile.city)}, ${E(inPreview()?'Switzerland':profile.country)}</p>
  <input type="range" name="radius" id="radius" min="0" max="${radii.length-1}" step="1" value="${radii.indexOf(f.radius_km)}">
  <div class="radius-ends" aria-hidden="true"><span>5 km</span><span>Nationwide</span></div></div>
- <h3>Age range</h3><div class="filter-ages">${age('min_age','From','18')}${age('max_age','To','Any')}</div>
+ <div class="radius-block age-block" role="group" aria-labelledby="age-title">
+ <div class="radius-label"><span id="age-title">Age range</span><output for="min_age max_age" id="age-value"></output></div>
+ <div class="age-track">
+ <input type="range" id="min_age" name="min_age" min="18" max="100" value="${f.min_age??18}" aria-label="Minimum age">
+ <input type="range" id="max_age" name="max_age" min="18" max="100" value="${f.max_age??100}" aria-label="Maximum age">
+ </div>
+ <div class="radius-ends" aria-hidden="true"><span>18</span><span>Any age</span></div></div>
  ${group('payment','Who pays?',payments)}
  ${group('recent','Recently active',activity)}
  <div class="filters-footer"><button type="button" class="btn ghost" data-action="clear-location">Reset filters</button><button type="submit" class="btn">Apply filters</button></div></form>`);
  const form=overlay.querySelector('form');
- const slider=form.elements.radius;
- form.oninput=()=>{
+ const slider=form.elements.radius,updateAge=bindAgeRange(form);
+ form.oninput=e=>{
+  updateAge(e?.target);
   const radius_km=radii[slider.valueAsNumber];
   const label=radius_km?radius_km+' km':'Nationwide';
   slider.setAttribute('aria-valuetext',label);
   form.querySelector('#radius-value').textContent=label;
-  const count=activeFilters({radius_km,min_age:form.elements.min_age.value,max_age:form.elements.max_age.value,payment:form.elements.payment.value,recent:form.elements.recent.value});
+  const count=activeFilters({radius_km,...selectedAges(form),payment:form.elements.payment.value,recent:form.elements.recent.value});
   form.querySelector('[type=submit]').textContent=count?'Apply filters ('+count+')':'Apply filters';
  };
  form.oninput();
@@ -1009,10 +1057,7 @@ async function applyFilters(form){
  const next={...filterDefaults};
  if(form){
   for(const k of ['payment','recent'])next[k]=form.elements[k].value;
-  for(const k of ['min_age','max_age'])next[k]=form.elements[k].valueAsNumber||null;
-  if(next.min_age&&next.max_age&&next.min_age>next.max_age){
-   form.elements.max_age.focus();toast('Maximum age must be at least the minimum age.');return;
-  }
+  Object.assign(next,selectedAges(form));
   next.radius_km=radii[form.elements.radius.valueAsNumber];
  }
  const key=locationKey();localFilters.set(key,next);
