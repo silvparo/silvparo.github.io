@@ -387,16 +387,18 @@ body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select
 }
 .photo-slide:has(.sample-photo){container-type:size}
 .profile-photo img.sample-photo{width:calc(3 * max(100cqw,100cqh) + 12px);height:calc(4 * max(100cqw,100cqh) + 16px);max-width:none;max-height:none;object-fit:fill;inset:50% auto auto 50%;transform:translate(calc((-0.5 - var(--column)) * 100% / 3),calc((-0.5 - var(--row)) * 25%))}
-.dialog-bg:has(.plus-top){padding:0;background:#fff6f0;z-index:100}
-.dialog-bg .dialog:has(.plus-top){width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0;padding:0;background:#fff6f0;box-shadow:none;display:flex;flex-direction:column}
-.plus-top{position:sticky;top:0;z-index:1;background:#fff6f0;display:flex;justify-content:flex-end;padding:calc(14px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 8px}
-.plus-top button{width:44px;height:44px;background:white;border:1px solid #edd4cb;border-radius:50%;color:var(--ink);font-size:18px}
+.dialog-bg:has(.plus-top){padding:0;background:#fff;z-index:100}
+.dialog-bg .dialog:has(.plus-top){width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0;padding:0;background:#fff;box-shadow:none;display:flex;flex-direction:column}
+.plus-top{position:sticky;top:0;z-index:1;background:#fff;display:flex;justify-content:flex-end;padding:calc(14px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 8px}
+.plus-top button{width:44px;height:44px;background:white;border:1px solid var(--line);border-radius:50%;color:var(--ink);font-size:18px}
 .plus-content{margin:auto;width:min(100%,520px);padding:10px 24px calc(40px + env(safe-area-inset-bottom))}
 .plus-content .pass-card{background:transparent;padding:0;border:none;margin:0}
 .plus-content .pass-card h2{font-size:clamp(30px,5vw,44px);letter-spacing:-.035em;margin:14px 0}
 .plus-content .pass-card p{font-size:16px}
 .plus-content .pass-card .pass-label{font-size:22px}
 .plus-content .pass-card .btn{min-height:54px}
+.purchase-tag{display:inline-block;background:#ffffff30;border-radius:20px;padding:4px 9px;margin-left:6px;font-size:12px;vertical-align:middle}
+.plus-content .plus-benefits li,.plus-content .plus-price{border-color:var(--line)}
 .discover-page #swipe-card{overflow-anchor:none;transform-origin:50% 55%}
 .discover-page #swipe-card.returning{transition:transform .32s cubic-bezier(.2,1.4,.36,1),opacity .18s}
 .discover-page #swipe-card.leaving{transition:transform .24s cubic-bezier(.22,.62,.48,1),opacity .2s ease-in}
@@ -621,7 +623,7 @@ function likeSummary(){
  const label=leftToday()+'/'+quota.daily+' likes left';
  return '<button class="quota-link" data-action="premium" title="FoodDate+">'+label+'</button>';
 }
-function planCard(checking=false){
+function planCard(preview=false){
  if(!user||!profile||!quota)return '';
  const q=quota;
  const active=!!q.expires,price='CHF '+(q.cents/100).toFixed(2);
@@ -630,8 +632,7 @@ function planCard(checking=false){
  let action='';
  if(!active){
   if(profile?.moderation_status!=='approved')action='<p class="plus-state">Account suspended.</p>';
-  else if(nativeApp)action='<button type="button" class="btn full" disabled>Buy FoodDate+ · '+price+'</button><p class="plus-state">Coming soon to '+(androidClient?'Google Play':'the App Store')+'. Purchases are disabled in this preview.</p>';
-  else if(checking)action='<button type="button" class="btn full" disabled>Buy FoodDate+ · '+price+'</button><p class="plus-state">Checking availability…</p>';
+  else if(preview||nativeApp)action='<button type="button" class="btn full" data-action="preview-purchase">Buy FoodDate+ · '+price+' <span class="purchase-tag">Preview</span></button>';
   else if(checkoutReady)action='<button type="button" class="btn full" data-action="buy-premium">Buy FoodDate+ · '+price+'</button><p class="plus-state">Secure checkout with Stripe</p>';
   else action='<p class="plus-state">Purchases are not available yet.</p>';
  }
@@ -656,20 +657,26 @@ async function checkCheckout(){
 async function openPremium(){
  if(!user||!profile)return;
  const owner=user.id,initial=quota;
- dialog('<div class="plus-top"><button type="button" aria-label="Close FoodDate+" data-action="close-dialog">✕</button></div><div class="plus-content">'+(quota?planCard(!checkoutReady):'<h2>FoodDate+</h2><p>Checking your plan…</p>')+'</div>');
+ dialog('<div class="plus-top"><button type="button" aria-label="Close FoodDate+" data-action="close-dialog">✕</button></div><div class="plus-content">'+(quota?planCard(true):'<h2>FoodDate+</h2><p>Checking your plan…</p>')+'</div>');
  const panel=overlay.querySelector('.plus-content');
  const current=()=>panel?.isConnected&&owner===user?.id;
- const status=rpc('like_status',{web_app:true}).catch(()=>null);
- const availability=checkCheckout().catch(()=>{});
- const fresh=await status;
+ const fresh=await rpc('like_status',{web_app:true}).catch(()=>null);
  if(!current())return;
  if(fresh&&quota===initial)quota=fresh;
- if(fresh?.expires||nativeApp)panel.innerHTML=planCard();
- await availability;
- if(!current())return;
- if(!checkingOut)panel.innerHTML=quota?planCard():'<p>Plan information unavailable. Please try again.</p>';
+ const content=quota?planCard(true):'<p>Plan information unavailable. Please try again.</p>';
+ if(panel.innerHTML!==content)panel.innerHTML=content;
  const label=root.querySelector('.quota-link');
  if(label&&quota)label.textContent=leftToday()+'/'+quota.daily+' likes left';
+}
+function previewPurchase(){
+ if(!quota||quota.expires||profile?.moderation_status!=='approved')return;
+ dialog(`<div class="plus-top"><button type="button" aria-label="Close preview" data-action="close-dialog">✕</button></div>
+ <div class="plus-content"><section class="pass-card">
+ <div class="pass-label">FoodDate+</div><h2>Purchase preview</h2>
+ <p>${quota.days} days · CHF ${(quota.cents/100).toFixed(2)}</p>
+ <p>No payment was taken. Your plan and likes are unchanged.</p>
+ <button type="button" class="btn full" data-action="close-dialog">Done</button>
+ </section></div>`);
 }
 async function buyPremium(button){
  if(nativeApp||checkingOut||!checkoutReady||!quota||quota.expires)return;
@@ -1063,7 +1070,7 @@ case'starter':{
  if(field){if(!field.value.trim())field.value=b.textContent;field.focus()}
  break}
 case'retry-init':b.disabled=true;if(nativeApp)await init();else location.reload();break;
-case'premium':await openPremium();break;case'buy-premium':await buyPremium(b);break;case'propose-meetup':proposeMeetup();break;case'meetup-response':b.disabled=true;try{await respondMeetup(b.dataset.id,v)}finally{b.disabled=false}break;case'settings':if(!user||!profile||editing)break;stopPoll();page='settings';renderSettings();await fetchQuota();await checkCheckout();if(page==='settings'&&user)renderSettings();break;case'start-signup':startSignup();break;case'exit-setup':if(setupBusy)break;if(signupOpen&&!user){signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();window.scrollTo(0,0)}else if(user&&!profile)await logout();break;case'legal':legal(v);break;case'safety':safetyMenu();break;case'block':dialog(`<h2>Block ${E(safetyTarget.name)}?</h2><p>You will no longer see each other in discovery or be able to chat. Existing matches and messages are removed.</p><button class="btn full" data-action="confirm-block">Block account</button><button class="btn secondary full" data-action="close-dialog">Cancel</button>`);break;case'confirm-block':b.disabled=true;try{await blockPerson()}finally{b.disabled=false}break;case'blocked':await blockedList();break;case'unblock':await rpc('unblock_person',{target_id:v});await blockedList();break;case'report':dialog(`<h2>Report ${E(safetyTarget.name)}</h2><p>${'Your report is sent to the moderation queue.'}</p><form id="report-form"><div class="field"><label for="reason">Reason</label><select id="reason" name="reason" required>${reasonOptions.map(x=>`<option>${E(x)}</option>`).join('')}</select></div><div class="field"><label for="details">Details (optional)</label><textarea id="details" name="details" maxlength="2000"></textarea></div><button class="btn full" type="submit">Submit report</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'delete-account':dialog(`<h2>Permanently delete your account?</h2><p>Your profile, photos, matches, messages, meetup proposals and login will be deleted. This cannot be undone. Safety reports may be retained where necessary.</p><form id="delete-form">${'<div class="field"><label for="delete-password">Confirm password</label><input id="delete-password" name="password" type="password" required autocomplete="current-password"></div>'}<label class="consent"><input type="checkbox" required> I understand this action is permanent.</label><button class="btn full" type="submit">Delete my account</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'password':dialog(`<h2>Change password</h2><form id="password-form"><div class="field"><label for="old-password">Current password</label><input id="old-password" name="old" type="password" autocomplete="current-password" required></div><div class="field"><label for="new-password">New password</label><input id="new-password" name="new" type="password" autocomplete="new-password" minlength="8" required></div><button class="btn full" type="submit">Update password</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'auth-tab':authTab=v;renderAuth();break;case'push-toggle':b.disabled=true;try{await syncDevice(pushDevice()?'disable':'enable');if(page==='settings'&&user)renderSettings()}finally{b.disabled=false}break;case'logout':await logout();break;case'choice':setDraft(b.dataset.field,v);b.closest('.choice').querySelectorAll('button').forEach(el=>{const active=el===b;el.classList.toggle('selected',active);el.setAttribute('aria-pressed',String(active))});break;case'photo':if(setupBusy||photoBusy)break;photoSlot=+b.dataset.index;document.getElementById('photo-input').click();break;case'samples':case'exit-samples':{
+case'premium':await openPremium();break;case'preview-purchase':previewPurchase();break;case'buy-premium':await buyPremium(b);break;case'propose-meetup':proposeMeetup();break;case'meetup-response':b.disabled=true;try{await respondMeetup(b.dataset.id,v)}finally{b.disabled=false}break;case'settings':if(!user||!profile||editing)break;stopPoll();page='settings';renderSettings();await fetchQuota();await checkCheckout();if(page==='settings'&&user)renderSettings();break;case'start-signup':startSignup();break;case'exit-setup':if(setupBusy)break;if(signupOpen&&!user){signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();window.scrollTo(0,0)}else if(user&&!profile)await logout();break;case'legal':legal(v);break;case'safety':safetyMenu();break;case'block':dialog(`<h2>Block ${E(safetyTarget.name)}?</h2><p>You will no longer see each other in discovery or be able to chat. Existing matches and messages are removed.</p><button class="btn full" data-action="confirm-block">Block account</button><button class="btn secondary full" data-action="close-dialog">Cancel</button>`);break;case'confirm-block':b.disabled=true;try{await blockPerson()}finally{b.disabled=false}break;case'blocked':await blockedList();break;case'unblock':await rpc('unblock_person',{target_id:v});await blockedList();break;case'report':dialog(`<h2>Report ${E(safetyTarget.name)}</h2><p>${'Your report is sent to the moderation queue.'}</p><form id="report-form"><div class="field"><label for="reason">Reason</label><select id="reason" name="reason" required>${reasonOptions.map(x=>`<option>${E(x)}</option>`).join('')}</select></div><div class="field"><label for="details">Details (optional)</label><textarea id="details" name="details" maxlength="2000"></textarea></div><button class="btn full" type="submit">Submit report</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'delete-account':dialog(`<h2>Permanently delete your account?</h2><p>Your profile, photos, matches, messages, meetup proposals and login will be deleted. This cannot be undone. Safety reports may be retained where necessary.</p><form id="delete-form">${'<div class="field"><label for="delete-password">Confirm password</label><input id="delete-password" name="password" type="password" required autocomplete="current-password"></div>'}<label class="consent"><input type="checkbox" required> I understand this action is permanent.</label><button class="btn full" type="submit">Delete my account</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'password':dialog(`<h2>Change password</h2><form id="password-form"><div class="field"><label for="old-password">Current password</label><input id="old-password" name="old" type="password" autocomplete="current-password" required></div><div class="field"><label for="new-password">New password</label><input id="new-password" name="new" type="password" autocomplete="new-password" minlength="8" required></div><button class="btn full" type="submit">Update password</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'auth-tab':authTab=v;renderAuth();break;case'push-toggle':b.disabled=true;try{await syncDevice(pushDevice()?'disable':'enable');if(page==='settings'&&user)renderSettings()}finally{b.disabled=false}break;case'logout':await logout();break;case'choice':setDraft(b.dataset.field,v);b.closest('.choice').querySelectorAll('button').forEach(el=>{const active=el===b;el.classList.toggle('selected',active);el.setAttribute('aria-pressed',String(active))});break;case'photo':if(setupBusy||photoBusy)break;photoSlot=+b.dataset.index;document.getElementById('photo-input').click();break;case'samples':case'exit-samples':{
  if(!user||!profile||loading)break;
  if(a==='samples')startSamples();else previewOwner=null;
  await navigate('discover');break}
