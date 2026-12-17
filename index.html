@@ -536,7 +536,7 @@ body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select
 .settings-wheel{display:grid;place-items:center;width:44px;height:44px;background:transparent;color:var(--ink);padding:0;border:0}
 .settings-wheel .icon svg{width:25px;height:25px}
 .app.profile-tab{padding-bottom:var(--space-10)}
-.profile-tab .app-heading .btn,.settings .app-heading .btn{min-height:38px;padding:6px 14px;font-size:14px}
+.settings .app-heading .btn{min-height:38px;padding:6px 14px;font-size:14px}
 @media(max-width:760px){.app.profile-tab{padding-bottom:calc(var(--nav-height) + var(--space-6) + env(safe-area-inset-bottom))}}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
@@ -1505,13 +1505,13 @@ function previewProfile(changes){
  photoIndex=0;
  page=changes?'own-preview':'profile';
  root.innerHTML=`${top(changes)}<main class="app discover-page own-preview ${changes?'':'profile-tab'}">
-  <div class="app-heading"><h1>${changes?'Profile preview':'Profile'}</h1>${changes?'':'<button class="btn secondary" data-action="edit">Edit profile</button>'}</div>
+  ${changes?'<div class="app-heading"><h1>Profile preview</h1></div>':''}
   ${personCard({...person,id:user.id,seen_minute:Math.floor(Date.now()/60000)},true)}
   ${changes?'<div class="preview-controls"><button class="btn secondary" data-action="keep-editing">Keep editing</button><button class="btn" data-action="save-edits">Save</button></div>':''}
  </main>`;
  bindGallery();window.scrollTo(0,0);
 }
-function renderSettings(){root.innerHTML=`${top()}<main class="app settings"><div class="app-heading"><h1>Settings</h1><button class="btn secondary" data-action="nav" data-value="${settingsOrigin}">Back</button></div><!--mobile-notice-->${hasPlus()?planCard():''}${androidSettings()}<div class="settings-group"><h2>Account</h2><p class="muted small">${E(user.email||'')}</p>${settingsRow('Change password','password')}</div><div class="settings-group"><h2>Privacy & safety</h2>${settingsRow('Blocked accounts','blocked')}${settingsRow('Privacy policy','legal','privacy')}${settingsRow('Terms & community guidelines','legal','terms')}${settingsRow('Help & support','legal','support')}</div><div class="settings-group"><h2>Account management</h2>${settingsRow('Sign out','logout')}${settingsRow('Delete account permanently','delete-account','',true)}</div></main>`}
+function renderSettings(){root.innerHTML=`${top()}<main class="app settings"><div class="app-heading"><h1>Settings</h1><button class="btn secondary" data-action="nav" data-value="${settingsOrigin}">Back</button></div><!--mobile-notice-->${hasPlus()?planCard():''}${androidSettings()}<div class="settings-group"><h2>Account</h2><p class="muted small">${E(user.email||'')}</p>${settingsRow('Edit profile','edit')}${settingsRow('Change password','password')}</div><div class="settings-group"><h2>Privacy & safety</h2>${settingsRow('Blocked accounts','blocked')}${settingsRow('Privacy policy','legal','privacy')}${settingsRow('Terms & community guidelines','legal','terms')}${settingsRow('Help & support','legal','support')}</div><div class="settings-group"><h2>Account management</h2>${settingsRow('Sign out','logout')}${settingsRow('Delete account permanently','delete-account','',true)}</div></main>`}
 async function rpc(name,args={}){const {data,error:e}=await db.rpc(name,args);if(e)throw e;return data}
 function targetPerson(){return page==='matches'?matches.find(m=>m.id===currentMatch)?.person:candidates[candidateIndex]}
 function safetyMenu(){safetyTarget=targetPerson();if(!safetyTarget)return;dialog(`<h2>${E(safetyTarget.name)}</h2>${settingsRow('Report profile or conversation','report')}${settingsRow('Block this person','block','',true)}${page==='matches'?settingsRow('Remove match','unmatch'):''}<button class="btn secondary full" data-action="close-dialog">Cancel</button>`)}
