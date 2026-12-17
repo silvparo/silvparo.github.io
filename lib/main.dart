@@ -22,6 +22,10 @@ Future<String> mobilePage() async {
   final inlineIcon =
       'data:image/svg+xml;base64,${base64Encode(utf8.encode(icon))}';
   return foodDatePage
+      .replaceFirst(
+        'initial-scale=1,viewport-fit=cover',
+        'initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover',
+      )
       .replaceAll(
         '<!--mobile-notice-->',
         '<p class="mobile-notice">$mobileNotice</p>',
@@ -65,7 +69,14 @@ class _AppViewState extends State<_AppView> {
                   data: snapshot.requireData,
                   baseUrl: WebUri('https://appassets.androidplatform.net/'),
                 ),
-                initialSettings: InAppWebViewSettings(allowFileAccess: false),
+                initialSettings: InAppWebViewSettings(
+                  allowFileAccess: false,
+                  supportZoom: false,
+                  builtInZoomControls: false,
+                  ignoresViewportScaleLimits: false,
+                  minimumZoomScale: 1,
+                  maximumZoomScale: 1,
+                ),
                 onLoadStop: (_, url) {
                   if (mounted && loading) setState(() => loading = false);
                 },
