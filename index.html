@@ -363,15 +363,18 @@ html:not(.native-app) .nav button{transition:none}
 .radius-block p,.radius-ends{color:var(--muted);font-size:13px}
 .radius-block p{margin:4px 0 0}
 .age-block{margin-top:12px}
-.age-track{position:relative;height:44px;touch-action:pan-y;cursor:pointer;user-select:none}
-.age-track:before{content:"";position:absolute;inset:19px 10px;height:6px;border-radius:8px;background:linear-gradient(to right,#dedde1 var(--from),var(--red) var(--from),var(--red) var(--to),#dedde1 var(--to))}
-#location-form .age-track input{position:absolute;inset:0;height:44px;margin:0;padding:0;border:0;background:transparent;appearance:none;-webkit-appearance:none;pointer-events:none}
-.age-track input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--red)}
-.age-track input::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--red)}
-.age-track input:focus-visible{z-index:1}
-.age-track input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px white,0 0 0 5px var(--red)}
-.age-track input:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px white,0 0 0 5px var(--red)}
-#location-form #radius{display:block;accent-color:var(--red);cursor:pointer;height:38px;padding:0;margin:0;touch-action:pan-y}
+.filter-track{position:relative;height:44px;touch-action:pan-y;cursor:pointer;user-select:none;--from:0%;--to:100%}
+.filter-track:before{content:"";position:absolute;inset:19px 10px;height:6px;border-radius:8px;background:linear-gradient(to right,#dedde1 var(--from),var(--red) var(--from),var(--red) var(--to),#dedde1 var(--to))}
+#location-form .filter-track input{position:absolute;inset:0;height:44px;margin:0;padding:0;border:0;background:transparent;appearance:none;-webkit-appearance:none;cursor:pointer;touch-action:pan-y}
+.filter-track input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--red)}
+.filter-track input::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--red)}
+.filter-track input:focus-visible{z-index:1}
+.filter-track input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px white,0 0 0 5px var(--red)}
+.filter-track input:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px white,0 0 0 5px var(--red)}
+#location-form .age-track input{pointer-events:none}
+.filter-track input::-moz-range-track{background:transparent;border:0}
+.filter-track input::-moz-range-progress{background:transparent}
+.filter-track input::-webkit-slider-runnable-track{background:transparent;border:0}
 body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select,textarea):focus{border-color:var(--red);outline:none;box-shadow:none}
 /* Keep swipe controls outside the card's transform and opacity layers. */
 .discover-page .profile-card{display:block}
@@ -887,11 +890,11 @@ function filterDialog(){
  <div class="radius-block">
  <div class="radius-label"><label for="radius">Show people within</label><output id="radius-value" for="radius"></output></div>
  <p>From ${E(inPreview()?previewCity():profile.city)}, ${E(inPreview()?'Switzerland':profile.country)}</p>
- <input type="range" name="radius" id="radius" min="0" max="${radii.length-1}" step="1" value="${radii.indexOf(f.radius_km)}">
+ <div class="filter-track"><input type="range" name="radius" id="radius" min="0" max="${radii.length-1}" step="1" value="${radii.indexOf(f.radius_km)}"></div>
  <div class="radius-ends" aria-hidden="true"><span>5 km</span><span>Nationwide</span></div></div>
  <div class="radius-block age-block" role="group" aria-labelledby="age-title">
  <div class="radius-label"><span id="age-title">Age range</span><output for="min_age max_age" id="age-value"></output></div>
- <div class="age-track">
+ <div class="filter-track age-track">
  <input type="range" id="min_age" name="min_age" min="18" max="100" value="${f.min_age??18}" aria-label="Minimum age">
  <input type="range" id="max_age" name="max_age" min="18" max="100" value="${f.max_age??100}" aria-label="Maximum age">
  </div>
@@ -905,6 +908,7 @@ function filterDialog(){
   updateAge(e?.target);
   const radius_km=radii[slider.valueAsNumber];
   const label=radius_km?radius_km+' km':'Nationwide';
+  slider.parentElement.style.setProperty('--to',(slider.valueAsNumber/(radii.length-1)*100)+'%');
   slider.setAttribute('aria-valuetext',label);
   form.querySelector('#radius-value').textContent=label;
   const count=activeFilters({radius_km,...selectedAges(form),payment:form.elements.payment.value,recent:form.elements.recent.value});
