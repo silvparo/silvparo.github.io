@@ -22,6 +22,8 @@ Future<String> mobilePage() async {
   final inlineIcon =
       'data:image/svg+xml;base64,${base64Encode(utf8.encode(icon))}';
   return foodDatePage
+      // The native splash stays visible until the first usable screen paints.
+      .replaceFirst(RegExp(r'<div class="launch-icon">.*?</div>'), '')
       .replaceFirst(
         'initial-scale=1,viewport-fit=cover',
         'initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover',
@@ -48,13 +50,68 @@ class _AppView extends StatefulWidget {
 
 class _AppViewState extends State<_AppView> {
   late final Future<String> page = mobilePage();
+  static const splash = AssetImage('web/android-chrome-512x512.png');
   bool loading = true;
+  bool failed = false;
+  bool preparing = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (preparing) return;
+    preparing = true;
+    final binding = WidgetsBinding.instance;
+    binding.deferFirstFrame();
+    precacheImage(splash, context).whenComplete(binding.allowFirstFrame);
+  }
+
+  Future<void> revealWhenReady(
+    InAppWebViewController controller,
+    WebUri? url,
+  ) async {
+    if (!mounted || !loading || url?.host != 'appassets.androidplatform.net') {
+      return;
+    }
+    try {
+      final result = await controller
+          .callAsyncJavaScript(
+            functionBody: r"""
+        const root = document.getElementById('root');
+        if (!root) return false;
+        if (!root.firstElementChild) {
+          await new Promise(resolve => {
+            const observer = new MutationObserver(() => {
+              if (root.firstElementChild) {
+                observer.disconnect();
+                resolve();
+              }
+            });
+            observer.observe(root, {childList:true});
+          });
+        }
+        const logo = root.querySelector('.auth-brand img');
+        if (logo) await logo.decode().catch(() => {});
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        return true;
+      """,
+          )
+          .timeout(const Duration(seconds: 30));
+      if (mounted && loading) {
+        setState(() {
+          failed = result?.value != true;
+          loading = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => failed = true);
+    }
+  }
 
   @override
   Widget build(BuildContext context) => FutureBuilder<String>(
     future: page,
     builder: (context, snapshot) {
-      if (snapshot.hasError) {
+      if (snapshot.hasError || failed) {
         return const Center(
           child: Text('Could not load FoodDate. Please restart the app.'),
         );
@@ -77,12 +134,10 @@ class _AppViewState extends State<_AppView> {
                   minimumZoomScale: 1,
                   maximumZoomScale: 1,
                 ),
-                onLoadStop: (_, url) {
-                  if (mounted && loading) setState(() => loading = false);
-                },
+                onLoadStop: revealWhenReady,
                 onReceivedError: (_, request, error) {
                   if (mounted && request.isForMainFrame == true) {
-                    setState(() => loading = false);
+                    setState(() => failed = true);
                   }
                 },
               ),
@@ -91,8 +146,8 @@ class _AppViewState extends State<_AppView> {
             ColoredBox(
               color: Colors.white,
               child: Center(
-                child: Image.asset(
-                  'web/android-chrome-512x512.png',
+                child: const Image(
+                  image: splash,
                   width: 112,
                   height: 112,
                   semanticLabel: 'FoodDate',
