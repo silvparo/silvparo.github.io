@@ -1325,8 +1325,20 @@ function dismissCard(card,direction){
  card.style.opacity='0';
  return new Promise(resolve=>setTimeout(resolve,240));
 }
+let afterMatch=null;
+async function advanceProfile(card,member){
+  candidateIndex++;photoIndex=0;
+  if(page==='likes'){
+   incomingTotal=Math.max(0,incomingTotal-1);
+   if(incomingTotal&&!candidates[candidateIndex])await loadLikes();
+  }else if(candidateIndex>=100&&!candidates[candidateIndex])await loadCandidates();
+  if((card&&!card.isConnected)||user?.id!==member)return;
+  renderDiscover();
+  window.scrollTo({top:0,left:0,behavior:'instant'});
+  if(!reduceMotion())document.getElementById('swipe-card')?.classList.add('arriving');
+}
 async function swipe(v){
- if(loading)return;
+ if(loading||afterMatch)return;
  const p=candidates[candidateIndex],member=user?.id;
  if(!p||!member)return;
  const sample=p.id.startsWith('sample-'),yes=v==='yes';
@@ -1354,18 +1366,19 @@ async function swipe(v){
   await departure;
   if((card&&!card.isConnected)||user?.id!==member||candidates[candidateIndex]!==p)return;
   if(sample&&chatPreviewEnabled()){if(yes)matchId=addPreviewChat(p);else passedPreview.add(p.id)}
-  candidateIndex++;photoIndex=0;
-  if(page==='likes'){
-   incomingTotal=Math.max(0,incomingTotal-1);
-   if(incomingTotal&&!candidates[candidateIndex])await loadLikes();
-  }else if(candidateIndex>=100&&!candidates[candidateIndex])await loadCandidates();
-  if((card&&!card.isConnected)||user?.id!==member)return;
-  renderDiscover();
-  window.scrollTo({top:0,left:0,behavior:'instant'});
-  if(!reduceMotion())document.getElementById('swipe-card')?.classList.add('arriving');
-
-  if(matchId)matchDialog(p,matchId);
-  else if(yes&&quota&&!leftToday()&&!quota.expires)void openPremium();
+  if(matchId){
+   resetCard(card);
+   card?.classList.remove('returning');
+   afterMatch=()=>{
+    if(user?.id!==member||!card?.isConnected||candidates[candidateIndex]!==p)return;
+    loading=true;
+    advanceProfile(card,member).catch(()=>toast('Could not load the next profile.')).finally(()=>{loading=false});
+   };
+   matchDialog(p,matchId);
+   return;
+  }
+  await advanceProfile(card,member);
+  if(yes&&quota&&!leftToday()&&!quota.expires&&user?.id===member&&['discover','likes'].includes(page))void openPremium();
  }catch(e){
   resetCard(card);
   if(e.message==='Daily like limit reached'){if(quota)quota.used=quota.daily;void openPremium()}
@@ -1425,7 +1438,9 @@ function dialog(html){
  overlay.innerHTML=`<div class="dialog-bg"><section class="dialog" role="dialog" aria-modal="true">${html}</section></div>`;overlay.querySelector('button')?.focus()}
 function closeDialog(){
  if(!overlay.firstElementChild)return;
- overlay.innerHTML='';root.inert=false;document.documentElement.classList.remove('modal-open');document.body.style.top='';window.scrollTo(0,overlayScroll)
+ const advance=overlay.querySelector('[data-action="match-chat"]')?afterMatch:null;
+ afterMatch=null;
+ overlay.innerHTML='';root.inert=false;document.documentElement.classList.remove('modal-open');document.body.style.top='';window.scrollTo(0,overlayScroll);advance?.();
 }
 function matchDialog(p,id){
  dialog(`${avatar(p)}<div class="eyebrow">It’s mutual</div><h2>It’s a FoodDate!</h2><p>You and ${E(p.name)} both want to go on a date. Time to decide what’s on the menu.</p><button class="btn full" data-action="match-chat" data-value="${E(id)}">Start chatting</button><button class="btn secondary full" data-action="close-dialog">Keep discovering</button>`)}
@@ -1543,7 +1558,7 @@ case'save-edits':{
 case'edit':closeDialog();page='edit';editing=true;draft=structuredClone(profile);step=0;renderSetup();window.scrollTo(0,0);break;case'cancel-edit':editing=false;draft=structuredClone(profile);page='settings';renderSettings();window.scrollTo(0,0);break;case'photo-index':showPhoto(+b.dataset.index);break;case'photo-prev':showPhoto(photoIndex-1);break;case'photo-next':showPhoto(photoIndex+1);break;case'swipe':await swipe(v);break;case'refresh':{
  b.disabled=true;const label=b.textContent;b.textContent='Checking…';
  try{await loadCandidates();if(page==='discover'&&user&&!editing){renderDiscover();}}
- finally{b.disabled=false;b.textContent=label}break}case'close-dialog':closeDialog();break;case'match-chat':closeDialog();await navigate('matches');await openMatch(v);break;case'view-match':viewMatchProfile();break;
+ finally{b.disabled=false;b.textContent=label}break}case'close-dialog':closeDialog();break;case'match-chat':afterMatch=null;closeDialog();await navigate('matches');await openMatch(v);break;case'view-match':viewMatchProfile();break;
 case'open-match':await openMatch(v);break;case'close-chat':currentMatch=null;generation++;messages=[];renderMatches();break;case'unmatch':dialog(`<h2>Remove this match?</h2><p>${isPreviewChat(currentMatch)?'This will remove the fictional chat from your previews.':'Your conversation will be deleted for both people. You won’t be able to undo this.'}</p><button class="btn full" data-action="confirm-unmatch">Remove match</button><button class="btn secondary full" data-action="close-dialog">Cancel</button>`);break;case'confirm-unmatch':b.disabled=true;try{await removeMatch()}finally{b.disabled=false}break}}catch(err){error(err.message||'Something went wrong.')}});
 document.addEventListener('submit',async e=>{e.preventDefault();const form=e.target;const btn=form.querySelector('button[type=submit]');if(btn?.disabled)return;if(btn)btn.disabled=true;try{if(form.id==='location-form'){await applyFilters(form)}else if(form.id==='setup-form'){if(setupBusy||photoBusy){error('Please finish adding your photo first.');return}const invalid=validateSetup();if(invalid){setupError(...invalid);return}error('');setupBusy=true;try{if(editing)previewProfile(true);else if(signupOpen&&!user)await createAccount();else await saveProfile();window.scrollTo(0,0)}finally{setupBusy=false}}else if(form.id==='auth-form')await authSubmit(form);else if(form.id==='meetup-form'){await submitMeetup(form)}else if(form.id==='delete-form'){await deleteAccount(String(new FormData(form).get('password')||''))}else if(form.id==='report-form'){const f=new FormData(form);const r={target_id:safetyTarget.id,reason:String(f.get('reason')),details:String(f.get('details')),related_match:page==='matches'?currentMatch:null};if(sampleTarget()){
  hideSample();dialog('<h2>Test report complete</h2><p>Profile hidden for this preview. Nothing was sent to moderation.</p><button class="btn full" data-action="close-dialog">Done</button>');return
