@@ -1039,7 +1039,7 @@ function dismissCard(card,direction){
  card.classList.add('leaving');
  card.style.transition='';
  const travel=(window.innerWidth+card.offsetWidth)/2+80;
- card.style.transform=`translate3d(${direction*travel}px,0,0) rotate(${direction*12}deg)`;
+ card.style.transform=`translate3d(${direction*travel}px,0,0)`;
  card.style.opacity='0';
  return new Promise(resolve=>setTimeout(resolve,240));
 }
@@ -1115,8 +1115,7 @@ function bindSwipe(){
   const side=Math.sign(dx);
   if(progress>=1&&drag.armed!==side){drag.armed=side;haptic('threshold')}
   if(progress<.75)drag.armed=0;
-  const angle=reduceMotion()?0:side*Math.min(8,progress*4);
-  el.style.transform=`translate3d(${dx}px,0,0) rotate(${angle}deg)`;
+  el.style.transform=`translate3d(${dx}px,0,0)`;
   yes.style.display=dx>5?'block':'none';no.style.display=dx< -5?'block':'none';
   yes.style.opacity=no.style.opacity=String(Math.min(1,.8+progress*.2));
  });
