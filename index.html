@@ -542,6 +542,62 @@ body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select
 .membership small{display:block;color:var(--muted);margin-top:4px}
 .membership>span{background:#f3f3f5;border-radius:20px;padding:6px 12px;font-size:13px;font-weight:600;white-space:nowrap}
 .membership>span.paid{color:var(--red);background:var(--redlight)}
+.header-actions .location-filter{display:grid;place-items:center;width:44px;height:44px;min-height:44px;border:none;background:transparent;padding:0;color:var(--ink)}
+.header-actions .location-filter .icon svg{width:25px;height:25px}
+.header-actions .location-filter[data-active=true]{color:var(--red)}
+.app .likes-heading{justify-content:flex-start;gap:10px}
+.likes-count{display:inline-grid;place-items:center;border-radius:20px;background:var(--redlight);color:var(--red);min-width:30px;padding:4px 10px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.likes-offer{padding:18px;background:linear-gradient(125deg,#fff1f3,#fff8f3);border-radius:18px;margin-bottom:10px}
+.likes-offer strong{font-size:21px;letter-spacing:-.6px}
+.likes-offer p{font-size:15px;line-height:1.45;margin:4px 0 14px}
+.likes-offer small{display:block;text-align:center;margin-top:8px;font-size:12px;color:var(--muted)}
+.like-list{list-style:none;margin:0;padding:0}
+.like-row,.chat-link,.avatar-link{background:none;color:var(--ink);min-width:0;border:none;padding:0;text-align:left;display:flex;align-items:center;gap:14px}
+.like-row{width:100%;padding:14px 0;border-bottom:1px solid var(--line)}
+.like-row small{display:block;color:var(--muted);margin-top:4px}
+.like-row svg,.chat-link .row-arrow{margin-left:auto;flex:none;color:var(--muted)}
+.like-row .avatar,.blur-face{flex:none;display:grid;border-radius:50%;width:56px;height:56px;margin:0}
+.blur-face{overflow:hidden;position:relative;isolation:isolate}
+.blur-face:before{content:'';position:absolute;inset:0;background:url(https://fooddate.app/samples/swiss-0.jpg) 0 calc(var(--tile) * 100% / 3)/300% 400%;filter:blur(9px);transform:scale(1.2)}
+.blur-lines{display:grid;gap:10px;filter:blur(5px);opacity:.66}
+.blur-lines:before,.blur-lines:after{content:'';border-radius:20px;height:13px;background:#56545b;width:var(--name)}
+.blur-lines:after{height:10px;width:calc(var(--name) + 32px);background:#a7a6ae}
+.locked svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7}
+.conversation-list .match-row{display:flex;align-items:stretch;padding:0}
+.avatar-link{flex:none;padding:14px 0}
+.chat-link{flex:1;padding:14px 0}
+.chat-link strong,.like-row strong{font-size:17px;letter-spacing:-.25px}
+.chat-link .meta{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-link .snippet{display:block}
+.chat-demo{background:#f3f3f5;padding:3px 7px;border-radius:8px}
+.dialog-bg .dialog:has(.match-profile){scroll-padding-top:70px}
+.app.match-profile{max-width:none;padding:0}
+.match-profile>:is(.profile-card,.preview-controls){width:calc(100% - 32px);max-width:520px;margin-inline:auto}
+.match-profile-top{margin:0;padding:calc(10px + env(safe-area-inset-top)) calc(max(16px,(100vw - 760px)/2) - 10px) 10px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.conversation .chat-body{overflow-anchor:none;scroll-behavior:auto;overscroll-behavior-y:none;touch-action:pan-y}
+body:has(.conversation){overflow:hidden;overscroll-behavior:none}
+.settings .plan-info>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:14px 0;border-bottom:1px solid var(--line)}
+.plan-info strong{font-size:17px;letter-spacing:-.35px}
+.plan-info small{color:var(--muted);font-size:13px}
+.profile-details{padding:18px 0 16px;border-bottom:0}
+.profile-details .profile-caption h2{font-weight:700;letter-spacing:-.85px;line-height:1.15}
+.profile-details h2 span{color:#676670;font-weight:400}
+.profile-details .location{font-size:14px;line-height:1.5;align-items:flex-start;gap:6px}
+.profile-details .location svg{flex:none;margin-top:2px}
+.profile-details .portrait-tools{margin-top:8px}
+.profile-details .presence{font-size:13px}
+.profile-details .presence[data-online=true]{color:#197d56}
+.profile-details .profile-options{top:17px}
+.discover-page .profile-body.taste-list{padding:0 16px;background:#f8f8fa;border-radius:18px}
+.taste-list .taste-row{align-items:flex-start;padding:16px 0;gap:13px}
+.taste-list .taste-row svg{box-sizing:content-box;width:20px;height:20px;background:white;border:1px solid #ececf0;border-radius:12px;padding:9px;margin:0;color:#c82442}
+.taste-list .taste-row>div{min-width:0}
+.taste-list .taste-row h3{font-size:13px;line-height:1.35;margin:0 0 3px;color:#686872;font-weight:500}
+.taste-list .taste-row p{font-size:16px;font-weight:500;line-height:1.4;color:var(--ink);letter-spacing:-.15px}
+.taste-list .taste-row+.taste-row{border-color:#e6e6ea}
+.sample-notice{display:block;color:var(--muted);font-size:12px;margin:12px 0 2px}
+.conversation-list .match-row{gap:0}
+.conversation-list .avatar-link{padding-right:14px}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
 <script>
@@ -647,9 +703,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAle
 function headerAction(){
  if(page==='settings')return '';
  if(page==='profile')return `<button type="button" class="settings-wheel" data-action="settings" aria-label="Settings" title="Settings">${icon('settings')}</button>`;
- if(page!=='discover')return likeSummary();
+ if(page!=='discover')return '';
  const count=activeFilters(discoverFilters());
- return `<button class="location-filter" data-action="location">${icon('filters')}Filters${count?' ('+count+')':''}</button>`;
+ return `<button class="location-filter" aria-label="Discover filters${count?', '+count+' active':''}" data-active="${!!count}" data-action="location">${icon('filters')}</button>`;
 }
 let settingsOrigin='profile';
 function top(setup=false){const active=page==='settings'?settingsOrigin:page;return `<header class="top">${logo()}${setup?'':`<nav class="nav" aria-label="Main navigation">${['discover','likes','matches','profile'].map(n=>`<button aria-current="${active===n?'page':'false'}" class="${active===n?'active':''}" data-action="nav" data-value="${n}">${icon(n==="likes"?"heart":n)}${n[0].toUpperCase()+n.slice(1)}</button>`).join('')}</nav><div class="header-actions">${headerAction()}</div>`}</header>`}
@@ -808,43 +864,30 @@ async function fetchQuota(){
 }
 const hasPlus=()=>!!quota?.expires&&Date.parse(quota.expires)>Date.now();
 const leftToday=()=>hasPlus()?Infinity:quota?Math.max(0,(quota.daily??quota.free)-quota.used):0;
-const quotaLabel=()=>hasPlus()?'Unlimited likes':leftToday()+'/'+(quota.daily??quota.free)+' likes left';
-function likeSummary(){
- if(!quota||profile?.moderation_status!=='approved')return '';
- return '<button class="quota-link" data-action="premium" title="FoodDate+">'+quotaLabel()+'</button>';
-}
 const previewPlans=[['Week','1.90'],['Month','4.90'],['Year','39.90']];
 let chosenPlan=1;
-const planSummary=()=>`Unlimited likes for 1 ${previewPlans[chosenPlan][0]}`;
-function selectPlan(index){
- chosenPlan=index;
- document.querySelectorAll('.preview-amount').forEach(el=>el.textContent='CHF '+previewPlans[index][1]);
- document.querySelectorAll('.plan-summary').forEach(el=>el.textContent=planSummary());
- document.querySelectorAll('[data-action="plan-term"]').forEach(el=>el.setAttribute('aria-pressed',String(+el.dataset.value===index)));
+function selectPlan(i){
+ if(!nativeApp||!previewPlans[i])return;
+ chosenPlan=i;
+ const panel=overlay.querySelector('.plus-content');
+ if(panel)panel.innerHTML=planCard();
 }
-function planCard(preview=false){
- if(!user||!profile||!quota)return '';
- const q=quota,active=hasPlus(),available=profile.moderation_status==='approved';
- const out=!active&&!leftToday();
- const interested=page==='likes'&&incomingTotal>0;
- const heading=active?'Your benefits':interested?'See who’s into you.':out?'Out of likes? Keep going.':'Turn a like into dinner.';
- const pitch=interested?(incomingTotal===1?'1 person already likes you.':incomingTotal+' people already like you.') : '';
- const choices=previewPlans.map(([term,price],i)=>`<button type="button" data-action="plan-term" data-value="${i}" aria-pressed="${chosenPlan===i}"><span>${term}</span><strong>CHF ${price}</strong></button>`).join('');
- const checkout=!preview&&!nativeApp&&checkoutReady&&!active&&available;
+function planCard(){
+ if(!quota||!profile)return '';
+ const [term,price]=previewPlans[chosenPlan];
+ const options=previewPlans.map(([duration,amount],i)=>`<button type="button" data-action="plan-term" data-value="${i}" aria-pressed="${chosenPlan===i}"><span>${duration}</span><strong>CHF ${amount}</strong></button>`).join('');
+ const offer=nativeApp?`<div class="plan-options" role="group" aria-label="Duration">${options}</div>
+ <p class="plan-summary">Unlimited likes and access to everyone who liked you for 1 ${term.toLowerCase()}.</p>
+ <button class="btn full" disabled>CHF ${price} · Coming soon</button>`:
+ checkoutReady?`<p class="plan-summary">${quota.days} days · One payment · No automatic renewal</p>
+ <button class="btn full" data-action="buy-premium">Continue to Stripe · CHF ${(quota.cents/100).toFixed(2)}</button>`:
+ '<p>Checkout is unavailable right now.</p>';
  return `<section class="pass-card" aria-label="FoodDate+">
-  <div class="pass-label">FoodDate+</div>
-  <h2>${heading}</h2>
-  ${active||!preview||!pitch?'':`<p class="plus-pitch">${pitch}</p>`}
-  <ul class="plus-benefits">
-   <li><strong>Unlimited likes</strong><span>${active?'Like as many people as you want.':`Keep liking after your ${q.free} free likes run out.`}</span></li>
-   <li><strong>See who liked you</strong><span>Like them back to match and start planning dinner.</span></li>
-  </ul>
-  ${active?`<p>Active until ${E(new Date(quota.expires).toLocaleString())}</p>`:!available?'<p>Account suspended.</p>':`
-  <div class="plan-summary" aria-live="polite">${planSummary()}</div>
-  <div class="plan-options" role="group" aria-label="Preview duration">${choices}</div>
-  <button type="button" class="btn full${checkout?' secondary':''}" data-action="preview-purchase">Preview FoodDate+ · <span class="preview-amount">CHF ${previewPlans[chosenPlan][1]}</span></button>
-  ${checkout?`<div class="live-pass"><strong>Get ${quota.days} days of FoodDate+</strong><p>One payment. No automatic renewal.</p><button type="button" class="btn full" data-action="buy-premium">Pay CHF ${(quota.cents/100).toFixed(2)} with Stripe</button></div>`:''}`}
- </section>`;
+ <div class="pass-label">FoodDate+</div>
+ <h2>See who likes you. Like without limits.</h2>
+ <ul class="plus-benefits"><li><strong>See who liked you</strong><span>View their photos and profiles, then like them back to match.</span></li>
+ <li><strong>Unlimited likes</strong><span>Keep meeting people without waiting for a daily reset.</span></li></ul>
+ ${hasPlus()?'<p>Your FoodDate+ plan is active.</p>':profile.moderation_status==='approved'?offer:'<p>Account suspended.</p>'}</section>`;
 }
 async function checkCheckout(){
  checkoutReady=false;
@@ -855,27 +898,13 @@ async function checkCheckout(){
 }
 async function openPremium(){
  if(!user||!profile)return;
- const owner=user.id,initial=quota;
- dialog('<div class="plus-top"><button type="button" aria-label="Close FoodDate+" data-action="close-dialog">✕</button></div><div class="plus-content">'+(quota?planCard(true):'<h2>FoodDate+</h2><p>Checking your plan…</p>')+'</div>');
+ const owner=user.id;
+ dialog('<div class="plus-top"><button type="button" aria-label="Close FoodDate+" data-action="close-dialog">✕</button></div><div class="plus-content"><h2>FoodDate+</h2><p>Checking your plan…</p></div>');
  const panel=overlay.querySelector('.plus-content');
- const current=()=>panel?.isConnected&&owner===user?.id;
- const fresh=await rpc('like_status',{web_app:true}).catch(()=>null);
- if(!current())return;
- if(fresh&&quota===initial)quota=fresh;
- const content=quota?planCard(true):'<p>Plan information unavailable. Please try again.</p>';
- if(!initial||initial.expires!==quota?.expires||initial.used!==quota?.used)panel.innerHTML=content;
- const label=root.querySelector('.quota-link');
- if(label&&quota)label.textContent=quotaLabel();
-}
-function previewPurchase(){
- if(!quota||quota.expires||profile?.moderation_status!=='approved')return;
- dialog(`<div class="plus-top"><button type="button" aria-label="Close preview" data-action="close-dialog">✕</button></div>
- <div class="plus-content"><section class="pass-card">
- <div class="pass-label">FoodDate+</div><h2>Purchase preview</h2>
- <p>${planSummary()} · CHF ${previewPlans[chosenPlan][1]}</p>
- <p>No payment was taken. Your plan and likes are unchanged.</p>
- <button type="button" class="btn full" data-action="close-dialog">Done</button>
- </section></div>`);
+ if(!quota||quota.expires&&!hasPlus())await fetchQuota();
+ if(owner!==user?.id||!panel.isConnected)return;
+ if(!nativeApp&&!checkoutReady)await checkCheckout().catch(()=>{});
+ if(owner===user?.id&&panel.isConnected)panel.innerHTML=quota?planCard():'<p>Plan information unavailable. Please try again.</p>';
 }
 async function buyPremium(button){
  if(nativeApp||checkingOut||!checkoutReady||!quota||quota.expires)return;
@@ -934,6 +963,14 @@ async function initPreviewChats(){
   const saved=JSON.parse(localStorage.getItem('fooddate-test-matches-'+owner));
   if(Array.isArray(saved))ids=saved;
  }catch{}
+ try{
+  const key='fooddate-empty-match-'+owner;
+  if(!localStorage.getItem(key)){
+   if(!ids.includes('sample-10'))ids.unshift('sample-10');
+   localStorage.setItem('fooddate-test-matches-'+owner,JSON.stringify(ids));
+   localStorage.setItem(key,'1');
+  }
+ }catch{}
  const people=sampleCards(filterDefaults);
  for(const id of ids){
   const person=people.find(p=>p.id===id);
@@ -947,7 +984,7 @@ function addPreviewChat(person,save=true){
  if(!chatPreviewEnabled()||!isPreviewChat(person.id))return;
  const id=person.id;
  if(!testChats.has(id)){
-  const lines=id==='sample-0'?['Important question. Do you share dessert?','Only if we order two 😄','Deal. I know a spot in Zürich with homemade tiramisu. Thursday?']:
+  const lines=id==='sample-10'?[]:id==='sample-0'?['Important question. Do you share dessert?','Only if we order two 😄','Deal. I know a spot in Zürich with homemade tiramisu. Thursday?']:
    id==='sample-1'?['Pizza by the lake in Zug? I know a little place with a wood-fired oven.','I’m in. What’s your go-to topping?','Basil, mozzarella and a little chilli oil. What about you?']:
    ['Hey! What would you order for a first date in '+person.city+'?'];
   const thread=lines.map((body,i)=>({body,sender:i===1?user.id:id,created_at:new Date(Date.now()-(lines.length-i)*60000).toISOString()}));
@@ -963,7 +1000,7 @@ function addPreviewChat(person,save=true){
 }
 function previewMatches(){
  if(!chatPreviewEnabled())return [];
- return [...testChats].map(([id,{person,thread}])=>({id,person,last:thread.at(-1).body})).sort((a,b)=>testChats.get(b.id).thread.at(-1).created_at.localeCompare(testChats.get(a.id).thread.at(-1).created_at));
+ return [...testChats].map(([id,{person,thread}])=>({id,person,last:thread.at(-1)?.body||''})).sort((a,b)=>(testChats.get(b.id).thread.at(-1)?.created_at||'').localeCompare(testChats.get(a.id).thread.at(-1)?.created_at||''));
 }
 function sendPreviewMessage(id,body){
  if(!chatPreviewEnabled()||!testChats.has(id))return;
@@ -986,7 +1023,7 @@ function dropPreviewMatch(id){
 function hideSample(){
  hiddenSamples.add(safetyTarget.id);
  if(page==='matches'){dropPreviewMatch(safetyTarget.id);return}
- candidates=candidates.filter(p=>p.id!==safetyTarget.id);
+ candidates=candidates.filter(p=>p.id!==safetyTarget.id);if(page==='likes'){candidateIndex=-1;incomingTotal=Math.max(0,incomingTotal-1)}
  photoIndex=0;renderDiscover();
 }
 
@@ -1126,7 +1163,7 @@ async function applyFilters(form){
  const main=root.querySelector('.discover-page'),layout=main?.querySelector('.discover-layout');
  if(!layout){await navigate('discover');return}
  const count=activeFilters(next),filter=root.querySelector('.location-filter');
- filter.innerHTML=icon('filters')+'Filters'+(count?' ('+count+')':'');
+ filter.dataset.active=String(!!count);filter.setAttribute('aria-label','Discover filters'+(count?', '+count+' active':''));
  layout.innerHTML='<div class="loading-profile" role="status" aria-label="Loading profiles"></div>';
  window.scrollTo({top:0,behavior:'instant'});
  const request=viewRequest+1;
@@ -1150,14 +1187,20 @@ async function loadLikes(){
  const extra=previewLikes(),people=likesExpiry>Date.now()?[...data.people,...extra]:[];
  await preparePhotos(people);
  if(request!==viewRequest||owner!==user?.id||page!=='likes')return;
- incomingTotal=data.total+extra.length;candidates=people;candidateIndex=0;photoIndex=0;
+ incomingTotal=data.total+extra.length;candidates=people;candidateIndex=-1;photoIndex=0;
 }
 function likesPanel(){
- const n=incomingTotal;
- return `<section class="status-panel"><h2>${n?n+(n===1?' person likes you':' people like you'):'No new likes yet'}</h2>
- ${n?`<div class="secret-likes" aria-hidden="true">${'<span></span>'.repeat(Math.min(n,3))}</div>`:'<p>When someone likes you, they’ll appear here.</p><button class="btn" data-action="nav" data-value="discover">Discover people</button>'}</section>${hasPlus()?'':planCard()}`;
+ const paid=hasPlus()&&likesExpiry>Date.now();
+ const offer=paid?'':`<section class="likes-offer"><strong>FoodDate+</strong><p>See who liked you and send unlimited likes.</p>
+ <button class="btn full" data-action="${!nativeApp&&checkoutReady?'buy-premium':'premium'}">${!nativeApp&&checkoutReady?'Get FoodDate+ · CHF '+(quota.cents/100).toFixed(2):'View FoodDate+'}</button>
+ ${!nativeApp&&checkoutReady?`<small>${quota.days} days · One payment via Stripe</small>`:''}</section>`;
+ if(!incomingTotal)return `<section class="status-panel"><h2>No new likes yet</h2><p>When someone likes you, they’ll appear here.</p><button class="btn" data-action="nav" data-value="discover">Discover people</button></section>`+offer;
+ const rows=paid?candidates.map((p,i)=>`<li><button class="like-row" data-action="open-like" data-value="${i}">${avatar(p)}<span><strong>${E(p.name)}, ${E(p.age)}</strong><small>${E(p.city)}</small></span>${rowArrow}</button></li>`).join(''):
+ Array.from({length:Math.min(incomingTotal,likesShown)},(_,i)=>`<li><button class="like-row locked" data-action="premium" aria-label="Hidden profile ${i+1}. View FoodDate+"><span class="blur-face" aria-hidden="true" style="--tile:${i%4}"></span><span class="blur-lines" aria-hidden="true" style="--name:${83+i%5*12}px"></span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></button></li>`).join('');
+ return offer+`${chatPreviewEnabled()&&previewLikes().length?'<small class="sample-notice">Includes fictional Swiss test profiles</small>':''}<ul class="like-list">${rows}</ul>`+(!paid&&incomingTotal>likesShown?'<button class="btn secondary full" data-action="more-likes">Show more</button>':'');
 }
-function renderDiscover(keepHeading=false){const likes=page==='likes',preview=!likes&&inPreview(),count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${p?'has-candidate':''}">${likes?`<div class="app-heading"><h1>Likes you${incomingTotal?' ('+incomingTotal+')':''}</h1></div>`:''}${ready&&!likes&&!preview?'<button type="button" class="preview-entry" data-action="samples"><span>Preview 12 Swiss test profiles</span><span aria-hidden="true">›</span></button>':''}${preview?'<div class="preview-bar"><span><strong>Swiss test profiles</strong><br>Fictional profiles · '+(hasPlus()?'Unlimited likes':'Date uses 1 real like')+'</span><button data-action="exit-samples">Exit preview</button></div>':''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():p?personCard(p)+`<div class="swipe-feedback" aria-hidden="true"><div class="swipe-stamp yes">${icon('heart')}</div><div class="swipe-stamp no">${icon('x')}</div></div><div class="swipe-actions"><button class="btn secondary" data-action="swipe" data-value="no">${icon('x')} Pass</button><button class="btn" data-action="swipe" data-value="yes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 3.7 12.3a5.25 5.25 0 0 1 7.43-7.43L12 5.74l.87-.87a5.25 5.25 0 0 1 7.43 7.43Z"/></svg> Date</button></div>`:`<div class="status-panel"><h2>You’re all caught up.</h2><p>${count?'No more profiles match your filters.':'There are no more profiles to show with your current preferences.'}</p>${count?'<button class="btn secondary full" data-action="clear-location">Reset filters</button>':''}<button class="btn full" data-action="refresh">${preview?'Restart preview':'Refresh profiles'}</button></div>`}</section></div></main>`;
+let likesShown=20;
+function renderDiscover(keepHeading=false){const likes=page==='likes',preview=!likes&&inPreview(),count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${p?'has-candidate':''}">${likes?`<div class="app-heading likes-heading">${p?'<button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button>':''}<h1>Likes you</h1>${incomingTotal?'<span class="likes-count">'+incomingTotal+'</span>':''}</div>`:''}${ready&&!likes&&!preview?'<button type="button" class="preview-entry" data-action="samples"><span>Preview 12 Swiss test profiles</span><span aria-hidden="true">›</span></button>':''}${preview?'<div class="preview-bar"><span><strong>Swiss test profiles</strong><br>Fictional profiles · '+(hasPlus()?'Unlimited likes':'Date uses 1 real like')+'</span><button data-action="exit-samples">Exit preview</button></div>':''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():p?personCard(p)+`<div class="swipe-feedback" aria-hidden="true"><div class="swipe-stamp yes">${icon('heart')}</div><div class="swipe-stamp no">${icon('x')}</div></div><div class="swipe-actions"><button class="btn secondary" data-action="swipe" data-value="no">${icon('x')} Pass</button><button class="btn" data-action="swipe" data-value="yes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 3.7 12.3a5.25 5.25 0 0 1 7.43-7.43L12 5.74l.87-.87a5.25 5.25 0 0 1 7.43 7.43Z"/></svg> Date</button></div>`:`<div class="status-panel"><h2>You’re all caught up.</h2><p>${count?'No more profiles match your filters.':'There are no more profiles to show with your current preferences.'}</p>${count?'<button class="btn secondary full" data-action="clear-location">Reset filters</button>':''}<button class="btn full" data-action="refresh">${preview?'Restart preview':'Refresh profiles'}</button></div>`}</section></div></main>`;
  const main=keepHeading&&root.querySelector('.discover-page');
  if(main){
   const template=document.createElement('template');template.innerHTML=html;
@@ -1173,8 +1216,8 @@ function renderMatches(){
  const realCount=matches.filter(x=>!isPreviewChat(x.id)).length,examples=matches.length-realCount;
  root.innerHTML=`${top()}<main class="app inbox"><div class="app-heading"><h1>Matches</h1><span class="small muted">${realCount} ${realCount===1?'match':'matches'}${examples?' · '+examples+' previews':''}</span></div>
  ${datesList()}${matches.length?`<section class="conversation-list" aria-label="Conversations">
- ${matches.map(x=>`<button data-action="open-match" data-value="${E(x.id)}" class="match-row">${avatar(x.person)}
- <span class="meta"><strong>${E(x.person.name)}</strong>${isPreviewChat(x.id)?'<span class="chat-demo">Preview</span>':''}<span class="snippet">${E(x.last||'You matched! Say hello.')}</span></span>${rowArrow}</button>`).join('')}</section>`:
+ ${matches.map(x=>`<div class="match-row"><button class="avatar-link" aria-label="View ${E(x.person.name)}’s profile" data-action="match-profile" data-value="${E(x.id)}">${avatar(x.person)}</button><button class="chat-link" data-action="open-match" data-value="${E(x.id)}">
+ <span class="meta"><strong>${E(x.person.name)}</strong>${isPreviewChat(x.id)?'<span class="chat-demo">Preview</span>':''}<span class="snippet">${E(x.last||'You matched! Say hello.')}</span></span>${rowArrow}</button></div>`).join('')}</section>`:
  '<div class="status-panel"><h2>No matches yet.</h2><p>When someone you want to date likes you back, you’ll find them here.</p><button class="btn" data-action="nav" data-value="discover">Discover profiles</button></div>'}</main>`;
 }
 function renderConversation(m){
@@ -1198,14 +1241,14 @@ function renderConversation(m){
  </form></main>`;
  renderMessages(true);
 }
-function viewMatchProfile(){
- const person=targetPerson();
- if(!person||!currentMatch)return;
+function viewMatchProfile(id=currentMatch){
+ const person=matches.find(x=>x.id===id)?.person;
+ if(!person)return;
  photoIndex=0;
  dialog(`<main class="app discover-page own-preview match-profile">
- <div class="match-profile-top"><button type="button" data-action="close-dialog" class="thread-back" aria-label="Back to conversation">${rowArrow}</button><strong>Profile</strong></div>
+ <div class="match-profile-top"><button type="button" data-action="close-dialog" class="thread-back" aria-label="${currentMatch?'Back to conversation':'Back to matches'}" >${rowArrow}</button><strong>Profile</strong></div>
  ${personCard(person,true)}
- <div class="preview-controls"><button type="button" class="btn full" data-action="close-dialog">Back to chat</button></div></main>`);
+ <div class="preview-controls"><button type="button" class="btn full" data-action="close-dialog">${currentMatch?'Back to chat':'Back to matches'}</button></div></main>`);
  bindGallery();
 }
 function meetupStatus(m){return m.status==='pending'&&new Date(m.meeting_at).getTime()<=Date.now()?'expired':m.status}
@@ -1227,6 +1270,9 @@ function updateDateSummary(){
  const summary=root.querySelector('.thread-planner .date-summary');
  if(!summary)return;
  const m=pinnedDate(),label=summary.previousElementSibling.querySelector('span');
+ const key=m?JSON.stringify(m):'none';
+ if(summary.dataset.key===key)return;
+ summary.dataset.key=key;
  summary.hidden=!m;
  label.textContent=m?'View date':'Plan a date';
  if(!m){summary.textContent='';return}
@@ -1234,7 +1280,10 @@ function updateDateSummary(){
  const when=new Date(m.meeting_at).toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
  summary.innerHTML=`<strong>${status} · ${E(when)}</strong><small>${E(m.meeting_place)}</small>`;
 }
-function renderMessages(force=false){const el=document.getElementById('chat-body');if(!el)return;updateDateSummary();const bottom=el.scrollHeight-el.scrollTop-el.clientHeight<80;const items=[...messages.map(x=>({...x,kind:'message'})),...meetups.filter(m=>m.match_id===currentMatch).map(x=>({...x,kind:'meetup'}))].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));const html=items.length?items.map(x=>x.kind==='meetup'?meetupCard(x):`<div class="bubble ${x.sender===user.id?'mine':''}">${E(x.body)}<time>${E(new Date(x.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}</time></div>`).join(''):`<div class="starter"><strong>You matched!</strong>Pick a question to edit before sending.<button type="button" data-action="starter">What’s one dish you’d travel for?</button><button type="button" data-action="starter">Where’s your favourite spot for a first date?</button><button type="button" data-action="starter">Would you rather meet for brunch or dinner?</button></div>`;if(el.innerHTML!==html)el.innerHTML=html;if(force||bottom)el.scrollTop=el.scrollHeight}
+function renderMessages(force=false){const el=document.getElementById('chat-body');if(!el)return;updateDateSummary();const previous=el.scrollTop,bottom=el.scrollHeight-previous-el.clientHeight<=2;const items=[...messages.map(x=>({...x,kind:'message'})),...meetups.filter(m=>m.match_id===currentMatch).map(x=>({...x,kind:'meetup'}))].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));const html=items.length?items.map(x=>x.kind==='meetup'?meetupCard(x):`<div class="bubble ${x.sender===user.id?'mine':''}">${E(x.body)}<time>${E(new Date(x.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}</time></div>`).join(''):`<div class="starter"><strong>You matched!</strong>Pick a question to edit before sending.<button type="button" data-action="starter">What’s one dish you’d travel for?</button><button type="button" data-action="starter">Where’s your favourite spot for a first date?</button><button type="button" data-action="starter">Would you rather meet for brunch or dinner?</button></div>`;const changed=el.renderedMessages!==html;
+ if(changed){el.renderedMessages=html;el.innerHTML=html}
+ if(force||(changed&&bottom))el.scrollTop=el.scrollHeight;
+ else if(changed)el.scrollTop=Math.max(0,previous)}
 function proposeMeetup(){if(!currentMatch)return;const now=new Date();now.setMinutes(now.getMinutes()-now.getTimezoneOffset());const day=now.toISOString().slice(0,10);dialog(`<h2>Send date invitation</h2><p>Suggest a time and a public meeting point for ${E(targetPerson().name)}.</p><form id="meetup-form" class="meetup-form" data-match="${E(currentMatch)}"><div class="field"><label for="meeting-place">Meetup place</label><input id="meeting-place" name="place" placeholder="Main station, outside the entrance" required maxlength="250"></div><div class="grid2"><div class="field"><label for="meeting-date">Date</label><input id="meeting-date" name="date" type="date" min="${day}" required></div><div class="field"><label for="meeting-time">Time</label><input id="meeting-time" name="time" type="time" required></div></div><div class="field"><label for="restaurant">Restaurant afterwards (optional)</label><input id="restaurant" name="restaurant" maxlength="250" placeholder="Restaurant name or address"></div><fieldset class="filter-group bill-choice"><legend>Who pays?</legend><div>
 <label><input type="radio" name="payer" value="me" required><span>I’ll pay</span></label>
 <label><input type="radio" name="payer" value="date" required><span>I’d like my date to pay</span></label></div>
@@ -1252,7 +1301,7 @@ async function submitMeetup(form){const f=new FormData(form),id=form.dataset.mat
   setTimeout(()=>{
    if(!chatPreviewEnabled()||testChats.get(id)!==t||meetupStatus(proposal)!=='pending')return;
    proposal.status='accepted';
-   if(page==='matches'){if(currentMatch===id)renderMessages(true);else if(!currentMatch)renderMatches()}
+   if(page==='matches'){if(currentMatch===id)renderMessages();else if(!currentMatch)renderMatches()}
   },3500);
   closeDialog();await loadMessages(id);renderMessages(true);toast('Date invitation sent.');return;
  }
@@ -1307,7 +1356,7 @@ async function loadMessages(id){
  }
  let result,plans;{const [chat,meet]=await Promise.all([db.from('messages').select('id,sender,body,created_at').eq('match_id',id).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(300),db.from('meetups').select('*').eq('match_id',id).order('created_at',{ascending:false}).limit(100)]);if(chat.error)throw chat.error;if(meet.error)throw meet.error;result=(chat.data||[]).reverse();plans=meet.data||[]}if(g===generation&&currentMatch===id){messages=result;meetups=plans;renderMessages()}}
 function stopPoll(){clearInterval(poll);poll=null;generation++}
-function startPoll(){stopPoll();poll=setInterval(async()=>{if(page!=='matches'||!user)return;try{const before=JSON.stringify([matches,plannedDates]);await loadMatches();if(page!=='matches'||!user)return;if(currentMatch&&!matches.some(m=>m.id===currentMatch)){closeDialog();currentMatch=null;messages=[];renderMatches();toast('This match is no longer available.');return}if(before!==JSON.stringify([matches,plannedDates])){const input=document.querySelector('#chat-form input');const text=input?.value||'', focused=document.activeElement===input;renderMatches();const next=document.querySelector('#chat-form input');if(next){next.value=text;if(focused)next.focus()}}if(currentMatch)await loadMessages(currentMatch)}catch(e){console.warn(e.message)}},3500)}
+function startPoll(){stopPoll();poll=setInterval(async()=>{if(page!=='matches'||!user)return;try{const before=JSON.stringify([matches,plannedDates]);await loadMatches();if(page!=='matches'||!user)return;if(currentMatch&&!matches.some(m=>m.id===currentMatch)){closeDialog();currentMatch=null;messages=[];renderMatches();toast('This match is no longer available.');return}if(!currentMatch&&before!==JSON.stringify([matches,plannedDates]))renderMatches();if(currentMatch)await loadMessages(currentMatch)}catch(e){console.warn(e.message)}},3500)}
 async function navigate(p){if(p!=='discover')previewOwner=null;viewRequest++;stopPoll();page=p;candidates=[];likesExpiry=0;incomingTotal=0;root.innerHTML=top()+'<main class="app" aria-busy="true"></main>';photoIndex=0;currentMatch=null;messages=[];try{if(p==='matches'){await loadMatches();if(page===p)startPoll()}else if(p==='discover')await loadCandidates();else if(p==='likes')await loadLikes();else if(p==='profile')await preparePhotos([profile])}catch(e){if(page===p)root.innerHTML=top()+'<main class="app status-panel"><h2>Couldn’t load this page</h2><button class="btn" data-action="nav" data-value="'+E(p)+'">Try again</button></main>';return}if(page!==p)return;render();window.scrollTo(0,0)}
 function haptic(kind){
  try{
@@ -1338,11 +1387,12 @@ function dismissCard(card,direction){
 }
 let afterMatch=null;
 async function advanceProfile(card,member){
-  candidateIndex++;photoIndex=0;
+  photoIndex=0;
   if(page==='likes'){
+   candidates.splice(candidateIndex,1);candidateIndex=-1;
    incomingTotal=Math.max(0,incomingTotal-1);
-   if(incomingTotal&&!candidates[candidateIndex])await loadLikes();
-  }else if(candidateIndex>=100&&!candidates[candidateIndex])await loadCandidates();
+   if(incomingTotal&&!candidates.length)await loadLikes();
+  }else{candidateIndex++;if(candidateIndex>=100&&!candidates[candidateIndex])await loadCandidates()}
   if((card&&!card.isConnected)||user?.id!==member)return;
   renderDiscover();
   window.scrollTo({top:0,left:0,behavior:'instant'});
@@ -1517,10 +1567,9 @@ function previewProfile(changes){
 }
 function membershipStatus(checking){
  const active=hasPlus();
- const state=checking?'Checking…':!quota?'Unavailable':active?'Active':'Free plan';
- return `<div class="membership" role="status"><div><strong>FoodDate+</strong>
- ${!checking&&active?`<small>Active until ${E(new Date(quota.expires).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}))}</small>`:''}</div>
- <span class="${!checking&&active?'paid':''}">${state}</span></div>`;
+ const title=checking?'Checking plan…':!quota?'Plan unavailable':active?'FoodDate+':'FoodDate Free';
+ const detail=checking?'':!quota?'Try reopening Settings.':active?'Active until '+new Date(quota.expires).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):'FoodDate+ inactive';
+ return `<section class="settings-group plan-info" role="status"><h2>Your plan</h2><div><strong>${title}</strong><small>${E(detail)}</small></div></section>`;
 }
 function renderSettings(checking=false){root.innerHTML=`${top()}<main class="app settings"><div class="app-heading"><h1>Settings</h1><button class="btn secondary" data-action="nav" data-value="${settingsOrigin}">Back</button></div><!--mobile-notice-->${membershipStatus(checking)}${androidSettings()}<div class="settings-group"><h2>Account</h2><p class="muted small">${E(user.email||'')}</p>${settingsRow('Edit profile','edit')}${settingsRow('Change password','password')}</div><div class="settings-group"><h2>Privacy & safety</h2>${settingsRow('Blocked accounts','blocked')}${settingsRow('Privacy policy','legal','privacy')}${settingsRow('Terms & community guidelines','legal','terms')}${settingsRow('Help & support','legal','support')}</div><div class="settings-group"><h2>Account management</h2>${settingsRow('Sign out','logout')}${settingsRow('Delete account permanently','delete-account','',true)}</div></main>`}
 async function rpc(name,args={}){const {data,error:e}=await db.rpc(name,args);if(e)throw e;return data}
@@ -1551,7 +1600,7 @@ case'starter':{
  if(field){if(!field.value.trim())field.value=b.textContent;field.focus()}
  break}
 case'retry-init':b.disabled=true;if(nativeApp)await init();else location.reload();break;
-case'premium':await openPremium();break;case'plan-term':selectPlan(Number(v));break;case'preview-purchase':previewPurchase();break;case'buy-premium':await buyPremium(b);break;case'jump-date':jumpToDate();break;case'propose-meetup':if(pinnedDate())jumpToDate();else proposeMeetup();break;case'meetup-response':b.disabled=true;try{await respondMeetup(b.dataset.id,v)}finally{b.disabled=false}break;case'settings':if(!user||!profile||editing)break;settingsOrigin=page;viewRequest++;stopPoll();page='settings';renderSettings(true);window.scrollTo(0,0);await fetchQuota();if(page==='settings'&&user)renderSettings();break;case'start-signup':startSignup();break;case'exit-setup':if(setupBusy)break;if(signupOpen&&!user){signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();window.scrollTo(0,0)}else if(user&&!profile)await logout();break;case'legal':legal(v);break;case'safety':safetyMenu();break;case'block':dialog(`<h2>Block ${E(safetyTarget.name)}?</h2><p>${sampleTarget()?'This fictional profile will be hidden for this preview.':'You will no longer see each other in discovery or be able to chat. Existing matches and messages are removed.'}</p><button class="btn full" data-action="confirm-block">Block account</button><button class="btn secondary full" data-action="close-dialog">Cancel</button>`);break;case'confirm-block':b.disabled=true;try{await blockPerson()}finally{b.disabled=false}break;case'blocked':await blockedList();break;case'unblock':await rpc('unblock_person',{target_id:v});await blockedList();break;case'report':dialog(`<h2>Report ${E(safetyTarget.name)}</h2><p>${sampleTarget()?'Test report only. This fictional profile will be hidden for this preview.':'Your report is sent to the moderation queue.'}</p><form id="report-form"><div class="field"><label for="reason">Reason</label><select id="reason" name="reason" required>${reasonOptions.map(x=>`<option>${E(x)}</option>`).join('')}</select></div><div class="field"><label for="details">Details (optional)</label><textarea id="details" name="details" maxlength="2000"></textarea></div><button class="btn full" type="submit">Submit report</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'delete-account':dialog(`<h2>Permanently delete your account?</h2><p>Your profile, photos, matches, messages, meetup proposals and login will be deleted. This cannot be undone. Safety reports may be retained where necessary.</p><form id="delete-form">${'<div class="field"><label for="delete-password">Confirm password</label><input id="delete-password" name="password" type="password" required autocomplete="current-password"></div>'}<label class="consent"><input type="checkbox" required> I understand this action is permanent.</label><button class="btn full" type="submit">Delete my account</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'password':dialog(`<h2>Change password</h2><form id="password-form"><div class="field"><label for="old-password">Current password</label><input id="old-password" name="old" type="password" autocomplete="current-password" required></div><div class="field"><label for="new-password">New password</label><input id="new-password" name="new" type="password" autocomplete="new-password" minlength="8" required></div><button class="btn full" type="submit">Update password</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'auth-tab':authTab=v;renderAuth();break;case'push-toggle':b.disabled=true;try{await syncDevice(pushDevice()?'disable':'enable');if(page==='settings'&&user)renderSettings()}finally{b.disabled=false}break;case'logout':await logout();break;case'choice':setDraft(b.dataset.field,v);b.closest('.choice').querySelectorAll('button').forEach(el=>{const active=el===b;el.classList.toggle('selected',active);el.setAttribute('aria-pressed',String(active))});break;case'photo':if(setupBusy||photoBusy)break;photoSlot=+b.dataset.index;document.getElementById('photo-input').click();break;case'samples':case'exit-samples':{
+case'premium':await openPremium();break;case'plan-term':selectPlan(Number(v));break;case'buy-premium':await buyPremium(b);break;case'jump-date':jumpToDate();break;case'propose-meetup':if(pinnedDate())jumpToDate();else proposeMeetup();break;case'meetup-response':b.disabled=true;try{await respondMeetup(b.dataset.id,v)}finally{b.disabled=false}break;case'settings':if(!user||!profile||editing)break;settingsOrigin=page;viewRequest++;stopPoll();page='settings';renderSettings(true);window.scrollTo(0,0);await fetchQuota();if(page==='settings'&&user)renderSettings();break;case'start-signup':startSignup();break;case'exit-setup':if(setupBusy)break;if(signupOpen&&!user){signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();window.scrollTo(0,0)}else if(user&&!profile)await logout();break;case'legal':legal(v);break;case'safety':safetyMenu();break;case'block':dialog(`<h2>Block ${E(safetyTarget.name)}?</h2><p>${sampleTarget()?'This fictional profile will be hidden for this preview.':'You will no longer see each other in discovery or be able to chat. Existing matches and messages are removed.'}</p><button class="btn full" data-action="confirm-block">Block account</button><button class="btn secondary full" data-action="close-dialog">Cancel</button>`);break;case'confirm-block':b.disabled=true;try{await blockPerson()}finally{b.disabled=false}break;case'blocked':await blockedList();break;case'unblock':await rpc('unblock_person',{target_id:v});await blockedList();break;case'report':dialog(`<h2>Report ${E(safetyTarget.name)}</h2><p>${sampleTarget()?'Test report only. This fictional profile will be hidden for this preview.':'Your report is sent to the moderation queue.'}</p><form id="report-form"><div class="field"><label for="reason">Reason</label><select id="reason" name="reason" required>${reasonOptions.map(x=>`<option>${E(x)}</option>`).join('')}</select></div><div class="field"><label for="details">Details (optional)</label><textarea id="details" name="details" maxlength="2000"></textarea></div><button class="btn full" type="submit">Submit report</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'delete-account':dialog(`<h2>Permanently delete your account?</h2><p>Your profile, photos, matches, messages, meetup proposals and login will be deleted. This cannot be undone. Safety reports may be retained where necessary.</p><form id="delete-form">${'<div class="field"><label for="delete-password">Confirm password</label><input id="delete-password" name="password" type="password" required autocomplete="current-password"></div>'}<label class="consent"><input type="checkbox" required> I understand this action is permanent.</label><button class="btn full" type="submit">Delete my account</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'password':dialog(`<h2>Change password</h2><form id="password-form"><div class="field"><label for="old-password">Current password</label><input id="old-password" name="old" type="password" autocomplete="current-password" required></div><div class="field"><label for="new-password">New password</label><input id="new-password" name="new" type="password" autocomplete="new-password" minlength="8" required></div><button class="btn full" type="submit">Update password</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'auth-tab':authTab=v;renderAuth();break;case'push-toggle':b.disabled=true;try{await syncDevice(pushDevice()?'disable':'enable');if(page==='settings'&&user)renderSettings()}finally{b.disabled=false}break;case'logout':await logout();break;case'choice':setDraft(b.dataset.field,v);b.closest('.choice').querySelectorAll('button').forEach(el=>{const active=el===b;el.classList.toggle('selected',active);el.setAttribute('aria-pressed',String(active))});break;case'photo':if(setupBusy||photoBusy)break;photoSlot=+b.dataset.index;document.getElementById('photo-input').click();break;case'samples':case'exit-samples':{
  if(!user||!profile||loading)break;
  if(a==='samples')startSamples();else previewOwner=null;
  await navigate('discover');break}
@@ -1570,6 +1619,10 @@ case'edit':closeDialog();page='edit';editing=true;draft=structuredClone(profile)
  b.disabled=true;const label=b.textContent;b.textContent='Checking…';
  try{await loadCandidates();if(page==='discover'&&user&&!editing){renderDiscover();}}
  finally{b.disabled=false;b.textContent=label}break}case'close-dialog':closeDialog();break;case'match-chat':afterMatch=null;closeDialog();await navigate('matches');await openMatch(v);break;case'view-match':viewMatchProfile();break;
+case'more-likes':likesShown+=20;renderDiscover();break;
+case'open-like':if(!loading&&page==='likes'&&likesExpiry>Date.now()&&candidates[+v]){candidateIndex=+v;photoIndex=0;renderDiscover();window.scrollTo(0,0)}break;
+case'back-likes':if(!loading){candidateIndex=-1;renderDiscover();window.scrollTo(0,0)}break;
+case'match-profile':viewMatchProfile(v);break;
 case'open-match':await openMatch(v);break;case'close-chat':currentMatch=null;generation++;messages=[];renderMatches();break;case'unmatch':dialog(`<h2>Remove this match?</h2><p>${isPreviewChat(currentMatch)?'This will remove the fictional chat from your previews.':'Your conversation will be deleted for both people. You won’t be able to undo this.'}</p><button class="btn full" data-action="confirm-unmatch">Remove match</button><button class="btn secondary full" data-action="close-dialog">Cancel</button>`);break;case'confirm-unmatch':b.disabled=true;try{await removeMatch()}finally{b.disabled=false}break}}catch(err){error(err.message||'Something went wrong.')}});
 document.addEventListener('submit',async e=>{e.preventDefault();const form=e.target;const btn=form.querySelector('button[type=submit]');if(btn?.disabled)return;if(btn)btn.disabled=true;try{if(form.id==='location-form'){await applyFilters(form)}else if(form.id==='setup-form'){if(setupBusy||photoBusy){error('Please finish adding your photo first.');return}const invalid=validateSetup();if(invalid){setupError(...invalid);return}error('');setupBusy=true;try{if(editing)previewProfile(true);else if(signupOpen&&!user)await createAccount();else await saveProfile();window.scrollTo(0,0)}finally{setupBusy=false}}else if(form.id==='auth-form')await authSubmit(form);else if(form.id==='meetup-form'){await submitMeetup(form)}else if(form.id==='delete-form'){await deleteAccount(String(new FormData(form).get('password')||''))}else if(form.id==='report-form'){const f=new FormData(form);const r={target_id:safetyTarget.id,reason:String(f.get('reason')),details:String(f.get('details')),related_match:page==='matches'?currentMatch:null};if(sampleTarget()){
  hideSample();dialog('<h2>Test report complete</h2><p>Profile hidden for this preview. Nothing was sent to moderation.</p><button class="btn full" data-action="close-dialog">Done</button>');return
