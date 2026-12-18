@@ -457,12 +457,19 @@ body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select
 /* The last dot ends at 20.9 in a 24-unit viewBox. Align its ink, not the touch target. */
 body .app .portrait-tools .profile-options{justify-items:end}
 .portrait-tools .profile-options svg{fill:currentColor;transform:translateX(3px)}
-.discover-page .profile-body.taste-list{display:block;min-width:0;margin:4px 0 0;padding:0;background:transparent}
-.taste-row{display:flex;align-items:flex-start}
-.taste-row+.taste-row{border-top:1px solid var(--line)}
+.discover-page .profile-body.taste-list{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ min-width:0;gap:12px;margin:16px 0 0;padding:0;background:transparent
+}
+.profile-card .taste-list .taste-row{
+ display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;align-items:center;
+ gap:10px 8px;min-width:0;padding:clamp(12px,3vw,16px);border:1px solid var(--line);border-radius:16px;background:white
+}
+.taste-row p,.taste-row.wide,.taste-row:last-child:nth-child(odd),
+.taste-row:nth-child(odd):has(+ .wide),.taste-row.wide:nth-child(odd) + .taste-row{grid-column:1/-1}
 .taste-row svg,.row-arrow{width:22px;height:22px;flex:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
 .profile-card .taste-list .taste-row svg{color:var(--muted);padding:0}
-.taste-row>div{flex:1;min-width:0;display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 16px}
+@media(max-width:340px){.discover-page .profile-body.taste-list{grid-template-columns:minmax(0,1fr)}}
 .profile-card .taste-list .taste-row :is(h3,p){margin:0;min-width:0;overflow-wrap:anywhere;font-size:var(--profile-text);line-height:1.5;letter-spacing:normal;text-align:left}
 .taste-row h3{font-weight:400;color:var(--muted)}
 .taste-row p{color:var(--ink);font-weight:600;white-space:pre-line}
@@ -640,8 +647,8 @@ body:has(.conversation){overflow:hidden;overscroll-behavior:none}
 body .app .app-heading,.single-setup .setup-header{margin-bottom:var(--panel-gap)}
 .app .profile-details,.app .preview-bar,.app .preview-entry,.app .match-profile-top{margin-bottom:var(--panel-gap)}
 .app .profile-details,.conversation-head,.match-profile-top,.thread-person,.thread-planner,.own-preview .preview-controls,.app .swipe-actions,.dialog .filters-footer{gap:var(--space-3)}
-.app .taste-row,.app .like-row,.app .setting-row,.app .conversation-list .avatar-link,.app .conversation-list .chat-link{padding-block:var(--space-4)}
-.app .taste-row,.app .like-row,.app .chat-link,.app .setting-row{gap:var(--space-3)}
+.app .like-row,.app .setting-row,.app .conversation-list .avatar-link,.app .conversation-list .chat-link{padding-block:var(--space-4)}
+.app .like-row,.app .chat-link,.app .setting-row{gap:var(--space-3)}
 .app .conversation-list .avatar-link{padding-right:var(--space-3)}
 .app .settings-group,.single-setup .setup-section{margin-bottom:var(--space-6)}
 .app .settings-group h2,.single-setup .field-label{margin-bottom:var(--space-2)}
@@ -1008,7 +1015,7 @@ function tasteRow(kind,title,values){
  avoid:'M5.64 5.64a9 9 0 1 0 12.72 12.72A9 9 0 0 0 5.64 5.64ZM6 6l12 12',
  bill:'M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21ZM9 8h6M9 12h6'
  };
- return `<section class="taste-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[kind]}"/></svg><div><h3>${E(title)}</h3><p>${E(text)}</p></div></section>`;
+ return `<section class="taste-row${text.length>55?' wide':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[kind]}"/></svg><h3>${E(title)}</h3><p>${E(text)}</p></section>`;
 }
 function showPhoto(index,gallery=document.querySelector('[data-gallery]')){
  if(!gallery)return;
