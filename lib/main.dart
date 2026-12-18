@@ -233,11 +233,7 @@ const foodDatePage = r'''
 <meta name="twitter:title" content="FoodDate">
 <meta name="twitter:image" content="android-chrome-512x512.png"><title>FoodDate</title>
 <style>
-:root{--bg:#fbf8f3;--paper:#fffdf9;--ink:#26221e;--muted:#827970;--line:#e9e1d7;--red:#b83c2e;--redlight:#f8e5df;--green:#35654b;--greenlight:#e9efe6;--shadow:0 16px 55px #3b2a1710;--r:20px}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,a:focus-visible,input:is([type=checkbox],[type=range],[type=radio]):focus-visible{outline:2px solid var(--red);outline-offset:3px}button{border:0}a{color:inherit}h1,h2,h3,p{margin:0}h1,h2,h3{letter-spacing:-.045em}h1{font-size:clamp(34px,6vw,53px);line-height:1.03}h2{font-size:29px;line-height:1.1}h3{font-size:19px}p{line-height:1.5}.muted{color:var(--muted)}.small{font-size:13px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.13em;font-weight:700;color:var(--red)}.logo{font-size:34px;font-weight:800;letter-spacing:-.09em;color:var(--red);line-height:1;text-decoration:none;white-space:nowrap}.logo span{color:var(--ink)}.top{height:76px;padding:0 max(24px,calc((100vw - 1120px)/2));display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:10}.top .logo{font-size:30px}.nav{display:flex;gap:5px}.nav button{background:transparent;color:var(--muted);padding:12px 17px;border-radius:12px;font-size:14px;display:flex;align-items:center;gap:7px}.nav button.active{background:var(--redlight);color:var(--red);font-weight:700}.nav svg,.icon svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.btn{background:var(--red);color:#fff;padding:15px 20px;border-radius:12px;font-weight:700;min-height:50px;display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn.secondary{background:var(--paper);color:var(--ink);border:1px solid var(--line)}.btn.ghost{background:transparent;color:var(--red);padding:10px;min-height:0}.btn.full{width:100%}.field{display:grid;gap:8px;margin:0 0 17px}.field label,.field-label{font-weight:700;font-size:13px}.field input,.field select,.field textarea,.input{width:100%;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--ink);min-height:49px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.notice{border:1px solid #e8bcb0;background:var(--redlight);color:#8b2d20;padding:12px 14px;border-radius:12px;font-size:13px;margin:12px 0}.notice:empty{display:none}.auth{min-height:100dvh;display:grid;grid-template-columns:1fr 1fr}.auth-side{background:#ead8c5;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(30px,6vw,84px);position:relative;overflow:hidden}.auth-side:before{content:"";position:absolute;width:440px;height:440px;border:1px solid #b83c2e33;border-radius:50%;right:-180px;top:-150px;box-shadow:0 0 0 36px #b83c2e0b,0 0 0 76px #b83c2e08;pointer-events:none}.auth-illustration{width:100%;max-width:420px;align-self:center;margin:25px 0}.auth-copy{max-width:460px;position:relative}.auth-copy p{margin-top:16px;color:#625348;font-size:17px;max-width:340px}.auth-main{display:grid;place-items:center;padding:36px 24px}.auth-box{width:100%;max-width:390px}.auth-box h2{margin:12px 0 8px;font-size:36px}.auth-box>p{margin-bottom:26px}.tabs{display:flex;background:#eee7df;padding:4px;border-radius:12px;margin:20px 0}.tabs button{width:50%;padding:11px;border-radius:9px;background:transparent;color:var(--muted);font-weight:700}.tabs button.active{background:var(--paper);color:var(--ink);box-shadow:0 1px 5px #00000009}.auth-note{text-align:center;margin-top:17px;font-size:12px;color:var(--muted)}.mobile-logo{display:none}.setup{max-width:720px;margin:auto;padding:35px 24px 120px}.setup-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.progress{display:flex;gap:6px;margin-bottom:30px}.progress i{height:4px;flex:1;border-radius:4px;background:var(--line)}.progress i.on{background:var(--red)}.setup h1{font-size:36px;margin:8px 0 10px}.setup .intro{margin-bottom:28px;color:var(--muted)}.setup-footer{position:fixed;bottom:0;left:0;right:0;padding:13px 24px calc(13px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);z-index:12}.setup-footer-inner{max-width:672px;margin:auto;display:flex;gap:10px;align-items:center}.setup-footer .btn:last-child{flex:1}.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}.photo-slot{aspect-ratio:4/5;border:1px dashed #c9bbae;border-radius:15px;position:relative;overflow:hidden;background:#f1ebe2;display:flex;align-items:center;justify-content:center;color:var(--muted);flex-direction:column;gap:7px;font-size:12px;cursor:pointer}.photo-slot img{width:100%;height:100%;object-fit:cover}.photo-slot .replace-photo{position:absolute;top:6px;right:6px;border-radius:20px;background:#fff;color:var(--ink);font-size:12px;padding:7px 9px;font-weight:600;z-index:2}.photo-slot .plus{font-size:28px;font-weight:300}.food-section{padding:19px 0;border-bottom:1px solid var(--line)}.food-section h3{margin-bottom:12px;font-size:17px;letter-spacing:-.02em}.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:1px solid var(--line);border-radius:100px;background:var(--paper);color:var(--ink);font-size:13px;padding:9px 13px;white-space:normal;overflow-wrap:anywhere;max-width:100%;display:inline-flex;align-items:center;gap:6px}.chip.like{background:var(--greenlight);border-color:#b5cbb5;color:var(--green);font-weight:700}.chip.dislike{background:var(--redlight);border-color:#e6b5aa;color:var(--red);font-weight:700}.choice{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.choice button{border:1px solid var(--line);border-radius:12px;padding:13px 15px;background:var(--paper);color:var(--ink);text-align:left}.choice button.selected{border-color:var(--red);background:var(--redlight);color:var(--red);font-weight:700}.custom{display:flex;gap:8px;margin-top:16px}.custom .input{flex:1;min-width:0}.app{max-width:1120px;margin:auto;padding:36px 24px 100px}.app-heading{display:flex;justify-content:space-between;align-items:end;gap:10px;margin-bottom:25px}.app-heading h1{font-size:38px}.discover-layout{display:grid;grid-template-columns:minmax(0,480px) minmax(0,300px);gap:36px;justify-content:center;align-items:start}.side-info{padding:24px;background:#f1ebe2;border-radius:var(--r);margin-top:0}.side-info h3{margin:9px 0}.side-info p{font-size:14px;color:var(--muted)}.side-info .rule{border-top:1px solid #ded3c6;margin:20px 0}.profile-card{background:var(--paper);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:var(--shadow);touch-action:pan-y;position:relative;transition:transform .17s,opacity .17s}.profile-photo{height:clamp(240px,38vh,350px);position:relative;overflow:hidden;background:#e3c8b4;display:grid;place-items:center}.profile-photo img{width:100%;height:100%;object-fit:cover;object-position:center 36%;position:absolute;inset:0}.avatar-fallback{font-size:70px;color:#fff8;position:absolute;font-weight:700}.photo-dots{position:absolute;top:14px;left:14px;right:14px;display:flex;gap:5px;z-index:2}.photo-dots button{height:4px;background:#ffffff66;flex:1;padding:0;border-radius:4px}.photo-dots button.on{background:white}.photo-arrow{position:absolute;top:45%;background:#ffffffd9;color:var(--ink);border-radius:50%;width:34px;height:34px;font-size:22px;z-index:2}.photo-arrow.prev{left:12px}.photo-arrow.next{right:12px}.swipe-feedback{position:fixed;inset:calc(var(--header-height) + 18px) 0 auto;display:flex;justify-content:center;pointer-events:none;z-index:32}
-.swipe-stamp{display:none;line-height:0;filter:drop-shadow(0 2px 5px #19091740)}
-.swipe-stamp .icon svg{width:54px;height:54px}
-.swipe-stamp.yes .icon svg{fill:var(--red);stroke:white;stroke-width:1.2}
-.swipe-stamp.no .icon svg{stroke:#27252b;stroke-width:3;filter:drop-shadow(0 0 2px white) drop-shadow(0 0 2px white)}
+:root{--bg:#fbf8f3;--paper:#fffdf9;--ink:#26221e;--muted:#827970;--line:#e9e1d7;--red:#b83c2e;--redlight:#f8e5df;--green:#35654b;--greenlight:#e9efe6;--shadow:0 16px 55px #3b2a1710;--r:20px}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,a:focus-visible,input:is([type=checkbox],[type=range],[type=radio]):focus-visible{outline:2px solid var(--red);outline-offset:3px}button{border:0}a{color:inherit}h1,h2,h3,p{margin:0}h1,h2,h3{letter-spacing:-.045em}h1{font-size:clamp(34px,6vw,53px);line-height:1.03}h2{font-size:29px;line-height:1.1}h3{font-size:19px}p{line-height:1.5}.muted{color:var(--muted)}.small{font-size:13px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.13em;font-weight:700;color:var(--red)}.logo{font-size:34px;font-weight:800;letter-spacing:-.09em;color:var(--red);line-height:1;text-decoration:none;white-space:nowrap}.logo span{color:var(--ink)}.top{height:76px;padding:0 max(24px,calc((100vw - 1120px)/2));display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:10}.top .logo{font-size:30px}.nav{display:flex;gap:5px}.nav button{background:transparent;color:var(--muted);padding:12px 17px;border-radius:12px;font-size:14px;display:flex;align-items:center;gap:7px}.nav button.active{background:var(--redlight);color:var(--red);font-weight:700}.nav svg,.icon svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.btn{background:var(--red);color:#fff;padding:15px 20px;border-radius:12px;font-weight:700;min-height:50px;display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn.secondary{background:var(--paper);color:var(--ink);border:1px solid var(--line)}.btn.ghost{background:transparent;color:var(--red);padding:10px;min-height:0}.btn.full{width:100%}.field{display:grid;gap:8px;margin:0 0 17px}.field label,.field-label{font-weight:700;font-size:13px}.field input,.field select,.field textarea,.input{width:100%;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--ink);min-height:49px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.notice{border:1px solid #e8bcb0;background:var(--redlight);color:#8b2d20;padding:12px 14px;border-radius:12px;font-size:13px;margin:12px 0}.notice:empty{display:none}.auth{min-height:100dvh;display:grid;grid-template-columns:1fr 1fr}.auth-side{background:#ead8c5;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(30px,6vw,84px);position:relative;overflow:hidden}.auth-side:before{content:"";position:absolute;width:440px;height:440px;border:1px solid #b83c2e33;border-radius:50%;right:-180px;top:-150px;box-shadow:0 0 0 36px #b83c2e0b,0 0 0 76px #b83c2e08;pointer-events:none}.auth-illustration{width:100%;max-width:420px;align-self:center;margin:25px 0}.auth-copy{max-width:460px;position:relative}.auth-copy p{margin-top:16px;color:#625348;font-size:17px;max-width:340px}.auth-main{display:grid;place-items:center;padding:36px 24px}.auth-box{width:100%;max-width:390px}.auth-box h2{margin:12px 0 8px;font-size:36px}.auth-box>p{margin-bottom:26px}.tabs{display:flex;background:#eee7df;padding:4px;border-radius:12px;margin:20px 0}.tabs button{width:50%;padding:11px;border-radius:9px;background:transparent;color:var(--muted);font-weight:700}.tabs button.active{background:var(--paper);color:var(--ink);box-shadow:0 1px 5px #00000009}.auth-note{text-align:center;margin-top:17px;font-size:12px;color:var(--muted)}.mobile-logo{display:none}.setup{max-width:720px;margin:auto;padding:35px 24px 120px}.setup-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.progress{display:flex;gap:6px;margin-bottom:30px}.progress i{height:4px;flex:1;border-radius:4px;background:var(--line)}.progress i.on{background:var(--red)}.setup h1{font-size:36px;margin:8px 0 10px}.setup .intro{margin-bottom:28px;color:var(--muted)}.setup-footer{position:fixed;bottom:0;left:0;right:0;padding:13px 24px calc(13px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);z-index:12}.setup-footer-inner{max-width:672px;margin:auto;display:flex;gap:10px;align-items:center}.setup-footer .btn:last-child{flex:1}.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}.photo-slot{aspect-ratio:4/5;border:1px dashed #c9bbae;border-radius:15px;position:relative;overflow:hidden;background:#f1ebe2;display:flex;align-items:center;justify-content:center;color:var(--muted);flex-direction:column;gap:7px;font-size:12px;cursor:pointer}.photo-slot img{width:100%;height:100%;object-fit:cover}.photo-slot .replace-photo{position:absolute;top:6px;right:6px;border-radius:20px;background:#fff;color:var(--ink);font-size:12px;padding:7px 9px;font-weight:600;z-index:2}.photo-slot .plus{font-size:28px;font-weight:300}.food-section{padding:19px 0;border-bottom:1px solid var(--line)}.food-section h3{margin-bottom:12px;font-size:17px;letter-spacing:-.02em}.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:1px solid var(--line);border-radius:100px;background:var(--paper);color:var(--ink);font-size:13px;padding:9px 13px;white-space:normal;overflow-wrap:anywhere;max-width:100%;display:inline-flex;align-items:center;gap:6px}.chip.like{background:var(--greenlight);border-color:#b5cbb5;color:var(--green);font-weight:700}.chip.dislike{background:var(--redlight);border-color:#e6b5aa;color:var(--red);font-weight:700}.choice{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.choice button{border:1px solid var(--line);border-radius:12px;padding:13px 15px;background:var(--paper);color:var(--ink);text-align:left}.choice button.selected{border-color:var(--red);background:var(--redlight);color:var(--red);font-weight:700}.custom{display:flex;gap:8px;margin-top:16px}.custom .input{flex:1;min-width:0}.app{max-width:1120px;margin:auto;padding:36px 24px 100px}.app-heading{display:flex;justify-content:space-between;align-items:end;gap:10px;margin-bottom:25px}.app-heading h1{font-size:38px}.discover-layout{display:grid;grid-template-columns:minmax(0,480px) minmax(0,300px);gap:36px;justify-content:center;align-items:start}.side-info{padding:24px;background:#f1ebe2;border-radius:var(--r);margin-top:0}.side-info h3{margin:9px 0}.side-info p{font-size:14px;color:var(--muted)}.side-info .rule{border-top:1px solid #ded3c6;margin:20px 0}.profile-card{background:var(--paper);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:var(--shadow);touch-action:pan-y;position:relative;transition:transform .17s,opacity .17s}.profile-photo{height:clamp(240px,38vh,350px);position:relative;overflow:hidden;background:#e3c8b4;display:grid;place-items:center}.profile-photo img{width:100%;height:100%;object-fit:cover;object-position:center 36%;position:absolute;inset:0}.avatar-fallback{font-size:70px;color:#fff8;position:absolute;font-weight:700}.photo-dots{position:absolute;top:14px;left:14px;right:14px;display:flex;gap:5px;z-index:2}.photo-dots button{height:4px;background:#ffffff66;flex:1;padding:0;border-radius:4px}.photo-dots button.on{background:white}.photo-arrow{position:absolute;top:45%;background:#ffffffd9;color:var(--ink);border-radius:50%;width:34px;height:34px;font-size:22px;z-index:2}.photo-arrow.prev{left:12px}.photo-arrow.next{right:12px}
 .profile-body{padding:23px}.person-title{display:flex;justify-content:space-between;gap:8px;align-items:start}.person-title h2{font-size:31px}.location{font-size:13px;color:var(--muted);margin-top:6px}.compat{color:var(--green);background:var(--greenlight);font-size:12px;padding:8px 10px;border-radius:9px;white-space:nowrap;font-weight:700}.food-profile{margin-top:21px}.food-profile h3{font-size:14px;letter-spacing:0;margin-bottom:9px}.food-profile .chip{font-size:12px;padding:7px 10px}.food-profile .chip.shared{outline:1px solid #8eaf91}.pay{padding:14px 0 0;border-top:1px solid var(--line);margin-top:19px;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:10px}.pay strong{text-align:right}.swipe-actions{display:flex;gap:12px;margin:16px 0 0}.swipe-actions .btn{flex:1;border-radius:14px;min-height:55px}.swipe-actions .btn.secondary{color:var(--muted)}.empty{text-align:center;border:1px dashed var(--line);border-radius:20px;background:var(--paper);padding:48px 25px}.empty .big{font-size:40px;margin-bottom:16px}.empty p{font-size:14px;color:var(--muted);margin:10px auto 20px;max-width:350px}.match-layout{display:grid;grid-template-columns:310px minmax(0,1fr);border:1px solid var(--line);background:var(--paper);border-radius:20px;overflow:hidden;min-height:560px;height:min(70vh,760px)}.match-list{border-right:1px solid var(--line);overflow:auto}.match-list-title{padding:20px;font-size:13px;color:var(--muted);font-weight:700}.match-row{display:flex;width:100%;text-align:left;background:transparent;border-bottom:1px solid var(--line);padding:15px;align-items:center;gap:12px;color:var(--ink)}.match-row.active{background:var(--redlight)}.avatar{width:52px;height:52px;flex-shrink:0;border-radius:50%;background:#d9bcaa;display:grid;place-items:center;overflow:hidden;color:white;font-weight:700}.avatar img{height:100%;width:100%;object-fit:cover}.match-row .meta{min-width:0;flex:1}.match-row .meta p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--muted);margin-top:4px}.chat{display:flex;flex-direction:column;min-width:0;min-height:0}.chat-head{display:flex;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);gap:12px}.chat-head .avatar{width:42px;height:42px}.chat-head .chat-name{flex:1}.chat-head .btn{font-size:12px;min-height:0;padding:9px}.chat-body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:22px}.chat-body .starter{color:var(--muted);text-align:center;font-size:13px;padding:16px 5px}.bubble{max-width:82%;align-self:flex-start;border-radius:15px 15px 15px 4px;background:#eee7df;padding:11px 14px;font-size:14px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}.bubble.mine{align-self:flex-end;color:white;background:var(--red);border-radius:15px 15px 4px 15px}.bubble time{display:block;font-size:10px;opacity:.65;margin-top:4px;text-align:right}.chat-form{padding:14px;display:flex;gap:8px;border-top:1px solid var(--line)}.chat-form .input{min-width:0;flex:1}.chat-form .btn{padding:0 15px}.back-chat{display:none}.chat-placeholder{margin:auto;text-align:center;padding:25px;color:var(--muted)}.my-profile{max-width:560px;margin:auto}.my-profile .btn{margin-top:14px}.dialog-bg{position:fixed;inset:0;background:#2b211b77;z-index:40;display:grid;place-items:center;padding:24px}.dialog{background:var(--paper);border-radius:24px;padding:29px;text-align:center;max-width:400px;width:100%;box-shadow:var(--shadow)}.dialog .avatar{width:86px;height:86px;margin:0 auto 17px}.dialog h2{margin-bottom:10px}.dialog p{color:var(--muted);margin-bottom:23px}.dialog .btn+.btn{margin-top:8px}.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:white;border-radius:12px;padding:12px 17px;z-index:60;max-width:90%;font-size:13px;box-shadow:var(--shadow)}.loading{text-align:center;padding:60px;color:var(--muted)}.footer-note{text-align:center;color:var(--muted);font-size:11px;margin-top:23px}.brand-mobile{display:none}
 @media(max-width:760px){.auth{display:block}.auth-side{padding:26px 24px 20px;min-height:0}.auth-side .logo{font-size:32px}.auth-illustration{display:none}.auth-copy{margin-top:32px}.auth-copy h1{font-size:36px;max-width:360px}.auth-copy p{font-size:14px;margin-top:10px}.auth-main{padding:28px 24px 40px}.auth-box h2{font-size:28px}.auth-box>p{margin-bottom:16px}.tabs{margin:14px 0 20px}.top{height:62px;padding:0 19px}.nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--paper);border-top:1px solid var(--line);padding:5px 14px calc(5px + env(safe-area-inset-bottom));justify-content:space-around}.nav button{flex:1;flex-direction:column;gap:4px;font-size:11px;padding:8px 5px}.nav svg{width:23px;height:23px}.app{padding:24px 16px 100px}.app-heading{margin-bottom:19px}.app-heading h1{font-size:31px}.discover-layout{display:block;max-width:480px;margin:auto}.side-info{display:none}.profile-photo{height:clamp(235px,36vh,330px)}.profile-body{padding:19px}.person-title h2{font-size:28px}.food-profile{margin-top:17px}.setup{padding:24px 19px 110px}.setup h1{font-size:32px}.setup-footer{padding-left:19px;padding-right:19px}.match-layout{display:block;min-height:0;height:auto;border-radius:15px}.match-list{border:0}.chat{display:none}.match-layout.open .match-list{display:none}.match-layout.open .chat{display:flex;height:calc(100dvh - 224px);min-height:300px}.back-chat{display:block;background:transparent;color:var(--red);font-size:24px;padding:5px}.chat-head{padding:10px}.chat-body{padding:15px}.chat-head .btn{padding:7px;font-size:11px}.app-heading .small{display:none}.grid2{gap:10px}.compat{font-size:11px}}@media(max-width:350px){.grid2{grid-template-columns:1fr}.person-title{flex-wrap:wrap}.setup .photos{gap:6px}.chat-head .avatar{display:none}}
 
@@ -257,7 +253,7 @@ body{font-family:Helvetica,Arial,sans-serif}h1,h2,h3{letter-spacing:-.035em;font
 /* Refined layout and photo gallery */
 :root{--red:#d92539;--line:#e7e7e7;--muted:#707070;--r:12px}
 body{overflow-x:hidden} .top{height:72px} .app{max-width:1000px;padding-top:32px}.app-heading,.discover-layout,.match-layout{max-width:850px}.app-heading{margin-bottom:20px}.app-heading h1{font-size:29px;letter-spacing:-.04em}.nav button{min-height:48px}.nav button:hover{color:var(--ink)}
-.profile-card{grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:12px;touch-action:pan-y;isolation:isolate}.profile-photo{height:100%;min-height:440px;display:block;background:#eeeeee;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden;cursor:grab}.profile-photo:active{cursor:grabbing}.photo-track{position:absolute;inset:0}.photo-slide[aria-hidden=true]{opacity:0;pointer-events:none}.photo-slide{position:absolute;inset:0;transition:opacity .16s ease;min-width:0;height:100%;display:grid;place-items:center;overflow:hidden}.profile-photo img{position:absolute;inset:0;object-position:center 40%;pointer-events:none;user-select:none;-webkit-user-drag:none}.photo-dots{top:0;left:0;right:0;gap:5px;padding:8px 12px 14px;background:linear-gradient(#0006,transparent);z-index:3}.photo-dots button{height:25px;position:relative;background:transparent;flex:1;min-width:0}.photo-dots button:after{content:'';position:absolute;left:0;right:0;top:10px;height:3px;border-radius:2px;background:#ffffff65}.photo-dots button.on:after{background:white}.photo-arrow{display:grid;place-items:center;top:50%;transform:translateY(-50%);height:40px;width:40px;background:#ffffffed;color:#171717;box-shadow:0 1px 5px #0001;z-index:3;transition:opacity .15s}.photo-arrow svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.photo-arrow[disabled]{visibility:hidden;pointer-events:none}.photo-arrow.prev{left:12px}.photo-arrow.next{right:12px}.photo-count{position:absolute;right:12px;bottom:12px;background:#0008;color:#fff;padding:6px 9px;border-radius:20px;font-size:12px;line-height:1.2;font-variant-numeric:tabular-nums;z-index:3;pointer-events:none}.profile-body{padding:28px;display:flex;flex-direction:column;justify-content:center;gap:0;min-height:0}.person-title h2{font-size:35px}.location{margin-top:7px}.food-profile{margin-top:0;padding:20px 0;border-top:1px solid var(--line)}.person-title{padding-bottom:23px}.food-profile h3{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0;margin-bottom:8px}.food-description{font-size:17px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.pay{margin-top:0;padding:17px 0 0;font-size:13px;line-height:1.4}.pay+.pay{margin-top:17px}.swipe-actions{margin:14px 0 0;gap:10px}.swipe-actions .btn{min-height:56px;display:flex;align-items:center;justify-content:center;gap:9px}.swipe-actions svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}@media(hover:hover) and (pointer:fine){.swipe-actions .secondary:hover{background:#f5f5f5}}.footer-note{margin-top:12px}.my-profile{max-width:898px}.profile-page-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.profile-page-actions .btn{margin:0}.food-textarea{min-height:130px;line-height:1.55}.field textarea{resize:vertical}.field input,.field textarea,.field select{font-size:16px}.setup .intro{margin-bottom:25px}.setup .field label{font-size:14px}.photo-slot{border-radius:10px}.chat-head .btn.ghost{color:var(--muted)}.chat-head .btn.ghost:hover{color:var(--red)}.chat-form .btn svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.empty{padding:42px 24px}
+.profile-card{grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:12px;touch-action:pan-y;isolation:isolate}.profile-photo{height:100%;min-height:440px;display:block;background:#eeeeee;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden;cursor:pointer}.profile-photo:active{cursor:pointer}.photo-track{position:absolute;inset:0}.photo-slide[aria-hidden=true]{opacity:0;pointer-events:none}.photo-slide{position:absolute;inset:0;transition:opacity .16s ease;min-width:0;height:100%;display:grid;place-items:center;overflow:hidden}.profile-photo img{position:absolute;inset:0;object-position:center 40%;pointer-events:none;user-select:none;-webkit-user-drag:none}.photo-dots{top:0;left:0;right:0;gap:5px;padding:8px 12px 14px;background:linear-gradient(#0006,transparent);z-index:3}.photo-dots button{height:25px;position:relative;background:transparent;flex:1;min-width:0}.photo-dots button:after{content:'';position:absolute;left:0;right:0;top:10px;height:3px;border-radius:2px;background:#ffffff65}.photo-dots button.on:after{background:white}.photo-arrow{display:grid;place-items:center;top:50%;transform:translateY(-50%);height:40px;width:40px;background:#ffffffed;color:#171717;box-shadow:0 1px 5px #0001;z-index:3;transition:opacity .15s}.photo-arrow svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.photo-arrow[disabled]{visibility:hidden;pointer-events:none}.photo-arrow.prev{left:12px}.photo-arrow.next{right:12px}.photo-count{position:absolute;right:12px;bottom:12px;background:#0008;color:#fff;padding:6px 9px;border-radius:20px;font-size:12px;line-height:1.2;font-variant-numeric:tabular-nums;z-index:3;pointer-events:none}.profile-body{padding:28px;display:flex;flex-direction:column;justify-content:center;gap:0;min-height:0}.person-title h2{font-size:35px}.location{margin-top:7px}.food-profile{margin-top:0;padding:20px 0;border-top:1px solid var(--line)}.person-title{padding-bottom:23px}.food-profile h3{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0;margin-bottom:8px}.food-description{font-size:17px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.pay{margin-top:0;padding:17px 0 0;font-size:13px;line-height:1.4}.pay+.pay{margin-top:17px}.swipe-actions{margin:14px 0 0;gap:10px}.swipe-actions .btn{min-height:56px;display:flex;align-items:center;justify-content:center;gap:9px}.swipe-actions svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}@media(hover:hover) and (pointer:fine){.swipe-actions .secondary:hover{background:#f5f5f5}}.footer-note{margin-top:12px}.my-profile{max-width:898px}.profile-page-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.profile-page-actions .btn{margin:0}.food-textarea{min-height:130px;line-height:1.55}.field textarea{resize:vertical}.field input,.field textarea,.field select{font-size:16px}.setup .intro{margin-bottom:25px}.setup .field label{font-size:14px}.photo-slot{border-radius:10px}.chat-head .btn.ghost{color:var(--muted)}.chat-head .btn.ghost:hover{color:var(--red)}.chat-form .btn svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.empty{padding:42px 24px}
 @media(max-width:760px){.top{height:60px;padding:0 18px}.top .logo{font-size:31px}.nav{padding:0 10px env(safe-area-inset-bottom);height:calc(62px + env(safe-area-inset-bottom));align-items:stretch}.nav button{min-height:60px}.app{padding:19px 16px calc(86px + env(safe-area-inset-bottom))}.app-heading{margin-bottom:14px}.app-heading h1{font-size:27px}.discover-layout,.my-profile{max-width:480px}.profile-card{display:block;border-radius:12px}.profile-photo{height:clamp(260px,45dvh,420px);min-height:0}.profile-body{padding:19px}.person-title{padding-bottom:18px}.person-title h2{font-size:29px}.food-profile{padding:15px 0;margin:0}.food-description{font-size:16px}.pay{padding-top:14px;margin:0}.photo-arrow{height:36px;width:36px}.swipe-actions{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));margin:0;padding:10px max(16px,calc((100vw - 480px)/2));background:#fff;border-top:1px solid var(--line);z-index:15}.swipe-actions .btn{min-height:50px}.discover-page.has-candidate{padding-bottom:calc(158px + env(safe-area-inset-bottom))}.footer-note{display:none}.setup{padding:25px 20px 118px}.setup h1{font-size:31px}.setup-footer{padding:12px 20px calc(12px + env(safe-area-inset-bottom))}.match-layout.open .chat{height:calc(100dvh - 175px - env(safe-area-inset-bottom));min-height:260px}.chat-head{gap:8px}.chat-head .chat-name{min-width:0}.chat-form{padding:10px}.chat-form .input{font-size:16px}.toast{bottom:calc(145px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.photo-track,.profile-card{transition:none!important}}
 
@@ -619,8 +615,7 @@ body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select
 .purchase-tag{display:inline-block;background:#ffffff30;border-radius:20px;padding:4px 9px;margin-left:6px;font-size:12px;vertical-align:middle}
 .plus-content .plus-benefits li,.plus-content .plus-price{border-color:var(--line)}
 .discover-page #swipe-card{overflow-anchor:none;transform-origin:50% 55%}
-.discover-page #swipe-card.returning{transition:transform .32s cubic-bezier(.2,1.4,.36,1),opacity .18s}
-.discover-page #swipe-card.leaving{transition:transform .24s cubic-bezier(.22,.62,.48,1),opacity .2s ease-in}
+.discover-page #swipe-card.leaving{opacity:.65;transition:opacity .14s ease}
 .discover-page #swipe-card.arriving{animation:deal-card .22s cubic-bezier(.16,.8,.32,1)}
 @keyframes deal-card{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
 /* Discover portrait and photo navigation */
@@ -647,7 +642,7 @@ body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select
 .profile-caption .location{display:flex;align-items:flex-start;flex-wrap:nowrap;gap:6px;margin-top:6px;font-size:14px;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
 .profile-caption .location .icon svg{width:16px;height:16px;margin-top:2px;flex:none}
 .portrait-tools:empty{display:none}
-.portrait-tools .profile-options{position:static;width:42px;height:42px;background:#f6f6f8;border:none;border-radius:50%;color:var(--ink)}
+.portrait-tools .profile-options{position:static;color:var(--ink)}
 .portrait-tools .profile-options svg{fill:currentColor}
 .discover-page .taste-list{padding:4px 4px 0}
 .taste-row{display:flex;align-items:flex-start;gap:14px;padding:17px 0}
@@ -744,19 +739,11 @@ body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select
 .app.profile-tab{padding-bottom:var(--space-10)}
 .settings .app-heading .btn{min-height:38px;padding:6px 14px;font-size:14px}
 @media(max-width:760px){.app.profile-tab{padding-bottom:calc(var(--nav-height) + var(--space-6) + env(safe-area-inset-bottom))}}
-.membership{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:14px;padding:16px}
-.membership small{display:block;color:var(--muted);margin-top:4px}
-.membership>span{background:#f3f3f5;border-radius:20px;padding:6px 12px;font-size:13px;font-weight:600;white-space:nowrap}
-.membership>span.paid{color:var(--red);background:var(--redlight)}
 .header-actions .location-filter{display:grid;place-items:center;width:44px;height:44px;min-height:44px;border:none;background:transparent;padding:0;color:var(--ink)}
 .header-actions .location-filter .icon svg{width:25px;height:25px}
 .header-actions .location-filter[data-active=true]{color:var(--red)}
 .app .likes-heading{justify-content:flex-start;gap:10px}
 .likes-count{display:inline-grid;place-items:center;border-radius:20px;background:var(--redlight);color:var(--red);min-width:30px;padding:4px 10px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
-.likes-offer{padding:18px;background:linear-gradient(125deg,#fff1f3,#fff8f3);border-radius:18px;margin-bottom:10px}
-.likes-offer strong{font-size:21px;letter-spacing:-.6px}
-.likes-offer p{font-size:15px;line-height:1.45;margin:4px 0 14px}
-.likes-offer small{display:block;text-align:center;margin-top:8px;font-size:12px;color:var(--muted)}
 .like-list{list-style:none;margin:0;padding:0}
 .like-row,.chat-link,.avatar-link{background:none;color:var(--ink);min-width:0;border:none;padding:0;text-align:left;display:flex;align-items:center;gap:14px}
 .like-row{width:100%;padding:14px 0;border-bottom:1px solid var(--line)}
@@ -782,7 +769,6 @@ body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select
 .match-profile-top{margin:0;padding:calc(10px + env(safe-area-inset-top)) calc(max(16px,(100vw - 760px)/2) - 10px) 10px;border-bottom:1px solid var(--line);margin-bottom:14px}
 .conversation .chat-body{overflow-anchor:none;scroll-behavior:auto;overscroll-behavior-y:none;touch-action:pan-y}
 body:has(.conversation){overflow:hidden;overscroll-behavior:none}
-.settings .plan-info>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:14px 0;border-bottom:1px solid var(--line)}
 .plan-info strong{font-size:17px;letter-spacing:-.35px}
 .plan-info small{color:var(--muted);font-size:13px}
 .discover-page .profile-body.taste-list{padding:0;background:white;margin:8px 0 0}
@@ -824,7 +810,7 @@ body:has(.conversation){overflow:hidden;overscroll-behavior:none}
 .plus-content .plus-benefits li{padding:14px 0}
 .plus-content .pass-card .plan-summary{line-height:1.45;font-size:14px;color:var(--muted);font-weight:400;margin:12px 0}
 .plus-content .pass-card .btn{min-height:48px}
-.likes-offer{padding:20px;margin-bottom:14px}
+
 .like-list .like-row{padding:16px 0;gap:14px}
 .conversation-list .avatar-link,.conversation-list .chat-link{padding-block:16px}
 .conversation-list .match-row:last-child,.like-list li:last-child .like-row{border-bottom:0}
@@ -834,8 +820,60 @@ body:has(.conversation){overflow:hidden;overscroll-behavior:none}
  .plus-content{padding:0 18px 20px}.plus-top{padding:12px 12px 8px 18px}
  .app .app-heading{margin-bottom:16px}.profile-details{margin-bottom:14px}
  .app .identity-line{gap:5px 8px}
- .profile-caption .location{font-size:13px}.likes-offer{padding:16px}
+ .profile-caption .location{font-size:13px}
  .conversation-list .chat-link,.conversation-list .avatar-link,.like-list .like-row{padding-block:14px}
+}
+/* Shared controls and content spacing */
+:root{--ui-icon:24px;--ui-hit:44px;--control-radius:12px;--panel-radius:18px;--panel-inset:20px;--panel-gap:16px;--page-gap:24px}
+@media(max-width:760px){:root{--page-gap:20px}}
+@media(max-width:360px){:root{--panel-inset:16px}}
+body .app .app-heading,.single-setup .setup-header{margin-bottom:var(--panel-gap)}
+.app .profile-details,.app .preview-bar,.app .preview-entry,.app .match-profile-top{margin-bottom:var(--panel-gap)}
+.app .profile-details,.conversation-head,.match-profile-top,.thread-person,.thread-planner,.own-preview .preview-controls,.app .swipe-actions,.dialog .filters-footer{gap:var(--space-3)}
+.app .taste-row,.app .like-row,.app .setting-row,.app .conversation-list .avatar-link,.app .conversation-list .chat-link{padding-block:var(--space-4)}
+.app .taste-row,.app .like-row,.app .chat-link,.app .setting-row{gap:var(--space-3)}
+.app .conversation-list .avatar-link{padding-right:var(--space-3)}
+.app .settings-group,.single-setup .setup-section{margin-bottom:var(--space-6)}
+.app .settings-group h2,.single-setup .field-label{margin-bottom:var(--space-2)}
+body .auth-box .field,body .single-setup .field,body .meetup-form .field{margin-bottom:var(--space-4);gap:var(--space-2)}
+body .single-setup .field:last-child{margin-bottom:0}
+body .field :is(input:not([type=radio],[type=checkbox]),textarea,select),body .input,body .choice button,body .filter-group span,body .plan-options button{border-radius:var(--control-radius)}
+body .choice button,body .filter-group span{min-height:var(--ui-hit);font-size:14px;line-height:1.3}
+body .choice button.selected,body .filter-group input:checked+span,body .plan-options button[aria-pressed=true]{border-color:var(--red);background:var(--redlight);color:var(--red);box-shadow:none}
+body :is(.app,.dialog,.auth-box,.single-setup,.status-panel,.meetup-card) button.btn:not(.ghost,.close-icon),body #location-form .filters-footer .btn{
+ min-height:var(--action-height);padding:12px 16px;display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);
+ border-radius:var(--control-radius);font-size:15px;font-weight:600;letter-spacing:normal;line-height:1.3;box-shadow:none;text-align:center;white-space:normal
+}
+body .btn.secondary:not(:disabled){background:white;color:var(--ink);border:1px solid #dcdce2}
+body .btn.full+.btn.full{margin-top:var(--space-3)}
+body .btn:not(:disabled):focus-visible,body button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+body .conversation .chat-form :is(input,button.btn){height:var(--action-height);min-height:var(--action-height);border-radius:24px}
+body .conversation .chat-form button.btn{width:var(--action-height)}
+body .thread-planner button:not(.date-summary){border-radius:var(--control-radius);min-height:var(--ui-hit);gap:var(--space-2);padding:8px 12px}
+body .header-actions :is(.settings-wheel,.location-filter),body .portrait-tools .profile-options,body .thread-menu,body .thread-back,body .dialog .close-icon{
+ display:grid;place-items:center;width:var(--ui-hit);height:var(--ui-hit);min-height:var(--ui-hit);padding:0;flex:none;color:var(--ink);background:transparent;border:0;box-shadow:none;border-radius:0
+}
+body .top .nav button svg,body .top .header-actions button svg,body .app .portrait-tools .profile-options svg,body .thread-menu svg,body .row-arrow,body .dialog .close-icon svg,body .app .swipe-actions .btn svg,body .conversation .chat-form .btn svg,body .thread-planner button svg,body .profile-visual .gallery-nav .photo-arrow svg,body .like-row.locked svg,body .taste-list .taste-row svg{display:block;width:var(--ui-icon);height:var(--ui-icon);flex:none;vertical-align:middle}
+body .taste-list .taste-row svg{padding:8px}
+body .top .header-actions .location-filter[data-active=true]{color:var(--red)}
+body .profile-visual .gallery-nav .photo-arrow{width:var(--ui-hit);height:var(--ui-hit)}
+body .app .profile-photo,body .app .profile-photo:active{cursor:pointer}
+body .empty-likes{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--panel-gap)}
+body .status-panel,body .likes-offer{
+ width:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;align-items:stretch;gap:var(--space-2);
+ padding:var(--panel-inset);border:1px solid var(--line);border-radius:var(--panel-radius);text-align:center;background:white;box-shadow:none
+}
+body .likes-offer{background:#fff3f4;border-color:#fbe2e6}
+body .likes-offer h2,body .status-panel h2{margin:0;font-size:21px;font-weight:700;line-height:1.25;letter-spacing:-.55px;color:var(--ink)}
+body .likes-offer p,body .status-panel p{margin:0 auto;max-width:38ch;line-height:1.5;font-size:15px;color:var(--muted);text-wrap:pretty}
+body .likes-offer .btn,body .status-panel .btn{width:100%;margin:var(--space-2) 0 0}
+body .status-panel .btn+.btn{margin-top:0}
+body .likes-offer small,body .app .sample-notice{font-size:12px;line-height:1.5;color:var(--muted);text-align:center}
+body .likes-offer+.like-list,body .likes-offer+.sample-notice{margin-top:var(--panel-gap)}
+body .settings .plan-info .plan-details{display:grid;gap:var(--space-2);padding:var(--panel-inset);border-radius:var(--panel-radius);background:#f6f6f8}
+.plan-details .btn{margin-top:var(--space-2)}
+@media(max-width:380px){
+ body #location-form .filters-footer .btn,body .app .swipe-actions button.btn:not(.ghost,.close-icon),body .meetup-card button.btn:not(.ghost,.close-icon){padding-inline:8px;font-size:14px}
 }
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
@@ -923,6 +961,7 @@ async function upcomingDates(){
  return error?null:data;
 }
 let plannedDates=[],matchRequest=0;
+const moreIcon='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>';
 const rowArrow='<svg class="row-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
 function datesList(){
  if(plannedDates===null)return '<p class="muted">Couldn’t load upcoming dates. Retrying…</p>';
@@ -1057,7 +1096,7 @@ function personCard(p,own=false){const photos=(p.photos||[]).map(imgURL).filter(
  <div class="identity-line"><h2>${E(p.name)}<span>, ${E(p.birthdate?yearsOld(p.birthdate):p.age)}</span></h2></div>
  <div class="location">${icon('pin')}<span>${E(p.city)}, ${E(p.country)}</span></div>
  </div>
- <div class="portrait-tools">${own?'':`<button class="profile-options" data-action="safety" aria-label="Report or block profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>`}</div>
+ <div class="portrait-tools">${own?'':`<button class="profile-options" data-action="safety" aria-label="Report or block profile">${moreIcon}</button>`}</div>
  </div><div class="profile-visual" data-gallery data-count="${photos.length}" data-index="${idx}" role="region" aria-label="${E(p.name)}’s photos" ${photos.length>1?'tabindex="0"':''}><div class="profile-photo"><div class="photo-track">${(photos.length?photos:['']).map((src,i)=>`<div class="photo-slide" aria-hidden="${i!==idx}"><span class="avatar-fallback">${icon('profile')}<span>${src?'Photo unavailable':'No photo yet'}</span></span>${src?`<img ${p.id.startsWith('sample-')?`class="sample-photo" style="--column:${i};--row:${Number(p.id.slice(7))%4}"`:''} src="${src}" alt="${E(p.name)} — photo ${i+1}" draggable="false" ${i===idx?'fetchpriority="high"':''} onerror="this.remove()">`:''}</div>`).join('')}</div></div>${photos.length>1?`<div class="gallery-nav"><button class="photo-arrow prev" data-action="photo-prev" aria-label="Previous photo" ${idx===0?'disabled':''}><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="photo-dots">${photos.map((_,i)=>`<button data-action="photo-index" data-index="${i}" class="${i===idx?'on':''}" aria-label="Photo ${i+1}" aria-current="${i===idx?'true':'false'}"></button>`).join('')}</div><button class="photo-arrow next" data-action="photo-next" aria-label="Next photo" ${idx===photos.length-1?'disabled':''}><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button><span class="photo-count sr-only" aria-live="polite">${idx+1} / ${photos.length}</span></div>`:''}</div><div class="profile-body taste-list">
  ${tasteRow('favourites','Favourite food & drink',p.likes)}
  ${tasteRow('avoid','Not for me',p.dislikes)}
@@ -1086,11 +1125,15 @@ function bindGallery(){
    e.preventDefault();showPhoto(photoIndex+(e.key==='ArrowRight'?1:-1));
   }
  });
- if(gallery.closest('.own-preview')){
-  gallery.addEventListener('click',e=>{
-   if(!e.target.closest('button'))tapPhoto(gallery,e.clientX);
-  });
- }
+ let tap=null;
+ gallery.addEventListener('pointerdown',e=>{
+  tap=e.isPrimary&&e.button===0&&!e.target.closest('button')?{id:e.pointerId,x:e.clientX,y:e.clientY}:null;
+ });
+ gallery.addEventListener('pointercancel',()=>{tap=null});
+ gallery.addEventListener('pointerup',e=>{
+  const start=tap;tap=null;
+  if(start&&start.id===e.pointerId&&!e.target.closest('button')&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<9)tapPhoto(gallery,e.clientX);
+ });
 }
 const nativeApp=document.documentElement.classList.contains('native-app');
 let quota=null,checkoutReady=false,checkingOut=false;
@@ -1137,7 +1180,7 @@ async function checkCheckout(){
 async function openPremium(){
  if(!user||!profile)return;
  const owner=user.id;
- dialog('<div class="plus-top"><strong>FoodDate+</strong><button type="button" aria-label="Close FoodDate+" data-action="close-dialog">✕</button></div><div class="plus-content"><p>Checking your plan…</p></div>');
+ dialog('<div class="plus-top"><strong>FoodDate+</strong><button type="button" aria-label="Close FoodDate+" class="close-icon" data-action="close-dialog">'+icon('x')+'</button></div><div class="plus-content"><p>Checking your plan…</p></div>');
  const panel=overlay.querySelector('.plus-content');
  if(!quota||quota.expires&&!hasPlus())await fetchQuota();
  if(owner!==user?.id||!panel.isConnected)return;
@@ -1354,7 +1397,7 @@ function bindAgeRange(form){
 function filterDialog(){
  const f=discoverFilters();
  const group=(key,label,values)=>`<fieldset class="filter-group"><legend>${label}</legend><div>${Object.entries(values).map(([v,text])=>`<label><input type="radio" name="${key}" value="${v}" ${v===f[key]?'checked':''}><span>${E(text)}</span></label>`).join('')}</div></fieldset>`;
- dialog(`<div class="filters-title"><h2>Discover filters</h2><button type="button" aria-label="Close filters" class="btn ghost" data-action="close-dialog">✕</button></div>
+ dialog(`<div class="filters-title"><h2>Discover filters</h2><button type="button" aria-label="Close filters" class="close-icon" data-action="close-dialog">${icon('x')}</button></div>
  <form id="location-form">
  <div class="radius-block">
  <div class="radius-label"><label for="radius">Show people within</label><output id="radius-value" for="radius"></output></div>
@@ -1425,23 +1468,23 @@ async function loadLikes(){
 }
 function likesPanel(){
  const paid=hasPlus()&&likesExpiry>Date.now();
- const offer=paid?'':`<section class="likes-offer"><strong>FoodDate+</strong><p>See who liked you and send unlimited likes.</p>
+ const offer=paid?'':`<section class="likes-offer"><h2>FoodDate+</h2><p>See who liked you and send unlimited likes.</p>
  <button class="btn full" data-action="${!nativeApp&&checkoutReady?'buy-premium':'premium'}">${!nativeApp&&checkoutReady?'Get FoodDate+ · CHF '+(quota.cents/100).toFixed(2):'View FoodDate+'}</button>
  ${!nativeApp&&checkoutReady?`<small>${quota.days} days · One payment via Stripe</small>`:''}</section>`;
- if(!incomingTotal)return `<section class="status-panel"><h2>No new likes yet</h2><p>When someone likes you, they’ll appear here.</p><button class="btn" data-action="nav" data-value="discover">Discover people</button></section>`+offer;
+ if(!incomingTotal)return `<div class="empty-likes"><section class="status-panel"><h2>No new likes yet</h2><p>When someone likes you, they’ll appear here.</p></section>${offer}</div>`;
  const rows=paid?candidates.map((p,i)=>`<li><button class="like-row" data-action="open-like" data-value="${i}">${avatar(p)}<span><strong>${E(p.name)}, ${E(p.age)}</strong><small>${E(p.city)}</small></span>${rowArrow}</button></li>`).join(''):
  Array.from({length:Math.min(incomingTotal,likesShown)},(_,i)=>`<li><button class="like-row locked" data-action="premium" aria-label="Hidden profile ${i+1}. View FoodDate+"><span class="blur-face" aria-hidden="true" style="--tile:${i%4}"></span><span class="blur-lines" aria-hidden="true" style="--name:${83+i%5*12}px"></span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></button></li>`).join('');
  return offer+`${chatPreviewEnabled()&&previewLikes().length?'<small class="sample-notice">Includes fictional Swiss test profiles</small>':''}<ul class="like-list">${rows}</ul>`+(!paid&&incomingTotal>likesShown?'<button class="btn secondary full" data-action="more-likes">Show more</button>':'');
 }
 let likesShown=20;
-function renderDiscover(keepHeading=false){const likes=page==='likes',preview=!likes&&inPreview(),count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${p?'has-candidate':''}">${likes?`<div class="app-heading likes-heading">${p?'<button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button>':''}<h1>Likes you</h1>${incomingTotal?'<span class="likes-count">'+incomingTotal+'</span>':''}</div>`:''}${ready&&!likes&&!preview?'<button type="button" class="preview-entry" data-action="samples"><span>Preview 12 Swiss test profiles</span><span aria-hidden="true">›</span></button>':''}${preview?'<div class="preview-bar"><span><strong>Swiss test profiles</strong><br>Fictional profiles · '+(hasPlus()?'Unlimited likes':'Date uses 1 real like')+'</span><button data-action="exit-samples">Exit preview</button></div>':''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():p?personCard(p)+`<div class="swipe-feedback" aria-hidden="true"><div class="swipe-stamp yes">${icon('heart')}</div><div class="swipe-stamp no">${icon('x')}</div></div><div class="swipe-actions"><button class="btn secondary" data-action="swipe" data-value="no">${icon('x')} Pass</button><button class="btn" data-action="swipe" data-value="yes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 3.7 12.3a5.25 5.25 0 0 1 7.43-7.43L12 5.74l.87-.87a5.25 5.25 0 0 1 7.43 7.43Z"/></svg> Date</button></div>`:`<div class="status-panel"><h2>You’re all caught up.</h2><p>${count?'No more profiles match your filters.':'There are no more profiles to show with your current preferences.'}</p>${count?'<button class="btn secondary full" data-action="clear-location">Reset filters</button>':''}<button class="btn full" data-action="refresh">${preview?'Restart preview':'Refresh profiles'}</button></div>`}</section></div></main>`;
+function renderDiscover(keepHeading=false){const likes=page==='likes',preview=!likes&&inPreview(),count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${p?'has-candidate':''}">${likes?`<div class="app-heading likes-heading">${p?'<button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button>':''}<h1>Likes you</h1>${incomingTotal?'<span class="likes-count">'+incomingTotal+'</span>':''}</div>`:''}${ready&&!likes&&!preview?'<button type="button" class="preview-entry" data-action="samples"><span>Preview 12 Swiss test profiles</span>${rowArrow}</button>':''}${preview?'<div class="preview-bar"><span><strong>Swiss test profiles</strong><br>Fictional profiles · '+(hasPlus()?'Unlimited likes':'Date uses 1 real like')+'</span><button data-action="exit-samples">Exit preview</button></div>':''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():p?personCard(p)+`<div class="swipe-actions"><button class="btn secondary" data-action="swipe" data-value="no">${icon('x')} Pass</button><button class="btn" data-action="swipe" data-value="yes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 3.7 12.3a5.25 5.25 0 0 1 7.43-7.43L12 5.74l.87-.87a5.25 5.25 0 0 1 7.43 7.43Z"/></svg> Date</button></div>`:`<div class="status-panel"><h2>You’re all caught up.</h2><p>${count?'No more profiles match your filters.':'There are no more profiles to show with your current preferences.'}</p>${count?'<button class="btn secondary full" data-action="clear-location">Reset filters</button>':''}<button class="btn full" data-action="refresh">${preview?'Restart preview':'Refresh profiles'}</button></div>`}</section></div></main>`;
  const main=keepHeading&&root.querySelector('.discover-page');
  if(main){
   const template=document.createElement('template');template.innerHTML=html;
   main.classList.toggle('has-candidate',!!p);
   main.querySelector('.discover-layout').replaceWith(template.content.querySelector('.discover-layout'));
  }else root.innerHTML=html;
- if(p){bindGallery();bindSwipe()}
+ if(p)bindGallery()
 }
 function renderMatches(){
  const m=matches.find(x=>x.id===currentMatch);
@@ -1461,7 +1504,7 @@ function renderConversation(m){
  <button type="button" class="thread-back" data-action="close-chat" aria-label="Back to matches">${rowArrow}</button>
  <button type="button" class="thread-person" data-action="view-match" aria-label="View ${E(p.name)}’s profile">
  ${avatar(p)}<span class="thread-name"><strong>${E(p.name)}, ${E(p.age)}</strong><small>${E(p.city)} · View profile</small></span></button>
- <button type="button" class="thread-menu" data-action="safety" aria-label="Conversation options" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>
+ <button type="button" class="thread-menu" data-action="safety" aria-label="Conversation options" aria-haspopup="dialog">${moreIcon}</button>
  </header>
  <div class="thread-planner">
  <button type="button" data-action="propose-meetup"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg><span>Plan a date</span></button>
@@ -1600,24 +1643,13 @@ function haptic(kind){
 }
 const reduceMotion=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 function resetCard(card){
- if(!card)return;
- card.classList.remove('leaving','arriving');
- card.classList.add('returning');
- card.style.transition=card.style.transform=card.style.opacity='';
- card.nextElementSibling?.querySelectorAll('.swipe-stamp').forEach(s=>s.style.display='none');
+ card?.classList.remove('leaving','arriving');
 }
-function dismissCard(card,direction){
- if(!card)return Promise.resolve();
- const stamp=card.nextElementSibling?.querySelector(direction===1?'.yes':'.no');
- if(stamp){stamp.style.display='block';stamp.style.opacity='1'}
- if(reduceMotion())return Promise.resolve();
- card.classList.remove('returning','arriving');
+function dismissCard(card){
+ if(!card||reduceMotion())return Promise.resolve();
+ card.classList.remove('arriving');
  card.classList.add('leaving');
- card.style.transition='';
- const travel=(window.innerWidth+card.offsetWidth)/2+80;
- card.style.transform=`translate3d(${direction*travel}px,0,0)`;
- card.style.opacity='0';
- return new Promise(resolve=>setTimeout(resolve,240));
+ return new Promise(resolve=>setTimeout(resolve,140));
 }
 let afterMatch=null;
 async function advanceProfile(card,member){
@@ -1645,7 +1677,7 @@ async function swipe(v){
    resetCard(card);haptic('threshold');void openPremium();return;
   }
   haptic(yes?'date':'pass');
-  const departure=dismissCard(card,yes?1:-1);
+  const departure=dismissCard(card);
   let matchId=null;
   if(sample){
    if(yes){
@@ -1663,7 +1695,6 @@ async function swipe(v){
   if(sample&&chatPreviewEnabled()){if(yes)matchId=addPreviewChat(p);else passedPreview.add(p.id)}
   if(matchId){
    resetCard(card);
-   card?.classList.remove('returning');
    afterMatch=()=>{
     if(user?.id!==member||!card?.isConnected||candidates[candidateIndex]!==p)return;
     loading=true;
@@ -1679,53 +1710,6 @@ async function swipe(v){
   if(e.message==='Daily like limit reached'){if(quota)quota.used=quota.daily;void openPremium()}
   else toast(e.message||'Could not save swipe.');
  }finally{loading=false}
-}
-function bindSwipe(){
- const el=document.getElementById('swipe-card');
- const feedback=el.nextElementSibling;
- const yes=feedback.querySelector('.yes'),no=feedback.querySelector('.no');
- let drag=null;
- el.addEventListener('pointerdown',e=>{
-  if(loading||drag||!e.isPrimary||e.button!==0||e.target.closest('button'))return;
-  drag={gallery:e.target.closest('.profile-visual'),id:e.pointerId,x:e.clientX,y:e.clientY,last:e.timeStamp,dx:0,speed:0,armed:0,horizontal:false,limit:Math.min(104,el.clientWidth*.24)};
-  el.setPointerCapture(e.pointerId);
- });
- el.addEventListener('pointermove',e=>{
-  if(!drag||e.pointerId!==drag.id||loading)return;
-  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-  if(!drag.horizontal){
-   if(Math.max(Math.abs(dx),Math.abs(dy))<9)return;
-   if(Math.abs(dy)>=Math.abs(dx)){drag=null;return}
-   drag.horizontal=true;
-   el.classList.remove('arriving','returning');
-   el.style.transition='none';
-  }
-  const dt=e.timeStamp-drag.last;
-  if(dt>0)drag.speed=(dx-drag.dx)/dt;
-  drag.dx=dx;drag.last=e.timeStamp;
-  const progress=Math.abs(dx)/drag.limit;
-  const side=Math.sign(dx);
-  if(progress>=1&&drag.armed!==side){drag.armed=side;haptic('threshold')}
-  if(progress<.75)drag.armed=0;
-  el.style.transform=`translate3d(${dx}px,0,0)`;
-  yes.style.display=dx>5?'block':'none';no.style.display=dx< -5?'block':'none';
-  yes.style.opacity=no.style.opacity=String(Math.min(1,.8+progress*.2));
- });
- function finish(e,cancel){
-  if(!drag||e.pointerId!==drag.id)return;
-  const d=drag;drag=null;
-  if(loading)return;
-  if(!d.horizontal){
-   if(!cancel&&d.gallery&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<9)tapPhoto(d.gallery,e.clientX);
-   return;
-  }
-  const flick=Math.abs(d.dx)>42&&e.timeStamp-d.last<85&&d.speed*Math.sign(d.dx)>.65;
-  if(!cancel&&(Math.abs(d.dx)>=d.limit||flick))swipe(d.dx>0?'yes':'no');
-  else resetCard(el);
- }
- el.addEventListener('pointerup',e=>finish(e,false));
- el.addEventListener('pointercancel',e=>finish(e,true));
- el.addEventListener('lostpointercapture',e=>finish(e,true));
 }
 let overlayScroll=0;
 function dialog(html){
@@ -1802,8 +1786,9 @@ function previewProfile(changes){
 function membershipStatus(checking){
  const active=hasPlus();
  const title=checking?'Checking plan…':!quota?'Plan unavailable':active?'FoodDate+':'FoodDate Free';
- const detail=checking?'':!quota?'Try reopening Settings.':active?'Active until '+new Date(quota.expires).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):'FoodDate+ inactive';
- return `<section class="settings-group plan-info" role="status"><h2>Your plan</h2><div><strong>${title}</strong><small>${E(detail)}</small></div></section>`;
+ const detail=checking?'':!quota?'Try reopening Settings.':active?'Active until '+new Date(quota.expires).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):'';
+ return `<section class="settings-group plan-info" role="status"><h2>Your plan</h2><div class="plan-details"><strong>${title}</strong>${detail?'<small>'+E(detail)+'</small>':''}
+ ${!checking&&quota&&!active&&profile?.moderation_status==='approved'?'<button type="button" class="btn full" data-action="premium">Get FoodDate+</button>':''}</div></section>`;
 }
 function renderSettings(checking=false){root.innerHTML=`${top()}<main class="app settings"><div class="app-heading"><h1>Settings</h1><button class="btn secondary" data-action="nav" data-value="${settingsOrigin}">Back</button></div><!--mobile-notice-->${membershipStatus(checking)}${androidSettings()}<div class="settings-group"><h2>Account</h2><p class="muted small">${E(user.email||'')}</p>${settingsRow('Edit profile','edit')}${settingsRow('Change password','password')}</div><div class="settings-group"><h2>Privacy & safety</h2>${settingsRow('Blocked accounts','blocked')}${settingsRow('Privacy policy','legal','privacy')}${settingsRow('Terms & community guidelines','legal','terms')}${settingsRow('Help & support','legal','support')}</div><div class="settings-group"><h2>Account management</h2>${settingsRow('Sign out','logout')}${settingsRow('Delete account permanently','delete-account','',true)}</div></main>`}
 async function rpc(name,args={}){const {data,error:e}=await db.rpc(name,args);if(e)throw e;return data}
