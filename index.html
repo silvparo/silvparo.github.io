@@ -215,7 +215,8 @@ body{font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45}h1,h
 .top .logo{display:inline-flex;align-items:center;gap:5px}
 .top .logo .brand-mark{width:35px;height:35px;object-fit:contain}
 @media(max-width:760px){.auth-brand .logo .brand-mark{width:76px;height:76px}.top .logo .brand-mark{width:31px;height:31px}}
-.launch-icon{position:fixed;inset:0;display:grid;place-items:center;background:#fff}
+.launch-icon{position:fixed;inset:0;height:100dvh;display:flex;align-items:center;justify-content:center;background:#fff}
+.launch-icon img{display:block;flex:none;margin:0;object-fit:contain;object-position:center}
 .quota-link{color:var(--red);background:var(--redlight);border:0;border-radius:24px;padding:10px 13px;font-size:13px;font-weight:600;line-height:1.25}
 .pass-card{padding:22px;margin:0 0 20px;background:#fff5ee;border:1px solid #edd4cb;border-radius:20px;text-align:left}
 .pass-card .pass-label{color:var(--red);font-weight:700;font-size:14px}
@@ -384,8 +385,8 @@ html:not(.native-app) .nav button{transition:none}
 body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select,textarea):focus{border-color:var(--red);outline:none;box-shadow:none}
 /* The decision bar is a sibling of the profile, fixed to the viewport. */
 .app.discover-page.has-candidate{
- --nav-offset:var(--nav-height);--bar-inset:var(--space-2);--bar-width:520px;
- padding-bottom:calc(var(--nav-offset) + var(--action-height) + 2 * var(--bar-inset) + var(--space-4) + env(safe-area-inset-bottom))
+ --decision-height:58px;--nav-offset:var(--nav-height);--bar-inset:var(--space-2);--bar-width:520px;
+ padding-bottom:calc(var(--nav-offset) + var(--decision-height) + 2 * var(--bar-inset) + var(--space-4) + env(safe-area-inset-bottom))
 }
 @media(max-width:760px){
  .app.discover-page.has-candidate{--bar-width:488px}
@@ -409,9 +410,7 @@ body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select
  .discover-page .profile-photo{width:100%;height:auto;aspect-ratio:4/4.25}
 
 }
-.photo-slide:has(.sample-photo){container-type:size}
-.profile-photo img.sample-photo{width:calc(3 * max(100cqw,100cqh) + 12px);height:calc(4 * max(100cqw,100cqh) + 16px);max-width:none;max-height:none;object-fit:fill;inset:50% auto auto 50%;transform:translate(calc((-0.5 - var(--column)) * 100% / 3),calc((-0.5 - var(--row)) * 25%))}
-.dialog-bg:has(.plus-top){z-index:100;display:grid;place-items:center;padding:var(--gutter);background:rgba(23,22,29,.48);backdrop-filter:blur(4px)}
+.dialog-bg:has(.plus-top){z-index:100;display:grid;place-items:center;padding:var(--gutter)}
 .dialog-bg .dialog:has(.plus-top){width:min(100%,440px);max-width:100%;height:auto;max-height:min(86dvh,calc(100dvh - 2 * var(--gutter) - env(safe-area-inset-top) - env(safe-area-inset-bottom)));border-radius:24px;padding:0;background:white;box-shadow:0 18px 64px #16071230;overflow:auto}
 .plus-top{position:sticky;top:0;z-index:1;background:white;display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px 24px}
 .plus-top strong{font-size:21px;letter-spacing:-.7px;color:var(--red)}
@@ -436,7 +435,7 @@ body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select
 .discover-page .profile-visual{position:relative;border-radius:22px;overflow:hidden;isolation:isolate;background:#ddd}
 .discover-page .profile-visual .profile-photo,.setup .photos .photo-slot{width:100%;height:auto;min-height:0;max-height:none;aspect-ratio:4/5}
 .discover-page .profile-photo{border-radius:0}
-.profile-card .profile-photo img:not(.sample-photo),.setup .photos .photo-slot img{object-fit:cover;object-position:50% 35%}
+.profile-card .profile-photo img,.setup .photos .photo-slot img{object-fit:cover;object-position:50% 35%}
 .discover-page .profile-visual .gallery-nav{position:absolute;inset:0;z-index:3;margin:0;padding:0;pointer-events:none;min-height:0}
 .profile-visual .gallery-nav .photo-dots{position:absolute;inset:auto 0 0;gap:6px;padding:0 16px;background:linear-gradient(transparent,#0005);pointer-events:auto}
 .profile-visual .gallery-nav .photo-dots button,.profile-visual .gallery-nav .photo-dots button.on{width:auto;flex:1;height:36px}
@@ -516,7 +515,7 @@ body .app .portrait-tools .profile-options{justify-items:end}
 .snippet,.thread-name>*{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .snippet{margin-top:5px;font-size:14px;color:var(--muted)}
 .chat-demo{font-size:11px;margin-left:8px;color:var(--muted)}
-.conversation{position:fixed;inset:0;height:100dvh;background:white;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);--edge:max(16px,calc((100vw - 760px)/2))}
+.conversation{position:fixed;inset:0;height:100dvh;background:white;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);--edge:max(16px,calc((100% - 520px)/2))}
 .conversation-head,.thread-person,.thread-planner,.match-profile-top{display:flex;align-items:center;gap:10px}
 .conversation-head{padding:calc(10px + env(safe-area-inset-top)) calc(var(--edge) - 10px) 10px;border-bottom:1px solid var(--line)}
 .thread-person,.thread-menu,.thread-back{background:none;color:var(--ink);padding:0}
@@ -593,7 +592,6 @@ body .app .portrait-tools .profile-options{justify-items:end}
 body:has(.conversation){overflow:hidden;overscroll-behavior:none}
 .plan-info strong{font-size:17px;letter-spacing:-.35px}
 .plan-info small{color:var(--muted);font-size:13px}
-.sample-notice{display:block;color:var(--muted);font-size:12px;margin:12px 0 2px}
 .conversation-list .match-row{gap:0}
 .conversation-list .avatar-link{padding-right:14px}
 /* Shared page rhythm, controls and responsive gutters */
@@ -717,8 +715,8 @@ body .likes-offer h2,body .status-panel h2{margin:0;font-size:21px;font-weight:7
 body .likes-offer p,body .status-panel p{margin:0 auto;max-width:38ch;line-height:1.5;font-size:15px;color:var(--muted);text-wrap:pretty}
 body .likes-offer .btn,body .status-panel .btn{width:100%;margin:var(--space-2) 0 0}
 body .status-panel .btn+.btn{margin-top:0}
-body .likes-offer small,body .app .sample-notice{font-size:12px;line-height:1.5;color:var(--muted);text-align:center}
-body .likes-offer+.like-list,body .likes-offer+.sample-notice{margin-top:var(--panel-gap)}
+body .likes-offer small{font-size:12px;line-height:1.5;color:var(--muted);text-align:center}
+body .likes-offer+.like-list{margin-top:var(--panel-gap)}
 body .settings .plan-info .plan-details{display:grid;gap:var(--space-2);padding:var(--panel-inset);border-radius:var(--panel-radius);background:#f6f6f8}
 .plan-details .btn{margin-top:var(--space-2)}
 @media(max-width:380px){
@@ -783,6 +781,51 @@ body .profile-editor .setup-section .choice button{height:auto;min-height:var(--
 .dialog .match-celebration p{max-width:30ch;margin:0 auto 24px;text-wrap:balance;font-size:16px;line-height:1.45}
 body .dialog .match-celebration .btn{margin:0}
 body .dialog .match-celebration .btn+.btn{margin-top:12px}
+.auth:has(>.auth-footer){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.auth>.auth-main{flex:1 0 auto}
+.auth>.auth-footer{flex:none;width:100%;padding:12px var(--gutter) calc(20px + env(safe-area-inset-bottom))}
+.auth-footer .legal-links{margin:0}
+
+body .dialog-bg{background:rgba(26,19,24,.32);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+body .app.discover-page.has-candidate .swipe-actions button.btn{height:var(--decision-height);min-height:var(--decision-height);font-size:18px;border-radius:18px;gap:10px}
+body .app.discover-page .swipe-actions .btn svg{width:26px;height:26px}
+.profile-visual .profile-caption{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.profile-visual .identity-line{min-width:0}
+.portrait-gender{flex:none;color:white;font-size:14px;font-weight:600;padding:6px 11px;border-radius:16px;background:#17151a80;border:1px solid #ffffff50}
+.profile-card .taste-list .taste-row{background:#fafafa;border:0;border-radius:18px;padding:16px}
+.profile-card .taste-list .taste-row h3{font-size:14px;font-weight:500}
+.profile-card .taste-list .taste-row p{font-size:17px;line-height:1.35}
+.profile-card .taste-list .taste-row svg{color:#514e57}
+body .settings .plan-info .plan-details{min-height:calc(2 * var(--panel-inset) + 88px);align-content:center}
+.plan-info[aria-busy=true] .plan-details strong{color:transparent;background:#e9e8ed;border-radius:8px;width:48%}
+.plan-info[aria-busy=true] .plan-details:after{content:'';height:48px;background:#ebe9ee;border-radius:12px;margin-top:8px}
+.plan-wait{height:min(42dvh,320px);display:grid;place-items:center}
+.plan-wait:before{content:'';width:30px;height:30px;border:3px solid #f9dbe1;border-top-color:var(--red);border-radius:50%;animation:plan-spin .8s linear infinite}
+@keyframes plan-spin{to{transform:rotate(1turn)}}
+body .conversation-head,body .app .match-profile-top{--edge:max(var(--gutter),calc((100% - 520px)/2));padding-left:max(0px,calc(var(--edge) - 19px));gap:0}
+body .conversation-head .thread-back,body .match-profile-top .thread-back{margin-right:-6px}
+body .thread-back .row-arrow{width:var(--ui-icon);height:var(--ui-icon)}
+body .app.match-profile>.profile-card{width:calc(100% - 2 * var(--gutter));padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.chat-link .meta .date-signal{display:block;white-space:normal;font-size:13px;font-weight:600;color:var(--ink);margin:4px 0}
+.chat-link .meta .date-signal.incoming{color:var(--red)}
+.date-signal.incoming:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px}
+.chat-link .meta .pin-label{display:inline-block;padding:3px 8px;border-radius:12px;background:var(--redlight);color:var(--red);font-size:12px;margin-left:6px}
+.chat-link .meta strong{display:inline-block;max-width:calc(100% - 68px);text-overflow:ellipsis;overflow:hidden;vertical-align:middle}
+body .likes-offer{background:linear-gradient(135deg,#fff0f3,#fff9f4)}
+body .likes-offer h2{color:var(--red)}
+body .likes-offer h2:after{content:'✦';font-size:14px;vertical-align:top;margin-left:5px}
+body .status-panel h2{letter-spacing:-.7px}
+.conversation .bubble{border-radius:18px 18px 18px 5px}
+.conversation .bubble.mine{border-radius:18px 18px 5px 18px}
+.table-art{display:block;width:90px;height:52px;color:var(--red);margin:0 auto}
+.top .nav button[data-value=matches]{position:relative}
+.invitation-badge{position:absolute;top:2px;left:calc(50% + 7px);min-width:18px;height:18px;padding:0 4px;border-radius:12px;background:var(--red);border:1px solid white;color:white;font-size:11px;line-height:16px;font-weight:700}
+
+@media(prefers-reduced-motion:no-preference){
+ .top .nav button[aria-current=page] svg,.match-pair>img{animation:food-pop .28s ease-out}
+ @keyframes food-pop{0%{scale:.9}65%{scale:1.08}100%{scale:1}}
+ .swipe-actions .btn:active{scale:.97}
+}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
 <script>
@@ -826,10 +869,6 @@ const countries=["Afghanistan", "Albania", "Algeria", "American Samoa", "Andorra
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,3300)}
 function error(t){const n=document.getElementById('notice');if(n)n.textContent=t;else toast(t)}
 function avatar(p){
- if(p?.id?.startsWith('sample-')){
-  const i=Number(p.id.slice(7));
-  return `<div class="avatar" style="background-image:url(https://fooddate.app/samples/swiss-${Math.floor(i/4)}.jpg);background-size:300% 400%;background-position:0 ${(i%4)*100/3}%"></div>`;
- }
  return `<div class="avatar">${E(p?.name?.[0]||'?')}${p?.photos?.[0]&&imgURL(p.photos[0])?`<img src="${imgURL(p.photos[0])}" alt="" onerror="this.remove()">`:''}</div>`}
 function logo(){return '<span class="logo"><img class="brand-mark" src="favicon.svg" alt="" width="40" height="40"><span class="brand-name">FoodDate</span></span>'}
 let alertOwner='',alerts=[],alertRead=new Set(),alertRequest=0,alertLoaded=false;
@@ -842,7 +881,24 @@ function alertText(a){
 function rememberAlerts(){
  try{localStorage.setItem('fooddate-read-'+alertOwner,JSON.stringify([...alertRead].slice(-150)))}catch{}
 }
+let invitationCount=0,invitationRequest=0;
+function invitationBadge(){
+ return invitationCount?`<span class="invitation-badge" aria-label="${invitationCount} pending date invitations">${invitationCount}</span>`:'';
+}
+function signalInvites(dates){
+ if(!dates||!user)return;
+ invitationCount=dates.filter(d=>d.status==='pending'&&d.proposer!==user.id&&Date.parse(d.meeting_at)>Date.now()).length;
+ const tab=root.querySelector('.nav [data-value="matches"]');
+ if(tab){tab.querySelector('.invitation-badge')?.remove();tab.insertAdjacentHTML('beforeend',invitationBadge())}
+}
+async function refreshInvites(){
+ if(page==='matches')return;
+ const owner=user.id,n=++invitationRequest;
+ const dates=await upcomingDates().catch(()=>null);
+ if(owner===user?.id&&n===invitationRequest&&page!=='matches')signalInvites(dates);
+}
 function clearAlerts(){
+ invitationCount=0;invitationRequest++;
  alertRequest++;alertOwner='';alerts=[];alertRead=new Set();alertLoaded=false;
 }
 async function refreshAlerts(){
@@ -852,6 +908,7 @@ async function refreshAlerts(){
   clearAlerts();alertOwner=owner;
   try{alertRead=new Set(JSON.parse(localStorage.getItem('fooddate-read-'+owner)||'[]'))}catch{}
  }
+ void refreshInvites();
  const request=++alertRequest;
  try{
   const rows=await rpc('my_alerts');
@@ -865,7 +922,7 @@ async function refreshAlerts(){
  }catch{return false}
 }
 async function upcomingDates(){
- const {data,error}=await db.from('meetups').select('match_id,meeting_at,meeting_place').eq('status','accepted').gt('meeting_at',new Date().toISOString()).order('meeting_at');
+ const {data,error}=await db.from('meetups').select('match_id,meeting_at,meeting_place,status,proposer').in('status',['accepted','pending']).gt('meeting_at',new Date().toISOString()).order('meeting_at');
  return error?null:data;
 }
 let plannedDates=[],matchRequest=0;
@@ -873,14 +930,13 @@ const moreIcon='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
 const rowArrow='<svg class="row-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
 function datesList(){
  if(plannedDates===null)return '<p class="muted">Couldn’t load upcoming dates. Retrying…</p>';
- const previewDates=chatPreviewEnabled()?Array.from(testChats.values()).flatMap(t=>t.plans.filter(m=>m.status==='accepted')):[];
- const rows=[...plannedDates,...previewDates].sort((a,b)=>Date.parse(a.meeting_at)-Date.parse(b.meeting_at)).map(d=>{
+ const rows=[...plannedDates].sort((a,b)=>Date.parse(a.meeting_at)-Date.parse(b.meeting_at)).map(d=>{
   const when=new Date(d.meeting_at),m=matches.find(x=>x.id===d.match_id);
-  if(!m||when.getTime()<=Date.now())return '';
+  if(!m||d.status!=='accepted'||when.getTime()<=Date.now())return '';
   const time=when.toLocaleString([],{weekday:'short',hour:'2-digit',minute:'2-digit'});
   return `<button class="date-link" data-action="open-match" data-value="${E(m.id)}">
    <time datetime="${E(d.meeting_at)}">${E(when.toLocaleString([],{month:'short'}))}<strong>${when.getDate()}</strong></time>
-   <span class="details"><strong>${E(m.person.name)}</strong><small>${E(time)} · ${E(d.meeting_place)}${isPreviewChat(m.id)?' · Preview':''}</small></span>${rowArrow}</button>`;
+   <span class="details"><strong>${E(m.person.name)}</strong><small>${E(time)} · ${E(d.meeting_place)}</small></span>${rowArrow}</button>`;
  }).join('');
  return rows?'<section class="dates-list"><h2>Upcoming dates</h2>'+rows+'</section>':'';
 }
@@ -894,8 +950,8 @@ function headerAction(){
  return `<button class="location-filter" aria-label="Discover filters${count?', '+count+' active':''}" data-active="${!!count}" data-action="location">${icon('filters')}</button>`;
 }
 let settingsOrigin='profile';
-function top(setup=false){const active=page==='settings'?settingsOrigin:page;return `<header class="top">${logo()}${setup?'':`<nav class="nav" aria-label="Main navigation">${['discover','likes','matches','profile'].map(n=>`<button aria-current="${active===n?'page':'false'}" class="${active===n?'active':''}" data-action="nav" data-value="${n}"><span class="nav-content">${icon(n==="likes"?"heart":n)}${n[0].toUpperCase()+n.slice(1)}</span></button>`).join('')}</nav><div class="header-actions">${headerAction()}</div>`}</header>`}
-function renderAuth(){root.innerHTML=`<main class="auth"><section class="auth-main"><div class="auth-box"><div class="auth-brand">${logo()}<p>Meet over a meal.</p></div><form id="auth-form"><div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" placeholder="Email address" required></div><div class="field"><label for="password">Password</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Password" required><button type="button" data-action="reveal" aria-controls="password" aria-label="Show password" aria-pressed="false">Show</button></div></div><div id="notice" class="notice" role="alert"></div><button class="btn full" type="submit">Log in</button></form><button class="btn secondary full" data-action="start-signup">Create account</button><!--mobile-notice-->${legalLinks()}</div></section></main>`}
+function top(setup=false){const active=page==='settings'?settingsOrigin:page;return `<header class="top">${logo()}${setup?'':`<nav class="nav" aria-label="Main navigation">${['discover','likes','matches','profile'].map(n=>`<button aria-current="${active===n?'page':'false'}" class="${active===n?'active':''}" data-action="nav" data-value="${n}"><span class="nav-content">${icon(n==="likes"?"heart":n)}${n[0].toUpperCase()+n.slice(1)}</span>${n==='matches'?invitationBadge():''}</button>`).join('')}</nav><div class="header-actions">${headerAction()}</div>`}</header>`}
+function renderAuth(){root.innerHTML=`<main class="auth"><section class="auth-main"><div class="auth-box"><div class="auth-brand">${logo()}<p>Meet over a meal.</p></div><form id="auth-form"><div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" placeholder="Email address" required></div><div class="field"><label for="password">Password</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Password" required><button type="button" data-action="reveal" aria-controls="password" aria-label="Show password" aria-pressed="false">Show</button></div></div><div id="notice" class="notice" role="alert"></div><button class="btn full" type="submit">Log in</button></form><button class="btn secondary full" data-action="start-signup">Create account</button><!--mobile-notice--></div></section><footer class="auth-footer">${legalLinks()}</footer></main>`}
 function yearsOld(value,today=new Date().toISOString().slice(0,10)){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(value||''))return null;
  const date=new Date(value+'T00:00:00Z');
@@ -1000,7 +1056,7 @@ function bindCity(model=draft,scope=root,filter=false){
 function renderSetup(){const scroll=root.querySelector('.setup')?window.scrollY:0;root.innerHTML=`${editing?`<header class="conversation-head settings-head edit-head"><button type="button" class="thread-back" data-action="cancel-edit" aria-label="Back to settings">${rowArrow}</button><h1>Edit profile</h1></header><main class="setup single-setup profile-editor">`:`${top(true)}<main class="setup single-setup"><div class="setup-header"><h1>Create your profile</h1><button data-action="exit-setup" class="btn ghost">Cancel</button></div>`}<form id="setup-form" novalidate>${signupOpen&&!user?`<section class="setup-section" aria-labelledby="setup-account"><h2 id="setup-account">Account</h2><div class="field"><label for="signup-email">Email address</label><input id="signup-email" data-credential="email" type="email" autocomplete="email" value="${E(credentials.email)}" placeholder="Email address" required></div><div class="field"><label for="signup-password">Password</label><div class="password-wrap"><input id="signup-password" data-credential="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required><button type="button" data-action="reveal" aria-controls="signup-password" aria-label="Show password" aria-pressed="false">Show</button></div></div></section>`:''}<section class="setup-section" aria-labelledby="${editing?'setup-photos':'setup-about'}">${editing?'<h2 id="setup-photos">Photos</h2>':'<h2 id="setup-about">About you</h2><div class="field-label">Profile photos · 3 required</div>'}<div class="photos">${[0,1,2].map(i=>`<div class="photo-slot" ${draft.photos[i]?'':'data-action="photo"'} data-index="${i}" ${draft.photos[i]?'':'role="button" tabindex="0"'}>${draft.photos[i]?`<img src="${imgURL(draft.photos[i])}" alt="Profile photo ${i+1}">${i===0?'<span class="photo-primary">Main</span>':`<button type="button" class="photo-primary" data-action="make-main" data-index="${i}" aria-label="Use photo ${i+1} as main photo">Set main</button>`}<button type="button" class="replace-photo" data-action="photo" data-index="${i}" aria-label="Replace photo ${i+1}">${editing?'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></svg>':'Replace'}</button>`:'<span class="plus">+</span><span>Add photo</span>'}</div>`).join('')}</div><input id="photo-input" type="file" accept="image/*" hidden>${editing?'</section><section class="setup-section" aria-labelledby="setup-about"><h2 id="setup-about">About you</h2>':''}${setupField('name','First name','text','maxlength="40" autocomplete="given-name"')}<div class="field"><label for="birthdate">Date of birth</label><input id="birthdate" type="date" autocomplete="bday" data-field="birthdate" min="${birthLimit(121,1)}" max="${birthLimit(18)}" value="${E(draft.birthdate||'')}" aria-describedby="age-hint" required><small class="muted" id="age-hint" aria-live="polite">${birthHint(draft.birthdate)}</small></div><div class="field-label">Gender</div>${choice('gender',Object.fromEntries(Object.entries(genderLabels).filter(([k])=>k!=='all')))}</section><section class="setup-section" aria-labelledby="setup-food"><h2 id="setup-food">Food &amp; drink</h2><div class="field"><label for="favorite-food">What is your favourite food?</label><textarea id="favorite-food" data-field="favoriteFood" class="food-textarea" maxlength="1000" placeholder="I love homemade pasta, sushi and a good coffee…" rows="4">${E((draft.likes||[]).join(', '))}</textarea></div><div class="field"><label for="disliked-food">What food do you not like at all?</label><textarea id="disliked-food" data-field="dislikedFood" class="food-textarea" maxlength="1000" placeholder="Seafood, mushrooms, olives…" rows="4">${E((draft.dislikes||[]).join(', '))}</textarea></div></section><section class="setup-section" aria-labelledby="setup-dating"><h2 id="setup-dating">Dating preferences</h2><div class="field"><label for="country">Country</label><select id="country" data-field="country" autocomplete="country-name" required><option value="" disabled ${!draft.country?'selected':''}>Select your country</option>${draft.country&&!countries.includes(draft.country)?`<option value="${E(draft.country)}" selected>${E(draft.country)}</option>`:''}${countries.map(c=>`<option value="${E(c)}" ${draft.country===c?'selected':''}>${E(c)}</option>`).join('')}</select></div>${cityField()}<div class="field-label">Who should pay for the date?</div>${choice('pay',payLabels)}<div class="field-label">Who would you like to date?</div>${choice('want',genderLabels)}</section>${signupOpen&&!user?`<div class="consent"><input id="signup-consent" type="checkbox" data-credential="consent" aria-labelledby="signup-consent-text" ${credentials.consent?'checked':''} required><span id="signup-consent-text"><label for="signup-consent">I am 18 or older and agree to the</label> <button type="button" class="safety-link" data-action="legal" data-value="terms">terms</button> <label for="signup-consent">and acknowledge the</label> <button type="button" class="safety-link" data-action="legal" data-value="privacy">privacy policy</button>.</span></div>`:''}<div id="notice" class="notice" role="alert"></div><button type="submit" class="btn full setup-submit">${editing?'Save changes':signupOpen&&!user?'Create account':'Start discovering'}</button>${user&&!profile?'<button type="button" class="btn ghost full" data-action="delete-account">Delete account</button>':''}</form></main>`;bindCity();const pass=root.querySelector('#signup-password');if(pass)pass.value=credentials.password;if(scroll)window.scrollTo(0,scroll)}
 function validateSetup(){if(signupOpen&&!user){const email=document.getElementById('signup-email');if(!credentials.email.trim()||!email?.validity.valid)return ['Enter a valid email address.','#signup-email'];if(credentials.password.length<8)return ['Choose a password with at least 8 characters.','#signup-password'];}if(draft.name.trim().length>40)return ['Use up to 40 characters for your name.','#name'];if(!draft.name.trim())return ['Enter your first name.','#name'];if(!validBirthdate(draft.birthdate))return ['Enter a valid birthdate. You must be 18 to 120 years old.','#birthdate'];if(!draft.gender)return ['Choose your gender.','[data-field="gender"]'];if(draft.photos.length!==3)return ['Add all 3 profile photos.','.photo-slot[data-action]'];if(!(draft.likes||[]).some(x=>x.trim()))return ['Tell us what you like to eat or drink.','#favorite-food'];if(!draft.country.trim())return ['Select your country.','#country'];if(draft.city.trim().length>80)return ['Use up to 80 characters for your city.','#city'];if(!draft.city.trim())return ['Select a city from the dropdown.','#city'];if(draft.likes.join(', ').trim()===draft.dislikes.join(', ').trim())return ['Choose different foods for likes and dislikes.','#favorite-food'];if(!draft.pay)return ['Choose your payment preference.','[data-field="pay"]'];if(!draft.want)return ['Choose who you would like to date.','[data-field="want"]'];if(signupOpen&&!user&&!credentials.consent)return ['Confirm your age and acknowledge the terms and privacy policy.','#signup-consent'];return null}
 function setupError(msg,selector){error(msg);toast(msg);const field=document.querySelector(selector);if(field){field.scrollIntoView({block:'center'});field.focus({preventScroll:true})}}
-function personCard(p,own=false){const photos=(p.photos||[]).map(imgURL).filter(Boolean),idx=Math.max(0,Math.min(photoIndex,Math.max(0,photos.length-1)));return `<article class="profile-card" id="swipe-card"><div class="profile-visual" data-gallery data-count="${photos.length}" data-index="${idx}" role="region" aria-label="${E(p.name)}’s photos" ${photos.length>1?'tabindex="0"':''}><div class="profile-photo"><div class="photo-track" style="--position:${-100*idx}%">${(photos.length?photos:['']).map((src,i)=>`<div class="photo-slide" style="left:${100*i}%;width:100%" aria-hidden="${i!==idx}"><span class="avatar-fallback">${icon('profile')}<span>${src?'Photo unavailable':'No photo yet'}</span></span>${src?`<img ${p.id.startsWith('sample-')?`class="sample-photo" style="--column:${i};--row:${Number(p.id.slice(7))%4}"`:''} src="${src}" alt="${E(p.name)} — photo ${i+1}" draggable="false" ${i===idx?'fetchpriority="high"':''} onerror="this.remove()">`:''}</div>`).join('')}</div></div>${photos.length>1?`<div class="gallery-nav"><span class="photo-count sr-only" aria-live="polite">${idx+1} / ${photos.length}</span></div>`:''}<div class="profile-caption"><div class="identity-line"><h2>${E(p.name)}, ${E(p.birthdate?yearsOld(p.birthdate):p.age)}</h2></div></div><div class="portrait-tools">${own?'':`<button class="profile-options" data-action="safety" aria-label="Report or block profile">${moreIcon}</button>`}</div></div><div class="profile-body taste-list">
+function personCard(p,own=false){const photos=(p.photos||[]).map(imgURL).filter(Boolean),idx=Math.max(0,Math.min(photoIndex,Math.max(0,photos.length-1)));return `<article class="profile-card" id="swipe-card"><div class="profile-visual" data-gallery data-count="${photos.length}" data-index="${idx}" role="region" aria-label="${E(p.name)}’s photos" ${photos.length>1?'tabindex="0"':''}><div class="profile-photo"><div class="photo-track" style="--position:${-100*idx}%">${(photos.length?photos:['']).map((src,i)=>`<div class="photo-slide" style="left:${100*i}%;width:100%" aria-hidden="${i!==idx}"><span class="avatar-fallback">${icon('profile')}<span>${src?'Photo unavailable':'No photo yet'}</span></span>${src?`<img src="${src}" alt="${E(p.name)} — photo ${i+1}" draggable="false" ${i===idx?'fetchpriority="high"':''} onerror="this.remove()">`:''}</div>`).join('')}</div></div>${photos.length>1?`<div class="gallery-nav"><span class="photo-count sr-only" aria-live="polite">${idx+1} / ${photos.length}</span></div>`:''}<div class="profile-caption"><div class="identity-line"><h2>${E(p.name)}, ${E(p.birthdate?yearsOld(p.birthdate):p.age)}</h2></div>${p.gender&&p.gender!=='all'&&genderLabels[p.gender]?`<span class="portrait-gender">${E(genderLabels[p.gender])}</span>`:''}</div><div class="portrait-tools">${own?'':`<button class="profile-options" data-action="safety" aria-label="Report or block profile">${moreIcon}</button>`}</div></div><div class="profile-body taste-list">
  ${tasteRow('location','Location',[p.city,p.country])}
  ${tasteRow('favourites','Favourites',p.likes)}
  ${tasteRow('avoid','Not for me',p.dislikes)}
@@ -1121,12 +1177,18 @@ async function checkCheckout(){
 async function openPremium(){
  if(!user||!profile)return;
  const owner=user.id;
- dialog('<div class="plus-top"><strong>FoodDate+</strong><button type="button" aria-label="Close FoodDate+" class="close-icon" data-action="close-dialog">'+icon('x')+'</button></div><div class="plus-content"><p>Checking your plan…</p></div>');
- const panel=overlay.querySelector('.plus-content');
+ const waiting=!quota||!!(quota.expires&&!hasPlus())||(!nativeApp&&!hasPlus()&&!checkoutReady);
+ const content=()=>quota?planCard():'<p>Plan information unavailable. Please try again.</p>';
+ dialog(waiting?`<div class="plus-top"><span></span><button type="button" aria-label="Close FoodDate+" class="close-icon" data-action="close-dialog">${icon('x')}</button></div><div class="plan-wait" role="status" aria-label="Checking membership options"></div>`:premiumPanel(content()));
+ if(!waiting)return;
+ const pending=overlay.querySelector('.plan-wait');
  if(!quota||quota.expires&&!hasPlus())await fetchQuota();
- if(owner!==user?.id||!panel.isConnected)return;
+ if(owner!==user?.id||!pending.isConnected)return;
  if(!nativeApp&&!checkoutReady)await checkCheckout().catch(()=>{});
- if(owner===user?.id&&panel.isConnected)panel.innerHTML=quota?planCard():'<p>Plan information unavailable. Please try again.</p>';
+ if(owner===user?.id&&pending.isConnected)dialog(premiumPanel(content()));
+}
+function premiumPanel(content){
+ return `<div class="plus-top"><strong>FoodDate+</strong><button type="button" aria-label="Close FoodDate+" class="close-icon" data-action="close-dialog">${icon('x')}</button></div><div class="plus-content">${content}</div>`;
 }
 async function buyPremium(button){
  if(nativeApp||checkingOut||!checkoutReady||!quota||quota.expires)return;
@@ -1166,122 +1228,9 @@ function heartbeat(){
 }
 setInterval(heartbeat,60000);
 document.addEventListener('visibilitychange',heartbeat);
-let previewOwner=null;
-let chatPreviewOwner=null;
-const passedPreview=new Set();
-const testChats=new Map();
-const isPreviewChat=id=>typeof id==='string'&&id.startsWith('sample-');
-const chatPreviewEnabled=()=>!!user&&chatPreviewOwner===user.id;
-async function initPreviewChats(){
- const owner=user?.id;
- if(chatPreviewOwner===owner)return;
- chatPreviewOwner=null;testChats.clear();passedPreview.clear();
- if(!owner||!globalThis.crypto?.subtle)return;
- const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(owner));
- if(owner!==user?.id||Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')!=='66e841a3449318cb13742457c49aa2f019b8a1dd9fecd80b473a457ffbdbe139')return;
- chatPreviewOwner=owner;
- let ids=['sample-0','sample-1'];
- try{
-  const saved=JSON.parse(localStorage.getItem('fooddate-test-matches-'+owner));
-  if(Array.isArray(saved))ids=saved;
- }catch{}
- try{
-  const key='fooddate-empty-match-'+owner;
-  if(!localStorage.getItem(key)){
-   if(!ids.includes('sample-10'))ids.unshift('sample-10');
-   localStorage.setItem('fooddate-test-matches-'+owner,JSON.stringify(ids));
-   localStorage.setItem(key,'1');
-  }
- }catch{}
- const people=sampleCards(filterDefaults);
- for(const id of ids){
-  const person=people.find(p=>p.id===id);
-  if(person)addPreviewChat(person,false);
- }
-}
-function persistPreviewIds(){
- try{localStorage.setItem('fooddate-test-matches-'+user.id,JSON.stringify([...testChats.keys()]))}catch{}
-}
-function addPreviewChat(person,save=true){
- if(!chatPreviewEnabled()||!isPreviewChat(person.id))return;
- const id=person.id;
- if(!testChats.has(id)){
-  const lines=id==='sample-10'?[]:id==='sample-0'?['Important question. Do you share dessert?','Only if we order two 😄','Deal. I know a spot in Zürich with homemade tiramisu. Thursday?']:
-   id==='sample-1'?['Pizza by the lake in Zug? I know a little place with a wood-fired oven.','I’m in. What’s your go-to topping?','Basil, mozzarella and a little chilli oil. What about you?']:
-   ['Hey! What would you order for a first date in '+person.city+'?'];
-  const thread=lines.map((body,i)=>({body,sender:i===1?user.id:id,created_at:new Date(Date.now()-(lines.length-i)*60000).toISOString()}));
-  const plans=[];
-  if(id==='sample-1'){
-   const when=new Date();when.setDate(when.getDate()+2);when.setHours(19,0,0,0);
-   plans.push({id:'plan-zug',match_id:id,proposer:id,inviter_pays:true,status:'pending',meeting_place:'Zug station, main entrance',meeting_at:when.toISOString(),created_at:new Date().toISOString()});
-  }
-  testChats.set(id,{person,thread,plans});
- }
- if(save)persistPreviewIds();
- return id;
-}
-function previewMatches(){
- if(!chatPreviewEnabled())return [];
- return [...testChats].map(([id,{person,thread}])=>({id,person,last:thread.at(-1)?.body||''})).sort((a,b)=>(testChats.get(b.id).thread.at(-1)?.created_at||'').localeCompare(testChats.get(a.id).thread.at(-1)?.created_at||''));
-}
-function sendPreviewMessage(id,body){
- if(!chatPreviewEnabled()||!testChats.has(id))return;
- const {thread}=testChats.get(id);
- thread.push({body,sender:user.id,created_at:new Date().toISOString()});
- messages=thread;
- const item=matches.find(m=>m.id===id);
- if(item)item.last=body;
- renderMessages(true);
-
-}
-
-const hiddenSamples=new Set();
-const sampleTarget=()=>safetyTarget?.id?.startsWith('sample-');
-function dropPreviewMatch(id){
- if(!chatPreviewEnabled()||!isPreviewChat(id))return;
- testChats.delete(id);persistPreviewIds();matches=matches.filter(x=>x.id!==id);
- if(currentMatch===id){currentMatch=null;generation++;messages=[];meetups=[];renderMatches()}
-}
-function hideSample(){
- hiddenSamples.add(safetyTarget.id);
- if(page==='matches'){dropPreviewMatch(safetyTarget.id);return}
- candidates=candidates.filter(p=>p.id!==safetyTarget.id);if(page==='likes'){candidateIndex=-1;incomingTotal=Math.max(0,incomingTotal-1)}
- photoIndex=0;renderDiscover();
-}
-
-const inPreview=()=>!!user&&previewOwner===user.id;
-function startSamples(){
- previewOwner=user.id;hiddenSamples.clear();
- localFilters.set(locationKey(),{...filterDefaults});
-}
-function previewCity(){return profile.country==='Switzerland'?profile.city:'Zürich'}
-function sampleCards(f){
- const towns={"Zürich":[47.36667,8.55],"Geneva":[46.20222,6.14569],"Basel":[47.55839,7.57327],"Lausanne":[46.516,6.63282],"Bern":[46.94809,7.44744],"Winterthur":[47.50564,8.72413],"Luzern":[47.05048,8.30635],"Sankt Gallen":[47.42391,9.37477],"Lugano":[46.01008,8.96004],"Biel/Bienne":[47.13713,7.24608],"Thun":[46.75118,7.62166],"Bellinzona":[46.19278,9.01703],"Köniz":[46.92436,7.41457],"Fribourg":[46.80237,7.15128],"La Chaux-de-Fonds":[47.09993,6.82586],"Schaffhausen":[47.69732,8.63493],"Chur":[46.84986,9.53287],"Rapperswil":[47.22557,8.82228],"Uster":[47.34713,8.72091],"Sitten":[46.22739,7.35559],"Neuchâtel":[46.99179,6.931],"Emmen":[47.07819,8.27331],"Zug":[47.17242,8.51745],"Yverdon-les-Bains":[46.77852,6.64115],"Vernier":[46.21702,6.08497],"Montreux":[46.43301,6.91143],"Frauenfeld":[47.55776,8.89893],"Kriens":[47.0311,8.28547],"Wetzikon":[47.3264,8.79779],"Wil":[47.46152,9.04552],"Bulle":[46.61797,7.0569],"Horgen":[47.25983,8.59778],"Kreuzlingen":[47.65051,9.17504],"Opfikon":[47.43169,8.57588],"Aarau":[47.39254,8.04422],"Renens":[46.53989,6.5881],"Dietikon":[47.40165,8.40015],"Baar":[47.19625,8.52954],"Bülach":[47.52197,8.54049],"Riehen":[47.57884,7.64683],"Vevey":[46.46299,6.84345],"Dübendorf":[47.39724,8.61872],"Meyrin":[46.23424,6.08025],"Carouge":[46.18096,6.13921],"Baden":[47.47333,8.30592],"Reinach, Basel-Landschaft":[47.49702,7.59172],"Olten":[47.34999,7.90329],"Martigny-Ville":[46.10276,7.07245],"Wettingen":[47.46606,8.32663],"Allschwil":[47.55074,7.53599],"Monthey":[46.25451,6.95406],"Jona":[47.22983,8.83884],"Onex":[46.18396,6.10237],"Gossau, Saint Gallen":[47.41551,9.25482],"Muttenz":[47.52271,7.64511],"Nyon":[46.38318,6.23955],"Sierre":[46.29192,7.53559],"Solothurn":[47.20791,7.53714],"Cham":[47.18213,8.46358],"Burgdorf":[47.05901,7.62786],"Kloten":[47.45152,8.58491],"Pully":[46.51027,6.66183],"Stadt Winterthur (Kreis 1)":[47.49494,8.71954],"Littau":[47.05,8.26274],"Grenchen":[47.1921,7.39586],"Einsiedeln":[47.12849,8.74735],"Locarno":[46.17086,8.79953],"Herisau":[47.38615,9.27916],"Steffisburg":[46.77807,7.63249],"Morges":[46.51127,6.49854],"Seen (Kreis 3)":[47.47646,8.76996],"Adliswil":[47.30997,8.52462],"Schwyz":[47.02076,8.65414],"Mendrisio":[45.87019,8.9816],"Pratteln":[47.52071,7.69356],"Arbon":[47.51667,9.43333],"Freienbach":[47.20534,8.75842],"Meilen":[47.27232,8.64617],"Langenthal":[47.21526,7.79607],"Binningen":[47.54021,7.56932],"Wohlen, Aargau":[47.35066,8.27517],"Thalwil":[47.29175,8.56351],"Wädenswil":[47.22683,8.6687],"Küssnacht":[47.08557,8.44206],"Thônex":[46.18815,6.19904],"Muri, Bern":[46.93122,7.48658],"Uzwil":[47.43653,9.13422],"Liestal":[47.48455,7.73446],"Schlieren":[47.39668,8.44763],"Delémont":[47.36493,7.34453],"Wülflingen (Kreis 6)":[47.51036,8.68333],"Spiez":[46.68473,7.69111],"Glarus":[47.04057,9.06804],"Horw":[47.01692,8.30956],"Affoltern am Albis":[47.27743,8.45128],"Pfäffikon, Zurich":[47.36453,8.79202],"Spreitenbach":[47.42285,8.36792],"Wallisellen":[47.41499,8.59672],"Zofingen":[47.28779,7.94586],"Münchenstein":[47.51848,7.60966],"Ittigen":[46.97434,7.48281],"Küsnacht":[47.31805,8.58401],"Ebikon":[47.07937,8.34041],"Versoix":[46.28382,6.16214],"Amriswil":[47.54699,9.29586],"Brugg":[47.48096,8.20869],"Hinwil":[47.29426,8.84393],"Worb":[46.92984,7.56306],"Lyss":[47.0741,7.30655],"Münsingen":[46.87298,7.561],"Davos":[46.80429,9.83723],"Rheinfelden":[47.55437,7.79403],"Gland":[46.42082,6.2701],"Altstätten":[47.37766,9.54746],"Lenzburg":[47.38853,8.17503],"Plan-les-Ouates":[46.16789,6.11664],"Prilly":[46.53698,6.60456],"La Tour-de-Peilz":[46.45312,6.85856],"Chêne-Bougeries":[46.19843,6.18642],"Rotkreuz":[47.14283,8.4314],"Buchs, Saint Gallen":[47.16743,9.47794],"Oftringen":[47.31382,7.92533],"Sarnen":[46.89611,8.24531],"Ecublens":[46.52899,6.56261],"Birsfelden":[47.5529,7.62322],"Crans-Montana":[46.31316,7.47914],"Le Locle":[47.05619,6.74913],"Richterswil":[47.20622,8.69686],"Oberwil":[47.51407,7.55786],"Aesch, Basel-Landschaft":[47.47104,7.5973],"Aigle":[46.3181,6.96457],"Villars-sur-Glâne":[46.79054,7.11717],"Neuhausen":[47.68579,8.61474],"Sursee":[47.17088,8.11113],"Payerne":[46.82192,6.93817],"Arth":[47.06337,8.52349],"Münchenbuchsee":[47.02175,7.45036],"Veyrier":[46.16699,6.18436],"Le Grand-Saconnex":[46.23188,6.12091],"Bernex":[46.1765,6.07544],"Flawil":[47.41301,9.18324],"Therwil":[47.49941,7.55669],"Rüti":[47.25603,8.85552],"Weinfelden":[47.56667,9.1],"Altdorf":[46.88042,8.64441],"Möhlin":[47.55915,7.84329],"Suhr":[47.37172,8.07967],"Belp":[46.89129,7.49825],"Arlesheim":[47.49412,7.61979],"Zuchwil":[47.20173,7.56649],"Hombrechtikon":[47.25298,8.77212],"Urdorf":[47.38507,8.42581],"Gstaad":[46.47215,7.28685],"Eschenbach":[47.23981,8.92156],"Wohlen, Bern":[46.97118,7.35685],"Zollikofen":[46.99905,7.45809],"Goldach":[47.47401,9.46711],"Hünenberg":[47.17536,8.42497],"Rorschach":[47.478,9.4903],"Romanshorn":[47.56586,9.37869],"Landquart":[46.95,9.56667],"Egg":[47.29976,8.69032],"Conthey":[46.2237,7.30283],"Langnau":[46.93936,7.78738],"Lutry":[46.50241,6.68647],"Lachen":[47.19224,8.85324],"Wittenbach":[47.46108,9.38601],"Steinhausen":[47.1951,8.48581],"Stans":[46.95805,8.36609],"Hochdorf":[47.16841,8.29179],"Kirchberg, Saint Gallen":[47.41159,9.0402],"Wattwil":[47.29955,9.08657],"Chiasso":[45.83203,9.03119],"Obersiggenthal":[47.4875,8.29652],"Unterägeri":[47.13645,8.5853],"Ingenbohl":[46.9988,8.61529],"Chêne-Bourg":[46.19534,6.19406],"Neuenhof":[47.44985,8.32682],"Männedorf":[47.25686,8.69893],"Visp":[46.2937,7.88149],"Biberist":[47.18009,7.56246],"Reinach, Aargau":[47.25732,8.18091],"Willisau":[47.12183,7.99418],"Giubiasco":[46.17246,9.00793],"Schübelbach":[47.17326,8.92811],"Moutier":[47.27818,7.36951],"Epalinges":[46.54896,6.66831],"Oberriet":[47.32088,9.56808],"Marly":[46.77611,7.16459],"Aadorf":[47.49204,8.90099],"Oberentfelden":[47.35639,8.04594],"Naters":[46.32536,7.98912],"Regensdorf":[47.4341,8.46874],"Rothrist":[47.30508,7.89196],"Bussigny":[46.5511,6.55597],"Lengnau":[47.18155,7.36814],"Pfäffikon, Schwyz":[47.20109,8.77816],"Düdingen":[46.84916,7.1915],"Siebnen":[47.17449,8.89781],"Embrach":[47.50561,8.59406],"Bassersdorf":[47.44342,8.62851],"Langnau am Albis":[47.28885,8.5411],"Wollerau":[47.19478,8.71903],"Igis":[46.94531,9.57218],"Aarburg":[47.32067,7.89986],"Domat":[46.83483,9.45075],"Nidau":[47.12545,7.24033],"Windisch":[47.47899,8.21842],"Porrentruy":[47.41728,7.07573],"Au, Saint Gallen":[47.43093,9.63448],"Frutigen":[46.58723,7.64945],"Ollon":[46.29524,6.99314],"Minusio":[46.17769,8.81473],"Zermatt":[46.01998,7.74863],"Bagnes":[46.08333,7.21667],"Saanen":[46.48945,7.26003],"Cologny":[46.21672,6.18041],"Crissier":[46.54586,6.57567],"Buchs, Aargau":[47.39358,8.08233],"Gränichen":[47.3593,8.10243],"Bremgarten":[47.35109,8.34214],"Meggen":[47.04691,8.37467],"Kilchberg":[47.32438,8.54548],"Sirnach":[47.46222,8.99763],"Muri, Aargau":[47.27428,8.33854],"Dornach":[47.48038,7.61644],"Thal":[47.46677,9.56643],"Ruswil":[47.08425,8.12645],"Grabs":[47.18248,9.44395],"Untersiggenthal":[47.50213,8.25554],"Trimbach":[47.36561,7.8868],"Malters":[47.03628,8.18193],"Frenkendorf":[47.50686,7.71648],"Dietlikon / Dietlikon (Dorf)":[47.41827,8.6188],"Sargans":[47.04896,9.44103],"Derendingen":[47.1985,7.58844],"Bolligen":[46.9751,7.49697],"Losone":[46.16866,8.75928],"Neuenkirch":[47.09989,8.20416],"Bex":[46.24965,7.0098],"Collombey":[46.27385,6.94789],"Fully":[46.13851,7.11468],"Bottmingen":[47.52343,7.57211],"Biasca":[46.35972,8.96965],"Sissach":[47.46408,7.80888],"Balsthal":[47.31613,7.69318],"Zollikon":[47.34019,8.57407],"Oberengstringen":[47.40841,8.46515],"Murten/Morat":[46.92827,7.11715],"Massagno":[46.01257,8.94354],"Echallens":[46.6413,6.63317],"Stäfa":[47.24254,8.72342],"Les Avanchets":[46.22168,6.10814],"Peseux":[46.98704,6.88903],"Gelterkinden":[47.46497,7.85174],"Teufen":[47.3908,9.38644],"Uetendorf":[46.77392,7.57251],"Appenzell":[47.33103,9.40996],"Münchwilen":[47.47719,8.99677],"Laufen":[47.42193,7.49946],"Oberuzwil":[47.43076,9.12724],"Adligenswil":[47.06521,8.36124],"Savièse":[46.25115,7.34558],"Uznach":[47.22421,8.98263],"Buochs":[46.97398,8.42279],"Herzogenbuchsee":[47.18795,7.7062],"Heimberg":[46.79482,7.60433],"Würenlos":[47.44205,8.36261],"Villmergen":[47.35009,8.24762],"Chavannes":[46.53005,6.57068],"Hergiswil":[46.98429,8.30944],"Menziken":[47.23965,8.18996],"Basse-Nendaz":[46.18993,7.31209],"Diepoldsau":[47.386,9.65558],"Sankt Margrethen":[47.45253,9.63741],"Buchrain":[47.09625,8.34729],"Kirchberg, Bern":[47.08538,7.58288],"Goldau":[47.04761,8.54616],"Altendorf":[47.18994,8.83823],"Romont":[46.69652,6.91898],"Le Mont-sur-Lausanne":[46.55815,6.63145],"Urtenen":[47.02667,7.50081],"Blonay":[46.46778,6.89615],"Küttigen":[47.41484,8.04979],"Saint-Imier":[47.15284,6.99692],"Alpnach":[46.94227,8.2718],"Kerns":[46.90121,8.27514],"Sumiswald":[47.02747,7.74526],"Unterseen":[46.6853,7.84722],"Rümlang":[47.45041,8.52993],"Orbe":[46.72504,6.53069],"Châtel-Saint-Denis":[46.52691,6.90083],"Ascona":[46.15451,8.77327],"Interlaken":[46.68387,7.86638],"Bad Ragaz":[47.00601,9.50266],"Estavayer-le-Lac":[46.84876,6.8465],"Greifensee":[47.36717,8.68115],"Herrliberg":[47.29064,8.61464],"Walenstadt":[47.12411,9.31194],"Brig":[46.31667,7.98333],"Ettingen":[47.48225,7.54654],"St. Moritz":[46.49937,9.84327],"Oetwil":[47.27049,8.72023],"Flamatt":[46.88994,7.32204],"Lausen":[47.47139,7.7603],"Boudry":[46.94991,6.83757],"Gerlafingen":[47.17087,7.57249],"Schattdorf":[46.8655,8.65465],"Ebnat-Kappel":[47.26195,9.12473],"Flums":[47.09058,9.34301],"Au, Zurich":[47.24185,8.64406],"Bettlach":[47.20062,7.42405],"Birmensdorf":[47.35515,8.44256],"Sennwald":[47.26063,9.50268],"Schönenwerd":[47.3691,8.00167],"Préverenges":[46.51854,6.52682],"Wangen, Solothurn":[47.34365,7.86982],"Dielsdorf":[47.48146,8.4585],"Rüschlikon":[47.30688,8.55135],"Meiringen":[46.72709,8.1872],"Huttwil":[47.11502,7.86209],"Vechigen":[46.94616,7.56065],"Oensingen":[47.28764,7.71612],"Frick":[47.51169,8.02471],"Konolfingen":[46.87909,7.62013],"Bubendorf":[47.44586,7.73759],"Berikon":[47.35155,8.37232],"Ehrendingen":[47.5025,8.34729],"Erlenbach":[47.30298,8.59743],"Sachseln":[46.86718,8.23344],"Bronschhofen":[47.47835,9.03454],"Stansstad":[46.9768,8.33553],"Saint-Prex":[46.47963,6.45992],"Kerzers":[46.97586,7.1957],"Füllinsdorf":[47.50688,7.73129],"Rolle":[46.4582,6.33499],"Zumikon":[47.33158,8.62271],"Oberrieden":[47.27444,8.57838],"Cortaillod":[46.94306,6.8444],"Seon":[47.34848,8.16072],"Sevelen":[47.12213,9.48601],"Villeneuve":[46.39869,6.92654],"Strengelbach":[47.27917,7.92895],"Bad Zurzach":[47.58764,8.29365],"Moudon":[46.66758,6.79781],"Sigriswil":[46.71656,7.71335],"Hägendorf":[47.33497,7.84133],"Morbio Inferiore":[45.84915,9.01907],"Gossau, Zurich":[47.3051,8.75831],"Le Landeron":[47.05702,7.07052],"Riviera":[46.13085,8.71715],"Zuzwil":[47.47452,9.11196],"Ennetbürgen":[46.98423,8.41003],"Mellingen":[47.41903,8.27331],"Sainte-Croix":[46.82203,6.50283],"Feusisberg":[47.18707,8.74724],"Triengen":[47.23573,8.07652],"Zollikerberg":[47.3451,8.60088],"Tramelan":[47.22298,7.10287],"Engelberg":[46.82107,8.40133],"Schwerzenbach":[47.38213,8.65727],"Egnach":[47.54268,9.38048],"Aarwangen":[47.23845,7.76854],"Rebstein":[47.39812,9.58503],"Vétroz":[46.22171,7.27858],"Rupperswil":[47.40131,8.12877],"Thayngen":[47.74717,8.70724],"Gebenstorf":[47.48136,8.23949],"Marin-Epagnier":[47.01017,6.99941],"Le Chenit":[46.60688,6.23062],"Kölliken":[47.33337,8.02237],"Wängi":[47.49654,8.95325],"Wolhusen":[47.05983,8.07389],"Klosters Serneus":[46.88918,9.83826],"Schmitten":[46.8575,7.25031],"Obfelden":[47.26413,8.4215],"Lützelflüh":[47.00757,7.69165],"Jegenstorf":[47.04802,7.50787],"Niederlenz":[47.40079,8.1764],"Balgach":[47.40556,9.60702],"Oberrohrdorf":[47.41833,8.31983],"Heiden":[47.44255,9.53293],"Bürglen, Uri":[46.87565,8.66539],"Speicher":[47.4109,9.44335],"Näfels":[47.09775,9.06361],"Gordola":[46.18256,8.86657],"Seuzach Dorf":[47.5356,8.73209],"Cheseaux":[46.58624,6.60587],"Reiden":[47.24719,7.97135],"Stabio":[45.84846,8.93642],"Aarberg":[47.04439,7.27578],"Root":[47.11458,8.39021],"Birr":[47.43432,8.20891],"Menzingen":[47.17764,8.59215],"Erstfeld":[46.81885,8.65052],"Troistorrents":[46.2289,6.91589],"Brügg":[47.1237,7.27887],"Bevaix":[46.92958,6.8147],"Weggis":[47.03208,8.43219],"Niederbipp":[47.27175,7.69583],"Niedergösgen":[47.37157,7.98837],"Wichtrach":[46.8501,7.57748],"Hilterfingen":[46.73521,7.66185],"Kaltbrunn":[47.21367,9.0259],"Degersheim":[47.37429,9.20019],"Rudolfstetten":[47.37101,8.38083],"Fehraltorf":[47.38775,8.75149],"Sempach":[47.13577,8.19149],"Lostorf":[47.38372,7.94655],"Würenlingen":[47.53356,8.25666],"Brittnau":[47.25954,7.94689],"Feldmeilen":[47.27873,8.62165],"Grindelwald":[46.62396,8.03601],"Schüpfheim":[46.95161,8.01723],"Saint-Maurice":[46.21826,7.0032],"Brüttisellen":[47.42173,8.63263],"La Tour-de-Trême":[46.61061,7.06496],"Fleurier":[46.90224,6.58253],"Geroldswil":[47.42213,8.41085],"Matten":[46.67833,7.86889],"Bellevue":[46.25739,6.15475],"Roggwil, Bern":[47.24119,7.82141],"Niederurnen":[47.12598,9.05428],"Caslano":[45.97364,8.87739],"Agno":[45.99863,8.9003],"Kehrsatz":[46.91035,7.47096],"Laufenburg":[47.55985,8.06225],"Niederglatt":[47.49066,8.49987],"Utzenstorf":[47.13248,7.55355],"Sins":[47.19296,8.39384],"Kaiseraugst":[47.53966,7.72605],"Oberglatt":[47.47576,8.51896],"Giswil":[46.83333,8.18065],"Muotathal":[46.97676,8.76499],"Adelboden":[46.49142,7.56031],"Langendorf":[47.21974,7.51469],"Ibach":[47.01105,8.64538],"Dättwil":[47.45506,8.28474],"Lens":[46.28298,7.44976],"Mörschwil":[47.47097,9.42278],"La Neuveville":[47.06592,7.09717],"Saxon":[46.14937,7.17514],"Balerna":[45.84638,9.00724],"Savigny":[46.53844,6.73222],"Magden":[47.52868,7.81128],"Uetikon":[47.26441,8.67925],"Poschiavo":[46.32441,10.05823],"Eschlikon":[47.46361,8.96381],"Confignon":[46.17341,6.08437],"Muhen":[47.33578,8.05536],"Tägerwilen":[47.65698,9.13999],"Schänis":[47.15995,9.04549],"Bütschwil":[47.36022,9.07213],"Leuk":[46.31736,7.63412],"Tavannes":[47.22079,7.19759],"Sulgen":[47.53967,9.18585],"Pieterlen":[47.17501,7.33791],"Schöftland":[47.3059,8.05119],"Schmerikon":[47.22538,8.94836],"Bassecourt":[47.33808,7.24373],"Dagmersellen":[47.21405,7.98519],"Rheineck":[47.4663,9.59028],"Vouvry":[46.33746,6.8895],"Entlebuch":[46.99559,8.06354],"Luterbach":[47.21426,7.58463],"Seengen":[47.32503,8.20724],"Uitikon":[47.36911,8.45699],"Elgg":[47.49715,8.86523],"Walchwil":[47.10169,8.51693],"Hausen am Albis / Hausen (Dorf)":[47.24496,8.53299],"Schüpfen":[47.03661,7.37723],"Ayent":[46.28249,7.41028],"Breitenbach":[47.40668,7.54554],"Gachnang":[47.53935,8.85311],"Rafz":[47.60438,8.54305],"Schötz":[47.16896,7.9887],"Steckborn":[47.66667,8.98333],"Oberkirch":[47.15642,8.11567],"Stein am Rhein":[47.65933,8.85964],"Jonschwil":[47.42402,9.08689],"Beringen":[47.69763,8.57431],"Safenwil":[47.32163,7.98254],"Escholzmatt":[46.9135,7.93426],"Schindellegi":[47.1746,8.71345],"Prangins":[46.39518,6.2496],"Samstagern":[47.19167,8.68196],"Randogne":[46.30952,7.50058],"Hermiswil":[46.83125,7.47775],"Bürglen, Thurgau":[47.54921,9.1495],"Waldkirch":[47.46859,9.28665],"Dottikon":[47.38437,8.23981],"Romanel-sur-Lausanne":[46.56403,6.60538],"Bösingen":[46.89229,7.2277],"Turbenthal":[47.43633,8.84629],"Gipf-Oberfrick":[47.49875,8.00497],"Unterkulm":[47.30998,8.11371],"Vallorbe":[46.71256,6.37894],"Brienz":[46.7545,8.03847],"Saint-Blaise":[47.01511,6.98832],"Courroux":[47.36069,7.37371],"Klingnau":[47.58361,8.2488],"Leysin":[46.34183,7.01151],"Wald":[47.27595,8.91405],"Erlen":[47.54814,9.23415],"Satigny":[46.21462,6.03553],"Beckenried":[46.96653,8.47575],"Murgenthal":[47.27145,7.83935],"Steinen":[47.04975,8.61214],"Tann":[47.26898,8.85024],"Château-d'Oex":[46.47455,7.13155],"Mollis":[47.08878,9.07242],"Givisiez":[46.81201,7.12639],"Zizers":[46.93575,9.56491],"Belmont-sur-Lausanne":[46.51891,6.67636],"Bachenbülach":[47.50317,8.54556],"Turgi":[47.49201,8.25412],"Gams":[47.20429,9.44172],"Illnau":[47.4113,8.72125],"Berg":[47.57879,9.16635],"Grosswangen":[47.1331,8.05041],"Mosnang":[47.36252,9.04296],"Egerkingen":[47.31957,7.78424],"Seedorf, Bern":[47.03445,7.31249],"Nottwil":[47.13469,8.13774],"Oberburg":[47.03665,7.62745],"Selzach":[47.20531,7.45521],"Netstal":[47.06337,9.05734],"Buttisholz":[47.11442,8.09425],"Stettlen":[46.95835,7.52508],"Hausen":[47.46396,8.20988],"Reichenburg":[47.17097,8.97704],"Beromünster":[47.20612,8.19265],"Obermeilen":[47.26574,8.65567],"Oberdiessbach":[46.84117,7.6173],"Subingen":[47.19852,7.61949],"Rohr":[47.41029,7.95333],"Niederhasli":[47.48012,8.48576],"Chavornay":[46.70244,6.5694],"Hedingen":[47.29794,8.44833],"Tafers":[46.81483,7.21852],"Trimmis":[46.90075,9.5612],"Vandœuvres":[46.22179,6.20285],"Ins":[47.00584,7.10609],"Signau":[46.91944,7.72418],"Muralto":[46.17323,8.80219],"Zweisimmen":[46.55539,7.37302],"Couvet":[46.92525,6.6327],"Grossaffoltern":[47.06534,7.35689],"Cossonay":[46.61443,6.50631],"Wattenwil":[46.76973,7.50835],"Niederrohrdorf":[47.42409,8.30404],"Gommiswald":[47.23128,9.02355],"Mönchaltorf":[47.30958,8.72029],"Gais":[47.3615,9.45356],"Laupen":[46.90214,7.23973],"Chermignon-d'en Haut":[46.28844,7.47487],"Schafisheim":[47.37664,8.14263],"Avenches":[46.88004,7.04071],"Bätterkinden":[47.13164,7.53817],"Mühleberg":[46.95466,7.26102],"Grandson":[46.80946,6.646],"Orsières":[46.02903,7.14437],"Volketswil / Volketswil (Dorf)":[47.39016,8.69085],"Quarten":[47.107,9.24199],"Rickenbach bei Wil":[47.44856,9.04902],"Anières":[46.27673,6.22204],"Aubonne":[46.49514,6.39155],"Samedan":[46.53399,9.87276],"Lauperswil":[46.96564,7.74214],"Ennenda":[47.03363,9.07888],"Sementina":[46.18363,8.99162],"Unterengstringen":[47.41396,8.44761],"Tuggen":[47.20291,8.94896],"Niederhelfenschwil":[47.47487,9.18543],"Chalais":[46.26758,7.51145],"Chardonne":[46.47676,6.8268],"Bonaduz":[46.81103,9.39821],"Lauterbrunnen":[46.59307,7.90938],"Zunzgen":[47.44925,7.80789],"Menznau":[47.08364,8.03971],"Chamoson":[46.20275,7.22319],"Schenkon":[47.17765,8.13204],"Lenzerheide":[46.72215,9.55905],"Märstetten-Dorf":[47.59252,9.06851],"Glattfelden":[47.55871,8.50167],"Thusis":[46.69724,9.43938],"Eggiwil":[46.87575,7.79567],"Kirchlindach":[46.99965,7.41735],"Fischingen":[47.41422,8.96862],"Schwanden":[46.99541,9.0701],"Flims":[46.83705,9.28458],"Ringgenberg":[46.70114,7.89445],"Stein":[47.54403,7.95256],"Villars-sur-Ollon":[46.29832,7.05631],"Roggwil, Thurgau":[47.49981,9.3958],"Müllheim":[47.60195,9.00357],"Täuffelen":[47.0663,7.19883],"Orpund":[47.13891,7.30775],"Merenschwand":[47.25944,8.37633],"Saint-Aubin-Sauges":[46.89419,6.77251],"Birmenstorf":[47.46152,8.24816],"Münsterlingen":[47.63197,9.23271],"Meisterschwanden":[47.29489,8.22867],"Ermatingen":[47.67057,9.08573],"Maienfeld":[47.00472,9.53115],"Rubigen":[46.89868,7.5446],"Staufen":[47.38197,8.16681],"Schiers":[46.96973,9.6872],"Benken":[47.19942,9.00735],"Russikon":[47.39669,8.77515],"Wolfhausen":[47.25619,8.7991],"Yvonand":[46.80034,6.74249],"Rütihof":[47.43997,8.27116],"Matzingen":[47.51957,8.93365],"Puidoux":[46.50093,6.78249],"Novazzano":[45.84073,8.98236],"Lotzwil":[47.19135,7.79102],"Riva San Vitale":[45.90123,8.97167],"Attalens":[46.50555,6.85039],"Pfungen":[47.51394,8.6423],"Camorino":[46.16483,9.00547],"Domdidier":[46.86716,7.01337],"Sankt Niklaus":[46.17717,7.80349],"Krauchthal":[47.00964,7.5664],"Monte Carasso":[46.18649,8.99892],"Grimisuat":[46.25938,7.38408],"Rüderswil":[46.98374,7.72167],"Evilard":[47.15046,7.23895],"Sarmenstorf":[47.31109,8.2495],"Ilanz":[46.77413,9.20461],"Courrendlin":[47.33853,7.37243],"Nürensdorf":[47.44814,8.64908],"Unteriberg":[47.06258,8.8052],"Arosa":[46.77793,9.67621],"Ardon":[46.20951,7.26012],"Urnäsch":[47.31669,9.2795],"Wilderswil":[46.66369,7.86175],"Untervaz":[46.9275,9.53422],"Montana":[46.31338,7.48839],"Montagnola":[45.98323,8.91786],"Claro":[46.25763,9.02252],"Reconvilier":[47.23431,7.22239],"Neunkirch":[47.69012,8.49981],"Belfaux":[46.82171,7.10674],"Ballwil":[47.15371,8.32233],"Ebmatingen":[47.34987,8.64013],"Toffen":[46.86031,7.49216],"Horn":[47.49425,9.46246],"Lenk":[46.45826,7.44298],"Othmarsingen":[47.40125,8.21383],"Bonstetten":[47.31505,8.46836],"Erlinsbach":[47.39753,8.00797],"Founex":[46.33277,6.19243],"Udligenswil":[47.09005,8.40335],"Hölstein":[47.4229,7.77041],"Oberdorf":[47.39353,7.75169],"Courtételle":[47.34074,7.31827],"Silenen":[46.7891,8.67325],"Penthalaz":[46.61077,6.52519],"Nebikon":[47.19185,7.97769],"Wimmis":[46.67587,7.63972],"Bönigen":[46.68736,7.8935],"Hettlingen":[47.5461,8.70532],"Wiedlisbach":[47.25194,7.6461],"Riddes":[46.17276,7.2236],"Mogelsberg":[47.36222,9.13541],"Eggersriet":[47.44202,9.46901],"Pfeffingen":[47.45984,7.58975],"Saignelégier":[47.25619,6.99648],"Leytron":[46.1866,7.2078],"Wilchingen":[47.66745,8.46774],"Disentis":[46.70341,8.8509],"Waltenschwil":[47.33339,8.29791],"Lucens":[46.70854,6.83931],"Troinex":[46.16313,6.14745],"Scuol":[46.79671,10.29804],"Hägglingen":[47.38851,8.25285],"Geuensee":[47.1997,8.10689],"Hitzkirch":[47.22403,8.26425],"Feuerthalen":[47.69054,8.64357],"Inwil":[47.1253,8.34885],"Puplinge":[46.21043,6.23114],"Zwingen":[47.43825,7.53027],"Castel San Pietro":[45.86211,9.00843],"Broc":[46.60513,7.09891],"Gattikon":[47.28439,8.5483],"Kaisten":[47.5416,8.04337],"Deitingen":[47.21515,7.6188],"Affeltrangen":[47.52581,9.03307],"Ueberstorf":[46.86587,7.30998],"Chexbres":[46.48208,6.77805],"Coppet":[46.31682,6.19114],"Walzenhausen":[47.44867,9.60495],"Courgenay":[47.40483,7.12522],"Fällanden":[47.37169,8.63869],"Rothenthurm":[47.1042,8.67585],"Wynigen":[47.10586,7.66681],"Hohenrain":[47.18083,8.31802],"Felsberg":[46.84566,9.47588],"Wolfenschiessen":[46.90322,8.39423],"Cernier":[47.05878,6.9004],"Wolfwil":[47.26871,7.79652],"Obergösgen":[47.36538,7.95173],"Gontenschwil":[47.27166,8.14396],"Bubikon":[47.26698,8.8179],"Malans":[46.98096,9.57527],"Pfaffnau":[47.22772,7.89719],"Worben":[47.10279,7.29518],"Wigoltingen":[47.5977,9.03141],"Thierachern":[46.75319,7.57442],"Ottenbach":[47.28228,8.40432],"Grône":[46.25288,7.45947],"Diemtigen":[46.64928,7.56477],"Wangen, Zurich":[47.41182,8.64516],"Seftigen":[46.78765,7.53937],"Bilten":[47.14995,9.02551],"Riggisberg":[46.81028,7.48014],"Verbier":[46.1002,7.22651],"Hallau":[47.69648,8.45827],"Flüelen":[46.90478,8.62396],"Caux":[46.43241,6.93855],"Aeschi b. Spiez":[46.65848,7.6965],"Hindelbank":[47.0427,7.54143],"Madiswil":[47.16463,7.79858],"Sonnhalde":[47.45329,8.46091],"Gersau":[46.99419,8.525],"Koppigen":[47.13125,7.60525],"Weisslingen":[47.43063,8.76787],"Bas-Vully":[46.96194,7.11251],"Büron":[47.21192,8.0942],"Rüthi":[47.2948,9.53857],"Wangen an der Aare":[47.23208,7.65253],"Raron":[46.31196,7.80029],"Zell":[47.13673,7.92495],"Nunningen":[47.3941,7.61951],"Plaffeien":[46.74198,7.28666],"Saint-Léonard":[46.25152,7.41714],"Flühli":[46.88391,8.01558],"Benglen":[47.36077,8.63687],"Endingen":[47.53742,8.29036],"Rüeggisberg":[46.82216,7.4389],"Oberurnen":[47.11412,9.05866],"Gunzwil":[47.21072,8.17932],"Eiken":[47.53361,7.98801],"Lungern":[46.78578,8.15984],"Arzier":[46.45962,6.20813],"Malleray":[47.23839,7.27286],"Cressier":[47.04907,7.03455],"Werthenstein":[47.05578,8.10182],"Cadenazzo":[46.15172,8.94719],"Riaz":[46.64224,7.06183],"Altnau":[47.61052,9.2616],"Römerswil":[47.16881,8.24528],"Hildisrieden":[47.15068,8.22582],"Bottighofen":[47.63643,9.20882],"Oberlunkhofen":[47.31244,8.39242],"Lichtensteig":[47.32381,9.08758],"Canobbio":[46.03592,8.96605],"Pontresina":[46.4955,9.90126],"Büsserach":[47.39415,7.54117],"Alterswil":[46.79587,7.25877],"Sankt Antoni":[46.82207,7.26091],"Kollbrunn":[47.45793,8.78295],"Cevio":[46.31479,8.60332],"Pfyn":[47.59693,8.9542],"Vuadens":[46.61545,7.01732],"Gorgier":[46.90143,6.77985],"Brissago":[46.12013,8.71181],"Oberegg":[47.42531,9.55134],"Walkringen":[46.94856,7.6204],"Saint-Cergue":[46.4459,6.15737],"Sankt Gallenkappel":[47.24368,8.96438],"Meinier":[46.24706,6.23423],"Otelfingen":[47.46053,8.39141],"Acquarossa":[46.45473,8.94261],"Oberbuchsiten":[47.31334,7.76836],"Ormalingen":[47.46936,7.87248],"Ettiswil":[47.15031,8.01759],"Rorbas":[47.53092,8.57555],"Uerikon":[47.23672,8.7573],"Cully":[46.48892,6.72945],"Bioggio":[46.01357,8.91103],"Killwangen":[47.43223,8.35097],"Rehetobel":[47.42611,9.483],"Grellingen":[47.44231,7.58906],"Biglen":[46.92629,7.62508],"Avully":[46.17005,6.00459],"Weiningen":[47.42022,8.43644],"Röschenz":[47.42366,7.48024],"Itingen":[47.46651,7.78502],"Vicques":[47.35,7.41342],"Dallenwil":[46.9242,8.38785],"Andwil":[47.43855,9.27436],"Schinznach Dorf":[47.4465,8.14089],"Bévilard":[47.23711,7.28325],"La Sarraz":[46.65863,6.51077],"Künten":[47.38887,8.33045],"Martigny-Combe":[46.07817,7.05099],"Erlenbach im Simmental":[46.66021,7.55445],"Comano":[46.03635,8.95526],"Hasle":[46.97787,8.05326],"Schleitheim":[47.74818,8.48213],"Waldstatt":[47.35627,9.28345],"Knutwil":[47.19953,8.07315],"Vionnaz":[46.31101,6.90062],"Aesch, Zurich":[47.3297,8.6541],"Charmey":[46.61957,7.16486],"Corminboeuf":[46.81029,7.10535],"Corsier":[46.26297,6.22461],"Rüschegg":[46.77977,7.39167],"Alle":[47.42542,7.13018],"Pfaffhausen":[47.36476,8.62375],"Jonen":[47.2975,8.39282],"Dänikon":[47.44674,8.40648],"Sisseln":[47.55313,7.9917],"Uttigen":[46.79435,7.57789],"Laupersdorf":[47.3126,7.65465],"Teufenthal":[47.32896,8.11777],"Vordemwald":[47.27585,7.90114],"Dombresson":[47.07192,6.9592],"Wauwil":[47.18457,8.021],"Chézard-Saint-Martin":[47.06629,6.93332],"Chancy":[46.15003,5.97153],"Koblenz":[47.60972,8.2375],"Fontainemelon":[47.05495,6.8868],"Gruyères":[46.58338,7.08207],"Cazis":[46.7194,9.43271],"Diegten":[47.4138,7.81085],"Sorengo":[45.99766,8.93783],"Guggisberg":[46.76756,7.32946],"Eich":[47.15116,8.16695],"Trogen":[47.40782,9.46498],"Le Noirmont":[47.22464,6.95784],"Freienstein":[47.53307,8.58455],"Fraubrunnen":[47.0862,7.52727],"Vernayaz":[46.13667,7.03906],"Bühler":[47.37348,9.42507],"Saas-Fee":[46.10805,7.92741],"Wynau":[47.2557,7.81626],"Auw":[47.21082,8.36583],"Tagelswangen":[47.4307,8.67284],"Gunzgen":[47.31375,7.83102],"Binz":[47.35635,8.62657],"Saillon":[46.17035,7.18771],"Sattel":[47.08246,8.63565],"Cadro":[46.04595,8.98725],"Schwarzenberg":[47.01705,8.17261],"Melide":[45.95455,8.94725],"Riedholz":[47.23158,7.56829],"Grolley":[46.8336,7.07116],"Henggart":[47.56272,8.68215],"Arch":[47.16533,7.43139],"Marsens":[46.65644,7.05948],"Heimiswil":[47.06755,7.66665],"Marthalen":[47.62913,8.65326],"Giffers":[46.7623,7.20845],"Grüt":[47.31151,8.78339],"Nänikon":[47.36975,8.68894],"Airolo":[46.52855,8.61189],"Evolène":[46.11422,7.49407],"Cornaux":[47.0396,7.01872],"Amden":[47.14888,9.14233],"Chippis":[46.2802,7.53962],"Brütten":[47.47318,8.67569],"Auvernier":[46.97545,6.87903],"Kallnach":[47.02032,7.23545],"Magadino":[46.14892,8.8561],"Arisdorf":[47.51323,7.76515],"Zäziwil":[46.90196,7.66185],"Tesserete":[46.06813,8.96501],"Trubschachen":[46.92228,7.8452],"Lodrino":[46.30016,8.97986],"Fulenbach":[47.27103,7.83136],"Wagenhausen":[47.66003,8.84782],"Ligornetto":[45.86161,8.95166],"Cugy":[46.81479,6.88888],"Seedorf, Uri":[46.88199,8.61611],"Froideville":[46.60123,6.68085],"Schwellbrunn":[47.35255,9.24894],"Attinghausen":[46.86255,8.63036],"Faido":[46.477,8.80125],"Reigoldswil":[47.39824,7.68718],"Eschenz":[47.64793,8.87472],"Courfaivre":[47.33461,7.28186],"Ersigen":[47.09368,7.59507],"Trub":[46.94168,7.87996],"Corgémont":[47.19457,7.14517],"Genolier":[46.43537,6.21809],"Buchholterberg":[46.81351,7.67463],"Vitznau":[47.01014,8.4842],"Brislach":[47.41763,7.5434],"Uttwil":[47.5844,9.34101],"Bäch":[47.20388,8.73224],"Lütisburg":[47.39451,9.08312],"Villnachern":[47.47098,8.15975],"Dachsen":[47.66515,8.6179],"Montagny":[46.79289,6.61222],"Melchnau":[47.18213,7.85128],"Les Geneveys-sur-Coffrane":[47.01528,6.8513],"Gimel":[46.50945,6.30736],"Krummenau":[47.24755,9.17064],"Boltigen":[46.62847,7.39054],"Hochfelden":[47.52262,8.51564],"Visperterminen":[46.25899,7.90192],"Oberbipp":[47.2607,7.66359],"Steinmaur":[47.4971,8.45216],"Boniswil":[47.31725,8.18963],"Neerach":[47.51096,8.47099],"Bière":[46.53761,6.33362],"Leukerbad":[46.37943,7.62687],"Mumpf":[47.54563,7.92123],"Jongny":[46.47883,6.84114],"Vex":[46.21239,7.39826],"Niederbüren":[47.46547,9.20568],"Eriswil":[47.07816,7.85149],"Bowil":[46.89304,7.69757],"Seltisberg":[47.46249,7.72039],"Gockhausen":[47.38098,8.59978],"Homburg":[47.63469,9.00756],"Gonten":[47.32725,9.34705],"La Roche":[46.6962,7.13721],"Weesen":[47.13447,9.09644],"Egliswil":[47.34922,8.18553],"Elsau-Räterschen":[47.50238,8.79874],"Luthern":[47.05753,7.91692],"Attiswil":[47.24673,7.61353],"Wila":[47.41928,8.84524],"Rohrbach":[47.13521,7.81334],"Gampel":[46.31599,7.7421],"Wahlen":[47.40226,7.51511],"Villigen":[47.52682,8.21486],"Hüttwilen":[47.60674,8.87343],"Lyssach":[47.06445,7.58228],"Veltheim":[47.43796,8.14722],"Altishofen":[47.19916,7.96964],"Grächen":[46.19529,7.83745],"Jussy":[46.2359,6.26701],"Sankt Stephan":[46.50827,7.39559],"Paudex":[46.50548,6.66819],"Cadempino":[46.03672,8.93403],"Treyvaux":[46.72796,7.13769],"Breíl":[46.76986,9.06036],"Péry":[47.19398,7.24913],"Rodersdorf":[47.48082,7.45767],"Güttingen":[47.60349,9.28742],"Müntschemier":[46.99548,7.14626],"Hérémence":[46.18032,7.40477],"Dardagny":[46.19564,5.99497],"Andelfingen":[47.59447,8.67826],"Court":[47.23956,7.33655],"Schinznach Bad":[47.44992,8.16833],"Sâles":[46.63473,6.97336],"Avry-sur-Matran":[46.78753,7.06735],"Begnins":[46.44152,6.24762],"Seeberg":[47.15585,7.66567],"Hadlikon":[47.2875,8.85719],"Oberhelfenschwil":[47.35673,9.11076],"Ramsen":[47.70797,8.80949],"Perroy":[46.4669,6.35349],"Linden":[46.8469,7.67831],"Schönenbuch":[47.53853,7.50572],"Bäretswil":[47.33709,8.85645],"Aristau":[47.28692,8.36356],"Bellmund":[47.10852,7.24608],"Ferenbalm":[46.9488,7.21124],"Boncourt":[47.49493,7.01297],"Uerkheim":[47.30353,8.0232],"Kleinlützel":[47.42518,7.41607],"Salmsach":[47.55433,9.37229],"Malvaglia":[46.40588,8.9819],"Fontenais":[47.40292,7.08108],"Leibstadt":[47.5879,8.17611],"Matzendorf":[47.30374,7.6282],"Frauenkappelen":[46.95425,7.33835],"Les Ponts-de-Martel":[46.99735,6.73059],"Schachen":[47.32419,8.47251],"Les Breuleux":[47.21099,7.00792],"Läufelfingen":[47.39457,7.85578],"Oberrüti":[47.16673,8.39441],"Mühlethurnen":[46.81345,7.50881],"Unterlunkhofen":[47.3212,8.38102],"Mesocco":[46.3939,9.23333],"Eichberg":[47.34374,9.5314],"Andermatt":[46.63565,8.59388],"Rhäzüns":[46.79891,9.39764],"Hochwald":[47.45389,7.64459],"Laax":[46.80452,9.25787],"Wyssachen":[47.07851,7.82922],"Sulz, Zurich":[47.53954,8.78887],"Trun":[46.74292,8.98716],"Grüsch":[46.97965,9.64639],"Celerina":[46.51217,9.85794],"Salgesch":[46.31155,7.5712],"Travers":[46.94018,6.67595],"Stalden":[46.23341,7.87273],"Emmetten":[46.95658,8.51467],"Dorf":[47.239,8.73567],"Praroman":[46.75145,7.17778],"Wildhaus":[47.20583,9.35402],"Flurlingen":[47.6839,8.62995],"Mühlehalde":[47.28306,8.53386],"Merlischachen":[47.0662,8.4054],"Wikon":[47.26339,7.96801],"Radelfingen":[47.02146,7.27178],"Häggenschwil":[47.49462,9.34487],"Sulz, Aargau":[47.53602,8.09628],"Churwalden":[46.78143,9.54377],"Liesberg":[47.40398,7.42787],"Zuoz":[46.60206,9.95965],"Palézieux":[46.54191,6.83989],"Sankt Peterzell":[47.31782,9.17599],"Varen":[46.3186,7.60743],"Esslingen":[47.28325,8.71038],"Cugnasco":[46.17473,8.91684],"Apples":[46.55237,6.42889],"Mauensee":[47.16703,8.06793],"Glovelier":[47.33534,7.20556],"Oron-la-Ville":[46.57094,6.82557],"Meinisberg":[47.15965,7.34801],"Champéry":[46.17543,6.86903],"Lumino":[46.2302,9.0642],"Bettingen":[47.57039,7.66425],"Beatenberg":[46.69896,7.79428],"Arzo":[45.87606,8.94103],"Dürrenäsch":[47.32094,8.15874],"Buttwil":[47.26828,8.31064],"Choulex":[46.22454,6.22799],"Orvin":[47.16068,7.21368],"Haag (Rheintal)":[47.20989,9.48931],"Welschenrohr":[47.28052,7.52664],"Thundorf":[47.54594,8.96358],"Les Brenets":[47.06774,6.70478],"Lavertezzo":[46.25893,8.83756],"Leuzigen":[47.17458,7.45775],"Courtelary":[47.17822,7.07236],"Tamins":[46.82964,9.40648],"Baltschieder":[46.30888,7.8657],"Charrat":[46.1249,7.13138],"Blumenstein":[46.7421,7.52136],"Luzein":[46.91957,9.7608],"Brusio":[46.25953,10.12385],"Ganterschwil":[47.38103,9.09239],"Seglingen":[47.57244,8.52093],"Uhwiesen":[47.67074,8.63542],"Melano":[45.92202,8.98435],"Jenaz":[46.92892,9.71275],"Meierskappel":[47.1247,8.44274],"Salvan":[46.1189,7.02078],"Tanay":[46.34503,6.83041],"Löhningen":[47.70121,8.55236],"Kandersteg":[46.49467,7.67326],"Gryon":[46.27377,7.05975],"Luchsingen":[46.9664,9.03715],"Muolen":[47.52102,9.32484],"Saas-Grund":[46.12281,7.93651],"Kriegstetten":[47.17449,7.59799],"Hofstetten":[47.47778,8.50646],"Rue":[46.61916,6.82225],"Erlach":[47.0422,7.09728],"Heitenried":[46.82762,7.29944],"Le Vaud":[46.47753,6.23603],"Les Bois":[47.17715,6.90498],"Aire-la-Ville":[46.19057,6.04287],"Oberschrot":[46.74126,7.28149],"Kleinandelfingen":[47.60058,8.68362],"Villaz-Saint-Pierre":[46.72074,6.95638],"Trélex":[46.41538,6.20813],"Waldenburg":[47.38333,7.75],"Wegenstetten":[47.49797,7.93141],"Linthal":[46.92127,8.99799],"Knonau":[47.2235,8.46197],"Grossacker/Opfikon":[47.42696,8.57886],"Kappelen":[47.06015,7.2686],"Pura":[45.98647,8.86877],"Trachselwald":[47.01699,7.73639],"Neudorf":[47.17699,8.20911],"Birchwil":[47.45431,8.63477],"Stetten":[47.74025,8.66298],"Cartigny":[46.17412,6.01982],"Wittnau":[47.48139,7.97577],"Gravesano":[46.04208,8.91832],"Mézières":[46.67958,6.9263],"Staffelbach":[47.28395,8.04208],"Rechthalten":[46.76766,7.24028],"Burgistein":[46.78464,7.49988],"Courgevaux":[46.90648,7.11215],"Zernez":[46.69862,10.09268],"Langenbruck":[47.34917,7.76802],"Stettfurt":[47.52588,8.95317],"Höri":[47.50799,8.51203],"Tegerfelden":[47.55809,8.28914],"Dürrenroth":[47.08953,7.7917],"Bäriswil":[47.01947,7.52709],"Dürnten":[47.27856,8.84156],"Langrickenbach":[47.59353,9.24727],"Bottens":[46.61596,6.66149],"Bauma":[47.36745,8.87905],"Turtmann":[46.30028,7.702],"Messen":[47.09155,7.44528],"Goldingen":[47.26477,8.96167],"Verscio":[46.18482,8.73224],"Vorderthal":[47.12172,8.90225],"Vals Platz":[46.61647,9.18025],"Ependes":[46.75368,7.14609],"Buus":[47.50635,7.86414],"Fiesch":[46.39981,8.13533],"Himmelried":[47.42136,7.59985],"Evionnaz":[46.18096,7.02232],"Bodio":[46.37808,8.90991],"Silvaplana":[46.4581,9.79514],"Wölflinswil":[47.4607,7.99835],"Scharans":[46.71814,9.45903],"Pampigny":[46.58093,6.42941],"Densbüren":[47.4526,8.0533],"Schwaderloch":[47.58541,8.14455],"Bavois":[46.68403,6.5671],"Haslen":[47.36931,9.36752],"Saint-Livres":[46.50794,6.38753],"Pailly":[46.70123,6.6754],"Därligen":[46.66175,7.80808],"Ballens":[46.55485,6.3731],"Saubraz":[46.51606,6.33018],"Grancy":[46.59214,6.46391],"Gottlieben":[47.6638,9.13371],"Mollens":[46.5776,6.3632],"Tiefencastel":[46.66014,9.57883],"Sottens":[46.65521,6.74197],"Bauen":[46.93559,8.57836],"Arvigo":[46.30211,9.113],"Buseno":[46.27381,9.10735],"Hinterrhein":[46.53333,9.2],"Cauco":[46.33541,9.12129],"Santa Maria in Calanca":[46.26285,9.14485],"Promontogno":[46.33939,9.55759],"La Punt Chamues-ch":[46.57887,9.92015],"Ostermundigen":[46.95694,7.49019],"St-Légier-La Chiésaz":[46.47227,6.87366],"L'Abbaye":[46.64966,6.31907],"Diessenhofen":[47.68908,8.74958],"Rottenschwil":[47.31375,8.36137],"Münchenwiler":[46.91334,7.12556],"Veyras":[46.30212,7.53619],"Känerkinden":[47.41188,7.83716],"Saint Saphorin":[46.47329,6.79601],"Cuarnens":[46.62545,6.43713],"Bünzen":[47.30977,8.32384],"Biberstein":[47.41641,8.08508],"Braggio":[46.30277,9.1238],"Saint-George":[46.51428,6.2598],"Berolle":[46.55798,6.33551],"Mauraz":[46.60558,6.42074],"Chavannes-le-Veyron":[46.607,6.45086],"La Chaux":[46.61714,6.47223],"Chevilly":[46.64272,6.47661],"Moiry":[46.64914,6.45335],"Ferreyres":[46.65804,6.4852],"Orny":[46.66758,6.52639],"Pompaples":[46.66699,6.50966],"Penthéréaz":[46.68171,6.6039],"Vuarrens":[46.68578,6.64793],"Rueyres":[46.69337,6.69213],"Tägertschi":[46.87548,7.58529],"Kirchleerau":[47.27579,8.06581],"Matran":[46.78593,7.09768],"Oberhof":[47.44874,8.00273],"Besenbüren":[47.31439,8.34586],"Tenniken":[47.43712,7.81149],"Gansingen":[47.5429,8.13516],"Vuisternens-devant-Romont":[46.65312,6.92958],"Wettswil":[47.33725,8.47527],"Oberkulm":[47.29908,8.12242],"Savosa":[46.01902,8.94236],"Aeugst am Albis":[47.26703,8.48539],"Pont-la-Ville":[46.69793,7.11094],"Servion":[46.57096,6.77835],"Chéserex":[46.39935,6.17524],"Hohentannen":[47.50862,9.225],"Valeyres-sous-Montagny":[46.79859,6.61094],"Bedigliora":[46.00252,8.84052],"Uebeschi":[46.73774,7.5558],"Kleinbösingen":[46.89404,7.20531],"Niedermuhlern":[46.85846,7.46663],"Cheseaux-Noréaz":[46.78184,6.67029],"Rochefort":[46.97768,6.80835],"Corcelles-le-Jorat":[46.60647,6.74273],"Rüegsau":[47.02483,7.67395],"Auswil":[47.13632,7.83226],"Rümligen":[46.82975,7.49542],"Donat":[46.62843,9.4297],"Surpierre":[46.74612,6.85929],"Oberhünigen":[46.88049,7.65696],"Les Clées":[46.7321,6.46266],"Busswil bei Melchnau":[47.18583,7.83194],"Walliswil bei Niederbipp":[47.23625,7.68991],"Rüti bei Lyssach":[47.05684,7.57679]};
- const samples=[{"id":"sample-0","name":"Mia","city":"Zürich","country":"Switzerland","age":27,"gender":"woman","likes":["Fresh pasta, espresso, tiramisu"],"dislikes":["Coriander"],"pay":"pay","minutes":1,"photos":["art0"]},{"id":"sample-1","name":"Luca","city":"Zug","country":"Switzerland","age":31,"gender":"man","likes":["Wood-fired pizza, basil and lemonade"],"dislikes":["Olives"],"pay":"any","minutes":122,"photos":["art1"]},{"id":"sample-2","name":"Noa","city":"Winterthur","country":"Switzerland","age":25,"gender":"nonbinary","likes":["Bao buns and jasmine tea"],"dislikes":["Liquorice"],"pay":"notpay","minutes":3100,"photos":["art2"]},{"id":"sample-3","name":"Elin","city":"Schwyz","country":"Switzerland","age":29,"gender":"woman","likes":["Älplermagronen and apple pie"],"dislikes":["Raw tomatoes"],"pay":"any","minutes":24,"photos":["art3"]},{"id":"sample-4","name":"Mateo","city":"Bern","country":"Switzerland","age":33,"gender":"man","likes":["Homemade gnocchi and pesto"],"dislikes":["Chilli"],"pay":"pay","minutes":9100,"photos":["art4"]},{"id":"sample-5","name":"Anna","city":"Luzern","country":"Switzerland","age":26,"gender":"woman","likes":["Sourdough, mushroom risotto and pear juice"],"dislikes":["Coconut"],"pay":"notpay","minutes":42200,"photos":["art5"]},{"id":"sample-6","name":"Finn","city":"Basel","country":"Switzerland","age":35,"gender":"man","likes":["Sunday brunch, shakshuka and flat whites"],"dislikes":["Anise"],"pay":"any","minutes":1,"photos":["art6"]},{"id":"sample-7","name":"Lou","city":"Lausanne","country":"Switzerland","age":28,"gender":"other","likes":["Crêpes and lemon sorbet"],"dislikes":["Mushrooms"],"pay":"pay","minutes":122,"photos":["art7"]},{"id":"sample-8","name":"Chiara","city":"Lugano","country":"Switzerland","age":30,"gender":"woman","likes":["Polenta, chestnuts and gelato"],"dislikes":["Pickles"],"pay":"any","minutes":3100,"photos":["art8"]},{"id":"sample-9","name":"Max","city":"Chur","country":"Switzerland","age":32,"gender":"man","likes":["Capuns and walnut tart"],"dislikes":["Blue cheese"],"pay":"notpay","minutes":24,"photos":["art9"]},{"id":"sample-10","name":"Amélie","city":"Geneva","country":"Switzerland","age":24,"gender":"woman","likes":["Ramen, gyoza and iced matcha"],"dislikes":["Fennel"],"pay":"pay","minutes":9100,"photos":["art10"]},{"id":"sample-11","name":"Elias","city":"Sankt Gallen","country":"Switzerland","age":36,"gender":"man","likes":["Rösti and seasonal berries"],"dislikes":["Anchovies"],"pay":"any","minutes":42200,"photos":["art11"]}];
- for(const [i,p] of samples.entries()){
- p.photos=[0,1,2].map(j=>{
-  const key='sample-photo-'+i+'-'+j;
-  photoLinks.set(key,{url:'https://fooddate.app/samples/swiss-'+Math.floor(i/4)+'.jpg',until:Infinity});
-  return key;
- });
- p.seen_minute=Math.floor(Date.now()/60000)-p.minutes;
-}
-function distance(a,b){
- if(a===b)return 0;
- if(!Object.hasOwn(towns,a)||!Object.hasOwn(towns,b))return Infinity;
- const [x,y]=towns[a],[u,v]=towns[b],r=Math.PI/180;
- return Math.sin((x-u)*r/2)**2+Math.cos(x*r)*Math.cos(u*r)*Math.sin((y-v)*r/2)**2
-}
-
- const origin=previewCity();
- return samples.filter(p=>!hiddenSamples.has(p.id)&&(!f.radius_km||distance(origin,p.city)<=Math.sin(f.radius_km/12742)**2)&&p.age>=(f.min_age||18)&&p.age<=(f.max_age||Infinity)
-  &&(f.payment==='any'||p.pay!==f.payment))
-  .sort((a,b)=>distance(origin,a.city)-distance(origin,b.city));
-}
-function locationKey(){return (inPreview()?'fooddate-samples-':'fooddate-location-')+user.id}
+function locationKey(){return 'fooddate-location-'+user.id}
 const radii=[5,10,15,20,25,30,40,50,60,75,100,125,150,200,250,300,null];
 const filterDefaults={radius_km:null,min_age:null,max_age:null,payment:'any'};
-const payments={any:'Either',pay:'I pay',notpay:'They pay'};
 const localFilters=new Map();
 function discoverFilters(){
  const f={...filterDefaults},key=locationKey();
@@ -1291,11 +1240,10 @@ function discoverFilters(){
  if(radii.includes(saved.radius_km))f.radius_km=saved.radius_km;
  for(const k of ['min_age','max_age'])if(Number.isInteger(saved[k])&&saved[k]>=18&&saved[k]<=99)f[k]=saved[k];
  if(f.min_age===18)f.min_age=null;
- if(Object.hasOwn(payments,saved.payment))f.payment=saved.payment;
  return f;
 }
 function activeFilters(f){
- return [f.radius_km,f.min_age||f.max_age,f.payment!=='any'].filter(Boolean).length;
+ return [f.radius_km,f.min_age||f.max_age].filter(Boolean).length;
 }
 function selectedAges(form){
  const low=form.elements.min_age.valueAsNumber,high=form.elements.max_age.valueAsNumber;
@@ -1337,12 +1285,11 @@ function bindAgeRange(form){
 }
 function filterDialog(){
  const f=discoverFilters();
- const group=(key,label,values)=>`<fieldset class="filter-group"><legend>${label}</legend><div>${Object.entries(values).map(([v,text])=>`<label><input type="radio" name="${key}" value="${v}" ${v===f[key]?'checked':''}><span>${E(text)}</span></label>`).join('')}</div></fieldset>`;
  dialog(`<div class="filters-title"><h2>Discover filters</h2><button type="button" aria-label="Close filters" class="close-icon" data-action="close-dialog">${icon('x')}</button></div>
  <form id="location-form">
  <div class="radius-block">
  <div class="radius-label"><label for="radius">Show people within</label><output id="radius-value" for="radius"></output></div>
- <p>From ${E(inPreview()?previewCity():profile.city)}, ${E(inPreview()?'Switzerland':profile.country)}</p>
+ <p>From ${E(profile.city)}, ${E(profile.country)}</p>
  <div class="filter-track"><input type="range" name="radius" id="radius" min="0" max="${radii.length-1}" step="1" value="${radii.indexOf(f.radius_km)}"></div>
  <div class="radius-ends" aria-hidden="true"><span>5 km</span><span>Nationwide</span></div></div>
  <div class="radius-block age-block" role="group" aria-labelledby="age-title">
@@ -1352,7 +1299,6 @@ function filterDialog(){
  <input type="range" id="max_age" name="max_age" min="18" max="100" value="${f.max_age??100}" aria-label="Maximum age">
  </div>
  <div class="radius-ends" aria-hidden="true"><span>18</span><span>Any age</span></div></div>
- ${group('payment','Who pays?',payments)}
  <div class="filters-footer"><button type="button" class="btn ghost" data-action="clear-location">Reset filters</button><button type="submit" class="btn">Apply filters</button></div></form>`);
  const form=overlay.querySelector('form');
  const slider=form.elements.radius,updateAge=bindAgeRange(form);
@@ -1369,7 +1315,6 @@ function filterDialog(){
 async function applyFilters(form){
  const next={...filterDefaults};
  if(form){
-  next.payment=form.elements.payment.value;
   Object.assign(next,selectedAges(form));
   next.radius_km=radii[form.elements.radius.valueAsNumber];
  }
@@ -1390,33 +1335,36 @@ async function applyFilters(form){
   if(request===viewRequest&&main.isConnected)layout.innerHTML='<div class="status-panel"><h2>Couldn’t load profiles</h2><button class="btn full" data-action="refresh">Try again</button></div>';
  }
 }
-function previewLikes(){
- if(!chatPreviewEnabled())return [];
- return sampleCards(filterDefaults).filter(p=>/^sample-[2-7]$/.test(p.id)&&!testChats.has(p.id)&&!passedPreview.has(p.id));
-}
 async function loadLikes(){
  const owner=user.id,request=++viewRequest;
  await fetchQuota();
  const [data]=await Promise.all([rpc('incoming_likes',{web_app:true}),checkCheckout().catch(()=>{})]);
  if(request!==viewRequest||owner!==user?.id||page!=='likes')return;
  likesExpiry=Date.parse(quota?.expires)||0;
- const extra=previewLikes(),people=likesExpiry>Date.now()?[...data.people,...extra]:[];
+ const people=likesExpiry>Date.now()?data.people:[];
  await preparePhotos(people);
  if(request!==viewRequest||owner!==user?.id||page!=='likes')return;
- incomingTotal=data.total+extra.length;candidates=people;candidateIndex=-1;photoIndex=0;
+ incomingTotal=data.total;candidates=people;candidateIndex=-1;photoIndex=0;
+}
+function tableArt(){
+ return `<svg class="table-art" aria-hidden="true" viewBox="0 0 108 62" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+ <ellipse cx="54" cy="37" rx="45" ry="22" fill="#fff2f4" stroke="none"/>
+ <path d="M24 45h60l-6 6H30zM30 41a24 24 0 0 1 48 0z" fill="white"/>
+ <path d="M50 17a4 4 0 1 1 8 0M39 32q2-5 8-7M49 35q5 5 10 0M18 17v10m-5-5h10M88 9v14m-7-7h14M91 34h6m-3-3v6"/>
+ </svg>`;
 }
 function likesPanel(){
  const paid=hasPlus()&&likesExpiry>Date.now();
  const offer=paid?'':`<section class="likes-offer"><h2>FoodDate+</h2><p>See who liked you and send unlimited likes.</p>
  <button class="btn full" data-action="${!nativeApp&&checkoutReady?'buy-premium':'premium'}">${!nativeApp&&checkoutReady?'Get FoodDate+ · CHF '+(quota.cents/100).toFixed(2):'View FoodDate+'}</button>
  ${!nativeApp&&checkoutReady?`<small>${quota.days} days · One payment via Stripe</small>`:''}</section>`;
- if(!incomingTotal)return `<div class="empty-likes"><section class="status-panel"><h2>No new likes yet</h2><p>When someone likes you, they’ll appear here.</p></section>${offer}</div>`;
+ if(!incomingTotal)return `<div class="empty-likes">${offer}<section class="status-panel">${tableArt()}<h2>No new likes yet</h2><p>When someone likes you, you’ll find them here.</p></section></div>`;
  const rows=paid?candidates.map((p,i)=>`<li><button class="like-row" data-action="open-like" data-value="${i}">${avatar(p)}<span><strong>${E(p.name)}, ${E(p.age)}</strong><small>${E(p.city)}</small></span>${rowArrow}</button></li>`).join(''):
  Array.from({length:Math.min(incomingTotal,likesShown)},(_,i)=>`<li><button class="like-row locked" data-action="premium" aria-label="Hidden profile ${i+1}. View FoodDate+"><span class="blur-face" aria-hidden="true" style="--tile:${i%4}"></span><span class="blur-lines" aria-hidden="true" style="--name:${83+i%5*12}px"></span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></button></li>`).join('');
- return offer+`${chatPreviewEnabled()&&previewLikes().length?'<small class="sample-notice">Includes fictional Swiss test profiles</small>':''}<ul class="like-list">${rows}</ul>`+(!paid&&incomingTotal>likesShown?'<button class="btn secondary full" data-action="more-likes">Show more</button>':'');
+ return offer+`<ul class="like-list">${rows}</ul>`+(!paid&&incomingTotal>likesShown?'<button class="btn secondary full" data-action="more-likes">Show more</button>':'');
 }
 let likesShown=20;
-function renderDiscover(keepHeading=false){const likes=page==='likes',preview=!likes&&inPreview(),count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${p?'has-candidate':''}">${likes?`<div class="app-heading likes-heading">${p?'<button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button>':''}<h1>Likes you</h1>${incomingTotal?'<span class="likes-count">'+incomingTotal+'</span>':''}</div>`:''}${ready&&!likes&&!preview?'<button type="button" class="preview-entry" data-action="samples"><span>Preview 12 Swiss test profiles</span>${rowArrow}</button>':''}${preview?'<div class="preview-bar"><span><strong>Swiss test profiles</strong><br>Fictional profiles · '+(hasPlus()?'Unlimited likes':'Date uses 1 real like')+'</span><button data-action="exit-samples">Exit preview</button></div>':''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():p?personCard(p)+`<div class="swipe-actions"><button class="btn secondary" data-action="swipe" data-value="no">${icon('x')} Pass</button><button class="btn" data-action="swipe" data-value="yes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 3.7 12.3a5.25 5.25 0 0 1 7.43-7.43L12 5.74l.87-.87a5.25 5.25 0 0 1 7.43 7.43Z"/></svg> Date</button></div>`:`<div class="status-panel"><h2>You’re all caught up.</h2><p>${count?'No more profiles match your filters.':'There are no more profiles to show with your current preferences.'}</p>${count?'<button class="btn secondary full" data-action="clear-location">Reset filters</button>':''}<button class="btn full" data-action="refresh">${preview?'Restart preview':'Refresh profiles'}</button></div>`}</section></div></main>`;
+function renderDiscover(keepHeading=false){const likes=page==='likes',count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${p?'has-candidate':''}">${likes?`<div class="app-heading likes-heading">${p?'<button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button>':''}<h1>Likes you</h1>${incomingTotal?'<span class="likes-count">'+incomingTotal+'</span>':''}</div>`:''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():p?personCard(p)+`<div class="swipe-actions"><button class="btn secondary" data-action="swipe" data-value="no">${icon('x')} Pass</button><button class="btn" data-action="swipe" data-value="yes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 3.7 12.3a5.25 5.25 0 0 1 7.43-7.43L12 5.74l.87-.87a5.25 5.25 0 0 1 7.43 7.43Z"/></svg> Date</button></div>`:`<div class="status-panel">${tableArt()}<h2>You’re all caught up.</h2><p>${count?'No more profiles match your filters.':'No more profiles nearby for now. Invite a friend to join FoodDate.'}</p>${count?'<button class="btn secondary full" data-action="clear-location">Reset filters</button>':''}<button class="btn full" data-action="refresh">Refresh profiles</button><button class="btn ghost full" data-action="invite-friends">Invite friends</button></div>`}</section></div></main>`;
  const main=keepHeading&&root.querySelector('.discover-page');
  if(main){
   const template=document.createElement('template');template.innerHTML=html;
@@ -1425,16 +1373,35 @@ function renderDiscover(keepHeading=false){const likes=page==='likes',preview=!l
  }else root.innerHTML=html;
  if(p)bindGallery()
 }
+const pinKey=()=> 'fooddate.pin.'+user.id;
+function pinnedChat(){
+ try{return localStorage.getItem(pinKey())}catch{return null}
+}
+function togglePin(){
+ if(!currentMatch||!user)return;
+ const unpin=pinnedChat()===currentMatch;
+ try{if(unpin)localStorage.removeItem(pinKey());else localStorage.setItem(pinKey(),currentMatch)}
+ catch{toast('This browser can’t save a pin.');return}
+ closeDialog();toast(unpin?'Chat unpinned.':'Chat pinned to the top.');
+}
+function matchSignals(id,pin){
+ const plan=plannedDates?.find(d=>d.match_id===id&&Date.parse(d.meeting_at)>Date.now());
+ const incoming=plan?.status==='pending'&&plan.proposer!==user.id;
+ const label=!plan?'':plan.status==='accepted'?'Date confirmed':incoming?'Date invitation · Reply':'Invitation sent';
+ return (pin===id?'<span class="pin-label">Pinned</span>':'')+(plan?`<span class="date-signal ${incoming?'incoming':''}">${label} · ${E(new Date(plan.meeting_at).toLocaleDateString([],{month:'short',day:'numeric'}))}</span>`:'');
+}
 function renderMatches(){
  const m=matches.find(x=>x.id===currentMatch);
  if(m){renderConversation(m);return}
  currentMatch=null;
- const realCount=matches.filter(x=>!isPreviewChat(x.id)).length,examples=matches.length-realCount;
- root.innerHTML=`${top()}<main class="app inbox"><div class="app-heading"><h1>Matches</h1><span class="small muted">${realCount} ${realCount===1?'match':'matches'}${examples?' · '+examples+' previews':''}</span></div>
+ const realCount=matches.length,pin=pinnedChat();
+ // my_matches already returns most recent activity first. Preserve that order within each group.
+ const ordered=[...matches].sort((a,b)=>Number(b.id===pin)-Number(a.id===pin));
+ root.innerHTML=`${top()}<main class="app inbox"><div class="app-heading"><h1>Matches</h1><span class="small muted">${realCount} ${realCount===1?'match':'matches'}</span></div>
  ${datesList()}${matches.length?`<section class="conversation-list" aria-label="Conversations">
- ${matches.map(x=>`<div class="match-row"><button class="avatar-link" aria-label="View ${E(x.person.name)}’s profile" data-action="match-profile" data-value="${E(x.id)}">${avatar(x.person)}</button><button class="chat-link" data-action="open-match" data-value="${E(x.id)}">
- <span class="meta"><strong>${E(x.person.name)}</strong>${isPreviewChat(x.id)?'<span class="chat-demo">Preview</span>':''}<span class="snippet">${E(x.last||'You matched! Say hello.')}</span></span>${rowArrow}</button></div>`).join('')}</section>`:
- '<div class="status-panel"><h2>No matches yet.</h2><p>When someone you want to date likes you back, you’ll find them here.</p><button class="btn" data-action="nav" data-value="discover">Discover profiles</button></div>'}</main>`;
+ ${ordered.map(x=>`<div class="match-row"><button class="avatar-link" aria-label="View ${E(x.person.name)}’s profile" data-action="match-profile" data-value="${E(x.id)}">${avatar(x.person)}</button><button class="chat-link" data-action="open-match" data-value="${E(x.id)}">
+ <span class="meta"><strong>${E(x.person.name)}</strong>${matchSignals(x.id,pin)}<span class="snippet">${E(x.last||'You matched! What’s their favourite dish?')}</span></span>${rowArrow}</button></div>`).join('')}</section>`:
+ '<div class="status-panel">'+tableArt()+'<h2>No matches yet.</h2><p>When someone you want to date likes you back, you’ll find them here.</p><button class="btn" data-action="nav" data-value="discover">Discover profiles</button></div>'}</main>`;
 }
 function renderConversation(m){
  const p=m.person;
@@ -1464,7 +1431,7 @@ function viewMatchProfile(id=currentMatch){
  dialog(`<main class="app discover-page own-preview match-profile">
  <div class="match-profile-top"><button type="button" data-action="close-dialog" class="thread-back" aria-label="${currentMatch?'Back to conversation':'Back to matches'}" >${rowArrow}</button><strong>Profile</strong></div>
  ${personCard(person,true)}
- <div class="preview-controls"><button type="button" class="btn full" data-action="close-dialog">${currentMatch?'Back to chat':'Back to matches'}</button></div></main>`);
+ </main>`);
  bindGallery();
 }
 function meetupStatus(m){return m.status==='pending'&&new Date(m.meeting_at).getTime()<=Date.now()?'expired':m.status}
@@ -1507,29 +1474,8 @@ function proposeMeetup(){if(!currentMatch)return;const now=new Date();now.setMin
 async function submitMeetup(form){const f=new FormData(form),id=form.dataset.match;if(!id||id!==currentMatch)throw Error('Open the conversation again.');const payer=f.get('payer');
  if(!['me','date'].includes(payer))throw Error('Choose who pays.');
  const paying=payer==='me';
- const place=String(f.get('place')).trim(),restaurant=String(f.get('restaurant')).trim(),date=new Date(`${f.get('date')}T${f.get('time')}`);if(!place||!Number.isFinite(date.getTime())||date.getTime()<=Date.now())throw Error('Choose a meeting place and a future date and time.');if(restaurant&&restaurant.toLowerCase()===place.toLowerCase())throw Error('Choose a meeting point separate from the restaurant.');if(isPreviewChat(id)){
-  const t=chatPreviewEnabled()&&testChats.get(id);
-  if(!t)throw Error('Open the preview again.');
-  if(t.plans.some(m=>m.status==='accepted'&&new Date(m.meeting_at)>new Date()))throw Error('Cancel the existing date first.');
-  if(t.plans.some(m=>meetupStatus(m)==='pending'))throw Error('Respond to the pending invitation first.');
-  t.plans.push({id:'plan-'+Date.now(),match_id:id,proposer:user.id,inviter_pays:paying,status:'pending',meeting_place:place,meeting_at:date.toISOString(),restaurant,created_at:new Date().toISOString()});
-  const proposal=t.plans.at(-1);
-  setTimeout(()=>{
-   if(!chatPreviewEnabled()||testChats.get(id)!==t||meetupStatus(proposal)!=='pending')return;
-   proposal.status='accepted';
-   if(page==='matches'){if(currentMatch===id)renderMessages();else if(!currentMatch)renderMatches()}
-  },3500);
-  closeDialog();await loadMessages(id);renderMessages(true);toast('Date invitation sent.');return;
- }
- await rpc('send_date_invitation',{match_key:id,place,paying,meeting_time:date.toISOString(),restaurant_name:restaurant||null});closeDialog();await loadMessages(id);renderMessages(true);toast('Date invitation sent.')}
+ const place=String(f.get('place')).trim(),restaurant=String(f.get('restaurant')).trim(),date=new Date(`${f.get('date')}T${f.get('time')}`);if(!place||!Number.isFinite(date.getTime())||date.getTime()<=Date.now())throw Error('Choose a meeting place and a future date and time.');if(restaurant&&restaurant.toLowerCase()===place.toLowerCase())throw Error('Choose a meeting point separate from the restaurant.');await rpc('send_date_invitation',{match_key:id,place,paying,meeting_time:date.toISOString(),restaurant_name:restaurant||null});closeDialog();await Promise.all([loadMessages(id),loadMatches()]);renderMessages(true);toast('Date invitation sent.')}
 async function respondMeetup(id,status){const matchId=currentMatch,m=meetups.find(x=>x.id===id&&x.match_id===matchId);if(!m)return;
- if(isPreviewChat(matchId)){
-  if(!chatPreviewEnabled())return;
-  if(meetupStatus(m)==='pending'&&['accepted','declined','cancelled'].includes(status)||m.status==='accepted'&&status==='cancelled'){
-   m.status=status;renderMessages(true);
-  }
-  return;
- }
  await rpc('respond_meetup',{meetup_key:id,new_status:status});refreshAlerts();await Promise.all([loadMessages(matchId),loadMatches()]);toast(status==='accepted'?'Meetup accepted.':status==='declined'?'Meetup declined.':'Meetup cancelled.')}
 
 function render(){if(!user&&signupOpen)renderSetup();else if(!user)renderAuth();else if(!profile||editing)renderSetup();else if(page==='profile')renderOwnProfile();else if(page==='settings')renderSettings();else if(page==='discover')renderDiscover();else if(page==='matches')renderMatches();else renderDiscover()}
@@ -1537,21 +1483,17 @@ function rememberPending(email){try{sessionStorage.setItem('fooddate.pending-sig
 function pendingFor(email){try{const p=JSON.parse(sessionStorage.getItem('fooddate.pending-signup')||'null');if(p&&Date.now()-p.createdAt>86400000){clearPending();return null}return p&&p.email===String(email||'').toLowerCase()?p.draft:null}catch{return null}}
 function clearPending(){try{sessionStorage.removeItem('fooddate.pending-signup')}catch{}}
 function startSignup(){signupOpen=true;credentials={email:'',password:'',consent:false};draft=blank();editing=false;renderSetup();window.scrollTo(0,0)}
-async function loadProfile(){{const {data,error:e}=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();if(e)throw e;profile=data||null}draft=profile?structuredClone(profile):pendingFor(user.email)||blank();step=0;editing=false;signupOpen=false;page='discover';if(profile){await initPreviewChats();syncDevice("refresh").catch(()=>{});if(pendingFor(user.email))clearPending();await loadCandidates()}else if(pendingFor(user.email)){try{await saveProfile();return}catch(e){renderSetup();error('Account verified. Finish saving your profile: '+e.message);return}}render()}
+async function loadProfile(){{const {data,error:e}=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();if(e)throw e;profile=data||null}draft=profile?structuredClone(profile):pendingFor(user.email)||blank();step=0;editing=false;signupOpen=false;page='discover';if(profile){syncDevice("refresh").catch(()=>{});if(pendingFor(user.email))clearPending();await loadCandidates()}else if(pendingFor(user.email)){try{await saveProfile();return}catch(e){renderSetup();error('Account verified. Finish saving your profile: '+e.message);return}}render()}
 async function loadCandidates(){const request=++viewRequest;await fetchQuota();{const member=user.id;
  const {data:status,error:statusError}=await db.from('profiles').select('moderation_status').eq('id',member).maybeSingle();
  if(statusError)throw statusError;
  if(request!==viewRequest||member!==user?.id||!profile)return;
  profile.moderation_status=status?.moderation_status||'rejected';
  candidates=[];
- if(!nativeApp&&new URLSearchParams(location.search).get('preview')==='swiss'){
-  const url=new URL(location.href);url.searchParams.delete('preview');history.replaceState(null,'',url.href);
-  startSamples();
- }
  if(profile.moderation_status==='approved'){
-  heartbeat();refreshAlerts();
-  const {data,error:e}=inPreview()?{data:sampleCards(discoverFilters())}:await db.rpc('discover_nearby',{...discoverFilters(),recent:'any'});if(e)throw e;
-  if(request!==viewRequest||member!==user?.id)return;candidates=data||[];
+  heartbeat();refreshAlerts();if(!nativeApp&&!checkoutReady&&!hasPlus())void checkCheckout().catch(()=>{});
+  const {data,error:e}=await db.rpc('discover_nearby',{...discoverFilters(),recent:'any'});if(e)throw e;
+  if(request!==viewRequest||member!==user?.id)return;candidates=(data||[]).filter(p=>p.country===profile.country);
  }await preparePhotos([profile,...candidates])}candidateIndex=0;photoIndex=0}
 async function saveProfile(){if(draft.photos.length!==3)throw Error('Add all 3 profile photos.');const photos=[...draft.photos];for(let i=0;i<photos.length;i++){if(photos[i].startsWith('data:image/')){const blob=await (await fetch(photos[i])).blob();photos[i]=await storePhoto(blob)}}const row={id:user.id,name:draft.name.trim(),birthdate:draft.birthdate,gender:draft.gender,want:draft.want,country:draft.country.trim(),city:draft.city.trim(),likes:[draft.likes.join(', ').trim()],dislikes:(draft.dislikes||[]).join(', ').trim()?[(draft.dislikes||[]).join(', ').trim()]:[],pay:draft.pay,photos};{const {error:e}=await db.from('profiles').upsert(row);if(e)throw e}profile={...row,moderation_status:'approved'};const wasEditing=editing;editing=false;signupOpen=false;credentials={email:'',password:'',consent:false};if(pendingFor(user.email))clearPending();if(wasEditing){await navigate('profile');return}page='discover';await loadCandidates();render()}
 async function loadMatches(){
@@ -1560,20 +1502,16 @@ async function loadMatches(){
  const [{data,error},dates]=await Promise.all([db.rpc('my_matches'),upcomingDates().catch(()=>null)]);
  if(owner!==user?.id||request!==matchRequest)return;
  if(error)throw error;
- plannedDates=dates;
- matches=(data||[]).map(m=>({id:m.id,person:m.person,last:m.last_message})).concat(previewMatches());
+ plannedDates=dates;invitationRequest++;signalInvites(dates);
+ matches=(data||[]).map(m=>({id:m.id,person:m.person,last:m.last_message}));
  await preparePhotos(matches.map(m=>m.person));
 }
 async function loadMessages(id){
  const g=++generation;
- if(isPreviewChat(id)){
-  if(currentMatch===id&&chatPreviewEnabled()){messages=testChats.get(id)?.thread||[];meetups=testChats.get(id)?.plans||[];renderMessages()}
-  return;
- }
  let result,plans;{const [chat,meet]=await Promise.all([db.from('messages').select('id,sender,body,created_at').eq('match_id',id).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(300),db.from('meetups').select('*').eq('match_id',id).order('created_at',{ascending:false}).limit(100)]);if(chat.error)throw chat.error;if(meet.error)throw meet.error;result=(chat.data||[]).reverse();plans=meet.data||[]}if(g===generation&&currentMatch===id){messages=result;meetups=plans;renderMessages()}}
 function stopPoll(){clearInterval(poll);poll=null;generation++}
 function startPoll(){stopPoll();poll=setInterval(async()=>{if(page!=='matches'||!user)return;try{const before=JSON.stringify([matches,plannedDates]);await loadMatches();if(page!=='matches'||!user)return;if(currentMatch&&!matches.some(m=>m.id===currentMatch)){closeDialog();currentMatch=null;messages=[];renderMatches();toast('This match is no longer available.');return}if(!currentMatch&&before!==JSON.stringify([matches,plannedDates]))renderMatches();if(currentMatch)await loadMessages(currentMatch)}catch(e){console.warn(e.message)}},3500)}
-async function navigate(p){if(p!=='discover')previewOwner=null;viewRequest++;stopPoll();page=p;candidates=[];likesExpiry=0;incomingTotal=0;root.innerHTML=top()+'<main class="app" aria-busy="true"></main>';photoIndex=0;currentMatch=null;messages=[];try{if(p==='matches'){await loadMatches();if(page===p)startPoll()}else if(p==='discover')await loadCandidates();else if(p==='likes')await loadLikes();else if(p==='profile')await preparePhotos([profile])}catch(e){if(page===p)root.innerHTML=top()+'<main class="app status-panel"><h2>Couldn’t load this page</h2><button class="btn" data-action="nav" data-value="'+E(p)+'">Try again</button></main>';return}if(page!==p)return;render();window.scrollTo(0,0)}
+async function navigate(p){viewRequest++;stopPoll();page=p;candidates=[];likesExpiry=0;incomingTotal=0;root.innerHTML=top()+'<main class="app" aria-busy="true"></main>';photoIndex=0;currentMatch=null;messages=[];try{if(p==='matches'){await loadMatches();if(page===p)startPoll()}else if(p==='discover')await loadCandidates();else if(p==='likes')await loadLikes();else if(p==='profile')await preparePhotos([profile])}catch(e){if(page===p)root.innerHTML=top()+'<main class="app status-panel"><h2>Couldn’t load this page</h2><button class="btn" data-action="nav" data-value="'+E(p)+'">Try again</button></main>';return}if(page!==p)return;render();window.scrollTo(0,0)}
 function haptic(kind){
  try{
   if(nativeApp)window.flutter_inappwebview?.callHandler('fooddateHaptic',kind)?.catch(()=>{});
@@ -1607,8 +1545,7 @@ async function swipe(v){
  if(loading||afterMatch)return;
  const p=candidates[candidateIndex],member=user?.id;
  if(!p||!member)return;
- const sample=p.id.startsWith('sample-'),yes=v==='yes';
- if(sample&&!inPreview()&&!(page==='likes'&&chatPreviewEnabled()))return;
+ const yes=v==='yes';
  const card=document.getElementById('swipe-card');
  loading=true;
  try{
@@ -1618,20 +1555,13 @@ async function swipe(v){
   haptic(yes?'date':'pass');
   const departure=dismissCard(card);
   let matchId=null;
-  if(sample){
-   if(yes){
-    const updated=hasPlus()?quota:await rpc('spend_preview_like',{web_app:true});
-    if(user?.id!==member)return;
-    quota=updated;
-   }
-  }else{
+  {
    matchId=await rpc('web_swipe',{target:p.id,decision:yes});
    if(user?.id!==member)return;
    if(yes&&quota&&!hasPlus()){quota.used++;await fetchQuota().catch(()=>{})}
   }
   await departure;
   if((card&&!card.isConnected)||user?.id!==member||candidates[candidateIndex]!==p)return;
-  if(sample&&chatPreviewEnabled()){if(yes)matchId=addPreviewChat(p);else passedPreview.add(p.id)}
   if(matchId){
    resetCard(card);
    afterMatch=()=>{
@@ -1672,13 +1602,13 @@ function matchDialog(p,id){
 }
 async function openMatch(id){if(page!=='matches'||!matches.some(m=>m.id===id))return;currentMatch=id;messages=[];meetups=[];renderMatches();await loadMessages(id);renderMessages(true)}
 async function removeMatch(){const id=currentMatch;if(!id||targetPerson()?.id!==safetyTarget?.id)return;
- if(isPreviewChat(id)){dropPreviewMatch(id);closeDialog();toast('Preview match removed.');return}{const {error:e}=await db.rpc('remove_match',{match_to_remove:id});if(e)throw e}currentMatch=null;messages=[];await loadMatches();closeDialog();renderMatches();refreshAlerts();toast('Match removed.')}
+ {const {error:e}=await db.rpc('remove_match',{match_to_remove:id});if(e)throw e}currentMatch=null;messages=[];await loadMatches();closeDialog();renderMatches();refreshAlerts();toast('Match removed.')}
 async function uploadPhoto(file){if(!file||setupBusy||photoBusy)return;const target=draft;photoBusy=true;try{if(!file.type.startsWith('image/'))throw Error('Choose an image file.');if(file.size>20*1024*1024)throw Error('Choose an image smaller than 20 MB.');const bitmap=await createImageBitmap(file);const scale=Math.min(1,1000/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();if(draft!==target)return;const url=canvas.toDataURL('image/jpeg',.72);draft.photos[Math.min(photoSlot,draft.photos.length)]=url;renderSetup()}finally{photoBusy=false}}
 async function storePhoto(blob){const path=`${user.id}/${crypto.randomUUID()}.jpg`;const {error:e}=await db.storage.from('profile-photos').upload(path,blob,{contentType:'image/jpeg'});if(e)throw e;return path}
 
 async function authSubmit(form){const fd=new FormData(form),email=String(fd.get('email')).trim().toLowerCase(),pass=String(fd.get('password'));{const result=await db.auth.signInWithPassword({email,password:pass});if(result.error)throw result.error;user=result.data.user}await loadProfile()}
 async function createAccount(){const email=credentials.email.trim().toLowerCase(),pass=credentials.password;{const result=await db.auth.signUp({email,password:pass,options:{data:{terms_version:'2026-12-16',adult_confirmed:true}}});if(result.error)throw result.error;if(!result.data.session){const saved=rememberPending(email);signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();document.getElementById('email').value=email;error(saved?'Check your email to confirm your account, then log in here to finish creating your profile.':'Check your email to confirm your account, then log in. You may need to enter your profile details again.');window.scrollTo(0,0);return}user=result.data.user}signupOpen=false;credentials={email:'',password:'',consent:false};try{await saveProfile()}catch(e){renderSetup();throw e}}
-async function logout(){chatPreviewOwner=null;testChats.clear();previewOwner=null;plannedDates=[];matchRequest++;if(pushDevice())await syncDevice('disable').catch(()=>pushCommand('disable').catch(()=>{}));clearAlerts();candidates=[];likesExpiry=0;incomingTotal=0;quota=null;checkoutReady=false;stopPoll();photoLinks.clear();{const {error:e}=await db.auth.signOut();if(e)throw e}user=null;profile=null;draft=null;editing=false;signupOpen=false;credentials={email:'',password:'',consent:false};clearPending();currentMatch=null;messages=[];closeDialog();renderAuth()}
+async function logout(){plannedDates=[];matchRequest++;if(pushDevice())await syncDevice('disable').catch(()=>pushCommand('disable').catch(()=>{}));clearAlerts();candidates=[];likesExpiry=0;incomingTotal=0;quota=null;checkoutReady=false;stopPoll();photoLinks.clear();{const {error:e}=await db.auth.signOut();if(e)throw e}user=null;profile=null;draft=null;editing=false;signupOpen=false;credentials={email:'',password:'',consent:false};clearPending();currentMatch=null;messages=[];closeDialog();renderAuth()}
 let photoSlot=0;
 let safetyTarget=null;
 const reasonOptions=['Harassment or abuse','Inappropriate photo or text','Underage user','Fake profile or scam','Copyright or intellectual property','Other'];
@@ -1728,14 +1658,14 @@ function membershipStatus(checking){
  const active=hasPlus();
  const title=checking?'Checking plan…':!quota?'Plan unavailable':active?'FoodDate+':'FoodDate Free';
  const detail=checking?'':!quota?'Try reopening Settings.':active?'Active until '+new Date(quota.expires).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):'';
- return `<section class="settings-group plan-info" role="status"><h2>Your plan</h2><div class="plan-details"><strong>${title}</strong>${detail?'<small>'+E(detail)+'</small>':''}
+ return `<section class="settings-group plan-info" aria-busy="${checking}" role="status"><h2>Your plan</h2><div class="plan-details"><strong>${title}</strong>${detail?'<small>'+E(detail)+'</small>':''}
  ${!checking&&quota&&!active&&profile?.moderation_status==='approved'?'<button type="button" class="btn full" data-action="premium">Get FoodDate+</button>':''}</div></section>`;
 }
 function renderSettings(checking=false){root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="nav" data-value="${settingsOrigin}" aria-label="Back">${rowArrow}</button><h1>Settings</h1></header><main class="app settings"><!--mobile-notice-->${membershipStatus(checking)}${androidSettings()}<div class="settings-group"><h2>Account</h2><p class="muted small">${E(user.email||'')}</p>${settingsRow('Edit profile','edit')}${settingsRow('Change password','password')}</div><div class="settings-group"><h2>Privacy & safety</h2>${settingsRow('Blocked accounts','blocked')}${settingsRow('Privacy policy','legal','privacy')}${settingsRow('Terms & community guidelines','legal','terms')}${settingsRow('Help & support','legal','support')}</div><div class="settings-group"><h2>Account management</h2>${settingsRow('Sign out','logout')}${settingsRow('Delete account permanently','delete-account','',true)}</div></main>`}
 async function rpc(name,args={}){const {data,error:e}=await db.rpc(name,args);if(e)throw e;return data}
 function targetPerson(){return page==='matches'?matches.find(m=>m.id===currentMatch)?.person:candidates[candidateIndex]}
-function safetyMenu(){safetyTarget=targetPerson();if(!safetyTarget)return;dialog(`<h2>${E(safetyTarget.name)}</h2>${settingsRow('Report profile or conversation','report')}${settingsRow('Block this person','block','',true)}${page==='matches'?settingsRow('Remove match','unmatch'):''}<button class="btn secondary full" data-action="close-dialog">Cancel</button>`)}
-async function blockPerson(){const p=safetyTarget;if(!p)return;if(sampleTarget()){hideSample();closeDialog();toast('Hidden for this preview.');return}await rpc('block_person',{target_id:p.id});closeDialog();await navigate(page==='matches'?'matches':'discover');toast('Account blocked.')}
+function safetyMenu(){safetyTarget=targetPerson();if(!safetyTarget)return;dialog(`<h2>${E(safetyTarget.name)}</h2>${page==='matches'&&currentMatch?settingsRow(pinnedChat()===currentMatch?'Unpin chat':'Pin chat to top','toggle-pin'):''}${settingsRow('Report profile or conversation','report')}${settingsRow('Block this person','block','',true)}${page==='matches'?settingsRow('Remove match','unmatch'):''}<button class="btn secondary full" data-action="close-dialog">Cancel</button>`)}
+async function blockPerson(){const p=safetyTarget;if(!p)return;await rpc('block_person',{target_id:p.id});closeDialog();await navigate(page==='matches'?'matches':'discover');toast('Account blocked.')}
 async function blockedList(){const list=await rpc('blocked_people');dialog(`<h2>Blocked accounts</h2>${list.length?list.map(p=>`<div class="setting-row"><span>${E(p.name)}</span><button class="btn ghost" data-action="unblock" data-value="${E(p.id)}">Unblock</button></div>`).join(''):'<p>No blocked accounts.</p>'}<button class="btn secondary full" data-action="close-dialog">Close</button>`)}
 async function deleteAccount(password){{const {data,error:err}=await db.functions.invoke('delete-account',{body:{confirm:true,password}});if(err||!data?.deleted)throw Error('Account deletion could not finish. Please retry or contact support.');if(androidClient){localStorage.removeItem('fooddate-android');await pushCommand('disable').catch(()=>{})}await db.auth.signOut({scope:'local'})}clearAlerts();stopPoll();user=null;profile=null;draft=null;matches=[];messages=[];candidates=[];currentMatch=null;editing=false;page='discover';closeDialog();renderAuth();toast('Account deleted.')}
 
@@ -1760,10 +1690,12 @@ case'starter':{
  if(field){if(!field.value.trim())field.value=b.textContent;field.focus()}
  break}
 case'retry-init':b.disabled=true;if(nativeApp)await init();else location.reload();break;
-case'premium':await openPremium();break;case'plan-term':selectPlan(Number(v));break;case'buy-premium':await buyPremium(b);break;case'jump-date':jumpToDate();break;case'propose-meetup':if(pinnedDate())jumpToDate();else proposeMeetup();break;case'meetup-response':b.disabled=true;try{await respondMeetup(b.dataset.id,v)}finally{b.disabled=false}break;case'settings':if(!user||!profile||editing)break;settingsOrigin=page;viewRequest++;stopPoll();page='settings';renderSettings(true);window.scrollTo(0,0);await fetchQuota();if(page==='settings'&&user)renderSettings();break;case'start-signup':startSignup();break;case'exit-setup':if(setupBusy)break;if(signupOpen&&!user){signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();window.scrollTo(0,0)}else if(user&&!profile)await logout();break;case'legal':legal(v);break;case'safety':safetyMenu();break;case'block':dialog(`<h2>Block ${E(safetyTarget.name)}?</h2><p>${sampleTarget()?'This fictional profile will be hidden for this preview.':'You will no longer see each other in discovery or be able to chat. Existing matches and messages are removed.'}</p><button class="btn full" data-action="confirm-block">Block account</button><button class="btn secondary full" data-action="close-dialog">Cancel</button>`);break;case'confirm-block':b.disabled=true;try{await blockPerson()}finally{b.disabled=false}break;case'blocked':await blockedList();break;case'unblock':await rpc('unblock_person',{target_id:v});await blockedList();break;case'report':dialog(`<h2>Report ${E(safetyTarget.name)}</h2><p>${sampleTarget()?'Test report only. This fictional profile will be hidden for this preview.':'Your report is sent to the moderation queue.'}</p><form id="report-form"><div class="field"><label for="reason">Reason</label><select id="reason" name="reason" required>${reasonOptions.map(x=>`<option>${E(x)}</option>`).join('')}</select></div><div class="field"><label for="details">Details (optional)</label><textarea id="details" name="details" maxlength="2000"></textarea></div><button class="btn full" type="submit">Submit report</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'delete-account':dialog(`<h2>Permanently delete your account?</h2><p>Your profile, photos, matches, messages, meetup proposals and login will be deleted. This cannot be undone. Safety reports may be retained where necessary.</p><form id="delete-form">${'<div class="field"><label for="delete-password">Confirm password</label><input id="delete-password" name="password" type="password" required autocomplete="current-password"></div>'}<label class="consent"><input type="checkbox" required> I understand this action is permanent.</label><button class="btn full" type="submit">Delete my account</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'password':dialog(`<h2>Change password</h2><form id="password-form"><div class="field"><label for="old-password">Current password</label><input id="old-password" name="old" type="password" autocomplete="current-password" required></div><div class="field"><label for="new-password">New password</label><input id="new-password" name="new" type="password" autocomplete="new-password" minlength="8" required></div><button class="btn full" type="submit">Update password</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'auth-tab':authTab=v;renderAuth();break;case'push-toggle':b.disabled=true;try{await syncDevice(pushDevice()?'disable':'enable');if(page==='settings'&&user)renderSettings()}finally{b.disabled=false}break;case'logout':await logout();break;case'choice':setDraft(b.dataset.field,v);b.closest('.choice').querySelectorAll('button').forEach(el=>{const active=el===b;el.classList.toggle('selected',active);el.setAttribute('aria-pressed',String(active))});break;case'photo':if(setupBusy||photoBusy)break;photoSlot=+b.dataset.index;document.getElementById('photo-input').click();break;case'samples':case'exit-samples':{
- if(!user||!profile||loading)break;
- if(a==='samples')startSamples();else previewOwner=null;
- await navigate('discover');break}
+case'premium':await openPremium();break;case'plan-term':selectPlan(Number(v));break;case'buy-premium':await buyPremium(b);break;case'jump-date':jumpToDate();break;case'propose-meetup':if(pinnedDate())jumpToDate();else proposeMeetup();break;case'meetup-response':b.disabled=true;try{await respondMeetup(b.dataset.id,v)}finally{b.disabled=false}break;case'settings':if(!user||!profile||editing)break;settingsOrigin=page;viewRequest++;stopPoll();page='settings';renderSettings(!quota);window.scrollTo(0,0);
+ {const panel=root.querySelector('.plan-info');await fetchQuota();if(panel?.isConnected&&page==='settings'&&user){const html=membershipStatus(false);if(panel.outerHTML!==html)panel.outerHTML=html}}break;case'start-signup':startSignup();break;case'exit-setup':if(setupBusy)break;if(signupOpen&&!user){signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();window.scrollTo(0,0)}else if(user&&!profile)await logout();break;case'legal':legal(v);break;case'safety':safetyMenu();break;case'block':dialog(`<h2>Block ${E(safetyTarget.name)}?</h2><p>You will no longer see each other in discovery or be able to chat. Existing matches and messages are removed.</p><button class="btn full" data-action="confirm-block">Block account</button><button class="btn secondary full" data-action="close-dialog">Cancel</button>`);break;case'confirm-block':b.disabled=true;try{await blockPerson()}finally{b.disabled=false}break;case'blocked':await blockedList();break;case'unblock':await rpc('unblock_person',{target_id:v});await blockedList();break;case'report':dialog(`<h2>Report ${E(safetyTarget.name)}</h2><p>Your report is sent to the moderation queue.</p><form id="report-form"><div class="field"><label for="reason">Reason</label><select id="reason" name="reason" required>${reasonOptions.map(x=>`<option>${E(x)}</option>`).join('')}</select></div><div class="field"><label for="details">Details (optional)</label><textarea id="details" name="details" maxlength="2000"></textarea></div><button class="btn full" type="submit">Submit report</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'delete-account':dialog(`<h2>Permanently delete your account?</h2><p>Your profile, photos, matches, messages, meetup proposals and login will be deleted. This cannot be undone. Safety reports may be retained where necessary.</p><form id="delete-form">${'<div class="field"><label for="delete-password">Confirm password</label><input id="delete-password" name="password" type="password" required autocomplete="current-password"></div>'}<label class="consent"><input type="checkbox" required> I understand this action is permanent.</label><button class="btn full" type="submit">Delete my account</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'password':dialog(`<h2>Change password</h2><form id="password-form"><div class="field"><label for="old-password">Current password</label><input id="old-password" name="old" type="password" autocomplete="current-password" required></div><div class="field"><label for="new-password">New password</label><input id="new-password" name="new" type="password" autocomplete="new-password" minlength="8" required></div><button class="btn full" type="submit">Update password</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'auth-tab':authTab=v;renderAuth();break;case'push-toggle':b.disabled=true;try{await syncDevice(pushDevice()?'disable':'enable');if(page==='settings'&&user)renderSettings()}finally{b.disabled=false}break;case'logout':await logout();break;case'choice':setDraft(b.dataset.field,v);b.closest('.choice').querySelectorAll('button').forEach(el=>{const active=el===b;el.classList.toggle('selected',active);el.setAttribute('aria-pressed',String(active))});break;case'photo':if(setupBusy||photoBusy)break;photoSlot=+b.dataset.index;document.getElementById('photo-input').click();break;case'invite-friends':{
+ const url='https://fooddate.app/';
+ if(navigator.share){try{await navigator.share({title:'FoodDate',text:'Meet someone over a meal on FoodDate.',url})}catch(e){if(e.name!=='AbortError')toast(url)}}
+ else{try{await navigator.clipboard.writeText(url);toast('Invite link copied.')}catch{toast(url)}}
+ break}
 case'location':filterDialog();break;case'clear-location':await applyFilters();break;case'nav':if(!loading)await navigate(v);break;
 
 case'edit':closeDialog();page='edit';editing=true;draft=structuredClone(profile);step=0;renderSetup();window.scrollTo(0,0);break;case'cancel-edit':if(setupBusy)break;editing=false;draft=structuredClone(profile);page='settings';renderSettings();window.scrollTo(0,0);break;case'photo-index':showPhoto(+b.dataset.index);break;case'swipe':await swipe(v);break;case'refresh':{
@@ -1774,15 +1706,17 @@ case'more-likes':likesShown+=20;renderDiscover();break;
 case'open-like':if(!loading&&page==='likes'&&likesExpiry>Date.now()&&candidates[+v]){candidateIndex=+v;photoIndex=0;renderDiscover();window.scrollTo(0,0)}break;
 case'back-likes':if(!loading){candidateIndex=-1;renderDiscover();window.scrollTo(0,0)}break;
 case'match-profile':viewMatchProfile(v);break;
-case'open-match':await openMatch(v);break;case'close-chat':currentMatch=null;generation++;messages=[];renderMatches();break;case'unmatch':dialog(`<h2>Remove this match?</h2><p>${isPreviewChat(currentMatch)?'This will remove the fictional chat from your previews.':'Your conversation will be deleted for both people. You won’t be able to undo this.'}</p><button class="btn full" data-action="confirm-unmatch">Remove match</button><button class="btn secondary full" data-action="close-dialog">Cancel</button>`);break;case'confirm-unmatch':b.disabled=true;try{await removeMatch()}finally{b.disabled=false}break}}catch(err){error(err.message||'Something went wrong.')}});
+case'toggle-pin':togglePin();break;case'open-match':await openMatch(v);break;case'close-chat':currentMatch=null;generation++;messages=[];renderMatches();
+ await loadMatches().catch(()=>{});if(page==='matches'&&!currentMatch)renderMatches();break;case'unmatch':dialog(`<h2>Remove this match?</h2><p>Your conversation will be deleted for both people. You won’t be able to undo this.</p><button class="btn full" data-action="confirm-unmatch">Remove match</button><button class="btn secondary full" data-action="close-dialog">Cancel</button>`);break;case'confirm-unmatch':b.disabled=true;try{await removeMatch()}finally{b.disabled=false}break}}catch(err){error(err.message||'Something went wrong.')}});
 document.addEventListener('submit',async e=>{e.preventDefault();const form=e.target;const btn=form.querySelector('button[type=submit]');if(btn?.disabled)return;if(btn)btn.disabled=true;try{if(form.id==='location-form'){await applyFilters(form)}else if(form.id==='setup-form'){if(setupBusy||photoBusy){error('Please finish adding your photo first.');return}const invalid=validateSetup();if(invalid){setupError(...invalid);return}error('');setupBusy=true;try{if(editing){
  const save=form.querySelector('.setup-submit');
  form.inert=true;save.textContent='Saving…';
  try{await saveProfile();toast('Profile saved.')}
  finally{form.inert=false;save.textContent='Save changes'}
-}else if(signupOpen&&!user)await createAccount();else await saveProfile();window.scrollTo(0,0)}finally{setupBusy=false}}else if(form.id==='auth-form')await authSubmit(form);else if(form.id==='meetup-form'){await submitMeetup(form)}else if(form.id==='delete-form'){await deleteAccount(String(new FormData(form).get('password')||''))}else if(form.id==='report-form'){const f=new FormData(form);const r={target_id:safetyTarget.id,reason:String(f.get('reason')),details:String(f.get('details')),related_match:page==='matches'?currentMatch:null};if(sampleTarget()){
- hideSample();dialog('<h2>Test report complete</h2><p>Profile hidden for this preview. Nothing was sent to moderation.</p><button class="btn full" data-action="close-dialog">Done</button>');return
-}await rpc('report_person',r);dialog(`<h2>Report ${'submitted'}</h2><p>${'Your report is in the moderation queue.'} You can also block this member.</p><button class="btn full" data-action="block">Block member</button><button class="btn secondary full" data-action="close-dialog">Close</button>`)}else if(form.id==='password-form'){const f=new FormData(form),old=String(f.get('old')),next=String(f.get('new'));{const {error:e}=await db.auth.signInWithPassword({email:user.email,password:old});if(e)throw Error('Incorrect current password.');const {error:err}=await db.auth.updateUser({password:next});if(err)throw err}closeDialog();toast('Password updated.')}else if(form.id==='chat-form'){const body=String(new FormData(form).get('message')).trim();const id=currentMatch;if(!body||!id||form.dataset.chat!==id)return;if(isPreviewChat(id)){sendPreviewMessage(id,body);form.reset();return}{const {error:e}=await db.from('messages').insert({match_id:id,sender:user.id,body});if(e)throw e}form.reset();await loadMessages(id);renderMessages(true)}}catch(err){error(err.message||'Something went wrong.')}finally{if(btn)btn.disabled=false}});
+}else if(signupOpen&&!user)await createAccount();else await saveProfile();window.scrollTo(0,0)}finally{setupBusy=false}}else if(form.id==='auth-form')await authSubmit(form);else if(form.id==='meetup-form'){await submitMeetup(form)}else if(form.id==='delete-form'){await deleteAccount(String(new FormData(form).get('password')||''))}else if(form.id==='report-form'){const f=new FormData(form);const r={target_id:safetyTarget.id,reason:String(f.get('reason')),details:String(f.get('details')),related_match:page==='matches'?currentMatch:null};await rpc('report_person',r);dialog(`<h2>Report ${'submitted'}</h2><p>${'Your report is in the moderation queue.'} You can also block this member.</p><button class="btn full" data-action="block">Block member</button><button class="btn secondary full" data-action="close-dialog">Close</button>`)}else if(form.id==='password-form'){const f=new FormData(form),old=String(f.get('old')),next=String(f.get('new'));{const {error:e}=await db.auth.signInWithPassword({email:user.email,password:old});if(e)throw Error('Incorrect current password.');const {error:err}=await db.auth.updateUser({password:next});if(err)throw err}closeDialog();toast('Password updated.')}else if(form.id==='chat-form'){const body=String(new FormData(form).get('message')).trim();const id=currentMatch;if(!body||!id||form.dataset.chat!==id)return;{const {error:e}=await db.from('messages').insert({match_id:id,sender:user.id,body});if(e)throw e}
+ const sent=matches.find(m=>m.id===id);
+ if(sent){sent.last=body;matches=[sent,...matches.filter(m=>m!==sent)]}
+ form.reset();if(currentMatch===id){await loadMessages(id);renderMessages(true)}}}catch(err){error(err.message||'Something went wrong.')}finally{if(btn)btn.disabled=false}});
 let initAttempt=0;
 async function init(){try{{const sdk='https://esm.sh/@supabase/supabase-js@2';const {createClient}=await Promise.race([import(initAttempt++?sdk+'?retry='+initAttempt:sdk),new Promise((_,reject)=>setTimeout(()=>reject(Error('Network timeout')),12000))]);db=createClient(SUPABASE_URL,SUPABASE_KEY);const {data,error:e}=await db.auth.getSession();if(e)throw e;user=data.session?.user||null}if(user){await loadProfile();await handleReturn().catch(()=>toast('Check Settings for your current plan.'))}else renderAuth() }catch(e){
  stopPoll();user=null;profile=null;
