@@ -605,11 +605,12 @@ body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select
 }
 .photo-slide:has(.sample-photo){container-type:size}
 .profile-photo img.sample-photo{width:calc(3 * max(100cqw,100cqh) + 12px);height:calc(4 * max(100cqw,100cqh) + 16px);max-width:none;max-height:none;object-fit:fill;inset:50% auto auto 50%;transform:translate(calc((-0.5 - var(--column)) * 100% / 3),calc((-0.5 - var(--row)) * 25%))}
-.dialog-bg:has(.plus-top){padding:0;background:#fff;z-index:100}
-.dialog-bg .dialog:has(.plus-top){width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0;padding:0;background:#fff;box-shadow:none;display:flex;flex-direction:column}
-.plus-top{position:sticky;top:0;z-index:1;background:#fff;display:flex;justify-content:flex-end;padding:calc(14px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 8px}
-.plus-top button{width:44px;height:44px;background:white;border:1px solid var(--line);border-radius:50%;color:var(--ink);font-size:18px}
-.plus-content{margin:auto;width:min(100%,520px);padding:10px 24px calc(40px + env(safe-area-inset-bottom))}
+.dialog-bg:has(.plus-top){z-index:100;display:grid;place-items:center;padding:var(--gutter);background:rgba(23,22,29,.48);backdrop-filter:blur(4px)}
+.dialog-bg .dialog:has(.plus-top){width:min(100%,440px);max-width:100%;height:auto;max-height:min(86dvh,calc(100dvh - 2 * var(--gutter) - env(safe-area-inset-top) - env(safe-area-inset-bottom)));border-radius:24px;padding:0;background:white;box-shadow:0 18px 64px #16071230;overflow:auto}
+.plus-top{position:sticky;top:0;z-index:1;background:white;display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px 24px}
+.plus-top strong{font-size:21px;letter-spacing:-.7px;color:var(--red)}
+.plus-top button{display:grid;place-items:center;width:40px;height:40px;border:0;background:#f5f5f7;border-radius:50%;color:var(--ink);font-size:17px}
+.plus-content{padding:0 24px 24px}
 .plus-content .pass-card{background:transparent;padding:0;border:none;margin:0}
 .plus-content .pass-card h2{font-size:clamp(30px,5vw,44px);letter-spacing:-.035em;margin:14px 0}
 .plus-content .pass-card p{font-size:16px}
@@ -638,16 +639,19 @@ body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select
 .profile-visual .gallery-nav .photo-arrow{pointer-events:auto;position:absolute;top:50%;transform:translateY(-50%);border-radius:50%;width:38px;height:38px;background:#17171b55;border:1px solid #ffffff55;color:white;backdrop-filter:blur(8px)}
 .profile-visual .gallery-nav .photo-arrow:disabled{visibility:hidden;pointer-events:none}
 .profile-visual .gallery-nav .photo-arrow svg{stroke:white;width:21px;height:21px}
-.profile-caption{position:absolute;inset:auto 0 0;pointer-events:none;color:white;background:linear-gradient(transparent,#0f081582 46%,#0f0815dc);padding:68px 20px 20px}
-.profile-caption h2{margin:0;color:white;font-size:clamp(29px,6vw,38px);line-height:1.14;letter-spacing:-1px;overflow-wrap:anywhere;text-shadow:0 1px 8px #0003}
-.profile-caption h2 span{font-weight:500}
-.profile-caption .location{margin-top:6px;color:#fff;line-height:1.4;font-size:14px;flex-wrap:nowrap}
-.profile-caption .location svg{stroke:currentColor;width:16px;height:16px}
-.portrait-tools{position:absolute;top:28px;left:14px;right:14px;display:flex;align-items:center;justify-content:space-between;pointer-events:none;z-index:4}
-.portrait-tools .presence,.portrait-tools .profile-options{border:0;background:#16131880;color:white;backdrop-filter:blur(12px);margin:0}
-.portrait-tools .profile-options{margin-left:auto;pointer-events:auto;width:40px;height:40px}
-.portrait-tools .presence{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:24px;font-size:12px;font-weight:500}
-.portrait-tools .presence[data-online=true]:before{content:'';width:8px;height:8px;border-radius:50%;background:#75efad}
+.profile-details{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.profile-caption{min-width:0;text-align:left}
+.identity-line{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+.identity-line h2{margin:0;line-height:1.16;font-size:clamp(24px,4vw,30px);letter-spacing:-.9px;overflow-wrap:anywhere;color:var(--ink)}
+.identity-line h2 span{color:#656570;font-weight:400;letter-spacing:-.5px}
+.identity-line .presence{font-size:12px;line-height:1.3;font-weight:500;display:inline-flex;align-items:center;margin:0;color:var(--muted)}
+.identity-line .presence[data-online=true]{color:#167150;background:#ebf8f1;border-radius:20px;padding:4px 9px;gap:6px}
+.identity-line .presence[data-online=true]:before{content:'';border-radius:50%;background:#21a471;width:7px;height:7px}
+.profile-caption .location{display:flex;align-items:flex-start;flex-wrap:nowrap;gap:6px;margin-top:6px;font-size:14px;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
+.profile-caption .location .icon svg{width:16px;height:16px;margin-top:2px;flex:none}
+.portrait-tools:empty{display:none}
+.portrait-tools .profile-options{position:static;width:42px;height:42px;background:#f6f6f8;border:none;border-radius:50%;color:var(--ink)}
+.portrait-tools .profile-options svg{fill:currentColor}
 .discover-page .taste-list{padding:4px 4px 0}
 .taste-row{display:flex;align-items:flex-start;gap:14px;padding:17px 0}
 .taste-row+.taste-row{border-top:1px solid var(--line)}
@@ -669,7 +673,7 @@ body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select
 .plan-options strong{font-size:clamp(12px,3.3vw,15px);font-variant-numeric:tabular-nums}
 .plan-options [aria-pressed=true]{color:var(--red);border-color:var(--red);background:#fff1f4}
 .live-pass{border-top:1px solid var(--line);margin-top:22px;padding-top:18px}
-@media(max-width:360px){.plan-options{grid-template-columns:1fr}.plan-options button{display:flex;justify-content:space-between;padding:12px}.profile-caption{padding:50px 14px 14px}.profile-caption .location{font-size:12px}}
+@media(max-width:360px){.plan-options{grid-template-columns:1fr}.plan-options button{display:flex;justify-content:space-between;padding:12px}}
 .own-preview .profile-photo{cursor:pointer}
 .own-preview .preview-controls{position:sticky;bottom:0;z-index:16;background:white;border-top:1px solid var(--line);display:flex;gap:12px;padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
 .own-preview .preview-controls button{flex:1;min-height:50px;border-radius:14px;padding-inline:8px}
@@ -677,7 +681,7 @@ body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select
 .own-preview .app-heading .btn{padding:6px 10px;min-height:38px}
 .pass-card h2{letter-spacing:-.035em;text-wrap:balance}
 .pass-card .plus-pitch{font-size:16px;line-height:1.45;max-width:39ch;margin:0 0 20px}
-.plus-content .pass-card h2{font-size:clamp(30px,6vw,40px);line-height:1.08;margin:12px 0}
+.plus-content .pass-card h2{font-size:clamp(24px,5vw,30px);line-height:1.13;margin:6px 0 16px}
 .pass-card .plus-benefits{margin:16px 0 20px;padding:0;border-block:1px solid var(--line)}
 .pass-card .plus-benefits li{padding:12px 0}
 .pass-card .plus-benefits span{margin-top:2px;line-height:1.4}
@@ -691,15 +695,7 @@ body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select
 .meetup-toolbar.preview-warning{display:block;text-align:center;font-size:12px;color:var(--muted);padding:9px}
 
 .header-actions .location-filter{position:relative;min-height:36px;padding:6px 12px;font-size:13px}
-.profile-details{position:relative;padding:16px 4px 12px;border-bottom:1px solid var(--line)}
-.profile-details .profile-caption{position:static;padding:0 46px 0 0;background:none;color:var(--ink);pointer-events:auto}
-.profile-details .profile-caption h2{color:inherit;text-shadow:none;font-size:clamp(26px,5vw,32px)}
-.profile-details .location{color:var(--muted);align-items:center}
-.profile-details .portrait-tools{position:static;display:flex;margin-top:6px}
-.profile-details .presence{padding:0;background:none;color:var(--muted);backdrop-filter:none}
-.profile-details .presence[data-online=true]:before{background:#249758}
-.profile-details .profile-options{position:absolute;right:0;top:13px;background:#f5f5f6;color:var(--ink);backdrop-filter:none}
-.profile-details .profile-options svg{fill:currentColor}
+
 .conversation-list .match-row{padding:16px 0;gap:14px;border-radius:0}
 .conversation-list .meta{min-width:0;flex:1}
 .conversation-list .avatar{display:grid;width:56px;height:56px;margin:0}
@@ -792,25 +788,59 @@ body:has(.conversation){overflow:hidden;overscroll-behavior:none}
 .settings .plan-info>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:14px 0;border-bottom:1px solid var(--line)}
 .plan-info strong{font-size:17px;letter-spacing:-.35px}
 .plan-info small{color:var(--muted);font-size:13px}
-.profile-details{padding:18px 0 16px;border-bottom:0}
-.profile-details .profile-caption h2{font-weight:700;letter-spacing:-.85px;line-height:1.15}
-.profile-details h2 span{color:#676670;font-weight:400}
-.profile-details .location{font-size:14px;line-height:1.5;align-items:flex-start;gap:6px}
-.profile-details .location svg{flex:none;margin-top:2px}
-.profile-details .portrait-tools{margin-top:8px}
-.profile-details .presence{font-size:13px}
-.profile-details .presence[data-online=true]{color:#197d56}
-.profile-details .profile-options{top:17px}
-.discover-page .profile-body.taste-list{padding:0 16px;background:#f8f8fa;border-radius:18px}
-.taste-list .taste-row{align-items:flex-start;padding:16px 0;gap:13px}
-.taste-list .taste-row svg{box-sizing:content-box;width:20px;height:20px;background:white;border:1px solid #ececf0;border-radius:12px;padding:9px;margin:0;color:#c82442}
+.discover-page .profile-body.taste-list{padding:0;background:white;margin:8px 0 0}
+.taste-list .taste-row{align-items:flex-start;padding:18px 0;gap:14px}
+.taste-list .taste-row svg{box-sizing:content-box;width:20px;height:20px;background:#fff1f3;border-radius:13px;padding:10px;margin:0;color:#c82442}
+.taste-list .taste-row:nth-child(2) svg{background:#f4f3fa;color:#69598b}
+.taste-list .taste-row:nth-child(3) svg{background:#edf7f3;color:#29765c}
+.taste-list .taste-row:nth-child(4) svg{background:#eff4fb;color:#47688a}
 .taste-list .taste-row>div{min-width:0}
 .taste-list .taste-row h3{font-size:13px;line-height:1.35;margin:0 0 3px;color:#686872;font-weight:500}
-.taste-list .taste-row p{font-size:16px;font-weight:500;line-height:1.4;color:var(--ink);letter-spacing:-.15px}
+.taste-list .taste-row p{font-size:16px;font-weight:500;line-height:1.45;color:var(--ink);letter-spacing:-.15px}
 .taste-list .taste-row+.taste-row{border-color:#e6e6ea}
 .sample-notice{display:block;color:var(--muted);font-size:12px;margin:12px 0 2px}
 .conversation-list .match-row{gap:0}
 .conversation-list .avatar-link{padding-right:14px}
+/* Shared page rhythm, controls and responsive gutters */
+:root{--page-gap:clamp(20px,3vw,28px);--control-radius:13px;--line:#e7e7ec;--muted:#686873}
+.app:is(.inbox,.settings,.discover-page):not(.match-profile){padding-top:var(--page-gap)}
+.app .app-heading{margin-bottom:20px;min-height:40px}
+.app .app-heading h1,.single-setup .setup-header h1{font-size:clamp(25px,4vw,30px);line-height:1.16;letter-spacing:-.95px}
+.app .app-heading .btn{min-height:40px;padding:8px 16px}
+.app .profile-details .profile-caption{padding:0}
+.discover-page .profile-visual{border-radius:20px}
+.profile-visual .gallery-nav .photo-dots{padding-inline:16px;gap:6px}
+.discover-page .swipe-actions .btn,.dialog .btn,.auth-box .btn,.status-panel .btn,.setup-footer .btn{border-radius:var(--control-radius);font-weight:600}
+.auth-box .field,.single-setup .field,.meetup-form .field{margin-bottom:18px;gap:8px}
+.auth-box .field label,.single-setup .field label,.meetup-form .field label{font-size:14px;font-weight:600}
+.auth-box .field input,.single-setup .field :is(input,textarea,select),.meetup-form .field input,.input{border-radius:var(--control-radius)}
+.auth-box,.single-setup{line-height:1.45}
+.single-setup .setup-section{padding-bottom:24px;margin-bottom:24px}
+.single-setup .setup-section h2,.settings-group h2{letter-spacing:-.25px}
+.settings .settings-group{margin-bottom:28px}
+.settings .settings-group h2{font-size:14px;font-weight:600;line-height:1.4;color:var(--muted);margin:0 0 6px;text-transform:none}
+.settings-group .setting-row{min-height:54px;padding:14px 0;font-size:16px}
+.settings .plan-info>div{border:0;padding:14px 16px;background:#f6f6f8;border-radius:14px}
+.settings .plan-info small{font-size:13px}
+.dialog-bg .dialog:not(:has(.match-profile,.plus-top)){border-radius:22px;padding:clamp(18px,4vw,26px)}
+.dialog h2,.status-panel h2{line-height:1.2;letter-spacing:-.6px}
+.dialog:not(:has(.match-profile)) p,.status-panel p{line-height:1.5}
+.plus-content .plus-benefits li{padding:14px 0}
+.plus-content .pass-card .plan-summary{line-height:1.45;font-size:14px;color:var(--muted);font-weight:400;margin:12px 0}
+.plus-content .pass-card .btn{min-height:48px}
+.likes-offer{padding:20px;margin-bottom:14px}
+.like-list .like-row{padding:16px 0;gap:14px}
+.conversation-list .avatar-link,.conversation-list .chat-link{padding-block:16px}
+.conversation-list .match-row:last-child,.like-list li:last-child .like-row{border-bottom:0}
+.conversation .bubble{padding:11px 15px;line-height:1.45}
+.conversation .chat-body{gap:10px}
+@media(max-width:420px){
+ .plus-content{padding:0 18px 20px}.plus-top{padding:12px 12px 8px 18px}
+ .app .app-heading{margin-bottom:16px}.profile-details{margin-bottom:14px}
+ .app .identity-line{gap:5px 8px}.identity-line .presence{font-size:11px}
+ .profile-caption .location{font-size:13px}.likes-offer{padding:16px}
+ .conversation-list .chat-link,.conversation-list .avatar-link,.like-list .like-row{padding-block:14px}
+}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
 <script>
@@ -1027,15 +1057,16 @@ function bindCity(model=draft,scope=root,filter=false){
 function renderSetup(){const scroll=root.querySelector('.setup')?window.scrollY:0;root.innerHTML=`${top(true)}<main class="setup single-setup"><div class="setup-header"><h1>${editing?'Edit profile':'Create your profile'}</h1><button data-action="${editing?'cancel-edit':'exit-setup'}" class="btn ghost">Cancel</button></div><form id="setup-form" novalidate>${signupOpen&&!user?`<section class="setup-section" aria-labelledby="setup-account"><h2 id="setup-account">Account</h2><div class="field"><label for="signup-email">Email address</label><input id="signup-email" data-credential="email" type="email" autocomplete="email" value="${E(credentials.email)}" placeholder="Email address" required></div><div class="field"><label for="signup-password">Password</label><div class="password-wrap"><input id="signup-password" data-credential="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required><button type="button" data-action="reveal" aria-controls="signup-password" aria-label="Show password" aria-pressed="false">Show</button></div></div></section>`:''}<section class="setup-section" aria-labelledby="setup-about"><h2 id="setup-about">About you</h2><div class="field-label">Profile photos · 3 required</div><div class="photos">${[0,1,2].map(i=>`<div class="photo-slot" ${draft.photos[i]?'':'data-action="photo"'} data-index="${i}" ${draft.photos[i]?'':'role="button" tabindex="0"'}>${draft.photos[i]?`<img src="${imgURL(draft.photos[i])}" alt="Profile photo ${i+1}">${i===0?'<span class="photo-primary">Main</span>':`<button type="button" class="photo-primary" data-action="make-main" data-index="${i}" aria-label="Use photo ${i+1} as main photo">Set main</button>`}<button type="button" class="replace-photo" data-action="photo" data-index="${i}" aria-label="Replace photo ${i+1}">Replace</button>`:'<span class="plus">+</span><span>Add photo</span>'}</div>`).join('')}</div><input id="photo-input" type="file" accept="image/*" hidden>${setupField('name','First name','text','maxlength="40" autocomplete="given-name"')}<div class="field"><label for="birthdate">Date of birth</label><input id="birthdate" type="date" autocomplete="bday" data-field="birthdate" min="${birthLimit(121,1)}" max="${birthLimit(18)}" value="${E(draft.birthdate||'')}" aria-describedby="age-hint" required><small class="muted" id="age-hint" aria-live="polite">${birthHint(draft.birthdate)}</small></div><div class="field-label">Gender</div>${choice('gender',Object.fromEntries(Object.entries(genderLabels).filter(([k])=>k!=='all')))}</section><section class="setup-section" aria-labelledby="setup-food"><h2 id="setup-food">Food &amp; drink</h2><div class="field"><label for="favorite-food">What is your favourite food?</label><textarea id="favorite-food" data-field="favoriteFood" class="food-textarea" maxlength="1000" placeholder="I love homemade pasta, sushi and a good coffee…" rows="4">${E((draft.likes||[]).join(', '))}</textarea></div><div class="field"><label for="disliked-food">What food do you not like at all?</label><textarea id="disliked-food" data-field="dislikedFood" class="food-textarea" maxlength="1000" placeholder="Seafood, mushrooms, olives…" rows="4">${E((draft.dislikes||[]).join(', '))}</textarea></div></section><section class="setup-section" aria-labelledby="setup-dating"><h2 id="setup-dating">Dating preferences</h2><div class="field"><label for="country">Country</label><select id="country" data-field="country" autocomplete="country-name" required><option value="" disabled ${!draft.country?'selected':''}>Select your country</option>${draft.country&&!countries.includes(draft.country)?`<option value="${E(draft.country)}" selected>${E(draft.country)}</option>`:''}${countries.map(c=>`<option value="${E(c)}" ${draft.country===c?'selected':''}>${E(c)}</option>`).join('')}</select></div>${cityField()}<div class="field-label">Who should pay for the date?</div>${choice('pay',payLabels)}<div class="field-label">Who would you like to date?</div>${choice('want',genderLabels)}</section>${signupOpen&&!user?`<div class="consent"><input id="signup-consent" type="checkbox" data-credential="consent" aria-labelledby="signup-consent-text" ${credentials.consent?'checked':''} required><span id="signup-consent-text"><label for="signup-consent">I am 18 or older and agree to the</label> <button type="button" class="safety-link" data-action="legal" data-value="terms">terms</button> <label for="signup-consent">and acknowledge the</label> <button type="button" class="safety-link" data-action="legal" data-value="privacy">privacy policy</button>.</span></div>`:''}<div id="notice" class="notice" role="alert"></div><button type="submit" class="btn full setup-submit">${editing?'Preview':signupOpen&&!user?'Create account':'Start discovering'}</button>${user&&!profile?'<button type="button" class="btn ghost full" data-action="delete-account">Delete account</button>':''}</form></main>`;bindCity();const pass=root.querySelector('#signup-password');if(pass)pass.value=credentials.password;if(scroll)window.scrollTo(0,scroll)}
 function validateSetup(){if(signupOpen&&!user){const email=document.getElementById('signup-email');if(!credentials.email.trim()||!email?.validity.valid)return ['Enter a valid email address.','#signup-email'];if(credentials.password.length<8)return ['Choose a password with at least 8 characters.','#signup-password'];}if(draft.name.trim().length>40)return ['Use up to 40 characters for your name.','#name'];if(!draft.name.trim())return ['Enter your first name.','#name'];if(!validBirthdate(draft.birthdate))return ['Enter a valid birthdate. You must be 18 to 120 years old.','#birthdate'];if(!draft.gender)return ['Choose your gender.','[data-field="gender"]'];if(draft.photos.length!==3)return ['Add all 3 profile photos.','.photo-slot[data-action]'];if(!(draft.likes||[]).some(x=>x.trim()))return ['Tell us what you like to eat or drink.','#favorite-food'];if(!draft.country.trim())return ['Select your country.','#country'];if(draft.city.trim().length>80)return ['Use up to 80 characters for your city.','#city'];if(!draft.city.trim())return ['Select a city from the dropdown.','#city'];if(draft.likes.join(', ').trim()===draft.dislikes.join(', ').trim())return ['Choose different foods for likes and dislikes.','#favorite-food'];if(!draft.pay)return ['Choose your payment preference.','[data-field="pay"]'];if(!draft.want)return ['Choose who you would like to date.','[data-field="want"]'];if(signupOpen&&!user&&!credentials.consent)return ['Confirm your age and acknowledge the terms and privacy policy.','#signup-consent'];return null}
 function setupError(msg,selector){error(msg);toast(msg);const field=document.querySelector(selector);if(field){field.scrollIntoView({block:'center'});field.focus({preventScroll:true})}}
-function personCard(p,own=false){const photos=(p.photos||[]).map(imgURL).filter(Boolean),idx=Math.max(0,Math.min(photoIndex,Math.max(0,photos.length-1)));return `<article class="profile-card" id="swipe-card"><div class="profile-visual" data-gallery data-count="${photos.length}" data-index="${idx}" role="region" aria-label="${E(p.name)}’s photos" ${photos.length>1?'tabindex="0"':''}><div class="profile-photo"><div class="photo-track">${(photos.length?photos:['']).map((src,i)=>`<div class="photo-slide" aria-hidden="${i!==idx}"><span class="avatar-fallback">${icon('profile')}<span>${src?'Photo unavailable':'No photo yet'}</span></span>${src?`<img ${p.id.startsWith('sample-')?`class="sample-photo" style="--column:${i};--row:${Number(p.id.slice(7))%4}"`:''} src="${src}" alt="${E(p.name)} — photo ${i+1}" draggable="false" ${i===idx?'fetchpriority="high"':''} onerror="this.remove()">`:''}</div>`).join('')}</div></div>${photos.length>1?`<div class="gallery-nav"><button class="photo-arrow prev" data-action="photo-prev" aria-label="Previous photo" ${idx===0?'disabled':''}><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="photo-dots">${photos.map((_,i)=>`<button data-action="photo-index" data-index="${i}" class="${i===idx?'on':''}" aria-label="Photo ${i+1}" aria-current="${i===idx?'true':'false'}"></button>`).join('')}</div><button class="photo-arrow next" data-action="photo-next" aria-label="Next photo" ${idx===photos.length-1?'disabled':''}><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button><span class="photo-count sr-only" aria-live="polite">${idx+1} / ${photos.length}</span></div>`:''}</div><div class="profile-details"><div class="profile-caption">
- <h2>${E(p.name)}<span>, ${E(p.birthdate?yearsOld(p.birthdate):p.age)}</span></h2>
- <div class="location">${icon('pin')}<span>${E(p.city)}, ${E(p.country)} · ${E(genderLabels[p.gender]||p.gender)}</span></div>
+function personCard(p,own=false){const photos=(p.photos||[]).map(imgURL).filter(Boolean),idx=Math.max(0,Math.min(photoIndex,Math.max(0,photos.length-1)));return `<article class="profile-card" id="swipe-card"><div class="profile-details"><div class="profile-caption">
+ <div class="identity-line"><h2>${E(p.name)}<span>, ${E(p.birthdate?yearsOld(p.birthdate):p.age)}</span></h2>${presence(p)}</div>
+ <div class="location">${icon('pin')}<span>${E(p.city)}, ${E(p.country)}</span></div>
  </div>
- <div class="portrait-tools">${presence(p)}${own?'':`<button class="profile-options" data-action="safety" aria-label="Report or block profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>`}</div>
- </div><div class="profile-body taste-list">
+ <div class="portrait-tools">${own?'':`<button class="profile-options" data-action="safety" aria-label="Report or block profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>`}</div>
+ </div><div class="profile-visual" data-gallery data-count="${photos.length}" data-index="${idx}" role="region" aria-label="${E(p.name)}’s photos" ${photos.length>1?'tabindex="0"':''}><div class="profile-photo"><div class="photo-track">${(photos.length?photos:['']).map((src,i)=>`<div class="photo-slide" aria-hidden="${i!==idx}"><span class="avatar-fallback">${icon('profile')}<span>${src?'Photo unavailable':'No photo yet'}</span></span>${src?`<img ${p.id.startsWith('sample-')?`class="sample-photo" style="--column:${i};--row:${Number(p.id.slice(7))%4}"`:''} src="${src}" alt="${E(p.name)} — photo ${i+1}" draggable="false" ${i===idx?'fetchpriority="high"':''} onerror="this.remove()">`:''}</div>`).join('')}</div></div>${photos.length>1?`<div class="gallery-nav"><button class="photo-arrow prev" data-action="photo-prev" aria-label="Previous photo" ${idx===0?'disabled':''}><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="photo-dots">${photos.map((_,i)=>`<button data-action="photo-index" data-index="${i}" class="${i===idx?'on':''}" aria-label="Photo ${i+1}" aria-current="${i===idx?'true':'false'}"></button>`).join('')}</div><button class="photo-arrow next" data-action="photo-next" aria-label="Next photo" ${idx===photos.length-1?'disabled':''}><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button><span class="photo-count sr-only" aria-live="polite">${idx+1} / ${photos.length}</span></div>`:''}</div><div class="profile-body taste-list">
  ${tasteRow('favourites','Favourite food & drink',p.likes)}
  ${tasteRow('avoid','Not for me',p.dislikes)}
  ${tasteRow('bill','Who pays?',[payLabels[p.pay]])}
+ ${tasteRow('gender','Gender',[genderLabels[p.gender]||p.gender])}
  </div></article>`}
 function tasteRow(kind,title,values){
  const text=(values||[]).filter(Boolean).join(', ').trim();
@@ -1043,6 +1074,7 @@ function tasteRow(kind,title,values){
  const paths={
  favourites:'M3 11h18a9 9 0 0 1-18 0ZM8 21h8M8 7c-2-2 2-2 0-4M13 7c-2-2 2-2 0-4M18 7c-2-2 2-2 0-4',
  avoid:'M5.64 5.64a9 9 0 1 0 12.72 12.72A9 9 0 0 0 5.64 5.64ZM6 6l12 12',
+ gender:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21v-1a8 6 0 0 1 16 0v1',
  bill:'M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21ZM9 8h6M9 12h6'
  };
  return `<section class="taste-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[kind]}"/></svg><div><h3>${E(title)}</h3><p>${E(text)}</p></div></section>`;
@@ -1096,7 +1128,6 @@ function planCard(){
  <button class="btn full" data-action="buy-premium">Continue to Stripe · CHF ${(quota.cents/100).toFixed(2)}</button>`:
  '<p>Checkout is unavailable right now.</p>';
  return `<section class="pass-card" aria-label="FoodDate+">
- <div class="pass-label">FoodDate+</div>
  <h2>See who likes you. Like without limits.</h2>
  <ul class="plus-benefits"><li><strong>See who liked you</strong><span>View their photos and profiles, then like them back to match.</span></li>
  <li><strong>Unlimited likes</strong><span>Keep meeting people without waiting for a daily reset.</span></li></ul>
@@ -1112,7 +1143,7 @@ async function checkCheckout(){
 async function openPremium(){
  if(!user||!profile)return;
  const owner=user.id;
- dialog('<div class="plus-top"><button type="button" aria-label="Close FoodDate+" data-action="close-dialog">✕</button></div><div class="plus-content"><h2>FoodDate+</h2><p>Checking your plan…</p></div>');
+ dialog('<div class="plus-top"><strong>FoodDate+</strong><button type="button" aria-label="Close FoodDate+" data-action="close-dialog">✕</button></div><div class="plus-content"><p>Checking your plan…</p></div>');
  const panel=overlay.querySelector('.plus-content');
  if(!quota||quota.expires&&!hasPlus())await fetchQuota();
  if(owner!==user?.id||!panel.isConnected)return;
