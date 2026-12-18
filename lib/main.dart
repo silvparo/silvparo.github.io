@@ -1013,15 +1013,18 @@ body .app.discover-page .swipe-actions .btn svg{width:26px;height:26px}
 .profile-card .taste-list .taste-row h3{font-size:14px;font-weight:500}
 .profile-card .taste-list .taste-row p{font-size:17px;line-height:1.35}
 .profile-card .taste-list .taste-row svg{color:#514e57}
-body .settings .plan-info .plan-details{min-height:calc(2 * var(--panel-inset) + 88px);align-content:center}
+body .settings .plan-info .plan-details{grid-template-rows:minmax(24px,auto) minmax(56px,auto);align-items:center}
+body .settings .plan-info .plan-details strong{line-height:24px}
 .plan-info[aria-busy=true] .plan-details strong{color:transparent;background:#e9e8ed;border-radius:8px;width:48%}
 .plan-info[aria-busy=true] .plan-details:after{content:'';height:48px;background:#ebe9ee;border-radius:12px;margin-top:8px}
-.plan-wait{height:min(42dvh,320px);display:grid;place-items:center}
+body .dialog-bg .dialog:has(.plan-wait){width:auto;height:auto;padding:0;background:none;box-shadow:none;overflow:visible}
+.plan-wait{display:grid;place-items:center;width:58px;height:58px;border:0;border-radius:50%;background:white}
 .plan-wait:before{content:'';width:30px;height:30px;border:3px solid #f9dbe1;border-top-color:var(--red);border-radius:50%;animation:plan-spin .8s linear infinite}
 @keyframes plan-spin{to{transform:rotate(1turn)}}
 body .conversation-head,body .app .match-profile-top{--edge:max(var(--gutter),calc((100% - 520px)/2));padding-left:max(0px,calc(var(--edge) - 19px));gap:0}
 body .conversation-head .thread-back,body .match-profile-top .thread-back{margin-right:-6px}
 body .thread-back .row-arrow{width:var(--ui-icon);height:var(--ui-icon)}
+body :is(.conversation-head,.match-profile-top) .thread-back svg{translate:min(0px,calc(var(--gutter) - 19px)) 0}
 body .app.match-profile>.profile-card{width:calc(100% - 2 * var(--gutter));padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 .chat-link .meta .date-signal{display:block;white-space:normal;font-size:13px;font-weight:600;color:var(--ink);margin:4px 0}
 .chat-link .meta .date-signal.incoming{color:var(--red)}
@@ -1139,7 +1142,7 @@ async function refreshAlerts(){
  }catch{return false}
 }
 async function upcomingDates(){
- const {data,error}=await db.from('meetups').select('match_id,meeting_at,meeting_place,status,proposer').in('status',['accepted','pending']).gt('meeting_at',new Date().toISOString()).order('meeting_at');
+ const {data,error}=await db.from('meetups').select('id,match_id,meeting_at,meeting_place,status,proposer').in('status',['accepted','pending']).gt('meeting_at',new Date().toISOString()).order('meeting_at');
  return error?null:data;
 }
 let plannedDates=[],matchRequest=0;
@@ -1147,15 +1150,18 @@ const moreIcon='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
 const rowArrow='<svg class="row-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
 function datesList(){
  if(plannedDates===null)return '<p class="muted">Couldn’t load upcoming dates. Retrying…</p>';
- const rows=[...plannedDates].sort((a,b)=>Date.parse(a.meeting_at)-Date.parse(b.meeting_at)).map(d=>{
+ const sections={pending:[],accepted:[]};
+ for(const d of [...plannedDates].sort((a,b)=>Date.parse(a.meeting_at)-Date.parse(b.meeting_at))){
   const when=new Date(d.meeting_at),m=matches.find(x=>x.id===d.match_id);
-  if(!m||d.status!=='accepted'||when.getTime()<=Date.now())return '';
+  if(!m||when.getTime()<=Date.now()||!['pending','accepted'].includes(d.status))continue;
+  if(d.status==='pending'&&d.proposer===user.id)continue;
   const time=when.toLocaleString([],{weekday:'short',hour:'2-digit',minute:'2-digit'});
-  return `<button class="date-link" data-action="open-match" data-value="${E(m.id)}">
+  sections[d.status].push(`<button class="date-link" data-action="open-date" data-value="${E(m.id)}" data-invitation="${E(d.id)}">
    <time datetime="${E(d.meeting_at)}">${E(when.toLocaleString([],{month:'short'}))}<strong>${when.getDate()}</strong></time>
-   <span class="details"><strong>${E(m.person.name)}</strong><small>${E(time)} · ${E(d.meeting_place)}</small></span>${rowArrow}</button>`;
- }).join('');
- return rows?'<section class="dates-list"><h2>Upcoming dates</h2>'+rows+'</section>':'';
+   <span class="details"><strong>${E(m.person.name)}</strong><small>${E(time)} · ${E(d.meeting_place)}</small></span>${rowArrow}</button>`);
+ }
+ const section=(title,rows)=>rows.length?`<section class="dates-list"><h2>${title}</h2>${rows.join('')}</section>`:'';
+ return section('Date invitations',sections.pending)+section('Upcoming dates',sections.accepted);
 }
 setInterval(()=>{if(user&&profile&&!document.hidden)refreshAlerts()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAlerts()});
@@ -1396,7 +1402,7 @@ async function openPremium(){
  const owner=user.id;
  const waiting=!quota||!!(quota.expires&&!hasPlus())||(!nativeApp&&!hasPlus()&&!checkoutReady);
  const content=()=>quota?planCard():'<p>Plan information unavailable. Please try again.</p>';
- dialog(waiting?`<div class="plus-top"><span></span><button type="button" aria-label="Close FoodDate+" class="close-icon" data-action="close-dialog">${icon('x')}</button></div><div class="plan-wait" role="status" aria-label="Checking membership options"></div>`:premiumPanel(content()));
+ dialog(waiting?'<button type="button" class="plan-wait" data-action="close-dialog" aria-label="Checking membership options. Cancel"></button>':premiumPanel(content()));
  if(!waiting)return;
  const pending=overlay.querySelector('.plan-wait');
  if(!quota||quota.expires&&!hasPlus())await fetchQuota();
@@ -1908,7 +1914,12 @@ case'starter':{
  break}
 case'retry-init':b.disabled=true;if(nativeApp)await init();else location.reload();break;
 case'premium':await openPremium();break;case'plan-term':selectPlan(Number(v));break;case'buy-premium':await buyPremium(b);break;case'jump-date':jumpToDate();break;case'propose-meetup':if(pinnedDate())jumpToDate();else proposeMeetup();break;case'meetup-response':b.disabled=true;try{await respondMeetup(b.dataset.id,v)}finally{b.disabled=false}break;case'settings':if(!user||!profile||editing)break;settingsOrigin=page;viewRequest++;stopPoll();page='settings';renderSettings(!quota);window.scrollTo(0,0);
- {const panel=root.querySelector('.plan-info');await fetchQuota();if(panel?.isConnected&&page==='settings'&&user){const html=membershipStatus(false);if(panel.outerHTML!==html)panel.outerHTML=html}}break;case'start-signup':startSignup();break;case'exit-setup':if(setupBusy)break;if(signupOpen&&!user){signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();window.scrollTo(0,0)}else if(user&&!profile)await logout();break;case'legal':legal(v);break;case'safety':safetyMenu();break;case'block':dialog(`<h2>Block ${E(safetyTarget.name)}?</h2><p>You will no longer see each other in discovery or be able to chat. Existing matches and messages are removed.</p><button class="btn full" data-action="confirm-block">Block account</button><button class="btn secondary full" data-action="close-dialog">Cancel</button>`);break;case'confirm-block':b.disabled=true;try{await blockPerson()}finally{b.disabled=false}break;case'blocked':await blockedList();break;case'unblock':await rpc('unblock_person',{target_id:v});await blockedList();break;case'report':dialog(`<h2>Report ${E(safetyTarget.name)}</h2><p>Your report is sent to the moderation queue.</p><form id="report-form"><div class="field"><label for="reason">Reason</label><select id="reason" name="reason" required>${reasonOptions.map(x=>`<option>${E(x)}</option>`).join('')}</select></div><div class="field"><label for="details">Details (optional)</label><textarea id="details" name="details" maxlength="2000"></textarea></div><button class="btn full" type="submit">Submit report</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'delete-account':dialog(`<h2>Permanently delete your account?</h2><p>Your profile, photos, matches, messages, meetup proposals and login will be deleted. This cannot be undone. Safety reports may be retained where necessary.</p><form id="delete-form">${'<div class="field"><label for="delete-password">Confirm password</label><input id="delete-password" name="password" type="password" required autocomplete="current-password"></div>'}<label class="consent"><input type="checkbox" required> I understand this action is permanent.</label><button class="btn full" type="submit">Delete my account</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'password':dialog(`<h2>Change password</h2><form id="password-form"><div class="field"><label for="old-password">Current password</label><input id="old-password" name="old" type="password" autocomplete="current-password" required></div><div class="field"><label for="new-password">New password</label><input id="new-password" name="new" type="password" autocomplete="new-password" minlength="8" required></div><button class="btn full" type="submit">Update password</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'auth-tab':authTab=v;renderAuth();break;case'push-toggle':b.disabled=true;try{await syncDevice(pushDevice()?'disable':'enable');if(page==='settings'&&user)renderSettings()}finally{b.disabled=false}break;case'logout':await logout();break;case'choice':setDraft(b.dataset.field,v);b.closest('.choice').querySelectorAll('button').forEach(el=>{const active=el===b;el.classList.toggle('selected',active);el.setAttribute('aria-pressed',String(active))});break;case'photo':if(setupBusy||photoBusy)break;photoSlot=+b.dataset.index;document.getElementById('photo-input').click();break;case'invite-friends':{
+ {const panel=root.querySelector('.plan-info'),before=membershipStatus(!quota);
+ await fetchQuota();
+ if(panel?.isConnected&&page==='settings'&&user){
+  const html=membershipStatus(false);
+  if(before!==html)panel.outerHTML=html;
+ }}break;case'start-signup':startSignup();break;case'exit-setup':if(setupBusy)break;if(signupOpen&&!user){signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();window.scrollTo(0,0)}else if(user&&!profile)await logout();break;case'legal':legal(v);break;case'safety':safetyMenu();break;case'block':dialog(`<h2>Block ${E(safetyTarget.name)}?</h2><p>You will no longer see each other in discovery or be able to chat. Existing matches and messages are removed.</p><button class="btn full" data-action="confirm-block">Block account</button><button class="btn secondary full" data-action="close-dialog">Cancel</button>`);break;case'confirm-block':b.disabled=true;try{await blockPerson()}finally{b.disabled=false}break;case'blocked':await blockedList();break;case'unblock':await rpc('unblock_person',{target_id:v});await blockedList();break;case'report':dialog(`<h2>Report ${E(safetyTarget.name)}</h2><p>Your report is sent to the moderation queue.</p><form id="report-form"><div class="field"><label for="reason">Reason</label><select id="reason" name="reason" required>${reasonOptions.map(x=>`<option>${E(x)}</option>`).join('')}</select></div><div class="field"><label for="details">Details (optional)</label><textarea id="details" name="details" maxlength="2000"></textarea></div><button class="btn full" type="submit">Submit report</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'delete-account':dialog(`<h2>Permanently delete your account?</h2><p>Your profile, photos, matches, messages, meetup proposals and login will be deleted. This cannot be undone. Safety reports may be retained where necessary.</p><form id="delete-form">${'<div class="field"><label for="delete-password">Confirm password</label><input id="delete-password" name="password" type="password" required autocomplete="current-password"></div>'}<label class="consent"><input type="checkbox" required> I understand this action is permanent.</label><button class="btn full" type="submit">Delete my account</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'password':dialog(`<h2>Change password</h2><form id="password-form"><div class="field"><label for="old-password">Current password</label><input id="old-password" name="old" type="password" autocomplete="current-password" required></div><div class="field"><label for="new-password">New password</label><input id="new-password" name="new" type="password" autocomplete="new-password" minlength="8" required></div><button class="btn full" type="submit">Update password</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'auth-tab':authTab=v;renderAuth();break;case'push-toggle':b.disabled=true;try{await syncDevice(pushDevice()?'disable':'enable');if(page==='settings'&&user)renderSettings()}finally{b.disabled=false}break;case'logout':await logout();break;case'choice':setDraft(b.dataset.field,v);b.closest('.choice').querySelectorAll('button').forEach(el=>{const active=el===b;el.classList.toggle('selected',active);el.setAttribute('aria-pressed',String(active))});break;case'photo':if(setupBusy||photoBusy)break;photoSlot=+b.dataset.index;document.getElementById('photo-input').click();break;case'invite-friends':{
  const url='https://fooddate.app/';
  if(navigator.share){try{await navigator.share({title:'FoodDate',text:'Meet someone over a meal on FoodDate.',url})}catch(e){if(e.name!=='AbortError')toast(url)}}
  else{try{await navigator.clipboard.writeText(url);toast('Invite link copied.')}catch{toast(url)}}
@@ -1923,7 +1934,9 @@ case'more-likes':likesShown+=20;renderDiscover();break;
 case'open-like':if(!loading&&page==='likes'&&likesExpiry>Date.now()&&candidates[+v]){candidateIndex=+v;photoIndex=0;renderDiscover();window.scrollTo(0,0)}break;
 case'back-likes':if(!loading){candidateIndex=-1;renderDiscover();window.scrollTo(0,0)}break;
 case'match-profile':viewMatchProfile(v);break;
-case'toggle-pin':togglePin();break;case'open-match':await openMatch(v);break;case'close-chat':currentMatch=null;generation++;messages=[];renderMatches();
+case'toggle-pin':togglePin();break;case'open-date':await openMatch(v);
+ if(currentMatch===v)document.getElementById('invitation-'+b.dataset.invitation)?.scrollIntoView({block:'center',behavior:'instant'});
+ break;case'open-match':await openMatch(v);break;case'close-chat':currentMatch=null;generation++;messages=[];renderMatches();
  await loadMatches().catch(()=>{});if(page==='matches'&&!currentMatch)renderMatches();break;case'unmatch':dialog(`<h2>Remove this match?</h2><p>Your conversation will be deleted for both people. You won’t be able to undo this.</p><button class="btn full" data-action="confirm-unmatch">Remove match</button><button class="btn secondary full" data-action="close-dialog">Cancel</button>`);break;case'confirm-unmatch':b.disabled=true;try{await removeMatch()}finally{b.disabled=false}break}}catch(err){error(err.message||'Something went wrong.')}});
 document.addEventListener('submit',async e=>{e.preventDefault();const form=e.target;const btn=form.querySelector('button[type=submit]');if(btn?.disabled)return;if(btn)btn.disabled=true;try{if(form.id==='location-form'){await applyFilters(form)}else if(form.id==='setup-form'){if(setupBusy||photoBusy){error('Please finish adding your photo first.');return}const invalid=validateSetup();if(invalid){setupError(...invalid);return}error('');setupBusy=true;try{if(editing){
  const save=form.querySelector('.setup-submit');
