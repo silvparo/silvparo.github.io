@@ -979,6 +979,16 @@ body .profile-editor .photos .photo-slot button.replace-photo{position:absolute;
 .profile-editor :is(input,textarea,select,.choice){scroll-margin-top:calc(84px + env(safe-area-inset-top))}
 .profile-editor .setup-section .choice[aria-label="pay"]{grid-template-columns:1fr}
 body .profile-editor .setup-section .choice button{height:auto;min-height:var(--action-height);padding:10px;white-space:normal}
+.dialog:has(.match-celebration){background:linear-gradient(180deg,#fff1f3,white 46%);padding:clamp(20px,5vw,28px)}
+.match-celebration{text-align:center}
+.match-pair{display:flex;justify-content:center;position:relative;margin:0 auto 26px}
+.dialog .match-pair .avatar{position:relative;width:clamp(76px,22vw,100px);height:clamp(76px,22vw,100px);margin:0;border-radius:50%;border:4px solid white;box-shadow:0 4px 14px #50132118;overflow:hidden}
+.match-pair .avatar + .avatar{margin-left:-10px}
+.match-pair>img{position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);background:white;border-radius:50%;padding:5px;box-shadow:0 3px 10px #50132120}
+.dialog .match-celebration h2{margin:0 0 8px;font-size:clamp(25px,6vw,30px);letter-spacing:-.95px}
+.dialog .match-celebration p{max-width:30ch;margin:0 auto 24px;text-wrap:balance;font-size:16px;line-height:1.45}
+body .dialog .match-celebration .btn{margin:0}
+body .dialog .match-celebration .btn+.btn{margin-top:12px}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
 <script>
@@ -1857,7 +1867,15 @@ function closeDialog(){
  overlay.innerHTML='';root.inert=false;document.documentElement.classList.remove('modal-open');document.body.style.top='';window.scrollTo(0,overlayScroll);advance?.();
 }
 function matchDialog(p,id){
- dialog(`${avatar(p)}<div class="eyebrow">It’s mutual</div><h2>It’s a FoodDate!</h2><p>You and ${E(p.name)} both want to go on a date. Time to decide what’s on the menu.</p><button class="btn full" data-action="match-chat" data-value="${E(id)}">Start chatting</button><button class="btn secondary full" data-action="close-dialog">Keep discovering</button>`)}
+ dialog(`<div class="match-celebration">
+ <div class="match-pair" aria-hidden="true">${avatar(profile)}${avatar(p)}<img src="favicon.svg" alt="" width="40" height="40"></div>
+ <h2 id="match-title">It’s a FoodDate!</h2>
+ <p>You and ${E(p.name)} matched. What’s on the menu?</p>
+ <button class="btn full" data-action="match-chat" data-value="${E(id)}">Start chatting</button>
+ <button class="btn secondary full" data-action="close-dialog">Keep discovering</button>
+ </div>`);
+ overlay.querySelector('.dialog').setAttribute('aria-labelledby','match-title');
+}
 async function openMatch(id){if(page!=='matches'||!matches.some(m=>m.id===id))return;currentMatch=id;messages=[];meetups=[];renderMatches();await loadMessages(id);renderMessages(true)}
 async function removeMatch(){const id=currentMatch;if(!id||targetPerson()?.id!==safetyTarget?.id)return;
  if(isPreviewChat(id)){dropPreviewMatch(id);closeDialog();toast('Preview match removed.');return}{const {error:e}=await db.rpc('remove_match',{match_to_remove:id});if(e)throw e}currentMatch=null;messages=[];await loadMatches();closeDialog();renderMatches();refreshAlerts();toast('Match removed.')}
