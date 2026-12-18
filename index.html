@@ -1369,7 +1369,7 @@ function likesPanel(){
  return offer+`<ul class="like-list">${rows}</ul>`+(!paid&&incomingTotal>likesShown?'<button class="btn secondary full" data-action="more-likes">Show more</button>':'');
 }
 let likesShown=20;
-function renderDiscover(keepHeading=false){const likes=page==='likes',count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${p?'has-candidate':''}">${likes?`<div class="app-heading likes-heading">${p?'<button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button>':''}<h1>Likes you</h1>${incomingTotal?'<span class="likes-count">'+incomingTotal+'</span>':''}</div>`:''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():p?personCard(p)+`<div class="swipe-actions"><button class="btn secondary" data-action="swipe" data-value="no">${icon('x')} Pass</button><button class="btn" data-action="swipe" data-value="yes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 3.7 12.3a5.25 5.25 0 0 1 7.43-7.43L12 5.74l.87-.87a5.25 5.25 0 0 1 7.43 7.43Z"/></svg> Date</button></div>`:`<div class="status-panel">${tableArt()}<h2>You’re all caught up.</h2><p>${count?'No more profiles match your filters.':'Check back later for new people nearby.'}</p>${count?'<button class="btn secondary full" data-action="clear-location">Reset filters</button>':''}<button class="btn full" data-action="refresh">Refresh profiles</button></div>`}</section></div></main>`;
+function renderDiscover(keepHeading=false){const likes=page==='likes',count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${p?'has-candidate':''}">${likes?`<div class="app-heading likes-heading">${p?'<button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button>':''}<h1>Likes you</h1>${incomingTotal?'<span class="likes-count">'+incomingTotal+'</span>':''}</div>`:''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():p?personCard(p)+`<div class="swipe-actions"><button class="btn secondary" data-action="swipe" data-value="no">${icon('x')} Pass</button><button class="btn" data-action="swipe" data-value="yes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 3.7 12.3a5.25 5.25 0 0 1 7.43-7.43L12 5.74l.87-.87a5.25 5.25 0 0 1 7.43 7.43Z"/></svg> Date</button></div>`:`<div class="status-panel">${tableArt()}<h2>You’re all caught up.</h2><p>${count?'No more profiles match your filters.':'Check back later for new people nearby.'}</p>${count?'<button class="btn secondary full" data-action="clear-location">Reset filters</button>':''}<button class="btn full" data-action="refresh-passes">Refresh profiles</button></div>`}</section></div></main>`;
  const main=keepHeading&&root.querySelector('.discover-page');
  if(main){
   const template=document.createElement('template');template.innerHTML=html;
@@ -1494,18 +1494,38 @@ async function loadProfile(){{const {data,error:e}=await db.from('profiles').sel
 // A local, disposable store-review session. No Supabase identity, mail, messages or purchases.
 const reviewerEmail='review@fooddate.example';
 let review=null;
+const reviewKey='fooddate.reviewer.v1';
+function saveReviewTab(){
+ if(!review||user?.email!==reviewerEmail)return;
+ const {threads,plans,blocked,seen,passed,plus,used}=review;
+ const snapshot={id:user.id,profile,threads,plans,blocked:[...blocked],seen:[...seen],passed:[...passed],plus,used};
+ try{sessionStorage.setItem(reviewKey,JSON.stringify(snapshot))}
+ catch{try{sessionStorage.setItem(reviewKey,JSON.stringify({id:user.id}))}catch{}}
+}
+function reviewTab(){
+ try{
+  const saved=JSON.parse(sessionStorage.getItem(reviewKey));
+  if(/^review-[a-f0-9-]{36}$/.test(saved?.id))return saved;
+ }catch{}
+ return null;
+}
+window.addEventListener('pagehide',saveReviewTab);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveReviewTab()});
 async function startReview(password){
  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(password));
  if(Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')!=='9561eeaa5c9389a7f28a2cde5109a7e99007b8087a08e1ac21a83c8604b534ed')throw Error('Incorrect email or password.');
+ return openReviewTab(null);
+}
+async function openReviewTab(saved){
  if(user||review)return;
- const account={id:'review-'+crypto.randomUUID(),email:reviewerEmail};
+ const account={id:saved?.id||'review-'+crypto.randomUUID(),email:reviewerEmail};
  const photos=['favicon.svg','android-chrome-512x512.png','apple-touch-icon.png'].map((path,i)=>{
   const key='review-photo-'+i;
   photoLinks.set(key,{url:'https://fooddate.app/'+path,until:Infinity});return key;
  });
  const me={id:account.id,name:'Alex',birthdate:'1997-04-16',gender:'other',want:'all',city:'Zürich',country:'Switzerland',pay:'any',photos,likes:['Dim sum, gelato and strong coffee'],dislikes:['Liquorice'],moderation_status:'approved'};
  const people=swissCards(me,filterDefaults).sort((a,b)=>Number(a.id.slice(7))-Number(b.id.slice(7)));
- const state={me,people,threads:[],plans:[],blocked:new Set(),seen:new Set(),likes:new Set(people.slice(7,10).map(p=>p.id)),plus:false,used:0};
+ const state={me,people,threads:[],plans:[],blocked:new Set(),seen:new Set(),passed:new Set(),likes:new Set(people.slice(7,10).map(p=>p.id)),plus:false,used:0};
  const at=minutes=>new Date(Date.now()+minutes*60000).toISOString();
  const thread=(person,lines,minutes)=>{
   const id='chat-'+person.id;
@@ -1531,7 +1551,7 @@ async function startReview(password){
  plan(5,'cancelled',32,'Chapel Bridge','',false,false);
  plan(6,'pending',-24,'Basel station','Ramen Bar',false,true);
  state.addThread=thread;
- state.available=p=>!state.seen.has(p.id)&&!state.blocked.has(p.id);
+ state.available=p=>!state.seen.has(p.id)&&!state.passed.has(p.id)&&!state.blocked.has(p.id);
  state.send=({match_id,body})=>{
   const t=state.threads.find(t=>t.id===match_id);
   if(!t)throw Error('Conversation unavailable.');
@@ -1545,11 +1565,12 @@ async function startReview(password){
     const people=state.people.filter(p=>state.available(p)&&state.likes.has(p.id));
     return {total:people.length,people};
    }
+   case 'reset_discovery_passes':state.passed.clear();return;
    case 'web_swipe':{
     const p=people.find(p=>p.id===a.target);
     if(!p||!state.available(p))throw Error('Profile unavailable.');
+    if(!a.decision){state.passed.add(p.id);return null}
     state.seen.add(p.id);
-    if(!a.decision)return null;
     if(!state.plus)state.used++;
     return state.likes.has(p.id)?thread(p,[],0):null;
    }
@@ -1567,7 +1588,13 @@ async function startReview(password){
   }
   state.plans=state.plans.filter(d=>state.threads.some(t=>t.id===d.match_id));
  };
- review=state;user=account;profile=me;draft=structuredClone(me);editing=false;signupOpen=false;page='discover';checkoutReady=false;likesShown=20;
+ if(saved?.profile?.id===account.id&&Array.isArray(saved.threads)&&Array.isArray(saved.plans)){
+  state.me=saved.profile;
+  state.threads=saved.threads;state.plans=saved.plans;
+  for(const key of ['blocked','seen','passed'])state[key]=new Set(Array.isArray(saved[key])?saved[key]:[]);
+  state.plus=!!saved.plus;state.used=Number(saved.used)||0;
+ }
+ review=state;user=account;profile=state.me;draft=structuredClone(profile);saveReviewTab();editing=false;signupOpen=false;page='discover';checkoutReady=false;likesShown=20;
  await loadCandidates();render();
 }
 
@@ -1911,6 +1938,7 @@ async function authSubmit(form){const fd=new FormData(form),email=String(fd.get(
 async function createAccount(){const email=credentials.email.trim().toLowerCase(),pass=credentials.password;{const result=await db.auth.signUp({email,password:pass,options:{data:{terms_version:'2026-12-16',adult_confirmed:true}}});if(result.error)throw result.error;if(!result.data.session){const saved=rememberPending(email);signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();document.getElementById('email').value=email;error(saved?'Check your email to confirm your account, then log in here to finish creating your profile.':'Check your email to confirm your account, then log in. You may need to enter your profile details again.');window.scrollTo(0,0);return}user=result.data.user}signupOpen=false;credentials={email:'',password:'',consent:false};try{await saveProfile()}catch(e){renderSetup();throw e}}
 async function logout(){
  if(review){
+  try{sessionStorage.removeItem(reviewKey)}catch{}
   localFilters.delete(locationKey());
   try{for(const k of [pinKey(),locationKey(),'fooddate-read-'+user.id])localStorage.removeItem(k)}catch{}
   review=null;clearAlerts();stopPoll();viewRequest++;matchRequest++;afterMatch=null;closeDialog();photoLinks.clear();
@@ -2010,9 +2038,15 @@ case'premium':await openPremium();break;case'plan-term':selectPlan(Number(v));br
   if(before!==html)panel.outerHTML=html;
  }}break;case'start-signup':startSignup();break;case'exit-setup':if(setupBusy)break;if(signupOpen&&!user){signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();window.scrollTo(0,0)}else if(user&&!profile)await logout();break;case'legal':legal(v);break;case'safety':safetyMenu();break;case'block':dialog(`<h2>Block ${E(safetyTarget.name)}?</h2><p>You will no longer see each other in discovery or be able to chat. Existing matches and messages are removed.</p><button class="btn full" data-action="confirm-block">Block account</button><button class="btn secondary full" data-action="close-dialog">Cancel</button>`);break;case'confirm-block':b.disabled=true;try{await blockPerson()}finally{b.disabled=false}break;case'blocked':await blockedList();break;case'unblock':await rpc('unblock_person',{target_id:v});await blockedList();break;case'report':dialog(`<h2>Report ${E(safetyTarget.name)}</h2><p>Your report is sent to the moderation queue.</p><form id="report-form"><div class="field"><label for="reason">Reason</label><select id="reason" name="reason" required>${reasonOptions.map(x=>`<option>${E(x)}</option>`).join('')}</select></div><div class="field"><label for="details">Details (optional)</label><textarea id="details" name="details" maxlength="2000"></textarea></div><button class="btn full" type="submit">Submit report</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'delete-account':dialog(`<h2>Permanently delete your account?</h2><p>Your profile, photos, matches, messages, meetup proposals and login will be deleted. This cannot be undone. Safety reports may be retained where necessary.</p><form id="delete-form">${'<div class="field"><label for="delete-password">Confirm password</label><input id="delete-password" name="password" type="password" required autocomplete="current-password"></div>'}<label class="consent"><input type="checkbox" required> I understand this action is permanent.</label><button class="btn full" type="submit">Delete my account</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'password':if(review){toast('The shared reviewer password cannot be changed.');break}dialog(`<h2>Change password</h2><form id="password-form"><div class="field"><label for="old-password">Current password</label><input id="old-password" name="old" type="password" autocomplete="current-password" required></div><div class="field"><label for="new-password">New password</label><input id="new-password" name="new" type="password" autocomplete="new-password" minlength="8" required></div><button class="btn full" type="submit">Update password</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'auth-tab':authTab=v;renderAuth();break;case'push-toggle':b.disabled=true;try{await syncDevice(pushDevice()?'disable':'enable');if(page==='settings'&&user)renderSettings()}finally{b.disabled=false}break;case'logout':await logout();break;case'choice':setDraft(b.dataset.field,v);b.closest('.choice').querySelectorAll('button').forEach(el=>{const active=el===b;el.classList.toggle('selected',active);el.setAttribute('aria-pressed',String(active))});break;case'photo':if(setupBusy||photoBusy)break;photoSlot=+b.dataset.index;document.getElementById('photo-input').click();break;case'location':filterDialog();break;case'clear-location':await applyFilters();break;case'nav':if(!loading)await navigate(v);break;
 
-case'edit':closeDialog();page='edit';editing=true;draft=structuredClone(profile);step=0;renderSetup();window.scrollTo(0,0);break;case'cancel-edit':if(setupBusy)break;editing=false;draft=structuredClone(profile);page='settings';renderSettings();window.scrollTo(0,0);break;case'photo-index':showPhoto(+b.dataset.index);break;case'swipe':await swipe(v);break;case'refresh':{
+case'edit':closeDialog();page='edit';editing=true;draft=structuredClone(profile);step=0;renderSetup();window.scrollTo(0,0);break;case'cancel-edit':if(setupBusy)break;editing=false;draft=structuredClone(profile);page='settings';renderSettings();window.scrollTo(0,0);break;case'photo-index':showPhoto(+b.dataset.index);break;case'swipe':await swipe(v);break;case'refresh-passes':case'refresh':{
+ const owner=user?.id;
  b.disabled=true;const label=b.textContent;b.textContent='Checking…';
- try{await loadCandidates();if(page==='discover'&&user&&!editing){renderDiscover();}}
+ try{
+  if(a==='refresh-passes')await rpc('reset_discovery_passes');
+  if(page!=='discover'||!user||user.id!==owner||editing)return;
+  await loadCandidates();
+  if(page==='discover'&&user?.id===owner&&!editing){renderDiscover();window.scrollTo(0,0)}
+ }
  finally{b.disabled=false;b.textContent=label}break}case'close-dialog':closeDialog();break;case'match-chat':afterMatch=null;closeDialog();await navigate('matches');await openMatch(v);break;case'view-match':viewMatchProfile();break;
 case'more-likes':likesShown+=20;renderDiscover();break;
 case'open-like':if(!loading&&page==='likes'&&likesExpiry>Date.now()&&candidates[+v]){candidateIndex=+v;photoIndex=0;renderDiscover();window.scrollTo(0,0)}break;
@@ -2032,7 +2066,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const form=e.tar
  if(sent){sent.last=body;matches=[sent,...matches.filter(m=>m!==sent)]}
  form.reset();if(currentMatch===id){await loadMessages(id);renderMessages(true)}}}catch(err){error(err.message||'Something went wrong.')}finally{if(btn)btn.disabled=false}});
 let initAttempt=0;
-async function init(){try{{const sdk='https://esm.sh/@supabase/supabase-js@2';const {createClient}=await Promise.race([import(initAttempt++?sdk+'?retry='+initAttempt:sdk),new Promise((_,reject)=>setTimeout(()=>reject(Error('Network timeout')),12000))]);db=createClient(SUPABASE_URL,SUPABASE_KEY);const {data,error:e}=await db.auth.getSession();if(e)throw e;user=data.session?.user||null}if(user){await loadProfile();await handleReturn().catch(()=>toast('Check Settings for your current plan.'))}else renderAuth() }catch(e){
+async function init(){try{{const sdk='https://esm.sh/@supabase/supabase-js@2';const {createClient}=await Promise.race([import(initAttempt++?sdk+'?retry='+initAttempt:sdk),new Promise((_,reject)=>setTimeout(()=>reject(Error('Network timeout')),12000))]);db=createClient(SUPABASE_URL,SUPABASE_KEY);const {data,error:e}=await db.auth.getSession();if(e)throw e;user=data.session?.user||null}if(user){await loadProfile();await handleReturn().catch(()=>toast('Check Settings for your current plan.'))}else{const saved=reviewTab();if(saved)await openReviewTab(saved);else renderAuth()} }catch(e){
  stopPoll();user=null;profile=null;
  root.innerHTML='<main class="auth"><section class="status-panel" role="alert"><h2>FoodDate couldn’t load</h2><p>Check your connection and try again.</p><button class="btn" data-action="retry-init">Try again</button></section></main>';
 }}init();
