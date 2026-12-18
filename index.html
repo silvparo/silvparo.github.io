@@ -431,9 +431,6 @@ body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select
 .identity-line{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
 .identity-line h2{margin:0;line-height:1.16;font-size:clamp(24px,4vw,30px);letter-spacing:-.9px;overflow-wrap:anywhere;color:var(--ink)}
 .identity-line h2 span{color:#656570;font-weight:400;letter-spacing:-.5px}
-.identity-line .presence{font-size:12px;line-height:1.3;font-weight:500;display:inline-flex;align-items:center;margin:0;color:var(--muted)}
-.identity-line .presence[data-online=true]{color:#167150;background:#ebf8f1;border-radius:20px;padding:4px 9px;gap:6px}
-.identity-line .presence[data-online=true]:before{content:'';border-radius:50%;background:#21a471;width:7px;height:7px}
 .profile-caption .location{display:flex;align-items:flex-start;flex-wrap:nowrap;gap:6px;margin-top:6px;font-size:14px;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
 .profile-caption .location .icon svg{width:16px;height:16px;margin-top:2px;flex:none}
 .portrait-tools:empty{display:none}
@@ -580,7 +577,6 @@ body:has(.conversation){overflow:hidden;overscroll-behavior:none}
 .taste-list .taste-row svg{box-sizing:content-box;width:20px;height:20px;background:#fff1f3;border-radius:13px;padding:10px;margin:0;color:#c82442}
 .taste-list .taste-row:nth-child(2) svg{background:#f4f3fa;color:#69598b}
 .taste-list .taste-row:nth-child(3) svg{background:#edf7f3;color:#29765c}
-.taste-list .taste-row:nth-child(4) svg{background:#eff4fb;color:#47688a}
 .taste-list .taste-row>div{min-width:0}
 .taste-list .taste-row h3{font-size:13px;line-height:1.35;margin:0 0 3px;color:#686872;font-weight:500}
 .taste-list .taste-row p{font-size:16px;font-weight:500;line-height:1.45;color:var(--ink);letter-spacing:-.15px}
@@ -624,7 +620,7 @@ body:has(.conversation){overflow:hidden;overscroll-behavior:none}
 @media(max-width:420px){
  .plus-content{padding:0 18px 20px}.plus-top{padding:12px 12px 8px 18px}
  .app .app-heading{margin-bottom:16px}.profile-details{margin-bottom:14px}
- .app .identity-line{gap:5px 8px}.identity-line .presence{font-size:11px}
+ .app .identity-line{gap:5px 8px}
  .profile-caption .location{font-size:13px}.likes-offer{padding:16px}
  .conversation-list .chat-link,.conversation-list .avatar-link,.like-list .like-row{padding-block:14px}
 }
@@ -845,7 +841,7 @@ function renderSetup(){const scroll=root.querySelector('.setup')?window.scrollY:
 function validateSetup(){if(signupOpen&&!user){const email=document.getElementById('signup-email');if(!credentials.email.trim()||!email?.validity.valid)return ['Enter a valid email address.','#signup-email'];if(credentials.password.length<8)return ['Choose a password with at least 8 characters.','#signup-password'];}if(draft.name.trim().length>40)return ['Use up to 40 characters for your name.','#name'];if(!draft.name.trim())return ['Enter your first name.','#name'];if(!validBirthdate(draft.birthdate))return ['Enter a valid birthdate. You must be 18 to 120 years old.','#birthdate'];if(!draft.gender)return ['Choose your gender.','[data-field="gender"]'];if(draft.photos.length!==3)return ['Add all 3 profile photos.','.photo-slot[data-action]'];if(!(draft.likes||[]).some(x=>x.trim()))return ['Tell us what you like to eat or drink.','#favorite-food'];if(!draft.country.trim())return ['Select your country.','#country'];if(draft.city.trim().length>80)return ['Use up to 80 characters for your city.','#city'];if(!draft.city.trim())return ['Select a city from the dropdown.','#city'];if(draft.likes.join(', ').trim()===draft.dislikes.join(', ').trim())return ['Choose different foods for likes and dislikes.','#favorite-food'];if(!draft.pay)return ['Choose your payment preference.','[data-field="pay"]'];if(!draft.want)return ['Choose who you would like to date.','[data-field="want"]'];if(signupOpen&&!user&&!credentials.consent)return ['Confirm your age and acknowledge the terms and privacy policy.','#signup-consent'];return null}
 function setupError(msg,selector){error(msg);toast(msg);const field=document.querySelector(selector);if(field){field.scrollIntoView({block:'center'});field.focus({preventScroll:true})}}
 function personCard(p,own=false){const photos=(p.photos||[]).map(imgURL).filter(Boolean),idx=Math.max(0,Math.min(photoIndex,Math.max(0,photos.length-1)));return `<article class="profile-card" id="swipe-card"><div class="profile-details"><div class="profile-caption">
- <div class="identity-line"><h2>${E(p.name)}<span>, ${E(p.birthdate?yearsOld(p.birthdate):p.age)}</span></h2>${presence(p)}</div>
+ <div class="identity-line"><h2>${E(p.name)}<span>, ${E(p.birthdate?yearsOld(p.birthdate):p.age)}</span></h2></div>
  <div class="location">${icon('pin')}<span>${E(p.city)}, ${E(p.country)}</span></div>
  </div>
  <div class="portrait-tools">${own?'':`<button class="profile-options" data-action="safety" aria-label="Report or block profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>`}</div>
@@ -853,7 +849,6 @@ function personCard(p,own=false){const photos=(p.photos||[]).map(imgURL).filter(
  ${tasteRow('favourites','Favourite food & drink',p.likes)}
  ${tasteRow('avoid','Not for me',p.dislikes)}
  ${tasteRow('bill','Who pays?',[payLabels[p.pay]])}
- ${tasteRow('gender','Gender',[genderLabels[p.gender]||p.gender])}
  </div></article>`}
 function tasteRow(kind,title,values){
  const text=(values||[]).filter(Boolean).join(', ').trim();
@@ -861,7 +856,6 @@ function tasteRow(kind,title,values){
  const paths={
  favourites:'M3 11h18a9 9 0 0 1-18 0ZM8 21h8M8 7c-2-2 2-2 0-4M13 7c-2-2 2-2 0-4M18 7c-2-2 2-2 0-4',
  avoid:'M5.64 5.64a9 9 0 1 0 12.72 12.72A9 9 0 0 0 5.64 5.64ZM6 6l12 12',
- gender:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21v-1a8 6 0 0 1 16 0v1',
  bill:'M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21ZM9 8h6M9 12h6'
  };
  return `<section class="taste-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[kind]}"/></svg><div><h3>${E(title)}</h3><p>${E(text)}</p></div></section>`;
@@ -1083,16 +1077,14 @@ function distance(a,b){
 }
 
  const origin=previewCity();
- const ageWindow={any:Infinity,online:3,day:1440,week:10080}[f.recent];
  return samples.filter(p=>!hiddenSamples.has(p.id)&&(!f.radius_km||distance(origin,p.city)<=Math.sin(f.radius_km/12742)**2)&&p.age>=(f.min_age||18)&&p.age<=(f.max_age||Infinity)
-  &&(f.payment==='any'||p.pay!==f.payment)&&p.minutes<ageWindow)
+  &&(f.payment==='any'||p.pay!==f.payment))
   .sort((a,b)=>distance(origin,a.city)-distance(origin,b.city));
 }
 function locationKey(){return (inPreview()?'fooddate-samples-':'fooddate-location-')+user.id}
 const radii=[5,10,15,20,25,30,40,50,60,75,100,125,150,200,250,300,null];
-const filterDefaults={radius_km:null,min_age:null,max_age:null,payment:'any',recent:'any'};
+const filterDefaults={radius_km:null,min_age:null,max_age:null,payment:'any'};
 const payments={any:'Either',pay:'I pay',notpay:'They pay'};
-const activity={any:'Anyone',online:'Online now',day:'Last 24 hours',week:'Last 7 days'};
 const localFilters=new Map();
 function discoverFilters(){
  const f={...filterDefaults},key=locationKey();
@@ -1103,11 +1095,10 @@ function discoverFilters(){
  for(const k of ['min_age','max_age'])if(Number.isInteger(saved[k])&&saved[k]>=18&&saved[k]<=99)f[k]=saved[k];
  if(f.min_age===18)f.min_age=null;
  if(Object.hasOwn(payments,saved.payment))f.payment=saved.payment;
- if(Object.hasOwn(activity,saved.recent))f.recent=saved.recent;
  return f;
 }
 function activeFilters(f){
- return [f.radius_km,f.min_age||f.max_age,f.payment!=='any',f.recent!=='any'].filter(Boolean).length;
+ return [f.radius_km,f.min_age||f.max_age,f.payment!=='any'].filter(Boolean).length;
 }
 function selectedAges(form){
  const low=form.elements.min_age.valueAsNumber,high=form.elements.max_age.valueAsNumber;
@@ -1165,7 +1156,6 @@ function filterDialog(){
  </div>
  <div class="radius-ends" aria-hidden="true"><span>18</span><span>Any age</span></div></div>
  ${group('payment','Who pays?',payments)}
- ${group('recent','Recently active',activity)}
  <div class="filters-footer"><button type="button" class="btn ghost" data-action="clear-location">Reset filters</button><button type="submit" class="btn">Apply filters</button></div></form>`);
  const form=overlay.querySelector('form');
  const slider=form.elements.radius,updateAge=bindAgeRange(form);
@@ -1176,7 +1166,7 @@ function filterDialog(){
   slider.parentElement.style.setProperty('--to',(slider.valueAsNumber/(radii.length-1)*100)+'%');
   slider.setAttribute('aria-valuetext',label);
   form.querySelector('#radius-value').textContent=label;
-  const count=activeFilters({radius_km,...selectedAges(form),payment:form.elements.payment.value,recent:form.elements.recent.value});
+  const count=activeFilters({radius_km,...selectedAges(form),payment:form.elements.payment.value});
   form.querySelector('[type=submit]').textContent=count?'Apply filters ('+count+')':'Apply filters';
  };
  form.oninput();
@@ -1184,7 +1174,7 @@ function filterDialog(){
 async function applyFilters(form){
  const next={...filterDefaults};
  if(form){
-  for(const k of ['payment','recent'])next[k]=form.elements[k].value;
+  next.payment=form.elements.payment.value;
   Object.assign(next,selectedAges(form));
   next.radius_km=radii[form.elements.radius.valueAsNumber];
  }
@@ -1365,7 +1355,7 @@ async function loadCandidates(){const request=++viewRequest;await fetchQuota();{
  }
  if(profile.moderation_status==='approved'){
   heartbeat();refreshAlerts();
-  const {data,error:e}=inPreview()?{data:sampleCards(discoverFilters())}:await db.rpc('discover_nearby',discoverFilters());if(e)throw e;
+  const {data,error:e}=inPreview()?{data:sampleCards(discoverFilters())}:await db.rpc('discover_nearby',{...discoverFilters(),recent:'any'});if(e)throw e;
   if(request!==viewRequest||member!==user?.id)return;candidates=data||[];
  }await preparePhotos([profile,...candidates])}candidateIndex=0;photoIndex=0}
 async function saveProfile(){if(draft.photos.length!==3)throw Error('Add all 3 profile photos.');const photos=[...draft.photos];for(let i=0;i<photos.length;i++){if(photos[i].startsWith('data:image/')){const blob=await (await fetch(photos[i])).blob();photos[i]=await storePhoto(blob)}}const row={id:user.id,name:draft.name.trim(),birthdate:draft.birthdate,gender:draft.gender,want:draft.want,country:draft.country.trim(),city:draft.city.trim(),likes:[draft.likes.join(', ').trim()],dislikes:(draft.dislikes||[]).join(', ').trim()?[(draft.dislikes||[]).join(', ').trim()]:[],pay:draft.pay,photos};{const {error:e}=await db.from('profiles').upsert(row);if(e)throw e}profile={...row,moderation_status:'approved'};const wasEditing=editing;editing=false;signupOpen=false;credentials={email:'',password:'',consent:false};if(pendingFor(user.email))clearPending();if(wasEditing){await navigate('profile');return}page='discover';await loadCandidates();render()}
@@ -1591,7 +1581,7 @@ function previewProfile(changes){
  page=changes?'own-preview':'profile';
  root.innerHTML=`${top(changes)}<main class="app discover-page own-preview ${changes?'':'profile-tab'}">
   ${changes?'<div class="app-heading"><h1>Profile preview</h1></div>':''}
-  ${personCard({...person,id:user.id,seen_minute:Math.floor(Date.now()/60000)},true)}
+  ${personCard({...person,id:user.id},true)}
   ${changes?'<div class="preview-controls"><button class="btn secondary" data-action="keep-editing">Keep editing</button><button class="btn" data-action="save-edits">Save</button></div>':''}
  </main>`;
  bindGallery();window.scrollTo(0,0);
