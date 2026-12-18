@@ -1807,8 +1807,15 @@ async function openReviewTab(saved){
  };
  if(saved?.profile?.id===account.id&&Array.isArray(saved.threads)&&Array.isArray(saved.plans)){
   state.me=saved.profile;
-  state.threads=saved.threads;state.plans=saved.plans;
-  for(const key of ['blocked','seen','passed'])state[key]=new Set(Array.isArray(saved[key])?saved[key]:[]);
+  const roster=new Set(people.map(p=>p.id));
+  state.threads=saved.threads.filter(t=>roster.has(t.person?.id));
+  const activeChats=new Set(state.threads.map(t=>t.id));
+  state.plans=saved.plans.filter(d=>activeChats.has(d.match_id));
+  for(const key of ['blocked','seen','passed'])state[key]=new Set((Array.isArray(saved[key])?saved[key]:[]).filter(id=>roster.has(id)));
+  try{
+   const key='fooddate.pin.'+account.id;
+   if(!activeChats.has(localStorage.getItem(key)))localStorage.removeItem(key);
+  }catch{}
   state.plus=!!saved.plus;state.used=Number(saved.used)||0;
  }
  review=state;user=account;profile=state.me;draft=structuredClone(profile);saveReviewTab();editing=false;signupOpen=false;page='discover';checkoutReady=false;likesShown=20;
@@ -1991,21 +1998,6 @@ function distance(a,b){
    "Fennel"
   ],
   "pay": "pay"
- },
- {
-  "id": "sample-11",
-  "name": "Elias",
-  "city": "Sankt Gallen",
-  "country": "Switzerland",
-  "age": 36,
-  "gender": "man",
-  "likes": [
-   "Rösti and seasonal berries"
-  ],
-  "dislikes": [
-   "Anchovies"
-  ],
-  "pay": "any"
  }
 ];
  return profiles.map((p,i)=>{
