@@ -1018,6 +1018,7 @@ body .dialog-bg .dialog:has(.plan-wait){width:auto;height:auto;padding:0;backgro
 @keyframes plan-spin{to{transform:rotate(1turn)}}
 body .conversation-head,body .app .match-profile-top{--edge:max(var(--gutter),calc((100% - 520px)/2));padding-left:max(0px,calc(var(--edge) - 19px));gap:0}
 body .conversation-head .thread-back,body .match-profile-top .thread-back{margin-right:-6px}
+body .conversation .conversation-head .thread-back{margin-right:8px}
 body .thread-back .row-arrow{width:var(--ui-icon);height:var(--ui-icon)}
 body :is(.conversation-head,.match-profile-top) .thread-back svg{translate:min(0px,calc(var(--gutter) - 19px)) 0}
 body .app.match-profile>.profile-card{width:calc(100% - 2 * var(--gutter));padding-bottom:calc(24px + env(safe-area-inset-bottom))}
@@ -1632,7 +1633,7 @@ function renderConversation(m){
  <header class="conversation-head">
  <button type="button" class="thread-back" data-action="close-chat" aria-label="Back to matches">${rowArrow}</button>
  <button type="button" class="thread-person" data-action="view-match" aria-label="View ${E(p.name)}’s profile">
- ${avatar(p)}<span class="thread-name"><strong>${E(p.name)}, ${E(p.age)}</strong><small>${E(p.city)} · View profile</small></span></button>
+ ${avatar(p)}<span class="thread-name"><strong>${E(p.name)}, ${E(p.age)}</strong><small>${E(p.city)}</small></span></button>
  <button type="button" class="thread-menu" data-action="safety" aria-label="Conversation options" aria-haspopup="dialog">${moreIcon}</button>
  </header>
  <div class="thread-planner">
