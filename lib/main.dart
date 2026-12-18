@@ -597,20 +597,17 @@ html:not(.native-app) .nav button{transition:none}
 body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select,textarea):focus{border-color:var(--red);outline:none;box-shadow:none}
 /* The decision bar is a sibling of the profile, fixed to the viewport. */
 .app.discover-page.has-candidate{
- --nav-offset:0px;--bar-inset:var(--space-3);--bar-width:520px;
+ --nav-offset:var(--nav-height);--bar-inset:var(--space-2);--bar-width:520px;
  padding-bottom:calc(var(--nav-offset) + var(--action-height) + 2 * var(--bar-inset) + var(--space-4) + env(safe-area-inset-bottom))
 }
 @media(max-width:760px){
- .app.discover-page.has-candidate{--nav-offset:var(--nav-height);--bar-inset:var(--space-2);--bar-width:488px}
+ .app.discover-page.has-candidate{--bar-width:488px}
 }
 .app.discover-page.has-candidate .swipe-actions{
- position:fixed;inset:auto 0 var(--nav-offset);z-index:15;
+ position:fixed;inset:auto 0 calc(var(--nav-offset) + env(safe-area-inset-bottom));z-index:15;
  width:100%;max-width:calc(var(--bar-width) + 2 * var(--gutter));margin:0 auto;
- padding:var(--bar-inset) var(--gutter) calc(var(--bar-inset) + env(safe-area-inset-bottom));
+ padding:var(--bar-inset) var(--gutter);
  gap:var(--space-3);background:white;border:0;box-sizing:border-box
-}
-@media(max-width:760px){
- .app.discover-page.has-candidate .swipe-actions{bottom:calc(var(--nav-offset) + env(safe-area-inset-bottom));padding-bottom:var(--bar-inset)}
 }
 .discover-page .profile-card{display:block}
 @media(min-width:521px) and (max-width:760px){
@@ -939,19 +936,27 @@ body .settings .plan-info .plan-details{display:grid;gap:var(--space-2);padding:
 .profile-visual .photo-slide{transition:none}
 .profile-visual .profile-photo{touch-action:pan-y;overflow:hidden;user-select:none;-webkit-user-select:none}
 @media(prefers-reduced-motion:reduce){.profile-visual .photo-track{transition:none}}
-/* Center the web indicator on the same box that contains the icon and text. */
+/* Keep the navigation and fixed actions aligned with the active tab. */
 .nav-content{display:contents}
-@media(min-width:761px){
- .top:has(.nav){grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
- .top .nav{width:464px;gap:0;justify-self:center;align-self:stretch}
- .top .nav button[aria-current]{height:100%;width:100%;min-width:0;border:0;padding:0;justify-content:center;align-items:stretch}
- .top .nav .nav-content{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
- .top .nav .nav-content::after{content:'';position:absolute;inset:auto 0 0;height:2px;background:transparent}
- .top .nav button[aria-current=page] .nav-content::after{background:var(--red)}
+.top:has(.nav){grid-template-columns:minmax(0,1fr) auto}
+.top .nav{
+ position:fixed;inset:auto 0 0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+ width:100%;height:calc(var(--nav-height) + env(safe-area-inset-bottom));box-sizing:border-box;
+ gap:0;padding:0 max(8px,calc((100% - 520px)/2)) env(safe-area-inset-bottom);
+ background:white;border-top:1px solid var(--line)
 }
-@media(min-width:761px) and (max-width:915px){
- .top .nav{width:400px}
- .top .nav .nav-content{gap:4px}
+.top .nav button[aria-current]{
+ width:100%;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:4px;padding:0 2px 2px;border:0;border-top:2px solid transparent;font-size:12px;line-height:1.2;font-weight:600
+}
+.top .nav button[aria-current=page]{border-top-color:var(--red)}
+@media(max-width:760px){.top .nav button[aria-current]{font-size:11px}}
+@media(min-width:761px){
+ .top:has(.nav){padding-inline:calc((100% - 520px)/2);gap:12px}
+ .top:has(.nav) .logo{font-size:26px}
+ .top:has(.nav) + .app{padding-top:var(--space-5)}
+ .top:has(.nav) + .app:not(.has-candidate){padding-bottom:calc(var(--nav-height) + var(--space-6) + env(safe-area-inset-bottom))}
+ .toast{bottom:calc(var(--nav-height) + var(--space-4) + env(safe-area-inset-bottom))}
 }
 
 .profile-card .profile-visual{position:relative;isolation:isolate;overflow:hidden}
