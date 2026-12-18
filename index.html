@@ -932,18 +932,16 @@ const moreIcon='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
 const rowArrow='<svg class="row-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
 function datesList(){
  if(plannedDates===null)return '<p class="muted">Couldn’t load upcoming dates. Retrying…</p>';
- const sections={pending:[],accepted:[]};
+ const rows=[];
  for(const d of [...plannedDates].sort((a,b)=>Date.parse(a.meeting_at)-Date.parse(b.meeting_at))){
   const when=new Date(d.meeting_at),m=matches.find(x=>x.id===d.match_id);
-  if(!m||when.getTime()<=Date.now()||!['pending','accepted'].includes(d.status))continue;
-  if(d.status==='pending'&&d.proposer===user.id)continue;
+  if(!m||d.status!=='accepted'||when.getTime()<=Date.now())continue;
   const time=when.toLocaleString([],{weekday:'short',hour:'2-digit',minute:'2-digit'});
-  sections[d.status].push(`<button class="date-link" data-action="open-date" data-value="${E(m.id)}" data-invitation="${E(d.id)}">
+  rows.push(`<button class="date-link" data-action="open-date" data-value="${E(m.id)}" data-invitation="${E(d.id)}">
    <time datetime="${E(d.meeting_at)}">${E(when.toLocaleString([],{month:'short'}))}<strong>${when.getDate()}</strong></time>
    <span class="details"><strong>${E(m.person.name)}</strong><small>${E(time)} · ${E(d.meeting_place)}</small></span>${rowArrow}</button>`);
  }
- const section=(title,rows)=>rows.length?`<section class="dates-list"><h2>${title}</h2>${rows.join('')}</section>`:'';
- return section('Date invitations',sections.pending)+section('Upcoming dates',sections.accepted);
+ return rows.length?`<section class="dates-list"><h2>Upcoming dates</h2>${rows.join('')}</section>`:'';
 }
 setInterval(()=>{if(user&&profile&&!document.hidden)refreshAlerts()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAlerts()});
@@ -1391,10 +1389,12 @@ function togglePin(){
  closeDialog();toast(unpin?'Chat unpinned.':'Chat pinned to the top.');
 }
 function matchSignals(id,pin){
- const plan=plannedDates?.find(d=>d.match_id===id&&Date.parse(d.meeting_at)>Date.now());
- const incoming=plan?.status==='pending'&&plan.proposer!==user.id;
- const label=!plan?'':plan.status==='accepted'?'Date confirmed':incoming?'Date invitation · Reply':'Invitation sent';
- return (pin===id?'<span class="pin-label">Pinned</span>':'')+(plan?`<span class="date-signal ${incoming?'incoming':''}">${label} · ${E(new Date(plan.meeting_at).toLocaleDateString([],{month:'short',day:'numeric'}))}</span>`:'');
+ const pinLabel=pin===id?'<span class="pin-label">Pinned</span>':'';
+ const invite=plannedDates?.find(d=>d.match_id===id&&d.status==='pending'&&Date.parse(d.meeting_at)>Date.now());
+ if(!invite)return pinLabel;
+ return pinLabel+(invite.proposer===user.id
+  ?'<span class="date-signal">Invitation sent</span>'
+  :'<span class="date-signal incoming">Date invitation · Reply</span>');
 }
 function renderMatches(){
  const m=matches.find(x=>x.id===currentMatch);
