@@ -2546,24 +2546,23 @@ async function getInvite(owner){
 }
 async function openInvite(){
  if(review||!user||profile?.moderation_status!=='approved')return;
- const owner=user.id;
- dialog('<h2>Invite friends</h2><div class="invite-content" role="status">Getting your link…</div><button class="btn secondary full" data-action="close-dialog">Close</button>');
- const box=overlay.querySelector('.invite-content');
+ const owner=user.id,origin=page,request=++premiumRequest,screen=root.firstElementChild;
+ const current=()=>owner===user?.id&&origin===page&&request===premiumRequest&&root.firstElementChild===screen;
  try{
   const result=await getInvite(owner);
-  if(!box.isConnected||user?.id!==owner)return;
+  if(!current())return;
   if(result.error||!inviteValid(result.data?.code))throw Error();
   void updateRewards(owner,result.data.reward_count);
   const url='https://fooddate.app/?invite='+result.data.code;
-  box.innerHTML=`<p>Share this link with as many friends as you like. Each new friend who signs up and completes their profile with three photos adds one month of FoodDate+ to your access. No automatic renewal.</p><strong class="invite-progress">${rewardLabel()}</strong><input class="input" readonly aria-label="Your invite link" value="${url}"><button type="button" class="btn full">Share invite link</button>`;
+  dialog(`<h2>Invite friends</h2><div class="invite-content"><p>Share this link with as many friends as you like. Each new friend who signs up and completes their profile with three photos adds one month of FoodDate+ to your access. No automatic renewal.</p><strong class="invite-progress">${rewardLabel()}</strong><input class="input" readonly aria-label="Your invite link" value="${url}"><button type="button" class="btn full">${navigator.share?'Share invite link':'Copy invite link'}</button></div><button class="btn secondary full" data-action="close-dialog">Close</button>`);
+  const box=overlay.querySelector('.invite-content');
   const field=box.querySelector('input');
   field.onclick=()=>field.select();
   box.querySelector('button').onclick=async()=>{
    if(navigator.share)try{await navigator.share({title:'FoodDate',text:'Meet someone over a meal on FoodDate. I earn a free month of FoodDate+ when you sign up and complete your profile.',url});return}catch(e){if(e.name==='AbortError')return}
    try{await navigator.clipboard.writeText(url);toast('Invite link copied.')}catch{field.focus();field.select();toast('Copy the selected link to share it.')}
   };
-  if(!navigator.share)box.querySelector('button').textContent='Copy invite link';
- }catch{if(box.isConnected)box.textContent='Couldn’t get your invite link. Please try again.'}
+ }catch{if(current())toast('Couldn’t get your invite link. Please try again.')}
 }
 
 async function createAccount(){const email=credentials.email.trim().toLowerCase(),pass=credentials.password;{const result=await db.auth.signUp({email,password:pass,options:{data:{terms_version:'2026-12-16',adult_confirmed:true,invite:signupInvite()}}});if(result.error)throw result.error;clearInvite();if(!result.data.session){const saved=rememberPending(email);signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();document.getElementById('email').value=email;error(saved?'Check your email to confirm your account, then log in here to finish creating your profile.':'Check your email to confirm your account, then log in. You may need to enter your profile details again.');window.scrollTo(0,0);return}user=result.data.user}signupOpen=false;credentials={email:'',password:'',consent:false};try{await saveProfile()}catch(e){renderSetup();throw e}}
