@@ -274,11 +274,11 @@ html{scrollbar-gutter:stable}
 .secret-likes span:nth-child(2){filter:blur(6px) hue-rotate(120deg)}
 .city-picker{position:relative;min-width:0}
 .city-picker:after{content:'';position:absolute;right:18px;top:18px;width:7px;height:7px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
-.city-picker input{padding-right:42px}
-#city-list{position:absolute;z-index:9;left:0;right:0;top:calc(100% + 4px);background:white;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 22px #0002;max-height:min(220px,32dvh);overflow-y:auto;overscroll-behavior:contain}
-#city-list [role=option]{padding:12px 16px;cursor:pointer;overflow-wrap:anywhere}
-#city-list [aria-selected=true],#city-list [role=option]:hover{color:var(--red);background:var(--redlight)}
-#city-note:empty{display:none}.city-retry{color:var(--red);background:none;font-weight:600}
+.single-setup .city-picker input{padding:12px 42px 12px 16px;line-height:1.4}
+.city-picker [role=listbox]{position:absolute;z-index:9;left:0;right:0;top:calc(100% + 4px);background:white;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 22px #0002;max-height:min(220px,32dvh);overflow-y:auto;overscroll-behavior:contain}
+.city-picker [role=option]{padding:12px 16px;cursor:pointer;overflow-wrap:anywhere}
+.city-picker [aria-selected=true],.city-picker [role=option]:hover{color:var(--red);background:var(--redlight)}
+.city-field [role=status]:empty{display:none}.city-retry{color:var(--red);background:none;font-weight:600}
 .filters-title,.filters-footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .filters-title{margin-bottom:16px}.filters-title h2,.filters-title .btn,.filters-footer .btn{margin:0}
 
@@ -662,7 +662,7 @@ body .password-wrap button,body .photo-slot button:is(.photo-primary,.replace-ph
 body button.btn,body .conversation .starter button{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);text-align:center}
 body .app .setting-row,body .dialog .setting-row{padding-inline:0;border-radius:0;font-weight:500}
 body .setup-section .choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-body .setup-section .choice button{width:100%;min-width:0;padding:10px 16px;height:auto;min-height:var(--action-height);overflow-wrap:anywhere}
+body .setup-section .choice button{width:100%;min-width:0;padding:12px 16px;line-height:1.4;height:auto;min-height:var(--action-height);overflow-wrap:anywhere}
 body .setup-section .choice button:only-child,body .setup-section .choice button:last-child:nth-child(odd){grid-column:1/-1}
 body .filter-group label span{padding:0 6px}
 body .filter-group label{min-height:var(--action-height)}
@@ -976,17 +976,21 @@ function setupField(k,label,type='text',extra=''){return `<div class="field"><la
 function choice(k,opts){return `<div class="choice" role="group" aria-label="${E(k)}">${Object.entries(opts).map(([v,l])=>`<button type="button" data-action="choice" data-field="${k}" data-value="${v}" aria-pressed="${draft[k]===v}" class="${draft[k]===v?'selected':''}">${E(l)}</button>`).join('')}</div>`}
 const cityLists=new Map();
 const searchName=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ø/g,'o').replace(/ł/g,'l').replace(/ß/g,'ss').trim();
-function cityField(model=draft,filter=false){
- const id=filter?"town":"city";
+function locationField(id){
+ const country=id==='country';
  return `<div class="field city-field">
- <label for="${id}">${filter?'Show nearby cities first':'Which city are you closest to?'}</label>
+ <label for="${id}">${country?'Country':'Which city are you closest to?'}</label>
  <div class="city-picker">
- <input id="${id}" type="text" role="combobox" aria-autocomplete="list" aria-controls="city-list" aria-expanded="false" aria-describedby="city-note" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" ${filter?"":"required"} value="${E(model.city)}">
- <div id="city-list" role="listbox" aria-label="Cities" hidden></div></div>
- <small class="muted" id="city-note" role="status"></small></div>`;
+ <input id="${id}" type="text" role="combobox" aria-autocomplete="list" aria-controls="${id}-list" aria-expanded="false" aria-describedby="${id}-note" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" required value="${E(draft[id]||'')}">
+ <div id="${id}-list" role="listbox" aria-label="${country?'Countries':'Cities'}" hidden></div></div>
+ <small class="muted" id="${id}-note" role="status"></small></div>`;
 }
-function bindCity(model=draft,scope=root,filter=false){
- const country=filter?null:scope.querySelector('#country'),input=scope.querySelector(filter?'#town':'#city'),list=scope.querySelector('#city-list'),note=scope.querySelector('#city-note');
+function bindLocations(model=draft){
+ const city=bindPicker('city',model);
+ bindPicker('country',model,()=>{model.city='';root.querySelector('#city').value='';city()});
+}
+function bindPicker(id,model,onChange){
+ const country=id==='country',input=root.querySelector('#'+id),list=root.querySelector('#'+id+'-list'),note=root.querySelector('#'+id+'-note');
  let options=[],shown=[],active=-1,ready=false,request=0;
  function close(){
   list.hidden=true;active=-1;
@@ -1002,7 +1006,9 @@ function bindCity(model=draft,scope=root,filter=false){
  }
  function choose(i){
   if(!shown[i])return;
-  model.city=input.value=shown[i].name;
+  const changed=model[id]!==shown[i].name;
+  model[id]=input.value=shown[i].name;
+  if(changed)onChange?.();
   close();note.textContent='';input.blur();
  }
  function suggest(){
@@ -1010,12 +1016,17 @@ function bindCity(model=draft,scope=root,filter=false){
   const q=searchName(input.value);
   const matches=q?options.filter(o=>o.key.includes(q)):options;
   shown=q?matches.filter(o=>o.key.startsWith(q)).concat(matches.filter(o=>!o.key.startsWith(q))):options;
-  list.innerHTML=shown.map((o,i)=>`<div role="option" id="city-option-${i}" data-index="${i}" aria-selected="false">${E(o.name)}</div>`).join('');
-  note.textContent=!shown.length?'No results. Try a nearby city.':'';
+  list.innerHTML=shown.map((o,i)=>`<div role="option" id="${id}-option-${i}" data-index="${i}" aria-selected="false">${E(o.name)}</div>`).join('');
+  note.textContent=!shown.length?(country?'No matching country.':'No results. Try a nearby city.'):'';
   if(shown.length){list.hidden=false;list.scrollTop=0;input.setAttribute('aria-expanded','true')}
  }
  async function load(){
-  const region=filter?model.country:country.value,token=++request;
+  if(country){
+   input.placeholder='Search for a country';
+   options=countries.map(name=>({name,key:searchName(name)})).sort((a,b)=>a.key.localeCompare(b.key));
+   ready=true;return;
+  }
+  const region=model.country,token=++request;
   close();ready=false;options=[];input.disabled=!region;
   input.placeholder=region?'Search for a city':'Select a country first';
   note.textContent=region?'Loading cities…':'';
@@ -1035,15 +1046,13 @@ function bindCity(model=draft,scope=root,filter=false){
    note.querySelector('button').onclick=load;
   }
  }
- function changeCountry(){
-  if(country.value===model.country)return;
-  model.country=country.value;model.city=input.value='';load();
- }
- country?.addEventListener('input',changeCountry);country?.addEventListener('change',changeCountry);
- input.oninput=()=>{model.city='';suggest()};
- input.onfocus=()=>{if(model.city)input.select();suggest()};
+ input.oninput=()=>{
+  if(model[id]){model[id]='';onChange?.()}
+  suggest();
+ };
+ input.onfocus=()=>{if(model[id])input.select();suggest()};
  input.onclick=suggest;
- input.onblur=()=>{close();if(ready)note.textContent=input.value&&!model.city?'Select a city from the list.':''};
+ input.onblur=()=>{close();if(ready)note.textContent=input.value&&!model[id]?'Select a '+id+' from the list.':''};
  input.onkeydown=e=>{
   if(e.isComposing)return;
   if(e.key==='Escape'){close();return}
@@ -1054,10 +1063,10 @@ function bindCity(model=draft,scope=root,filter=false){
  };
  list.onmousedown=e=>e.preventDefault();
  list.onclick=e=>{const option=e.target.closest('[role=option]');if(option)choose(+option.dataset.index)};
- load();
+ load();return load;
 }
-function renderSetup(){const scroll=root.querySelector('.setup')?window.scrollY:0;root.innerHTML=`${editing?`<header class="conversation-head settings-head edit-head"><button type="button" class="thread-back" data-action="cancel-edit" aria-label="Back to settings">${rowArrow}</button><h1>Edit profile</h1></header><main class="setup single-setup profile-editor">`:`${top(true)}<main class="setup single-setup"><div class="setup-header"><h1>Create your profile</h1><button data-action="exit-setup" class="btn ghost">Cancel</button></div>`}<form id="setup-form" novalidate>${signupOpen&&!user?`<section class="setup-section" aria-labelledby="setup-account"><h2 id="setup-account">Account</h2><div class="field"><label for="signup-email">Email address</label><input id="signup-email" data-credential="email" type="email" autocomplete="email" value="${E(credentials.email)}" placeholder="Email address" required></div><div class="field"><label for="signup-password">Password</label><div class="password-wrap"><input id="signup-password" data-credential="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required><button type="button" data-action="reveal" aria-controls="signup-password" aria-label="Show password" aria-pressed="false">Show</button></div></div></section>`:''}<section class="setup-section" aria-labelledby="${editing?'setup-photos':'setup-about'}">${editing?'<h2 id="setup-photos">Photos</h2>':'<h2 id="setup-about">About you</h2><div class="field-label">Profile photos · 3 required</div>'}<div class="photos">${[0,1,2].map(i=>`<div class="photo-slot" ${draft.photos[i]?'':'data-action="photo"'} data-index="${i}" ${draft.photos[i]?'':'role="button" tabindex="0"'}>${draft.photos[i]?`<img src="${imgURL(draft.photos[i])}" alt="Profile photo ${i+1}">${i===0?'<span class="photo-primary">Main</span>':`<button type="button" class="photo-primary" data-action="make-main" data-index="${i}" aria-label="Use photo ${i+1} as main photo">Set main</button>`}<button type="button" class="replace-photo" data-action="photo" data-index="${i}" aria-label="Replace photo ${i+1}">${editing?'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></svg>':'Replace'}</button>`:'<span class="plus">+</span><span>Add photo</span>'}</div>`).join('')}</div><input id="photo-input" type="file" accept="image/*" hidden>${editing?'</section><section class="setup-section" aria-labelledby="setup-about"><h2 id="setup-about">About you</h2>':''}${setupField('name','First name','text','maxlength="40" autocomplete="given-name"')}<div class="field"><label for="birthdate">Date of birth</label><input id="birthdate" type="date" autocomplete="bday" data-field="birthdate" min="${birthLimit(121,1)}" max="${birthLimit(18)}" value="${E(draft.birthdate||'')}" aria-describedby="age-hint" required><small class="muted" id="age-hint" aria-live="polite">${birthHint(draft.birthdate)}</small></div><div class="field-label">Gender</div>${choice('gender',Object.fromEntries(Object.entries(genderLabels).filter(([k])=>k!=='all')))}</section><section class="setup-section" aria-labelledby="setup-food"><h2 id="setup-food">Food &amp; drink</h2><div class="field"><label for="favorite-food">What is your favourite food?</label><textarea id="favorite-food" data-field="favoriteFood" class="food-textarea" maxlength="1000" placeholder="I love homemade pasta, sushi and a good coffee…" rows="4">${E((draft.likes||[]).join(', '))}</textarea></div><div class="field"><label for="disliked-food">What food do you not like at all?</label><textarea id="disliked-food" data-field="dislikedFood" class="food-textarea" maxlength="1000" placeholder="Seafood, mushrooms, olives…" rows="4">${E((draft.dislikes||[]).join(', '))}</textarea></div></section><section class="setup-section" aria-labelledby="setup-dating"><h2 id="setup-dating">Dating preferences</h2><div class="field"><label for="country">Country</label><select id="country" data-field="country" autocomplete="country-name" required><option value="" disabled ${!draft.country?'selected':''}>Select your country</option>${draft.country&&!countries.includes(draft.country)?`<option value="${E(draft.country)}" selected>${E(draft.country)}</option>`:''}${countries.map(c=>`<option value="${E(c)}" ${draft.country===c?'selected':''}>${E(c)}</option>`).join('')}</select></div>${cityField()}<div class="field-label">Who should pay for the date?</div>${choice('pay',payLabels)}<div class="field-label">Who would you like to date?</div>${choice('want',genderLabels)}</section>${signupOpen&&!user?`<div class="consent"><input id="signup-consent" type="checkbox" data-credential="consent" aria-labelledby="signup-consent-text" ${credentials.consent?'checked':''} required><span id="signup-consent-text"><label for="signup-consent">I am 18 or older and agree to the</label> <button type="button" class="safety-link" data-action="legal" data-value="terms">terms</button> <label for="signup-consent">and acknowledge the</label> <button type="button" class="safety-link" data-action="legal" data-value="privacy">privacy policy</button>.</span></div>`:''}<div id="notice" class="notice" role="alert"></div><button type="submit" class="btn full setup-submit">${editing?'Save changes':signupOpen&&!user?'Create account':'Start discovering'}</button></form></main>`;bindCity();const pass=root.querySelector('#signup-password');if(pass)pass.value=credentials.password;if(scroll)window.scrollTo(0,scroll)}
-function validateSetup(){if(signupOpen&&!user){const email=document.getElementById('signup-email');if(!credentials.email.trim()||!email?.validity.valid)return ['Enter a valid email address.','#signup-email'];if(credentials.password.length<8)return ['Choose a password with at least 8 characters.','#signup-password'];}if(draft.name.trim().length>40)return ['Use up to 40 characters for your name.','#name'];if(!draft.name.trim())return ['Enter your first name.','#name'];if(!validBirthdate(draft.birthdate))return ['Enter a valid birthdate. You must be 18 to 120 years old.','#birthdate'];if(!draft.gender)return ['Choose your gender.','[data-field="gender"]'];if(draft.photos.length!==3)return ['Add all 3 profile photos.','.photo-slot[data-action]'];if(!(draft.likes||[]).some(x=>x.trim()))return ['Tell us what you like to eat or drink.','#favorite-food'];if(!draft.country.trim())return ['Select your country.','#country'];if(draft.city.trim().length>80)return ['Use up to 80 characters for your city.','#city'];if(!draft.city.trim())return ['Select a city from the dropdown.','#city'];if(draft.likes.join(', ').trim()===draft.dislikes.join(', ').trim())return ['Choose different foods for likes and dislikes.','#favorite-food'];if(!draft.pay)return ['Choose your payment preference.','[data-field="pay"]'];if(!draft.want)return ['Choose who you would like to date.','[data-field="want"]'];if(signupOpen&&!user&&!credentials.consent)return ['Confirm your age and acknowledge the terms and privacy policy.','#signup-consent'];return null}
+function renderSetup(){const scroll=root.querySelector('.setup')?window.scrollY:0;root.innerHTML=`${editing?`<header class="conversation-head settings-head edit-head"><button type="button" class="thread-back" data-action="cancel-edit" aria-label="Back to settings">${rowArrow}</button><h1>Edit profile</h1></header><main class="setup single-setup profile-editor">`:`${top(true)}<main class="setup single-setup"><div class="setup-header"><h1>Create your profile</h1><button data-action="exit-setup" class="btn ghost">Cancel</button></div>`}<form id="setup-form" novalidate>${signupOpen&&!user?`<section class="setup-section" aria-labelledby="setup-account"><h2 id="setup-account">Account</h2><div class="field"><label for="signup-email">Email address</label><input id="signup-email" data-credential="email" type="email" autocomplete="email" value="${E(credentials.email)}" placeholder="Email address" required></div><div class="field"><label for="signup-password">Password</label><div class="password-wrap"><input id="signup-password" data-credential="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required><button type="button" data-action="reveal" aria-controls="signup-password" aria-label="Show password" aria-pressed="false">Show</button></div></div></section>`:''}<section class="setup-section" aria-labelledby="${editing?'setup-photos':'setup-about'}">${editing?'<h2 id="setup-photos">Photos</h2>':'<h2 id="setup-about">About you</h2><div class="field-label">Profile photos · 3 required</div>'}<div class="photos">${[0,1,2].map(i=>`<div class="photo-slot" ${draft.photos[i]?'':'data-action="photo"'} data-index="${i}" ${draft.photos[i]?'':'role="button" tabindex="0"'}>${draft.photos[i]?`<img src="${imgURL(draft.photos[i])}" alt="Profile photo ${i+1}">${i===0?'<span class="photo-primary">Main</span>':`<button type="button" class="photo-primary" data-action="make-main" data-index="${i}" aria-label="Use photo ${i+1} as main photo">Set main</button>`}<button type="button" class="replace-photo" data-action="photo" data-index="${i}" aria-label="Replace photo ${i+1}">${editing?'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></svg>':'Replace'}</button>`:'<span class="plus">+</span><span>Add photo</span>'}</div>`).join('')}</div><input id="photo-input" type="file" accept="image/*" hidden>${editing?'</section><section class="setup-section" aria-labelledby="setup-about"><h2 id="setup-about">About you</h2>':''}${setupField('name','First name','text','maxlength="40" autocomplete="given-name"')}<div class="field"><label for="birthdate">Date of birth</label><input id="birthdate" type="date" autocomplete="bday" data-field="birthdate" min="${birthLimit(121,1)}" max="${birthLimit(18)}" value="${E(draft.birthdate||'')}" aria-describedby="age-hint" required><small class="muted" id="age-hint" aria-live="polite">${birthHint(draft.birthdate)}</small></div><div class="field-label">Gender</div>${choice('gender',Object.fromEntries(Object.entries(genderLabels).filter(([k])=>k!=='all')))}</section><section class="setup-section" aria-labelledby="setup-food"><h2 id="setup-food">Food &amp; drink</h2><div class="field"><label for="favorite-food">What is your favourite food?</label><textarea id="favorite-food" data-field="favoriteFood" class="food-textarea" maxlength="1000" placeholder="I love homemade pasta, sushi and a good coffee…" rows="4">${E((draft.likes||[]).join(', '))}</textarea></div><div class="field"><label for="disliked-food">What food do you not like at all?</label><textarea id="disliked-food" data-field="dislikedFood" class="food-textarea" maxlength="1000" placeholder="Seafood, mushrooms, olives…" rows="4">${E((draft.dislikes||[]).join(', '))}</textarea></div></section><section class="setup-section" aria-labelledby="setup-dating"><h2 id="setup-dating">Dating preferences</h2>${locationField('country')}${locationField('city')}<div class="field-label">Who should pay for the date?</div>${choice('pay',payLabels)}<div class="field-label">Who would you like to date?</div>${choice('want',genderLabels)}</section>${signupOpen&&!user?`<div class="consent"><input id="signup-consent" type="checkbox" data-credential="consent" aria-labelledby="signup-consent-text" ${credentials.consent?'checked':''} required><span id="signup-consent-text"><label for="signup-consent">I am 18 or older and agree to the</label> <button type="button" class="safety-link" data-action="legal" data-value="terms">terms</button> <label for="signup-consent">and acknowledge the</label> <button type="button" class="safety-link" data-action="legal" data-value="privacy">privacy policy</button>.</span></div>`:''}<div id="notice" class="notice" role="alert"></div><button type="submit" class="btn full setup-submit">${editing?'Save changes':signupOpen&&!user?'Create account':'Start discovering'}</button></form></main>`;bindLocations();const pass=root.querySelector('#signup-password');if(pass)pass.value=credentials.password;if(scroll)window.scrollTo(0,scroll)}
+function validateSetup(){if(signupOpen&&!user){const email=document.getElementById('signup-email');if(!credentials.email.trim()||!email?.validity.valid)return ['Enter a valid email address.','#signup-email'];if(credentials.password.length<8)return ['Choose a password with at least 8 characters.','#signup-password'];}if(draft.name.trim().length>40)return ['Use up to 40 characters for your name.','#name'];if(!draft.name.trim())return ['Enter your first name.','#name'];if(!validBirthdate(draft.birthdate))return ['Enter a valid birthdate. You must be 18 to 120 years old.','#birthdate'];if(!draft.gender)return ['Choose your gender.','[data-field="gender"]'];if(draft.photos.length!==3)return ['Add all 3 profile photos.','.photo-slot[data-action]'];if(!(draft.likes||[]).some(x=>x.trim()))return ['Tell us what you like to eat or drink.','#favorite-food'];if(!countries.includes(draft.country)||document.getElementById('country').value!==draft.country)return ['Select a country from the list.','#country'];if(draft.city.trim().length>80)return ['Use up to 80 characters for your city.','#city'];if(!draft.city.trim())return ['Select a city from the dropdown.','#city'];if(draft.likes.join(', ').trim()===draft.dislikes.join(', ').trim())return ['Choose different foods for likes and dislikes.','#favorite-food'];if(!draft.pay)return ['Choose your payment preference.','[data-field="pay"]'];if(!draft.want)return ['Choose who you would like to date.','[data-field="want"]'];if(signupOpen&&!user&&!credentials.consent)return ['Confirm your age and acknowledge the terms and privacy policy.','#signup-consent'];return null}
 function setupError(msg,selector){error(msg);toast(msg);const field=document.querySelector(selector);if(field){field.scrollIntoView({block:'center'});field.focus({preventScroll:true})}}
 function personCard(p,own=false){const photos=(p.photos||[]).map(imgURL).filter(Boolean),idx=Math.max(0,Math.min(photoIndex,Math.max(0,photos.length-1)));return `<article class="profile-card" id="swipe-card"><div class="profile-visual" data-gallery data-count="${photos.length}" data-index="${idx}" role="region" aria-label="${E(p.name)}’s photos" ${photos.length>1?'tabindex="0"':''}><div class="profile-photo"><div class="photo-track" style="--position:${-100*idx}%">${(photos.length?photos:['']).map((src,i)=>`<div class="photo-slide" style="left:${100*i}%;width:100%" aria-hidden="${i!==idx}"><span class="avatar-fallback">${icon('profile')}<span>${src?'Photo unavailable':'No photo yet'}</span></span>${src?`<img ${p.fictional?`class="sample-photo" style="--column:${i};--row:${p.row}"`:''} src="${src}" alt="${E(p.name)} — photo ${i+1}" draggable="false" ${i===idx?'fetchpriority="high"':''} onerror="this.remove()">`:''}</div>`).join('')}</div></div>${photos.length>1?`<div class="gallery-nav"><span class="photo-count" aria-live="polite" aria-atomic="true">${idx+1} / ${photos.length}</span></div>`:''}<div class="profile-caption"><div class="identity-line"><h2>${E(p.name)}, ${E(p.birthdate?yearsOld(p.birthdate):p.age)}</h2></div></div><div class="portrait-tools">${own?'':`<button class="profile-options" data-action="safety" aria-label="Report or block profile">${moreIcon}</button>`}</div></div><div class="profile-body taste-list">
  ${tasteRow('location','Location',[p.city,p.country])}
