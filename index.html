@@ -301,6 +301,9 @@ html,body,*{scrollbar-width:none!important;scrollbar-gutter:auto}
 .date-link .details{flex:1;overflow-wrap:anywhere;min-width:0}
 .date-link small{display:block;color:var(--muted);margin-top:4px}
 html,body{overscroll-behavior:none}
+/* Keep the page as the vertical scroller and isolate stationary controls. */
+@supports (overflow:clip){body{overflow-x:clip}}
+.top .nav,.app.has-candidate .swipe-actions,.conversation-head.settings-head{will-change:transform}
 html{scroll-padding-top:calc(var(--header-height) + 12px)}
 #root:has(>.top){padding-top:var(--header-height)}
 .top{position:fixed;inset:0 0 auto;z-index:25;background:white;gap:12px}
@@ -1206,7 +1209,8 @@ function bindGallery(){
  let drag=null;
  function cancel(){
   if(!drag)return;
-  drag=null;step(0);
+  const moved=drag.horizontal;drag=null;
+  if(moved)step(0);
  }
  // Lock the gesture early. Let the browser handle vertical movement and momentum.
  const sideways=(x,y)=>Math.abs(x)>Math.abs(y);
@@ -1216,7 +1220,7 @@ function bindGallery(){
   const rect=photo.getBoundingClientRect();
   drag={id,x,y,width:rect.width,mid:rect.left+rect.width/2,horizontal:false};
  }
- function move(id,x,y,event){
+ function move(id,x,y){
   if(!drag||drag.id!==id)return;
   const dx=x-drag.x,dy=y-drag.y;
   if(!drag.horizontal){
@@ -1227,7 +1231,6 @@ function bindGallery(){
    drag.origin=track.getBoundingClientRect().left-photo.getBoundingClientRect().left+drag.width*Number(gallery.dataset.index);
    track.classList.add('dragging');
   }
-  if(event?.cancelable)event.preventDefault();
   const index=Number(gallery.dataset.index);
   const min=index===slides.length-1||pending[index+1]?0:-drag.width;
   const max=index===0||pending[index-1]?0:drag.width;
@@ -1243,10 +1246,9 @@ function bindGallery(){
   const dx=x-d.x,dy=y-d.y;
   if(!d.horizontal&&Math.hypot(dx,dy)<9)step(x<d.mid?-1:1);
   else if((d.horizontal||sideways(dx,dy))&&Math.abs(dx)>=Math.min(44,Math.max(24,d.width*.09)))step(dx<0?1:-1);
-  else step(0);
+  else if(d.horizontal)step(0);
  }
- // Touch events take over from pointer events on phones so a diagonal swipe
- // can cancel native scrolling before the browser issues pointercancel.
+ // CSS pan-y owns vertical momentum. Touch listeners only observe and move photos sideways.
  photo.addEventListener('touchstart',e=>{
   if(e.touches.length!==1){cancel();return}
   const t=e.touches[0];
@@ -1255,8 +1257,8 @@ function bindGallery(){
  photo.addEventListener('touchmove',e=>{
   if(e.touches.length!==1){cancel();return}
   const t=e.touches[0];
-  move('touch'+t.identifier,t.clientX,t.clientY,e);
- },{passive:false});
+  move('touch'+t.identifier,t.clientX,t.clientY);
+ },{passive:true});
  photo.addEventListener('touchend',e=>{
   for(const t of e.changedTouches)end('touch'+t.identifier,t.clientX,t.clientY);
  },{passive:true});
