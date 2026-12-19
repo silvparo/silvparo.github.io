@@ -816,13 +816,7 @@ body .app .portrait-tools .profile-options{justify-items:end}
 .preview-entry,.preview-bar{margin:0 auto 12px;padding:8px 12px;font-size:13px;line-height:1.4}
 .preview-bar button{flex-shrink:0;min-height:36px}
 .plan-summary{font-size:17px;font-weight:600;line-height:1.4;margin:20px 0 10px}
-.plan-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 8px}
-.plan-options button{min-width:0;display:grid;justify-items:center;gap:6px;border-radius:14px;border:1px solid #dedde1;background:white;color:var(--ink);padding:14px 2px}
-.plan-options span{font-size:14px}
-.plan-options strong{font-size:clamp(12px,3.3vw,15px);font-variant-numeric:tabular-nums}
-.plan-options [aria-pressed=true]{color:var(--red);border-color:var(--red);background:#fff1f4}
 .live-pass{border-top:1px solid var(--line);margin-top:22px;padding-top:18px}
-@media(max-width:360px){.plan-options{grid-template-columns:1fr}.plan-options button{display:flex;justify-content:space-between;padding:12px}}
 .own-preview .profile-photo{cursor:pointer}
 .own-preview .preview-controls{position:sticky;bottom:0;z-index:16;background:white;border-top:0;display:flex;gap:12px;padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
 .own-preview .preview-controls button{flex:1;min-height:50px;border-radius:14px;padding-inline:8px}
@@ -1011,8 +1005,17 @@ body .setup-section .choice button{width:100%;min-width:0;padding:12px 16px;line
 body .setup-section .choice button:only-child,body .setup-section .choice button:last-child:nth-child(odd){grid-column:1/-1}
 body .filter-group label span{padding:0 6px}
 body .filter-group label{min-height:var(--action-height)}
-body .pass-card .plan-options button{gap:0;padding-inline:2px;align-content:center}
-body .plan-options button :is(span,strong){font-size:inherit;line-height:1.2}
+.pass-card .plan-options{display:grid;gap:6px}
+body .pass-card .plan-options button{
+ display:flex;align-items:center;gap:10px;width:100%;padding-inline:14px;
+ background:#f7f7f9;color:var(--ink);border:1px solid transparent;text-align:left
+}
+body .pass-card .plan-options button[aria-pressed=true]{background:var(--redlight);border-color:var(--red);color:var(--red)}
+.pass-card .plan-options button::before{content:"";flex:none;box-sizing:border-box;width:16px;height:16px;border-radius:50%;background:white;border:1.5px solid #b7b7c1}
+.pass-card .plan-options button[aria-pressed=true]::before{border:5px solid var(--red)}
+.pass-card .plan-options strong{margin-left:auto;font-size:inherit;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+.pass-card .plan-options small{font-size:12px;font-weight:500}
+@media(max-width:360px){body .pass-card .plan-options button{gap:7px;padding-inline:9px}}
 body .app .swipe-actions,body .own-preview .preview-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 body .own-preview .preview-controls button:only-child{grid-column:1/-1}
 body .conversation .starter button{width:100%;height:auto;padding-block:4px}
@@ -1232,7 +1235,7 @@ async function preparePhotos(people){
  }
 }
 
-const ico={share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>',settings:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.09a2 2 0 0 1 1 1.73v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.09a2 2 0 0 1-1-1.74v-.51a2 2 0 0 1 1-1.73l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',pin:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',discover:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5.5 5.5"/>',filters:'<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>',matches:'<path d="M3 6.5A3.5 3.5 0 0 1 6.5 3h7A3.5 3.5 0 0 1 17 6.5v4a3.5 3.5 0 0 1-3.5 3.5H8l-5 3V6.5Z"/><path d="M20 8.5a3.6 3.6 0 0 1 1.5 3v9.7L17 18.5h-5a3.5 3.5 0 0 1-3.2-2"/>',profile:'<circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>',heart:'<path d="M12 21s-8-4.9-8-11a4.8 4.8 0 0 1 8-3.5A4.8 4.8 0 0 1 20 10c0 6.1-8 11-8 11Z"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',send:'<path d="m3 11 18-8-8 18-2-8-8-2Z"/><path d="m11 13 10-10"/>'};
+const ico={share:'<path d="M12 14V2.5M8 6.5l4-4 4 4M7 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',settings:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.09a2 2 0 0 1 1 1.73v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.09a2 2 0 0 1-1-1.74v-.51a2 2 0 0 1 1-1.73l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',pin:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',discover:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5.5 5.5"/>',filters:'<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>',matches:'<path d="M3 6.5A3.5 3.5 0 0 1 6.5 3h7A3.5 3.5 0 0 1 17 6.5v4a3.5 3.5 0 0 1-3.5 3.5H8l-5 3V6.5Z"/><path d="M20 8.5a3.6 3.6 0 0 1 1.5 3v9.7L17 18.5h-5a3.5 3.5 0 0 1-3.2-2"/>',profile:'<circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>',heart:'<path d="M12 21s-8-4.9-8-11a4.8 4.8 0 0 1 8-3.5A4.8 4.8 0 0 1 20 10c0 6.1-8 11-8 11Z"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',send:'<path d="m3 11 18-8-8 18-2-8-8-2Z"/><path d="m11 13 10-10"/>'};
 const icon=n=>`<span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true">${ico[n]||''}</svg></span>`;
 const payLabels={pay:'I like to pay',notpay:'I prefer my date to pay',any:'Doesn’t matter'};
 const genderLabels={woman:'Woman',man:'Man',nonbinary:'Non-binary',other:'Other',all:'Everyone'};
@@ -1617,14 +1620,22 @@ function selectPlan(i){
  if((!nativeApp&&!review)||!previewPlans[i])return;
  chosenPlan=i;
  const panel=overlay.querySelector('.plus-content');
- if(panel)panel.innerHTML=planCard();
+ if(panel){
+  const buttons=panel.querySelectorAll('[data-action="plan-term"]');
+  buttons.forEach(button=>button.setAttribute('aria-pressed',String(+button.dataset.value===i)));
+  const [duration,amount]=previewPlans[i];
+  panel.querySelector('.plan-summary').textContent=planSummary(duration);
+  const unavailable=panel.querySelector('.btn:disabled');
+  if(unavailable)unavailable.textContent='CHF '+amount+' · Coming soon';
+ }
 }
+const planSummary=duration=>'Unlimited likes and access to everyone who liked you for 1 '+duration.toLowerCase()+'.';
 function planCard(){
  if(!quota||!profile)return '';
  const [term,price]=previewPlans[chosenPlan];
- const options=previewPlans.map(([duration,amount],i)=>`<button type="button" data-action="plan-term" data-value="${i}" aria-pressed="${chosenPlan===i}"><span>${duration}</span><strong>CHF ${amount}</strong></button>`).join('');
+ const options=previewPlans.map(([duration,amount],i)=>`<button type="button" data-action="plan-term" data-value="${i}" aria-pressed="${chosenPlan===i}"><span>1 ${duration.toLowerCase()}</span><strong><small>CHF</small> ${amount}</strong></button>`).join('');
  const offer=(nativeApp||review)?`<div class="plan-options" role="group" aria-label="Duration">${options}</div>
- <p class="plan-summary">Unlimited likes and access to everyone who liked you for 1 ${term.toLowerCase()}.</p>
+ <p class="plan-summary">${planSummary(term)}</p>
  ${review?'<button class="btn full" data-action="review-plan">Try FoodDate+ · No charge</button>':`<button class="btn full" disabled>CHF ${price} · Coming soon</button>`}`:
  checkoutReady?`<p class="plan-summary">${quota.days} days · One payment · No automatic renewal</p>
  <button class="btn full" data-action="buy-premium">Continue to Stripe · CHF ${(quota.cents/100).toFixed(2)}</button>`:
