@@ -1011,7 +1011,7 @@ body .settings .plan-info .plan-details{grid-template-rows:minmax(24px,auto) min
 body .settings .plan-info .plan-details strong{line-height:24px}
 body .settings .plan-info .plan-details.active-plan{grid-template-rows:auto auto;align-content:center;min-height:calc(80px + var(--space-2) + 2 * var(--panel-inset))}
 .active-plan strong{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.active-plan .plan-status{font-size:13px;letter-spacing:0;line-height:24px;padding:0 10px;border-radius:12px;color:#186449;background:#dff4eb}
+.active-plan .plan-status{font-size:13px;letter-spacing:0;line-height:24px;padding:0 10px;border-radius:12px;color:var(--ink);background:#e7e7eb}
 body .settings .plan-info .active-plan small{font-size:15px;line-height:1.4}
 .plan-info[aria-busy=true] .plan-details strong{color:transparent;background:#e9e8ed;border-radius:8px;width:48%}
 .plan-info[aria-busy=true] .plan-details:after{content:'';height:48px;background:#ebe9ee;border-radius:12px;margin-top:8px}
