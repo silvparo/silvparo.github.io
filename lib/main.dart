@@ -176,22 +176,6 @@ class _AppViewState extends State<_AppView> {
                     },
                   );
                   controller.addJavaScriptHandler(
-                    handlerName: 'fooddateStoryLink',
-                    callback: (JavaScriptHandlerFunctionData call) async {
-                      if (!_storyCall(call)) return false;
-                      final code = call.args.first as String;
-                      if (!RegExp(r'^[a-f0-9-]{36}$').hasMatch(code)) {
-                        return false;
-                      }
-                      await Clipboard.setData(
-                        ClipboardData(
-                          text: 'https://fooddate.app/?invite=$code',
-                        ),
-                      );
-                      return true;
-                    },
-                  );
-                  controller.addJavaScriptHandler(
                     handlerName: 'fooddateAnalytics',
                     callback: _usageEvent,
                   );
@@ -337,7 +321,7 @@ Future<void> _usageEvent(JavaScriptHandlerFunctionData call) async {
 }
 
 const _usageActions =
-    'discover likes matches profile settings edit pass date location clear-location refresh refresh-passes photo-next photo-prev photo make-main choice open-like more-likes back-likes match-chat match-profile open-match close-chat view-match toggle-pin open-date jump-date propose-meetup meetup-response starter premium plan-term buy-premium legal safety blocked block unblock report unmatch confirm-block confirm-unmatch push-toggle password delete-account logout cancel-edit close-dialog submit-setup submit-location submit-chat submit-meetup submit-feedback submit-report submit-password submit-delete field option link button backdrop surface feedback feedback-back invite';
+    'discover likes matches profile settings edit pass date location clear-location refresh refresh-passes photo-next photo-prev photo make-main choice open-like more-likes back-likes match-chat match-profile open-match close-chat view-match toggle-pin open-date jump-date propose-meetup meetup-response starter premium plan-term buy-premium legal safety blocked block unblock report unmatch confirm-block confirm-unmatch push-toggle password delete-account logout cancel-edit close-dialog submit-setup submit-location submit-chat submit-meetup submit-feedback submit-report submit-password submit-delete field option link button backdrop surface feedback feedback-back';
 const foodDatePage =
     r'''
 <!DOCTYPE html>
@@ -1078,7 +1062,7 @@ body .settings .plan-info .plan-details{display:grid;gap:var(--space-2);padding:
 .profile-visual .photo-slide{backface-visibility:hidden;transition:none}
 .photo-slide:has(img) .avatar-fallback{visibility:hidden}
 .profile-visual .photo-track{will-change:transform}
-.profile-visual .profile-photo{overscroll-behavior:none}
+.profile-visual .profile-photo{overscroll-behavior-x:none;overscroll-behavior-y:auto}
 .profile-visual .profile-photo{touch-action:pan-y;overflow:hidden;user-select:none;-webkit-user-select:none}
 @media(prefers-reduced-motion:reduce){.profile-visual .photo-track{transition:none}}
 /* Keep the navigation and fixed actions aligned with the active tab. */
@@ -1191,12 +1175,6 @@ body .status-panel h2{letter-spacing:-.7px}
 }
 .tab-pending{display:grid;gap:16px}
 .tab-pending i{height:76px;border-radius:16px;background:linear-gradient(#f2f2f5,#f2f2f5) 82px 20px/35% 12px no-repeat,linear-gradient(#f5f5f7,#f5f5f7) 82px 44px/53% 11px no-repeat,radial-gradient(circle at 36px 38px,#f3f3f6 27px,transparent 28px)}
-.invite-offer{display:grid;gap:16px;padding:var(--panel-inset);border:1px solid var(--line);border-radius:var(--panel-radius);margin:16px 0}
-.invite-offer h2{font-size:18px;letter-spacing:-.4px;margin:0 0 6px}
-.invite-offer p{font-size:15px;color:var(--muted);line-height:1.45;margin:0}
-.invite-progress{font-size:14px;line-height:1.4;color:var(--red);font-weight:600}
-.invite-content{display:grid;gap:14px;margin:14px 0}
-.invite-content input{min-width:0}
 .story-stage{position:relative;display:grid;place-items:center;aspect-ratio:9/16;width:min(100%,max(175px,29dvh),285px);margin:0 auto 14px;border-radius:20px;overflow:hidden;background:#f6f6f8}
 .story-stage canvas{display:block;width:100%;height:auto}
 .story-stage [hidden],.story-buttons [hidden]{display:none!important}
@@ -1557,7 +1535,7 @@ function bindGallery(){
   drag=null;step(0);
  }
  // Lock the gesture early. Let the browser handle vertical movement and momentum.
- const sideways=(x,y)=>Math.abs(x)*1.45>=Math.abs(y);
+ const sideways=(x,y)=>Math.abs(x)>Math.abs(y);
  function begin(id,x,y){
   if(loading)return;
   intent++;
@@ -1568,7 +1546,7 @@ function bindGallery(){
   if(!drag||drag.id!==id)return;
   const dx=x-drag.x,dy=y-drag.y;
   if(!drag.horizontal){
-   if(Math.max(Math.abs(dx),Math.abs(dy))<6)return;
+   if(Math.max(Math.abs(dx),Math.abs(dy))<9)return;
    if(!sideways(dx,dy)){cancel();return}
    drag.horizontal=true;
    // Continue from the visible position if the last slide is still moving.
@@ -1827,7 +1805,6 @@ async function applyFilters(form){
  }
 }
 async function loadLikes(){
- void checkInviteReward();
  const owner=user.id,request=++viewRequest;
  await fetchQuota();
  const data=await rpc('incoming_likes',{web_app:true});
@@ -1850,10 +1827,10 @@ function likesPanel(){
  const offer=paid?'':`<section class="likes-offer"><h2>FoodDate+</h2><p>See who liked you and send unlimited likes.</p>
  <button class="btn full" data-action="${!nativeApp&&checkoutReady?'buy-premium':'premium'}">${!nativeApp&&checkoutReady?'Get FoodDate+ · CHF '+(quota.cents/100).toFixed(2):'View FoodDate+'}</button>
  ${!nativeApp&&checkoutReady?`<small>${quota.days} days · One payment via Stripe</small>`:''}</section>`;
- if(!incomingTotal)return `<div class="empty-likes">${offer}${inviteOffer()}<section class="status-panel">${tableArt()}<h2>No new likes yet</h2><p>When someone likes you, you’ll find them here.</p></section></div>`;
+ if(!incomingTotal)return `<div class="empty-likes">${offer}<section class="status-panel">${tableArt()}<h2>No new likes yet</h2><p>When someone likes you, you’ll find them here.</p></section></div>`;
  const rows=paid?candidates.map((p,i)=>`<li><button class="like-row" data-action="open-like" data-value="${i}">${avatar(p)}<span><strong>${E(p.name)}, ${E(p.age)}</strong><small>${E(p.city)}</small></span>${rowArrow}</button></li>`).join(''):
  Array.from({length:Math.min(incomingTotal,likesShown)},(_,i)=>`<li><button class="like-row locked" data-action="premium" aria-label="Hidden profile ${i+1}. View FoodDate+"><span class="blur-face" aria-hidden="true" style="--tile:${i%4}"></span><span class="blur-lines" aria-hidden="true" style="--name:${83+i%5*12}px"></span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></button></li>`).join('');
- return offer+inviteOffer()+`<ul class="like-list">${rows}</ul>`+(!paid&&incomingTotal>likesShown?'<button class="btn secondary full" data-action="more-likes">Show more</button>':'');
+ return offer+`<ul class="like-list">${rows}</ul>`+(!paid&&incomingTotal>likesShown?'<button class="btn secondary full" data-action="more-likes">Show more</button>':'');
 }
 let likesShown=20;
 function renderDiscover(keepHeading=false){const likes=page==='likes',count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${p?'has-candidate':''}">${likes?`<div class="app-heading likes-heading">${p?'<button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button>':''}<h1>Likes you</h1>${incomingTotal?'<span class="likes-count">'+incomingTotal+'</span>':''}</div>`:''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():p?personCard(p)+`<div class="swipe-actions"><button class="btn secondary" data-action="swipe" data-value="no">${icon('x')} Pass</button><button class="btn" data-action="swipe" data-value="yes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 3.7 12.3a5.25 5.25 0 0 1 7.43-7.43L12 5.74l.87-.87a5.25 5.25 0 0 1 7.43 7.43Z"/></svg> Date</button></div>`:`<div class="status-panel">${tableArt()}<h2>You’re all caught up.</h2><p>${count?'No more profiles match your filters.':'Check back later for new people nearby.'}</p>${count?'<button class="btn secondary full" data-action="clear-location">Reset filters</button>':''}<button class="btn full" data-action="refresh-passes">Refresh profiles</button></div>`}</section></div></main>`;
@@ -1979,7 +1956,7 @@ function rememberPending(email){try{sessionStorage.setItem('fooddate.pending-sig
 function pendingFor(email){try{const p=JSON.parse(sessionStorage.getItem('fooddate.pending-signup')||'null');if(p&&Date.now()-p.createdAt>86400000){clearPending();return null}return p&&p.email===String(email||'').toLowerCase()?p.draft:null}catch{return null}}
 function clearPending(){try{sessionStorage.removeItem('fooddate.pending-signup')}catch{}}
 function startSignup(){signupOpen=true;credentials={email:'',password:'',consent:false};draft=blank();editing=false;renderSetup();window.scrollTo(0,0)}
-async function loadProfile(){clearTabs();clearInvite();{const {data,error:e}=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();if(e)throw e;profile=data||null}draft=profile?structuredClone(profile):pendingFor(user.email)||blank();step=0;editing=false;signupOpen=false;page='discover';if(profile){void checkInviteReward();syncDevice("refresh").catch(()=>{});if(pendingFor(user.email))clearPending();await loadCandidates()}else if(pendingFor(user.email)){try{await saveProfile();return}catch(e){renderSetup();error('Account verified. Finish saving your profile: '+e.message);return}}render()}
+async function loadProfile(){clearTabs();{const {data,error:e}=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();if(e)throw e;profile=data||null}draft=profile?structuredClone(profile):pendingFor(user.email)||blank();step=0;editing=false;signupOpen=false;page='discover';if(profile){syncDevice("refresh").catch(()=>{});if(pendingFor(user.email))clearPending();await loadCandidates()}else if(pendingFor(user.email)){try{await saveProfile();return}catch(e){renderSetup();error('Account verified. Finish saving your profile: '+e.message);return}}render()}
 // A local, disposable store-review session. No Supabase identity, mail, messages or purchases.
 const reviewerEmail='review@fooddate.example';
 let review=null;
@@ -2005,7 +1982,7 @@ async function startReview(password){
  if(Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')!=='9561eeaa5c9389a7f28a2cde5109a7e99007b8087a08e1ac21a83c8604b534ed')throw Error('Incorrect email or password.');
  return openReviewTab(null);
 }
-async function openReviewTab(saved){clearTabs();clearInvite();
+async function openReviewTab(saved){clearTabs();
  if(user||review)return;
  const account={id:saved?.id||'review-'+crypto.randomUUID(),email:reviewerEmail};
  const photos=['favicon.svg','android-chrome-512x512.png','apple-touch-icon.png'].map((path,i)=>{
@@ -2447,76 +2424,7 @@ async function uploadPhoto(file){if(!file||setupBusy||photoBusy)return;const tar
 async function storePhoto(blob){const path=`${user.id}/${crypto.randomUUID()}.jpg`;const {error:e}=await db.storage.from('profile-photos').upload(path,blob,{contentType:'image/jpeg'});if(e)throw e;return path}
 
 async function authSubmit(form){const fd=new FormData(form),email=String(fd.get('email')).trim().toLowerCase(),pass=String(fd.get('password'));if(email===reviewerEmail)return startReview(pass);{const result=await db.auth.signInWithPassword({email,password:pass});if(result.error)throw result.error;user=result.data.user}await loadProfile()}
-const inviteParam=new URL(location.href).searchParams.get('invite');
-const inviteValid=v=>/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(v||'');
-function signupInvite(){
- try{return sessionStorage.getItem('fooddate.invite')||undefined}catch{return inviteValid(inviteParam)?inviteParam:undefined}
-}
-if(inviteValid(inviteParam)){
- try{sessionStorage.setItem('fooddate.invite',inviteParam)}catch{}
- const clean=new URL(location.href);clean.searchParams.delete('invite');history.replaceState(null,'',clean);
-}
-function clearInvite(){try{sessionStorage.removeItem('fooddate.invite')}catch{}}
-let rewardOwner='',rewardCount=0;
-function rewardLabel(){
- const n=rewardOwner===user?.id?rewardCount:0;
- return n===1?'1 friend joined · 1 month earned':n+' friends joined · '+n+' months earned';
-}
-async function updateRewards(owner,count){
- if(!user||user.id!==owner||review||!Number.isSafeInteger(count))return;
- if(owner!==rewardOwner){rewardOwner=owner;rewardCount=0}
- if(count<=rewardCount)return;
- rewardCount=count;
- document.querySelectorAll('.invite-progress').forEach(el=>el.textContent=rewardLabel());
- await fetchQuota();
- const info=root.querySelector('.plan-info');
- if(owner===user?.id&&info)info.outerHTML=membershipStatus(false);
-}
-async function checkInviteReward(){
- if(!user||review)return;
- const owner=user.id;
- try{
-  const {data}=await db.from('launch_invites').select('reward_count').eq('owner_id',owner).maybeSingle();
-  await updateRewards(owner,data?.reward_count);
- }catch{}
-}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)void checkInviteReward()});
-function inviteOffer(){
- if(review||profile?.moderation_status!=='approved')return '';
- return `<section class="invite-offer"><div><h2>Earn a month of FoodDate+ per friend</h2><p>Every new friend who completes their profile through your link adds a free month. Invite 10 friends, earn 10 months.</p></div><strong class="invite-progress">${rewardLabel()}</strong><button type="button" class="btn full secondary" data-action="invite">Invite friends</button></section>`;
-}
-async function getInvite(owner){
-  const read=()=>db.from('launch_invites').select('code,reward_count').eq('owner_id',owner).maybeSingle();
-  let result=await read();
-  if(!result.error&&!result.data&&user?.id===owner){
-   const created=await db.from('launch_invites').insert({owner_id:owner});
-   if(created.error&&created.error.code!=='23505')throw created.error;
-   result=await read();
-  }
-  return result;
-}
-async function openInvite(){
- if(review||!user||profile?.moderation_status!=='approved')return;
- const owner=user.id,origin=page,request=++premiumRequest,screen=root.firstElementChild;
- const current=()=>owner===user?.id&&origin===page&&request===premiumRequest&&root.firstElementChild===screen;
- try{
-  const result=await getInvite(owner);
-  if(!current())return;
-  if(result.error||!inviteValid(result.data?.code))throw Error();
-  void updateRewards(owner,result.data.reward_count);
-  const url='https://fooddate.app/?invite='+result.data.code;
-  dialog(`<h2>Invite friends</h2><div class="invite-content"><p>Share this link with as many friends as you like. Each new friend who signs up and completes their profile with three photos adds one month of FoodDate+ to your access. No automatic renewal.</p><strong class="invite-progress">${rewardLabel()}</strong><input class="input" readonly aria-label="Your invite link" value="${url}"><button type="button" class="btn full">${navigator.share?'Share invite link':'Copy invite link'}</button></div><button class="btn secondary full" data-action="close-dialog">Close</button>`);
-  const box=overlay.querySelector('.invite-content');
-  const field=box.querySelector('input');
-  field.onclick=()=>field.select();
-  box.querySelector('button').onclick=async()=>{
-   if(navigator.share)try{await navigator.share({title:'FoodDate',text:'Meet someone over a meal on FoodDate. I earn a free month of FoodDate+ when you sign up and complete your profile.',url});return}catch(e){if(e.name==='AbortError')return}
-   try{await navigator.clipboard.writeText(url);toast('Invite link copied.')}catch{field.focus();field.select();toast('Copy the selected link to share it.')}
-  };
- }catch{if(current())toast('Couldn’t get your invite link. Please try again.')}
-}
-
-async function createAccount(){const email=credentials.email.trim().toLowerCase(),pass=credentials.password;{const result=await db.auth.signUp({email,password:pass,options:{data:{terms_version:'2026-12-16',adult_confirmed:true,invite:signupInvite()}}});if(result.error)throw result.error;clearInvite();if(!result.data.session){const saved=rememberPending(email);signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();document.getElementById('email').value=email;error(saved?'Check your email to confirm your account, then log in here to finish creating your profile.':'Check your email to confirm your account, then log in. You may need to enter your profile details again.');window.scrollTo(0,0);return}user=result.data.user}signupOpen=false;credentials={email:'',password:'',consent:false};try{await saveProfile()}catch(e){renderSetup();throw e}}
+async function createAccount(){const email=credentials.email.trim().toLowerCase(),pass=credentials.password;{const result=await db.auth.signUp({email,password:pass,options:{data:{terms_version:'2026-12-16',adult_confirmed:true}}});if(result.error)throw result.error;if(!result.data.session){const saved=rememberPending(email);signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();document.getElementById('email').value=email;error(saved?'Check your email to confirm your account, then log in here to finish creating your profile.':'Check your email to confirm your account, then log in. You may need to enter your profile details again.');window.scrollTo(0,0);return}user=result.data.user}signupOpen=false;credentials={email:'',password:'',consent:false};try{await saveProfile()}catch(e){renderSetup();throw e}}
 async function logout(){
  clearTabs();
  usageCommand('off');
@@ -2710,7 +2618,6 @@ async function openStory(){
  ${person.city?'<label class="usage-control"><input type="checkbox">Show my city</label>':''}
  <div class="story-buttons"><button type="button" class="btn" disabled>Share Story</button>${nativeApp?'':'<button type="button" class="btn secondary" disabled>Save image</button>'}</div>
  <p class="small muted">Choose Instagram Stories in the share sheet, or save the image and add it to your Story.</p>
- ${!review&&person.moderation_status==='approved'?'<button type="button" class="btn secondary full" data-story-link>Copy invite link</button><p class="small muted">Paste your link into Instagram’s Link sticker. Let friends know you earn a month of FoodDate+ for each new friend who completes their profile.</p>':''}
  </main>`;
  window.scrollTo(0,0);
  const editor=root.querySelector('.story-editor'),canvas=editor.querySelector('canvas'),status=editor.querySelector('[role=status]');
@@ -2762,24 +2669,6 @@ async function openStory(){
   }catch(e){if(e.name!=='AbortError')toast(save?'Couldn’t share. Save the image instead.':'Couldn’t share this Story. Please try again.')}
   finally{if(request===revision)ready(true)}
  };
- const link=editor.querySelector('[data-story-link]');
- if(link)link.onclick=async()=>{
-  link.disabled=true;
-  try{
-   const {data,error}=await getInvite(owner);
-   if(!alive())return;
-   if(error||!inviteValid(data?.code))throw Error();
-   const url='https://fooddate.app/?invite='+data.code;
-   try{
-    if(nativeApp){if(!await window.flutter_inappwebview.callHandler('fooddateStoryLink',data.code))throw Error()}
-    else await navigator.clipboard.writeText(url);
-    toast('Invite link copied.');
-   }catch{
-    const field=document.createElement('input');field.readOnly=true;field.className='input';field.value=url;field.setAttribute('aria-label','Invite link');
-    link.replaceWith(field);field.focus();field.select();
-   }
-  }catch{toast('Couldn’t get your invite link. Try again.')}finally{link.disabled=false}
- };
  await preparePhotos([person]).catch(()=>{});
  if(!alive())return;
  person.photos.forEach((path,i)=>{
@@ -2819,7 +2708,7 @@ async function sendFeedback(form){
  }catch{toast('Couldn’t send feedback. Please try again.')}
  finally{field.readOnly=false}
 }
-function renderSettings(checking=false){root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="nav" data-value="${settingsOrigin}" aria-label="Back">${rowArrow}</button><h1>Settings</h1></header><main class="app settings"><!--mobile-notice-->${membershipStatus(checking)}${inviteOffer()}${review?`<section class="settings-group"><h2>Test account</h2><p>Profiles, chats and dates are fictional. Nothing is sent to real members and payments are disabled. Signing in again starts fresh.</p>${settingsRow(hasPlus()?'Switch to Free':'Try FoodDate+','review-plan')}</section>`:''}${androidSettings()}<div class="settings-group"><h2>Account</h2><p class="muted small">${E(user.email||'')}</p>${settingsRow('Edit profile','edit')}${settingsRow('Create Instagram Story','story')}${review?'':settingsRow('Change password','password')}</div><div class="settings-group"><h2>Privacy & safety</h2>${settingsRow('Blocked accounts','blocked')}${settingsRow('Privacy policy','legal','privacy')}${settingsRow('Terms & community guidelines','legal','terms')}${settingsRow('Help & support','legal','support')}</div><div class="settings-group">${settingsRow('Help improve FoodDate','feedback')}</div><div class="settings-group"><h2>Account management</h2>${settingsRow('Sign out','logout')}${review?'<button type="button" class="setting-row review-delete" disabled><span>Delete account permanently<small>Disabled for review account</small></span></button>':settingsRow('Delete account permanently','delete-account','',true)}</div></main>`}
+function renderSettings(checking=false){root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="nav" data-value="${settingsOrigin}" aria-label="Back">${rowArrow}</button><h1>Settings</h1></header><main class="app settings"><!--mobile-notice-->${membershipStatus(checking)}${review?`<section class="settings-group"><h2>Test account</h2><p>Profiles, chats and dates are fictional. Nothing is sent to real members and payments are disabled. Signing in again starts fresh.</p>${settingsRow(hasPlus()?'Switch to Free':'Try FoodDate+','review-plan')}</section>`:''}${androidSettings()}<div class="settings-group"><h2>Account</h2><p class="muted small">${E(user.email||'')}</p>${settingsRow('Edit profile','edit')}${settingsRow('Create Instagram Story','story')}${review?'':settingsRow('Change password','password')}</div><div class="settings-group"><h2>Privacy & safety</h2>${settingsRow('Blocked accounts','blocked')}${settingsRow('Privacy policy','legal','privacy')}${settingsRow('Terms & community guidelines','legal','terms')}${settingsRow('Help & support','legal','support')}</div><div class="settings-group">${settingsRow('Help improve FoodDate','feedback')}</div><div class="settings-group"><h2>Account management</h2>${settingsRow('Sign out','logout')}${review?'<button type="button" class="setting-row review-delete" disabled><span>Delete account permanently<small>Disabled for review account</small></span></button>':settingsRow('Delete account permanently','delete-account','',true)}</div></main>`}
 async function rpc(name,args={}){
  if(review&&name!=='city_options')return review.action(name,args);
  const {data,error:e}=await db.rpc(name,args);if(e)throw e;return data}
@@ -2853,9 +2742,9 @@ case'retry-init':b.disabled=true;if(nativeApp)await init();else location.reload(
 case'review-plan':if(review){review.plus=!review.plus;closeDialog();await fetchQuota();if(page==='likes')await navigate('likes');else if(page==='settings')renderSettings();toast(review.plus?'FoodDate+ activated':'Free plan activated')}break;
 case'premium':await openPremium();break;case'plan-term':selectPlan(Number(v));break;case'buy-premium':await buyPremium(b);break;case'jump-date':jumpToDate();break;case'propose-meetup':if(pinnedDate())jumpToDate();else proposeMeetup();break;case'meetup-response':b.disabled=true;try{await respondMeetup(b.dataset.id,v)}finally{b.disabled=false}break;case'story':await openStory();break;
 case'story-back':page=storyOrigin;if(page==='settings')renderSettings();else renderOwnProfile();window.scrollTo(0,0);break;
-case'invite':await openInvite();break;case'feedback':page='feedback';renderFeedback();window.scrollTo(0,0);break;
+case'feedback':page='feedback';renderFeedback();window.scrollTo(0,0);break;
 case'feedback-back':page='settings';renderSettings();window.scrollTo(0,0);break;
-case'settings':if(!user||!profile||editing)break;void checkInviteReward();settingsOrigin=page;viewRequest++;stopPoll();page='settings';renderSettings(!quota);window.scrollTo(0,0);
+case'settings':if(!user||!profile||editing)break;settingsOrigin=page;viewRequest++;stopPoll();page='settings';renderSettings(!quota);window.scrollTo(0,0);
  {const panel=root.querySelector('.plan-info'),before=membershipStatus(!quota);
  await fetchQuota();
  if(panel?.isConnected&&page==='settings'&&user){
