@@ -133,6 +133,7 @@ body{font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45}h1,h
 .settings-group:last-child{margin-bottom:0}
 .settings-group h2{margin:0 0 var(--space-2);line-height:1.5}
 .settings-group>p{padding:0 0 var(--space-3);overflow-wrap:anywhere}
+#feedback-form textarea{display:block;width:100%;min-height:108px;resize:vertical;margin-bottom:12px}
 .settings .setting-row.review-delete:disabled{color:var(--muted);opacity:1;cursor:default;text-align:left}
 .review-delete small{display:block;margin-top:4px;font-size:14px;font-weight:400}
 .setting-row{padding:var(--space-4) 0;gap:var(--space-3);min-height:52px;line-height:1.4}
@@ -1998,7 +1999,19 @@ function membershipStatus(checking){
  return `<section class="settings-group plan-info" aria-busy="${checking}" role="status"><h2>Your plan</h2><div class="plan-details${expiry?' active-plan':''}"><strong>${title}${expiry?'<span class="plan-status">Active</span>':''}</strong>${detail?'<small>'+E(detail)+'</small>':''}
  ${!checking&&quota&&!active&&profile?.moderation_status==='approved'?'<button type="button" class="btn full" data-action="premium">Get FoodDate+</button>':''}</div></section>`;
 }
-function renderSettings(checking=false){root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="nav" data-value="${settingsOrigin}" aria-label="Back">${rowArrow}</button><h1>Settings</h1></header><main class="app settings"><!--mobile-notice-->${membershipStatus(checking)}${review?`<section class="settings-group"><h2>Test account</h2><p>Profiles, chats and dates are fictional. Nothing is sent to real members and payments are disabled. Signing in again starts fresh.</p>${settingsRow(hasPlus()?'Switch to Free':'Try FoodDate+','review-plan')}</section>`:''}${androidSettings()}<div class="settings-group"><h2>Account</h2><p class="muted small">${E(user.email||'')}</p>${settingsRow('Edit profile','edit')}${review?'':settingsRow('Change password','password')}</div><div class="settings-group"><h2>Privacy & safety</h2>${settingsRow('Blocked accounts','blocked')}${settingsRow('Privacy policy','legal','privacy')}${settingsRow('Terms & community guidelines','legal','terms')}${settingsRow('Help & support','legal','support')}</div><div class="settings-group"><h2>Account management</h2>${settingsRow('Sign out','logout')}${review?'<button type="button" class="setting-row review-delete" disabled><span>Delete account permanently<small>Disabled for review account</small></span></button>':settingsRow('Delete account permanently','delete-account','',true)}</div></main>`}
+async function sendFeedback(form){
+ const field=form.elements.namedItem('message'),message=field.value.trim();
+ if(!message){field.focus();toast('Write a suggestion first.');return}
+ if(review){toast('Review account · Feedback was not sent.');return}
+ field.readOnly=true;
+ try{
+  const {error:err}=await db.from('app_feedback').insert({message});
+  if(err)throw err;
+  form.reset();toast('Thanks for helping improve FoodDate!');
+ }catch{toast('Couldn’t send feedback. Please try again.')}
+ finally{field.readOnly=false}
+}
+function renderSettings(checking=false){root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="nav" data-value="${settingsOrigin}" aria-label="Back">${rowArrow}</button><h1>Settings</h1></header><main class="app settings"><!--mobile-notice-->${membershipStatus(checking)}${review?`<section class="settings-group"><h2>Test account</h2><p>Profiles, chats and dates are fictional. Nothing is sent to real members and payments are disabled. Signing in again starts fresh.</p>${settingsRow(hasPlus()?'Switch to Free':'Try FoodDate+','review-plan')}</section>`:''}${androidSettings()}<div class="settings-group"><h2>Account</h2><p class="muted small">${E(user.email||'')}</p>${settingsRow('Edit profile','edit')}${review?'':settingsRow('Change password','password')}</div><div class="settings-group"><h2>Privacy & safety</h2>${settingsRow('Blocked accounts','blocked')}${settingsRow('Privacy policy','legal','privacy')}${settingsRow('Terms & community guidelines','legal','terms')}${settingsRow('Help & support','legal','support')}</div><form id="feedback-form" class="settings-group"><h2><label for="feedback-message">Help improve FoodDate</label></h2><textarea class="input" id="feedback-message" name="message" rows="3" maxlength="2000" required placeholder="What would you like us to improve?"></textarea><button class="btn secondary full" type="submit">Send feedback</button></form><div class="settings-group"><h2>Account management</h2>${settingsRow('Sign out','logout')}${review?'<button type="button" class="setting-row review-delete" disabled><span>Delete account permanently<small>Disabled for review account</small></span></button>':settingsRow('Delete account permanently','delete-account','',true)}</div></main>`}
 async function rpc(name,args={}){
  if(review&&name!=='city_options')return review.action(name,args);
  const {data,error:e}=await db.rpc(name,args);if(e)throw e;return data}
@@ -2056,7 +2069,7 @@ case'toggle-pin':togglePin();break;case'open-date':await openMatch(v);
  if(currentMatch===v)document.getElementById('invitation-'+b.dataset.invitation)?.scrollIntoView({block:'center',behavior:'instant'});
  break;case'open-match':await openMatch(v);break;case'close-chat':currentMatch=null;generation++;messages=[];renderMatches();
  await loadMatches().catch(()=>{});if(page==='matches'&&!currentMatch)renderMatches();break;case'unmatch':dialog(`<h2>Remove this match?</h2><p>Your conversation will be deleted for both people. You won’t be able to undo this.</p><button class="btn full" data-action="confirm-unmatch">Remove match</button><button class="btn secondary full" data-action="close-dialog">Cancel</button>`);break;case'confirm-unmatch':b.disabled=true;try{await removeMatch()}finally{b.disabled=false}break}}catch(err){error(err.message||'Something went wrong.')}});
-document.addEventListener('submit',async e=>{e.preventDefault();const form=e.target;const btn=form.querySelector('button[type=submit]');if(btn?.disabled)return;if(btn)btn.disabled=true;try{if(form.id==='location-form'){await applyFilters(form)}else if(form.id==='setup-form'){if(setupBusy||photoBusy){error('Please finish adding your photo first.');return}const invalid=validateSetup();if(invalid){setupError(...invalid);return}error('');setupBusy=true;try{if(editing){
+document.addEventListener('submit',async e=>{e.preventDefault();const form=e.target;const btn=form.querySelector('button[type=submit]');if(btn?.disabled)return;if(btn)btn.disabled=true;try{if(form.id==='feedback-form'){await sendFeedback(form)}else if(form.id==='location-form'){await applyFilters(form)}else if(form.id==='setup-form'){if(setupBusy||photoBusy){error('Please finish adding your photo first.');return}const invalid=validateSetup();if(invalid){setupError(...invalid);return}error('');setupBusy=true;try{if(editing){
  const save=form.querySelector('.setup-submit');
  form.inert=true;save.textContent='Saving…';
  try{await saveProfile();toast('Profile saved.')}
