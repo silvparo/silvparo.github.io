@@ -1615,12 +1615,14 @@ function renderDiscover(keepHeading=false){const likes=page==='likes',count=acti
 }
 const pinKey=()=> 'fooddate.pin.'+user.id;
 function pinnedChat(){
+ if(review)return review.pin;
  try{return localStorage.getItem(pinKey())}catch{return null}
 }
 function togglePin(){
  if(!currentMatch||!user)return;
  const unpin=pinnedChat()===currentMatch;
- try{if(unpin)localStorage.removeItem(pinKey());else localStorage.setItem(pinKey(),currentMatch)}
+ if(review)review.pin=unpin?null:currentMatch;
+ else try{if(unpin)localStorage.removeItem(pinKey());else localStorage.setItem(pinKey(),currentMatch)}
  catch{toast('This browser can’t save a pin.');return}
  closeDialog();toast(unpin?'Chat unpinned.':'Chat pinned to the top.');
 }
@@ -1785,6 +1787,7 @@ async function openReviewTab(saved){
  plan(4,'declined',72,'Market square','',true,true);
  plan(5,'cancelled',32,'Chapel Bridge','',false,false);
  plan(6,'pending',-24,'Basel station','Ramen Bar',false,true);
+ state.pin=state.threads.find(t=>t.person.id==='sample-3')?.id??null; // Elin
  state.addThread=thread;
  state.available=p=>!state.seen.has(p.id)&&!state.passed.has(p.id)&&!state.blocked.has(p.id);
  state.send=({match_id,body})=>{
