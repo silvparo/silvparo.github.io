@@ -808,10 +808,6 @@ body .settings .plan-info .plan-details.active-plan{grid-template-rows:auto auto
 body .settings .plan-info .active-plan small{font-size:15px;line-height:1.4}
 .plan-info[aria-busy=true] .plan-details strong{color:transparent;background:#e9e8ed;border-radius:8px;width:48%}
 .plan-info[aria-busy=true] .plan-details:after{content:'';height:48px;background:#ebe9ee;border-radius:12px;margin-top:8px}
-body .dialog-bg .dialog:has(.plan-wait){width:auto;height:auto;padding:0;background:none;box-shadow:none;overflow:visible}
-.plan-wait{display:grid;place-items:center;width:58px;height:58px;border:0;border-radius:50%;background:white}
-.plan-wait:before{content:'';width:30px;height:30px;border:3px solid #f9dbe1;border-top-color:var(--red);border-radius:50%;animation:plan-spin .8s linear infinite}
-@keyframes plan-spin{to{transform:rotate(1turn)}}
 body .conversation-head,body .app .match-profile-top{--edge:max(var(--gutter),calc((100% - 520px)/2));padding-left:max(0px,calc(var(--edge) - 19px));gap:0}
 body .conversation-head .thread-back,body .match-profile-top .thread-back{margin-right:-6px}
 body .conversation .conversation-head .thread-back{margin-right:8px}
@@ -848,6 +844,7 @@ body .status-panel h2{letter-spacing:-.7px}
 .invite-offer{display:grid;gap:16px;padding:var(--panel-inset);border:1px solid var(--line);border-radius:var(--panel-radius);margin:16px 0}
 .invite-offer h2{font-size:18px;letter-spacing:-.4px;margin:0 0 6px}
 .invite-offer p{font-size:15px;color:var(--muted);line-height:1.45;margin:0}
+.invite-progress{font-size:14px;line-height:1.4;color:var(--red);font-weight:600}
 .invite-content{display:grid;gap:14px;margin:14px 0}
 .invite-content input{min-width:0}
 .story-stage{position:relative;display:grid;place-items:center;aspect-ratio:9/16;width:min(100%,max(175px,29dvh),285px);margin:0 auto 14px;border-radius:20px;overflow:hidden;background:#f6f6f8}
@@ -1245,18 +1242,19 @@ async function checkCheckout(){
  const {data,error}=await db.functions.invoke('premium',{body:{action:'availability'}});
  if(member===user?.id)checkoutReady=!error&&data?.available===true;
 }
+let premiumRequest=0;
 async function openPremium(){
  if(!user||!profile)return;
- const owner=user.id;
- const waiting=!review&&(!quota||!!(quota.expires&&!hasPlus())||(!nativeApp&&!hasPlus()&&!checkoutReady));
- const content=()=>quota?planCard():'<p>Plan information unavailable. Please try again.</p>';
- dialog(waiting?'<button type="button" class="plan-wait" data-action="close-dialog" aria-label="Checking membership options. Cancel"></button>':premiumPanel(content()));
- if(!waiting)return;
- const pending=overlay.querySelector('.plan-wait');
- if(!quota||quota.expires&&!hasPlus())await fetchQuota();
- if(owner!==user?.id||!pending.isConnected)return;
- if(!nativeApp&&!checkoutReady)await checkCheckout().catch(()=>{});
- if(owner===user?.id&&pending.isConnected)dialog(premiumPanel(content()));
+ const owner=user.id,origin=page,request=++premiumRequest,screen=root.firstElementChild;
+ const current=()=>owner===user?.id&&origin===page&&request===premiumRequest&&root.firstElementChild===screen;
+ if(!review){
+  if(!quota||quota.expires&&!hasPlus())await fetchQuota();
+  if(!current())return;
+  if(quota&&!nativeApp&&!hasPlus()&&!checkoutReady)await checkCheckout().catch(()=>{});
+ }
+ if(!current())return;
+ if(!quota){toast('Plan information unavailable. Please try again.');return}
+ dialog(premiumPanel(planCard()));
 }
 function premiumPanel(content){
  return `<div class="plus-top"><strong>FoodDate+</strong><button type="button" aria-label="Close FoodDate+" class="close-icon" data-action="close-dialog">${icon('x')}</button></div><div class="plus-content">${content}</div>`;
@@ -1408,6 +1406,7 @@ async function applyFilters(form){
  }
 }
 async function loadLikes(){
+ void checkInviteReward();
  const owner=user.id,request=++viewRequest;
  await fetchQuota();
  const data=await rpc('incoming_likes',{web_app:true});
@@ -2000,9 +1999,11 @@ async function swipe(v){
 }
 let overlayScroll=0;
 function dialog(html){
+ premiumRequest++;
  if(!overlay.firstElementChild){overlayScroll=window.scrollY;document.body.style.top=-overlayScroll+'px';document.documentElement.classList.add('modal-open');root.inert=true}
  overlay.innerHTML=`<div class="dialog-bg"><section class="dialog" role="dialog" aria-modal="true">${html}</section></div>`;overlay.querySelector('button')?.focus()}
 function closeDialog(){
+ premiumRequest++;
  if(!overlay.firstElementChild)return;
  const advance=overlay.querySelector('[data-action="match-chat"]')?afterMatch:null;
  afterMatch=null;
@@ -2035,27 +2036,36 @@ if(inviteValid(inviteParam)){
  const clean=new URL(location.href);clean.searchParams.delete('invite');history.replaceState(null,'',clean);
 }
 function clearInvite(){try{sessionStorage.removeItem('fooddate.invite')}catch{}}
-let rewardOwner='';
+let rewardOwner='',rewardCount=0;
+function rewardLabel(){
+ const n=rewardOwner===user?.id?rewardCount:0;
+ return n===1?'1 friend joined · 1 month earned':n+' friends joined · '+n+' months earned';
+}
+async function updateRewards(owner,count){
+ if(!user||user.id!==owner||review||!Number.isSafeInteger(count))return;
+ if(owner!==rewardOwner){rewardOwner=owner;rewardCount=0}
+ if(count<=rewardCount)return;
+ rewardCount=count;
+ document.querySelectorAll('.invite-progress').forEach(el=>el.textContent=rewardLabel());
+ await fetchQuota();
+ const info=root.querySelector('.plan-info');
+ if(owner===user?.id&&info)info.outerHTML=membershipStatus(false);
+}
 async function checkInviteReward(){
- if(!user||review||rewardOwner===user.id)return;
+ if(!user||review)return;
  const owner=user.id;
  try{
-  const {data}=await db.from('launch_invites').select('rewarded_at').eq('owner_id',owner).maybeSingle();
-  if(!data?.rewarded_at||owner!==user?.id)return;
-  rewardOwner=owner;
-  root.querySelector('.invite-offer')?.remove();
-  await fetchQuota();
-  const info=root.querySelector('.plan-info');
-  if(owner===user?.id&&info)info.outerHTML=membershipStatus(false);
+  const {data}=await db.from('launch_invites').select('reward_count').eq('owner_id',owner).maybeSingle();
+  await updateRewards(owner,data?.reward_count);
  }catch{}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)void checkInviteReward()});
 function inviteOffer(){
- if(review||profile?.moderation_status!=='approved'||rewardOwner===user?.id)return '';
- return `<section class="invite-offer"><div><h2>One month of FoodDate+ on us</h2><p>Invite a friend. When they join and complete their profile, you get a free month. Once per account.</p></div><button type="button" class="btn full secondary" data-action="invite">Invite a friend</button></section>`;
+ if(review||profile?.moderation_status!=='approved')return '';
+ return `<section class="invite-offer"><div><h2>Earn a month of FoodDate+ per friend</h2><p>Every new friend who completes their profile through your link adds a free month. Invite 10 friends, earn 10 months.</p></div><strong class="invite-progress">${rewardLabel()}</strong><button type="button" class="btn full secondary" data-action="invite">Invite friends</button></section>`;
 }
 async function getInvite(owner){
-  const read=()=>db.from('launch_invites').select('code,rewarded_at').eq('owner_id',owner).maybeSingle();
+  const read=()=>db.from('launch_invites').select('code,reward_count').eq('owner_id',owner).maybeSingle();
   let result=await read();
   if(!result.error&&!result.data&&user?.id===owner){
    const created=await db.from('launch_invites').insert({owner_id:owner});
@@ -2067,25 +2077,19 @@ async function getInvite(owner){
 async function openInvite(){
  if(review||!user||profile?.moderation_status!=='approved')return;
  const owner=user.id;
- dialog('<h2>Invite a friend</h2><div class="invite-content" role="status">Getting your link…</div><button class="btn secondary full" data-action="close-dialog">Close</button>');
+ dialog('<h2>Invite friends</h2><div class="invite-content" role="status">Getting your link…</div><button class="btn secondary full" data-action="close-dialog">Close</button>');
  const box=overlay.querySelector('.invite-content');
  try{
   const result=await getInvite(owner);
   if(!box.isConnected||user?.id!==owner)return;
   if(result.error||!inviteValid(result.data?.code))throw Error();
-  if(result.data.rewarded_at){
-   rewardOwner=owner;root.querySelector('.invite-offer')?.remove();
-   box.textContent='You’ve already earned your free month of FoodDate+.';
-   await fetchQuota();
-   const panel=root.querySelector('.plan-info');if(panel&&owner===user?.id)panel.outerHTML=membershipStatus(false);
-   return;
-  }
+  void updateRewards(owner,result.data.reward_count);
   const url='https://fooddate.app/?invite='+result.data.code;
-  box.innerHTML=`<p>Get one free month of FoodDate+ when a new friend signs up through your link and completes their profile with three photos. One reward per account. No automatic renewal.</p><input class="input" readonly aria-label="Your invite link" value="${url}"><button type="button" class="btn full">Share invite link</button>`;
+  box.innerHTML=`<p>Share this link with as many friends as you like. Each new friend who signs up and completes their profile with three photos adds one month of FoodDate+ to your access. No automatic renewal.</p><strong class="invite-progress">${rewardLabel()}</strong><input class="input" readonly aria-label="Your invite link" value="${url}"><button type="button" class="btn full">Share invite link</button>`;
   const field=box.querySelector('input');
   field.onclick=()=>field.select();
   box.querySelector('button').onclick=async()=>{
-   if(navigator.share)try{await navigator.share({title:'FoodDate',text:'Meet someone over a meal on FoodDate. I get a free month of FoodDate+ if you join.',url});return}catch(e){if(e.name==='AbortError')return}
+   if(navigator.share)try{await navigator.share({title:'FoodDate',text:'Meet someone over a meal on FoodDate. I earn a free month of FoodDate+ when you sign up and complete your profile.',url});return}catch(e){if(e.name==='AbortError')return}
    try{await navigator.clipboard.writeText(url);toast('Invite link copied.')}catch{field.focus();field.select();toast('Copy the selected link to share it.')}
   };
   if(!navigator.share)box.querySelector('button').textContent='Copy invite link';
@@ -2284,7 +2288,7 @@ async function openStory(){
  ${person.city?'<label class="usage-control"><input type="checkbox">Show my city</label>':''}
  <div class="story-buttons"><button type="button" class="btn" disabled>Share Story</button>${nativeApp?'':'<button type="button" class="btn secondary" disabled>Save image</button>'}</div>
  <p class="small muted">Choose Instagram Stories in the share sheet, or save the image and add it to your Story.</p>
- ${!review&&person.moderation_status==='approved'?'<button type="button" class="btn secondary full" data-story-link>Copy invite link</button><p class="small muted">Paste your link into Instagram’s Link sticker. Let friends know you can earn a free month of FoodDate+ when they sign up.</p>':''}
+ ${!review&&person.moderation_status==='approved'?'<button type="button" class="btn secondary full" data-story-link>Copy invite link</button><p class="small muted">Paste your link into Instagram’s Link sticker. Let friends know you earn a month of FoodDate+ for each new friend who completes their profile.</p>':''}
  </main>`;
  window.scrollTo(0,0);
  const editor=root.querySelector('.story-editor'),canvas=editor.querySelector('canvas'),status=editor.querySelector('[role=status]');
