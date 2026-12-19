@@ -1095,6 +1095,21 @@ body .settings .plan-info .plan-details{display:grid;gap:var(--space-2);padding:
 }
 
 .profile-card .profile-visual{position:relative;isolation:isolate;overflow:hidden}
+/* Size the 4:5 portrait from the available desktop height, including the photo bars. */
+@media(min-width:761px){
+ .app.discover-page{
+  --portrait-actions:0px;
+  --portrait-heading:0px;
+  --portrait-space:calc(var(--header-height) + var(--page-gap) + var(--nav-height) + var(--portrait-actions) + var(--portrait-heading) + 28px + env(safe-area-inset-bottom));
+  --portrait-width:clamp(160px,calc((100dvh - var(--portrait-space)) * .8),520px)
+ }
+ .app.discover-page.has-candidate{--portrait-actions:calc(var(--decision-height) + 2 * var(--bar-inset));--bar-width:max(300px,var(--portrait-width))}
+ .app.discover-page:has(>.loading-profile){--portrait-actions:74px}
+ .app.discover-page:has(>.likes-heading){--portrait-heading:calc(22px + var(--panel-gap))}
+ .app.discover-page.match-profile{--portrait-space:calc(var(--action-height) + 21px + var(--panel-gap) + 28px + env(safe-area-inset-top) + env(safe-area-inset-bottom))}
+ .app.discover-page .profile-card,.app.discover-page.has-candidate .likes-heading{max-width:max(300px,var(--portrait-width));margin-inline:auto}
+ .app.discover-page .profile-visual,.app.discover-page .loading-profile{max-width:var(--portrait-width);margin-inline:auto}
+}
 .profile-visual .profile-caption{position:absolute;inset:auto 0 0;z-index:2;pointer-events:none;padding:64px 20px 18px;background:linear-gradient(transparent,rgba(0,0,0,.72))}
 .profile-card .profile-visual .identity-line{min-height:0}
 .profile-card .profile-visual .identity-line h2{color:white;text-shadow:0 1px 4px #0005}
