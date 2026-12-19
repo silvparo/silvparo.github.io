@@ -643,7 +643,13 @@ body:has(.conversation){overflow:hidden;overscroll-behavior:none}
 }
 /* Shared controls and content spacing */
 :root{--ui-icon:24px;--ui-hit:var(--action-height);--action-font:15px;--control-radius:12px;--panel-radius:18px;--panel-inset:20px;--panel-gap:16px;--page-gap:24px}
-@media(max-width:760px){:root{--page-gap:20px}}
+@media(max-width:760px){.app:is(.discover-page,.inbox){--page-gap:var(--gutter)}}
+/* Align the visible capitals with the photo edge, independent of badge and back button height. */
+.app:is(.discover-page,.inbox) > .app-heading{
+ --title-size:clamp(25px,4vw,30px);
+ min-height:0;height:calc(var(--title-size) * .73)
+}
+.app:is(.discover-page,.inbox) > .app-heading h1{font-size:var(--title-size)}
 @media(max-width:360px){:root{--panel-inset:16px}}
 body .app .app-heading,.single-setup .setup-header{margin-bottom:var(--panel-gap)}
 .app .profile-details,.app .preview-bar,.app .preview-entry,.app .match-profile-top{margin-bottom:var(--panel-gap)}
