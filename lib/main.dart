@@ -505,7 +505,7 @@ body{font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45}h1,h
 
 .meetup-card time{padding:0 var(--space-4) var(--space-3)}
 .dialog-bg{padding:var(--gutter)}
-.dialog{padding:var(--space-6);max-height:calc(100dvh - 2 * var(--gutter));overscroll-behavior:contain}
+.dialog{padding:var(--space-6);max-height:calc(100dvh - 2 * var(--gutter));overscroll-behavior:none}
 .dialog h2{margin:0 0 var(--space-3)}
 .dialog p{margin:0 0 var(--space-4);line-height:1.55;overflow-wrap:anywhere}
 .dialog .avatar{margin:0 auto var(--space-4)}
@@ -623,7 +623,7 @@ html,body,*{scrollbar-width:none!important;scrollbar-gutter:auto}
 .city-picker{position:relative;min-width:0}
 .city-picker:after{content:'';position:absolute;right:18px;top:18px;width:7px;height:7px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
 .single-setup .city-picker input{padding:12px 42px 12px 16px;line-height:1.4}
-.city-picker [role=listbox]{position:absolute;z-index:9;left:0;right:0;top:calc(100% + 4px);background:white;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 22px #0002;max-height:min(220px,32dvh);overflow-y:auto;overscroll-behavior:contain}
+.city-picker [role=listbox]{position:absolute;z-index:9;left:0;right:0;top:calc(100% + 4px);background:white;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 22px #0002;max-height:min(220px,32dvh);overflow-y:auto;overscroll-behavior:none}
 .city-picker [role=option]{padding:12px 16px;cursor:pointer;overflow-wrap:anywhere}
 .city-picker [aria-selected=true],.city-picker [role=option]:hover{color:var(--red);background:var(--redlight)}
 .city-field [role=status]:empty{display:none}.city-retry{color:var(--red);background:none;font-weight:600}
@@ -661,7 +661,7 @@ html{scroll-padding-top:calc(var(--header-height) + 12px)}
 html.modal-open,html.modal-open body{overflow:hidden;overscroll-behavior:none}
 html.modal-open body{position:fixed;left:0;right:0;width:100%}
 .dialog-bg{overscroll-behavior:none;background:rgba(23,22,29,.42);z-index:60}
-.dialog{overscroll-behavior:contain;overflow:auto}
+.dialog{overscroll-behavior:none;overflow:auto}
 .toast{z-index:90}
 body select,.dialog select,.field select{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='m5 8 5 5 5-5' stroke='%2347444e' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E") no-repeat right 14px center;padding-right:44px;color:var(--ink);font-size:16px}
 input[type=number]{appearance:textfield;-moz-appearance:textfield}
@@ -876,7 +876,7 @@ body .app .portrait-tools .profile-options{justify-items:end}
 .thread-planner .presence{margin:0;text-align:right;font-size:12px}
 .thread-planner button{display:flex;align-items:center;gap:7px;font-weight:600;font-size:14px;color:var(--red);background:#fff1f3;padding:10px 15px;border-radius:22px;white-space:nowrap}
 .thread-planner svg,.conversation .chat-form .btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.9}
-.conversation .chat-body{padding:18px var(--edge);overscroll-behavior:contain}
+.conversation .chat-body{padding:18px var(--edge);overscroll-behavior:none}
 .conversation .chat-body>*{flex-shrink:0}
 .conversation .bubble{font-size:15px;max-width:min(82%,480px)}
 .conversation .bubble:not(.mine){background:#f3f3f5}
@@ -1251,7 +1251,7 @@ async function preparePhotos(people){
  }
 }
 
-const ico={share:'<path d="M12 15V3m-4.5 4.5L12 3l4.5 4.5M7 10H5.5A1.5 1.5 0 0 0 4 11.5v8A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H17"/>',settings:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.09a2 2 0 0 1 1 1.73v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.09a2 2 0 0 1-1-1.74v-.51a2 2 0 0 1 1-1.73l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',pin:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',discover:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5.5 5.5"/>',filters:'<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>',matches:'<path d="M3 6.5A3.5 3.5 0 0 1 6.5 3h7A3.5 3.5 0 0 1 17 6.5v4a3.5 3.5 0 0 1-3.5 3.5H8l-5 3V6.5Z"/><path d="M20 8.5a3.6 3.6 0 0 1 1.5 3v9.7L17 18.5h-5a3.5 3.5 0 0 1-3.2-2"/>',profile:'<circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>',heart:'<path d="M12 21s-8-4.9-8-11a4.8 4.8 0 0 1 8-3.5A4.8 4.8 0 0 1 20 10c0 6.1-8 11-8 11Z"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',send:'<path d="m3 11 18-8-8 18-2-8-8-2Z"/><path d="m11 13 10-10"/>'};
+const ico={share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>',settings:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.09a2 2 0 0 1 1 1.73v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.09a2 2 0 0 1-1-1.74v-.51a2 2 0 0 1 1-1.73l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',pin:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',discover:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5.5 5.5"/>',filters:'<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>',matches:'<path d="M3 6.5A3.5 3.5 0 0 1 6.5 3h7A3.5 3.5 0 0 1 17 6.5v4a3.5 3.5 0 0 1-3.5 3.5H8l-5 3V6.5Z"/><path d="M20 8.5a3.6 3.6 0 0 1 1.5 3v9.7L17 18.5h-5a3.5 3.5 0 0 1-3.2-2"/>',profile:'<circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>',heart:'<path d="M12 21s-8-4.9-8-11a4.8 4.8 0 0 1 8-3.5A4.8 4.8 0 0 1 20 10c0 6.1-8 11-8 11Z"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',send:'<path d="m3 11 18-8-8 18-2-8-8-2Z"/><path d="m11 13 10-10"/>'};
 const icon=n=>`<span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true">${ico[n]||''}</svg></span>`;
 const payLabels={pay:'I like to pay',notpay:'I prefer my date to pay',any:'Doesn’t matter'};
 const genderLabels={woman:'Woman',man:'Man',nonbinary:'Non-binary',other:'Other',all:'Everyone'};
@@ -1484,12 +1484,22 @@ function tasteRow(kind,title,values){
  };
  return `<section class="taste-row${text.length>55?' wide':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[kind]}"/></svg><h3>${E(title)}</h3><p>${E(text)}</p></section>`;
 }
-function showPhoto(index,gallery=document.querySelector('[data-gallery]')){
+// Keep unrelated photos out of the compositor during a swipe.
+function visiblePhotos(track,from,to=from){
+ const low=Math.floor(Math.min(from,to)),high=Math.ceil(Math.max(from,to));
+ for(let i=0;i<track.children.length;i++){
+  track.children[i].style.visibility=i>=low&&i<=high?'visible':'hidden';
+ }
+}
+function showPhoto(index,gallery=overlay.querySelector('[data-gallery]')||document.querySelector('[data-gallery]')){
  if(!gallery)return;
  const n=Number(gallery.dataset.count);
  if(!n)return;
  const i=Math.max(0,Math.min(index,n-1));
  const track=gallery.querySelector('.photo-track');
+ const rect=track.parentElement.getBoundingClientRect();
+ const current=rect.width?(rect.left-track.getBoundingClientRect().left)/rect.width:+gallery.dataset.index;
+ visiblePhotos(track,reduceMotion()?i:current,i);
  track.classList.remove('dragging');
  track.style.removeProperty('--drag');
  track.style.setProperty('--position',(-100*i)+'%');
@@ -1502,12 +1512,20 @@ function showPhoto(index,gallery=document.querySelector('[data-gallery]')){
  }
 }
 function bindGallery(){
- const gallery=document.querySelector('[data-gallery]');
+ const gallery=overlay.querySelector('[data-gallery]')||root.querySelector('[data-gallery]');
  if(!gallery||+gallery.dataset.count<2)return;
  const track=gallery.querySelector('.photo-track');
  const photo=gallery.querySelector('.profile-photo');
  // Decode adjacent images before revealing them, including on slow connections.
  const slides=[...track.querySelectorAll('.photo-slide')];
+ visiblePhotos(track,+gallery.dataset.index);
+ track.addEventListener('transitionend',event=>{
+  if(event.target===track&&event.propertyName==='transform'&&!drag){
+   const left=photo.getBoundingClientRect().left-track.getBoundingClientRect().left;
+   if(Math.abs(left-photo.getBoundingClientRect().width*Number(gallery.dataset.index))<.5)
+    visiblePhotos(track,+gallery.dataset.index);
+  }
+ });
  const pending=slides.map((slide,i)=>{
   const img=slide.querySelector('img');
   if(!img?.decode)return null;
@@ -1562,7 +1580,10 @@ function bindGallery(){
   const min=index===slides.length-1||pending[index+1]?0:-drag.width;
   const max=index===0||pending[index-1]?0:drag.width;
   const offset=Math.max(min,Math.min(max,drag.origin+dx));
-  if(!reduceMotion())track.style.setProperty('--drag',offset+'px');
+  if(!reduceMotion()&&drag.width){
+   visiblePhotos(track,index-offset/drag.width);
+   track.style.setProperty('--drag',offset+'px');
+  }
  }
  function end(id,x,y){
   if(!drag||drag.id!==id)return;
@@ -1589,7 +1610,7 @@ function bindGallery(){
  },{passive:true});
  photo.addEventListener('touchcancel',cancel);
  photo.addEventListener('pointerdown',e=>{
-  if(!e.isPrimary||e.button!==0||loading||drag)return;
+  if(e.pointerType==='touch'||!e.isPrimary||e.button!==0||loading||drag)return;
   begin(e.pointerId,e.clientX,e.clientY);
   photo.setPointerCapture?.(e.pointerId);
  });
@@ -2348,76 +2369,6 @@ function haptic(kind){
  }catch{}
 }
 const reduceMotion=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-// Keep native momentum in the middle. At either edge only the content stretches.
-function installEdgeBounce(){
- let gesture=null,wheelTimer;
- function release(){
-  clearTimeout(wheelTimer);
-  const g=gesture;gesture=null;
-  if(!g?.offset)return;
-  for(const item of g.items){
-   item.style.removeProperty('translate');
-   if(!item.isConnected||reduceMotion())continue;
-   item.animate?.([g.offset,-g.offset*.11,g.offset*.025,0].map((dy,i)=>({
-    translate:'0 '+dy+'px',offset:[0,.54,.81,1][i],easing:'ease-out'
-   })),{duration:395});
-  }
- }
- function start(target,x,y,wheel=false){
-  release();
-  if(reduceMotion()||root.inert||target.closest('.profile-visual,input,textarea,select,[role=listbox],.top,.settings-head,.swipe-actions,.chat-form,.thread-planner'))return;
-  const main=target.closest('main');
-  if(!main||!root.contains(main))return;
-  const chat=target.closest('.chat-body');
-  if(main.matches('.conversation')&&!chat)return;
-  const scroller=chat||document.scrollingElement;
-  if(!scroller)return;
-  const items=chat?[chat]:main.querySelector('.swipe-actions')?
-   [...main.querySelectorAll('.app-heading,.profile-card')]:[main];
-  gesture={x,y,last:y,scroller,items,wheel,vertical:wheel,pull:0,offset:0};
- }
- function move(x,y){
-  const g=gesture;
-  if(!g)return;
-  if(root.inert||!g.items[0]?.isConnected){release();return}
-  if(!g.vertical){
-   const dx=Math.abs(x-g.x),dy=Math.abs(y-g.y);
-   if(Math.max(dx,dy)<6)return;
-   if(dx*1.45>=dy){release();return}
-   g.vertical=true;
-  }
-  const delta=y-g.last;g.last=y;
-  const s=g.scroller;
-  const top=s.scrollTop<=1,bottom=s.scrollTop+s.clientHeight>=s.scrollHeight-1;
-  if(g.pull&&Math.sign(delta)!==Math.sign(g.pull)){
-   g.pull=Math.sign(g.pull)*Math.max(0,Math.abs(g.pull)-2*Math.abs(delta));
-  }else if((delta>0&&top)||(delta<0&&bottom)){
-   g.pull+=delta;
-  }else if(!g.pull)return;
-  else g.pull=0;
-  const limit=g.wheel?24:54;
-  g.offset=Math.sign(g.pull)*limit*(1-Math.exp(-Math.abs(g.pull)/(limit*2.1)));
-  for(const item of g.items)item.style.translate=g.offset?'0 '+g.offset+'px':'';
- }
- root.addEventListener('touchstart',e=>{
-  if(e.touches.length!==1){release();return}
-  start(e.target,e.touches[0].clientX,e.touches[0].clientY);
- },{passive:true});
- root.addEventListener('touchmove',e=>{
-  if(!gesture||gesture.wheel)return;
-  if(e.touches.length!==1||e.defaultPrevented){release();return}
-  move(e.touches[0].clientX,e.touches[0].clientY);
- },{passive:true});
- for(const name of ['touchend','touchcancel'])root.addEventListener(name,release,{passive:true});
- root.addEventListener('wheel',e=>{
-  if(e.ctrlKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;
-  if(!gesture?.wheel||!gesture.items[0]?.isConnected)start(e.target,0,0,true);
-  if(!gesture?.wheel)return;
-  move(0,gesture.last-e.deltaY*(e.deltaMode?12:1));
-  clearTimeout(wheelTimer);wheelTimer=setTimeout(release,85);
- },{passive:true});
-}
-installEdgeBounce();
 let afterMatch=null;
 async function advanceProfile(card,member){
   tabState.delete('matches');tabState.delete(page==='likes'?'discover':'likes');
