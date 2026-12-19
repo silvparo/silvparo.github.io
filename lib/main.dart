@@ -2317,6 +2317,76 @@ function haptic(kind){
  }catch{}
 }
 const reduceMotion=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+// Keep native momentum in the middle. At either edge only the content stretches.
+function installEdgeBounce(){
+ let gesture=null,wheelTimer;
+ function release(){
+  clearTimeout(wheelTimer);
+  const g=gesture;gesture=null;
+  if(!g?.offset)return;
+  for(const item of g.items){
+   item.style.removeProperty('translate');
+   if(!item.isConnected||reduceMotion())continue;
+   item.animate?.([g.offset,-g.offset*.11,g.offset*.025,0].map((dy,i)=>({
+    translate:'0 '+dy+'px',offset:[0,.54,.81,1][i],easing:'ease-out'
+   })),{duration:395});
+  }
+ }
+ function start(target,x,y,wheel=false){
+  release();
+  if(reduceMotion()||root.inert||target.closest('input,textarea,select,[role=listbox],.top,.settings-head,.swipe-actions,.chat-form,.thread-planner'))return;
+  const main=target.closest('main');
+  if(!main||!root.contains(main))return;
+  const chat=target.closest('.chat-body');
+  if(main.matches('.conversation')&&!chat)return;
+  const scroller=chat||document.scrollingElement;
+  if(!scroller)return;
+  const items=chat?[chat]:main.querySelector('.swipe-actions')?
+   [...main.querySelectorAll('.app-heading,.profile-card')]:[main];
+  gesture={x,y,last:y,scroller,items,wheel,vertical:wheel,pull:0,offset:0};
+ }
+ function move(x,y){
+  const g=gesture;
+  if(!g)return;
+  if(root.inert||!g.items[0]?.isConnected){release();return}
+  if(!g.vertical){
+   const dx=Math.abs(x-g.x),dy=Math.abs(y-g.y);
+   if(Math.max(dx,dy)<6)return;
+   if(dx*1.45>=dy){release();return}
+   g.vertical=true;
+  }
+  const delta=y-g.last;g.last=y;
+  const s=g.scroller;
+  const top=s.scrollTop<=1,bottom=s.scrollTop+s.clientHeight>=s.scrollHeight-1;
+  if(g.pull&&Math.sign(delta)!==Math.sign(g.pull)){
+   g.pull=Math.sign(g.pull)*Math.max(0,Math.abs(g.pull)-2*Math.abs(delta));
+  }else if((delta>0&&top)||(delta<0&&bottom)){
+   g.pull+=delta;
+  }else if(!g.pull)return;
+  else g.pull=0;
+  const limit=g.wheel?24:54;
+  g.offset=Math.sign(g.pull)*limit*(1-Math.exp(-Math.abs(g.pull)/(limit*2.1)));
+  for(const item of g.items)item.style.translate=g.offset?'0 '+g.offset+'px':'';
+ }
+ root.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1){release();return}
+  start(e.target,e.touches[0].clientX,e.touches[0].clientY);
+ },{passive:true});
+ root.addEventListener('touchmove',e=>{
+  if(!gesture||gesture.wheel)return;
+  if(e.touches.length!==1||e.defaultPrevented){release();return}
+  move(e.touches[0].clientX,e.touches[0].clientY);
+ },{passive:true});
+ for(const name of ['touchend','touchcancel'])root.addEventListener(name,release,{passive:true});
+ root.addEventListener('wheel',e=>{
+  if(e.ctrlKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;
+  if(!gesture?.wheel||!gesture.items[0]?.isConnected)start(e.target,0,0,true);
+  if(!gesture?.wheel)return;
+  move(0,gesture.last-e.deltaY*(e.deltaMode?12:1));
+  clearTimeout(wheelTimer);wheelTimer=setTimeout(release,85);
+ },{passive:true});
+}
+installEdgeBounce();
 let afterMatch=null;
 async function advanceProfile(card,member){
   tabState.delete('matches');tabState.delete(page==='likes'?'discover':'likes');
