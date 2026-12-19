@@ -282,7 +282,7 @@ Future<void> _usageEvent(JavaScriptHandlerFunctionData call) async {
 }
 
 const _usageActions =
-    'discover likes matches profile settings edit pass date location clear-location refresh refresh-passes photo-next photo-prev photo make-main choice open-like more-likes back-likes match-chat match-profile open-match close-chat view-match toggle-pin open-date jump-date propose-meetup meetup-response starter premium plan-term buy-premium legal safety blocked block unblock report unmatch confirm-block confirm-unmatch push-toggle password delete-account logout cancel-edit close-dialog submit-setup submit-location submit-chat submit-meetup submit-feedback submit-report submit-password submit-delete field option link button backdrop surface feedback feedback-back';
+    'discover likes matches profile settings edit pass date location clear-location refresh refresh-passes photo-next photo-prev photo make-main choice open-like more-likes back-likes match-chat match-profile open-match close-chat view-match toggle-pin open-date jump-date propose-meetup meetup-response starter premium plan-term buy-premium legal safety blocked block unblock report unmatch confirm-block confirm-unmatch push-toggle password delete-account logout cancel-edit close-dialog submit-setup submit-location submit-chat submit-meetup submit-feedback submit-report submit-password submit-delete field option link button backdrop surface feedback feedback-back invite';
 const foodDatePage =
     r'''
 <!DOCTYPE html>
@@ -506,7 +506,7 @@ body{font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45}h1,h
 .top .logo{display:inline-flex;align-items:center;gap:5px}
 .top .logo .brand-mark{width:35px;height:35px;object-fit:contain}
 @media(max-width:760px){.auth-brand .logo .brand-mark{width:76px;height:76px}.top .logo .brand-mark{width:31px;height:31px}}
-.launch-icon{position:fixed;inset:0;height:100dvh;display:flex;align-items:center;justify-content:center;background:#fff}
+.launch-icon{position:fixed;inset:0;height:auto;display:flex;align-items:center;justify-content:center;background:#fff}
 .launch-icon img{display:block;flex:none;margin:0;object-fit:contain;object-position:center}
 .quota-link{color:var(--red);background:var(--redlight);border:0;border-radius:24px;padding:10px 13px;font-size:13px;font-weight:600;line-height:1.25}
 .pass-card{padding:22px;margin:0 0 20px;background:#fff5ee;border:1px solid #edd4cb;border-radius:20px;text-align:left}
@@ -1127,6 +1127,16 @@ body .status-panel h2{letter-spacing:-.7px}
 }
 .photo-slide:has(.sample-photo){container-type:size}
 .profile-photo img.sample-photo{width:calc(3 * max(100cqw,100cqh) + 12px);height:calc(4 * max(100cqw,100cqh) + 16px);max-width:none;max-height:none;object-fit:fill;inset:50% auto auto 50%;transform:translate(calc((-0.5 - var(--column)) * 100% / 3),calc((-0.5 - var(--row)) * 25%))}
+@media(max-width:1024px),(pointer:coarse){
+ html body #root :is(input,select,textarea,[contenteditable=true]),html body #overlay :is(input,select,textarea,[contenteditable=true]){font-size:16px!important}
+}
+.tab-pending{display:grid;gap:16px}
+.tab-pending i{height:76px;border-radius:16px;background:linear-gradient(#f2f2f5,#f2f2f5) 82px 20px/35% 12px no-repeat,linear-gradient(#f5f5f7,#f5f5f7) 82px 44px/53% 11px no-repeat,radial-gradient(circle at 36px 38px,#f3f3f6 27px,transparent 28px)}
+.invite-offer{display:grid;gap:16px;padding:var(--panel-inset);border:1px solid var(--line);border-radius:var(--panel-radius);margin:16px 0}
+.invite-offer h2{font-size:18px;letter-spacing:-.4px;margin:0 0 6px}
+.invite-offer p{font-size:15px;color:var(--muted);line-height:1.45;margin:0}
+.invite-content{display:grid;gap:14px;margin:14px 0}
+.invite-content input{min-width:0}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
 <script>
@@ -1140,6 +1150,15 @@ const OPERATOR_ADDRESS = 'Hinkel 26, CH-6416 Steinerberg, Switzerland';
 const SITE_DOMAIN = 'fooddate.app';
 </script>
 <script type="module">
+const launch=document.querySelector('.launch-icon');
+if(launch&&window.visualViewport){
+ const centerLaunch=()=>{
+  if(!launch.isConnected){visualViewport.removeEventListener('resize',centerLaunch);return}
+  launch.style.top=visualViewport.offsetTop+'px';
+  launch.style.height=visualViewport.height+'px';
+ };
+ centerLaunch();visualViewport.addEventListener('resize',centerLaunch);
+}
 const root=document.getElementById('root'), overlay=document.getElementById('overlay');
 let db=null, user=null, profile=null, draft=null, step=0, page='discover', editing=false, authTab='login', candidates=[], candidateIndex=0, photoIndex=0, matches=[], currentMatch=null, messages=[], meetups=[], poll=null, toastTimer, loading=false, generation=0;
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1637,6 +1656,7 @@ function filterDialog(){
  form.oninput();
 }
 async function applyFilters(form){
+ tabState.delete('discover');
  const next={...filterDefaults};
  if(form){
   Object.assign(next,selectedAges(form));
@@ -1662,7 +1682,7 @@ async function applyFilters(form){
 async function loadLikes(){
  const owner=user.id,request=++viewRequest;
  await fetchQuota();
- const [data]=await Promise.all([rpc('incoming_likes',{web_app:true}),checkCheckout().catch(()=>{})]);
+ const data=await rpc('incoming_likes',{web_app:true});
  if(request!==viewRequest||owner!==user?.id||page!=='likes')return;
  likesExpiry=Date.parse(quota?.expires)||0;
  const people=likesExpiry>Date.now()?data.people:[];
@@ -1682,10 +1702,10 @@ function likesPanel(){
  const offer=paid?'':`<section class="likes-offer"><h2>FoodDate+</h2><p>See who liked you and send unlimited likes.</p>
  <button class="btn full" data-action="${!nativeApp&&checkoutReady?'buy-premium':'premium'}">${!nativeApp&&checkoutReady?'Get FoodDate+ · CHF '+(quota.cents/100).toFixed(2):'View FoodDate+'}</button>
  ${!nativeApp&&checkoutReady?`<small>${quota.days} days · One payment via Stripe</small>`:''}</section>`;
- if(!incomingTotal)return `<div class="empty-likes">${offer}<section class="status-panel">${tableArt()}<h2>No new likes yet</h2><p>When someone likes you, you’ll find them here.</p></section></div>`;
+ if(!incomingTotal)return `<div class="empty-likes">${offer}${inviteOffer()}<section class="status-panel">${tableArt()}<h2>No new likes yet</h2><p>When someone likes you, you’ll find them here.</p></section></div>`;
  const rows=paid?candidates.map((p,i)=>`<li><button class="like-row" data-action="open-like" data-value="${i}">${avatar(p)}<span><strong>${E(p.name)}, ${E(p.age)}</strong><small>${E(p.city)}</small></span>${rowArrow}</button></li>`).join(''):
  Array.from({length:Math.min(incomingTotal,likesShown)},(_,i)=>`<li><button class="like-row locked" data-action="premium" aria-label="Hidden profile ${i+1}. View FoodDate+"><span class="blur-face" aria-hidden="true" style="--tile:${i%4}"></span><span class="blur-lines" aria-hidden="true" style="--name:${83+i%5*12}px"></span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></button></li>`).join('');
- return offer+`<ul class="like-list">${rows}</ul>`+(!paid&&incomingTotal>likesShown?'<button class="btn secondary full" data-action="more-likes">Show more</button>':'');
+ return offer+inviteOffer()+`<ul class="like-list">${rows}</ul>`+(!paid&&incomingTotal>likesShown?'<button class="btn secondary full" data-action="more-likes">Show more</button>':'');
 }
 let likesShown=20;
 function renderDiscover(keepHeading=false){const likes=page==='likes',count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${p?'has-candidate':''}">${likes?`<div class="app-heading likes-heading">${p?'<button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button>':''}<h1>Likes you</h1>${incomingTotal?'<span class="likes-count">'+incomingTotal+'</span>':''}</div>`:''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():p?personCard(p)+`<div class="swipe-actions"><button class="btn secondary" data-action="swipe" data-value="no">${icon('x')} Pass</button><button class="btn" data-action="swipe" data-value="yes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 3.7 12.3a5.25 5.25 0 0 1 7.43-7.43L12 5.74l.87-.87a5.25 5.25 0 0 1 7.43 7.43Z"/></svg> Date</button></div>`:`<div class="status-panel">${tableArt()}<h2>You’re all caught up.</h2><p>${count?'No more profiles match your filters.':'Check back later for new people nearby.'}</p>${count?'<button class="btn secondary full" data-action="clear-location">Reset filters</button>':''}<button class="btn full" data-action="refresh-passes">Refresh profiles</button></div>`}</section></div></main>`;
@@ -1811,7 +1831,7 @@ function rememberPending(email){try{sessionStorage.setItem('fooddate.pending-sig
 function pendingFor(email){try{const p=JSON.parse(sessionStorage.getItem('fooddate.pending-signup')||'null');if(p&&Date.now()-p.createdAt>86400000){clearPending();return null}return p&&p.email===String(email||'').toLowerCase()?p.draft:null}catch{return null}}
 function clearPending(){try{sessionStorage.removeItem('fooddate.pending-signup')}catch{}}
 function startSignup(){signupOpen=true;credentials={email:'',password:'',consent:false};draft=blank();editing=false;renderSetup();window.scrollTo(0,0)}
-async function loadProfile(){{const {data,error:e}=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();if(e)throw e;profile=data||null}draft=profile?structuredClone(profile):pendingFor(user.email)||blank();step=0;editing=false;signupOpen=false;page='discover';if(profile){syncDevice("refresh").catch(()=>{});if(pendingFor(user.email))clearPending();await loadCandidates()}else if(pendingFor(user.email)){try{await saveProfile();return}catch(e){renderSetup();error('Account verified. Finish saving your profile: '+e.message);return}}render()}
+async function loadProfile(){clearTabs();clearInvite();{const {data,error:e}=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();if(e)throw e;profile=data||null}draft=profile?structuredClone(profile):pendingFor(user.email)||blank();step=0;editing=false;signupOpen=false;page='discover';if(profile){void checkInviteReward();syncDevice("refresh").catch(()=>{});if(pendingFor(user.email))clearPending();await loadCandidates()}else if(pendingFor(user.email)){try{await saveProfile();return}catch(e){renderSetup();error('Account verified. Finish saving your profile: '+e.message);return}}render()}
 // A local, disposable store-review session. No Supabase identity, mail, messages or purchases.
 const reviewerEmail='review@fooddate.example';
 let review=null;
@@ -1837,7 +1857,7 @@ async function startReview(password){
  if(Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')!=='9561eeaa5c9389a7f28a2cde5109a7e99007b8087a08e1ac21a83c8604b534ed')throw Error('Incorrect email or password.');
  return openReviewTab(null);
 }
-async function openReviewTab(saved){
+async function openReviewTab(saved){clearTabs();clearInvite();
  if(user||review)return;
  const account={id:saved?.id||'review-'+crypto.randomUUID(),email:reviewerEmail};
  const photos=['favicon.svg','android-chrome-512x512.png','apple-touch-icon.png'].map((path,i)=>{
@@ -2116,7 +2136,7 @@ function distance(a,b){
    &&(!f.radius_km||distance(origin,p.city)<=Math.sin(f.radius_km/12742)**2))
  .sort((a,b)=>distance(origin,a.city)-distance(origin,b.city));
 }
-async function loadCandidates(){const request=++viewRequest;await fetchQuota();{const member=user.id;
+async function loadCandidates(){const request=++viewRequest;await fetchQuota();if(!user||request!==viewRequest)return;{const member=user.id;
  const {data:status,error:statusError}=review?{data:profile}:await db.from('profiles').select('moderation_status').eq('id',member).maybeSingle();
  if(statusError)throw statusError;
  if(request!==viewRequest||member!==user?.id||!profile)return;
@@ -2128,8 +2148,8 @@ async function loadCandidates(){const request=++viewRequest;await fetchQuota();{
   const {data,error:e}=review?{data:swissCards(profile,filters).filter(review.available)}:await db.rpc('discover_nearby',{...filters,recent:'any'});
   if(e)throw e;
   if(request!==viewRequest||member!==user?.id)return;candidates=(data||[]).filter(p=>p.country===profile.country);
- }await preparePhotos([profile,...candidates])}candidateIndex=0;photoIndex=0}
-async function saveProfile(){if(draft.photos.length!==3)throw Error('Add all 3 profile photos.');const photos=[...draft.photos];for(let i=0;i<photos.length;i++){if(!review&&photos[i].startsWith('data:image/')){const blob=await (await fetch(photos[i])).blob();photos[i]=await storePhoto(blob)}}const row={id:user.id,name:draft.name.trim(),birthdate:draft.birthdate,gender:draft.gender,want:draft.want,country:draft.country.trim(),city:draft.city.trim(),likes:[draft.likes.join(', ').trim()],dislikes:(draft.dislikes||[]).join(', ').trim()?[(draft.dislikes||[]).join(', ').trim()]:[],pay:draft.pay,photos};if(review)review.me=row;else{const {error:e}=await db.from('profiles').upsert(row);if(e)throw e}profile={...row,moderation_status:'approved'};const wasEditing=editing;editing=false;signupOpen=false;credentials={email:'',password:'',consent:false};if(pendingFor(user.email))clearPending();if(wasEditing){await navigate('profile');return}page='discover';await loadCandidates();render()}
+ }await preparePhotos([profile,...candidates]);if(request!==viewRequest||member!==user?.id)return}candidateIndex=0;photoIndex=0}
+async function saveProfile(){clearTabs();if(draft.photos.length!==3)throw Error('Add all 3 profile photos.');const photos=[...draft.photos];for(let i=0;i<photos.length;i++){if(!review&&photos[i].startsWith('data:image/')){const blob=await (await fetch(photos[i])).blob();photos[i]=await storePhoto(blob)}}const row={id:user.id,name:draft.name.trim(),birthdate:draft.birthdate,gender:draft.gender,want:draft.want,country:draft.country.trim(),city:draft.city.trim(),likes:[draft.likes.join(', ').trim()],dislikes:(draft.dislikes||[]).join(', ').trim()?[(draft.dislikes||[]).join(', ').trim()]:[],pay:draft.pay,photos};if(review)review.me=row;else{const {error:e}=await db.from('profiles').upsert(row);if(e)throw e}profile={...row,moderation_status:'approved'};const wasEditing=editing;editing=false;signupOpen=false;credentials={email:'',password:'',consent:false};if(pendingFor(user.email))clearPending();if(wasEditing){await navigate('profile');return}page='discover';await loadCandidates();render()}
 async function loadMatches(){
  const owner=user.id,request=++matchRequest;
 
@@ -2153,7 +2173,47 @@ async function loadMessages(id){
  let result,plans;{const [chat,meet]=await Promise.all([db.from('messages').select('id,sender,body,created_at').eq('match_id',id).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(300),db.from('meetups').select('*').eq('match_id',id).order('created_at',{ascending:false}).limit(100)]);if(chat.error)throw chat.error;if(meet.error)throw meet.error;result=(chat.data||[]).reverse();plans=meet.data||[]}if(g===generation&&currentMatch===id){messages=result;meetups=plans;renderMessages()}}
 function stopPoll(){clearInterval(poll);poll=null;generation++}
 function startPoll(){stopPoll();poll=setInterval(async()=>{if(page!=='matches'||!user)return;try{const before=JSON.stringify([matches,plannedDates]);await loadMatches();if(page!=='matches'||!user)return;if(currentMatch&&!matches.some(m=>m.id===currentMatch)){closeDialog();currentMatch=null;messages=[];renderMatches();toast('This match is no longer available.');return}if(!currentMatch&&before!==JSON.stringify([matches,plannedDates]))renderMatches();if(currentMatch)await loadMessages(currentMatch)}catch(e){console.warn(e.message)}},3500)}
-async function navigate(p){viewRequest++;stopPoll();page=p;candidates=[];likesExpiry=0;incomingTotal=0;root.innerHTML=top()+'<main class="app" aria-busy="true"></main>';photoIndex=0;currentMatch=null;messages=[];try{if(p==='matches'){await loadMatches();if(page===p)startPoll()}else if(p==='discover')await loadCandidates();else if(p==='likes')await loadLikes();else if(p==='profile')await preparePhotos([profile])}catch(e){if(page===p)root.innerHTML=top()+'<main class="app status-panel"><h2>Couldn’t load this page</h2><button class="btn" data-action="nav" data-value="'+E(p)+'">Try again</button></main>';return}if(page!==p)return;render();window.scrollTo(0,0)}
+const tabState=new Map();
+let navSequence=0;
+function clearTabs(){tabState.clear();navSequence++}
+function rememberTab(){
+ if(!user||!['discover','likes','matches'].includes(page)||root.querySelector('main[aria-busy=true]')||!root.querySelector('.discover-layout,.inbox'))return;
+ const now=Date.now(),stamp=tabState.get(page)?.stamp||now;
+ tabState.set(page,{owner:user.id,stamp,people:candidates,index:candidateIndex,total:incomingTotal,expiry:likesExpiry,filters:JSON.stringify(discoverFilters())});
+}
+async function navigate(p){
+ rememberTab();
+ const seq=++navSequence,owner=user.id;
+ viewRequest++;stopPoll();page=p;candidates=[];likesExpiry=0;incomingTotal=0;photoIndex=0;currentMatch=null;messages=[];
+ const cached=tabState.get(p);
+ const recent=cached&&cached.owner===owner&&Date.now()-cached.stamp<30000&&cached.filters===JSON.stringify(discoverFilters());
+ const current=()=>seq===navSequence&&page===p&&user?.id===owner;
+ window.scrollTo(0,0);
+ if(recent&&(p==='discover'||(p==='likes'&&(!cached.expiry||cached.expiry>Date.now())&&hasPlus()===!!cached.expiry))){
+  candidates=cached.people;candidateIndex=p==='likes'?-1:cached.index;incomingTotal=cached.total;likesExpiry=cached.expiry;
+  renderDiscover();return;
+ }
+ if(p==='profile'){
+  renderOwnProfile();
+  const card=root.querySelector('[data-gallery]');
+  await preparePhotos([profile]).catch(()=>{});
+  if(current()&&card?.isConnected&&card.querySelector('.photo-slide:not(:has(img))'))renderOwnProfile();
+  return;
+ }
+ if(p==='matches'&&recent)renderMatches();
+ else root.innerHTML=top()+'<main class="app '+(p==='matches'?'inbox':'discover-page')+'" aria-busy="true">'+(p==='discover'?'<div class="loading-profile"></div>':'<div class="app-heading"><h1>'+(p==='likes'?'Likes you':'Matches')+'</h1></div><div class="tab-pending" aria-label="Loading"><i></i><i></i><i></i></div>')+'</main>';
+ try{
+  if(p==='matches'){await loadMatches();if(current())startPoll()}
+  else if(p==='discover')await loadCandidates();
+  else if(p==='likes')await loadLikes();
+ }catch(e){
+  if(current())root.innerHTML=top()+'<main class="app status-panel"><h2>Couldn’t load this page</h2><button class="btn" data-action="nav" data-value="'+E(p)+'">Try again</button></main>';
+  return;
+ }
+ if(!current()||currentMatch)return;
+ tabState.delete(p);
+ render();window.scrollTo(0,0);
+}
 function haptic(kind){
  try{
   if(nativeApp)window.flutter_inappwebview?.callHandler('fooddateHaptic',kind)?.catch(()=>{});
@@ -2163,6 +2223,7 @@ function haptic(kind){
 const reduceMotion=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 let afterMatch=null;
 async function advanceProfile(card,member){
+  tabState.delete('matches');tabState.delete(page==='likes'?'discover':'likes');
   photoIndex=0;
   if(page==='likes'){
    candidates.splice(candidateIndex,1);candidateIndex=-1;
@@ -2193,6 +2254,7 @@ async function swipe(v){
   }
   if((card&&!card.isConnected)||user?.id!==member||candidates[candidateIndex]!==p)return;
   if(matchId){
+   tabState.clear();
    afterMatch=()=>{
     if(user?.id!==member||!card?.isConnected||candidates[candidateIndex]!==p)return;
     loading=true;
@@ -2229,14 +2291,78 @@ function matchDialog(p,id){
  overlay.querySelector('.dialog').setAttribute('aria-labelledby','match-title');
 }
 async function openMatch(id){if(page!=='matches'||!matches.some(m=>m.id===id))return;currentMatch=id;messages=[];meetups=[];renderMatches();await loadMessages(id);renderMessages(true)}
-async function removeMatch(){const id=currentMatch;if(!id||targetPerson()?.id!==safetyTarget?.id)return;
+async function removeMatch(){clearTabs();const id=currentMatch;if(!id||targetPerson()?.id!==safetyTarget?.id)return;
  if(review)review.action('remove_match',{match_to_remove:id});else{const {error:e}=await db.rpc('remove_match',{match_to_remove:id});if(e)throw e}currentMatch=null;messages=[];await loadMatches();closeDialog();renderMatches();refreshAlerts();toast('Match removed.')}
 async function uploadPhoto(file){if(!file||setupBusy||photoBusy)return;const target=draft;photoBusy=true;try{if(!file.type.startsWith('image/'))throw Error('Choose an image file.');if(file.size>20*1024*1024)throw Error('Choose an image smaller than 20 MB.');const bitmap=await createImageBitmap(file);const scale=Math.min(1,1000/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();if(draft!==target)return;const url=canvas.toDataURL('image/jpeg',.72);draft.photos[Math.min(photoSlot,draft.photos.length)]=url;renderSetup()}finally{photoBusy=false}}
 async function storePhoto(blob){const path=`${user.id}/${crypto.randomUUID()}.jpg`;const {error:e}=await db.storage.from('profile-photos').upload(path,blob,{contentType:'image/jpeg'});if(e)throw e;return path}
 
 async function authSubmit(form){const fd=new FormData(form),email=String(fd.get('email')).trim().toLowerCase(),pass=String(fd.get('password'));if(email===reviewerEmail)return startReview(pass);{const result=await db.auth.signInWithPassword({email,password:pass});if(result.error)throw result.error;user=result.data.user}await loadProfile()}
-async function createAccount(){const email=credentials.email.trim().toLowerCase(),pass=credentials.password;{const result=await db.auth.signUp({email,password:pass,options:{data:{terms_version:'2026-12-16',adult_confirmed:true}}});if(result.error)throw result.error;if(!result.data.session){const saved=rememberPending(email);signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();document.getElementById('email').value=email;error(saved?'Check your email to confirm your account, then log in here to finish creating your profile.':'Check your email to confirm your account, then log in. You may need to enter your profile details again.');window.scrollTo(0,0);return}user=result.data.user}signupOpen=false;credentials={email:'',password:'',consent:false};try{await saveProfile()}catch(e){renderSetup();throw e}}
+const inviteParam=new URL(location.href).searchParams.get('invite');
+const inviteValid=v=>/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(v||'');
+function signupInvite(){
+ try{return sessionStorage.getItem('fooddate.invite')||undefined}catch{return inviteValid(inviteParam)?inviteParam:undefined}
+}
+if(inviteValid(inviteParam)){
+ try{sessionStorage.setItem('fooddate.invite',inviteParam)}catch{}
+ const clean=new URL(location.href);clean.searchParams.delete('invite');history.replaceState(null,'',clean);
+}
+function clearInvite(){try{sessionStorage.removeItem('fooddate.invite')}catch{}}
+let rewardOwner='';
+async function checkInviteReward(){
+ if(!user||review||rewardOwner===user.id)return;
+ const owner=user.id;
+ try{
+  const {data}=await db.from('launch_invites').select('rewarded_at').eq('owner_id',owner).maybeSingle();
+  if(!data?.rewarded_at||owner!==user?.id)return;
+  rewardOwner=owner;
+  root.querySelector('.invite-offer')?.remove();
+  await fetchQuota();
+  const info=root.querySelector('.plan-info');
+  if(owner===user?.id&&info)info.outerHTML=membershipStatus(false);
+ }catch{}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)void checkInviteReward()});
+function inviteOffer(){
+ if(review||profile?.moderation_status!=='approved'||rewardOwner===user?.id)return '';
+ return `<section class="invite-offer"><div><h2>One month of FoodDate+ on us</h2><p>Invite a friend. When they join and complete their profile, you get a free month. Once per account.</p></div><button type="button" class="btn full secondary" data-action="invite">Invite a friend</button></section>`;
+}
+async function openInvite(){
+ if(review||!user||profile?.moderation_status!=='approved')return;
+ const owner=user.id;
+ dialog('<h2>Invite a friend</h2><div class="invite-content" role="status">Getting your link…</div><button class="btn secondary full" data-action="close-dialog">Close</button>');
+ const box=overlay.querySelector('.invite-content');
+ try{
+  const read=()=>db.from('launch_invites').select('code,rewarded_at').eq('owner_id',owner).maybeSingle();
+  let result=await read();
+  if(!result.error&&!result.data&&user?.id===owner){
+   const created=await db.from('launch_invites').insert({owner_id:owner});
+   if(created.error&&created.error.code!=='23505')throw created.error;
+   result=await read();
+  }
+  if(!box.isConnected||user?.id!==owner)return;
+  if(result.error||!inviteValid(result.data?.code))throw Error();
+  if(result.data.rewarded_at){
+   rewardOwner=owner;root.querySelector('.invite-offer')?.remove();
+   box.textContent='You’ve already earned your free month of FoodDate+.';
+   await fetchQuota();
+   const panel=root.querySelector('.plan-info');if(panel&&owner===user?.id)panel.outerHTML=membershipStatus(false);
+   return;
+  }
+  const url='https://fooddate.app/?invite='+result.data.code;
+  box.innerHTML=`<p>Get one free month of FoodDate+ when a new friend signs up through your link and completes their profile with three photos. One reward per account. No automatic renewal.</p><input class="input" readonly aria-label="Your invite link" value="${url}"><button type="button" class="btn full">Share invite link</button>`;
+  const field=box.querySelector('input');
+  field.onclick=()=>field.select();
+  box.querySelector('button').onclick=async()=>{
+   if(navigator.share)try{await navigator.share({title:'FoodDate',text:'Meet someone over a meal on FoodDate. I get a free month of FoodDate+ if you join.',url});return}catch(e){if(e.name==='AbortError')return}
+   try{await navigator.clipboard.writeText(url);toast('Invite link copied.')}catch{field.focus();field.select();toast('Copy the selected link to share it.')}
+  };
+  if(!navigator.share)box.querySelector('button').textContent='Copy invite link';
+ }catch{if(box.isConnected)box.textContent='Couldn’t get your invite link. Please try again.'}
+}
+
+async function createAccount(){const email=credentials.email.trim().toLowerCase(),pass=credentials.password;{const result=await db.auth.signUp({email,password:pass,options:{data:{terms_version:'2026-12-16',adult_confirmed:true,invite:signupInvite()}}});if(result.error)throw result.error;clearInvite();if(!result.data.session){const saved=rememberPending(email);signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();document.getElementById('email').value=email;error(saved?'Check your email to confirm your account, then log in here to finish creating your profile.':'Check your email to confirm your account, then log in. You may need to enter your profile details again.');window.scrollTo(0,0);return}user=result.data.user}signupOpen=false;credentials={email:'',password:'',consent:false};try{await saveProfile()}catch(e){renderSetup();throw e}}
 async function logout(){
+ clearTabs();
  usageCommand('off');
  if(review){
   try{sessionStorage.removeItem(reviewKey)}catch{}
@@ -2255,7 +2381,7 @@ function legal(kind){let title='',body='';const contact=`<a href="mailto:${E(SUP
 const clickNames=new Set("'''
     '$_usageActions'
     r'''".split(' '));
-const firebaseWeb={"projectId":"fooddate-65262","appId":"1:770837749586:web:23928cf647677db050a48b","storageBucket":"fooddate-65262.firebasestorage.app","apiKey":"AIzaSyDmlB9MAUkw63Ik19jiN_s-dbkh0xk9fGw","authDomain":"fooddate-65262.firebaseapp.com","messagingSenderId":"770837749586","measurementId":"G-HM80SS5BCT"};
+const measurementId='G-HM80SS5BCT';
 const clickKey=()=> 'fooddate.analytics.firebase.v1.'+user.id;
 function usageEnabled(){
  if(!user||review||!profile)return false;
@@ -2274,19 +2400,20 @@ function usageCommand(action='',screen=''){
    await window.flutter_inappwebview?.callHandler('fooddateAnalytics',enabled?action:'off',screen);
    return;
   }
-  window['ga-disable-'+firebaseWeb.measurementId]=!enabled;
+  window['ga-disable-'+measurementId]=!enabled;
   if(!enabled&&!analyticsClient)return;
   if(!analyticsClient){
-   const [app,api]=await Promise.all([import('https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js'),import('https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js')]);
-   if(!usageEnabled()||owner!==user?.id||!await api.isSupported())return;
-   api.setConsent({ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
-   const instance=api.initializeAnalytics(app.initializeApp(firebaseWeb),{config:{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false}});
-   analyticsClient={api,instance};
+   window.dataLayer=window.dataLayer||[];
+   analyticsClient=function(){window.dataLayer.push(arguments)};
+   analyticsClient('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
+   analyticsClient('js',new Date());
+   analyticsClient('config',measurementId,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});
+   const tag=document.createElement('script');
+   tag.async=true;tag.src='https://www.googletagmanager.com/gtag/js?id='+measurementId;
+   document.head.appendChild(tag);
   }
-  const {api,instance}=analyticsClient;
-  api.setAnalyticsCollectionEnabled(instance,enabled);
-  if(!action||!enabled)api.setConsent({analytics_storage:enabled?'granted':'denied'});
-  if(enabled&&action&&usageEnabled()&&owner===user?.id)api.logEvent(instance,'fooddate_click',{action,screen,platform:'web'});
+  if(!action||!enabled)analyticsClient('consent','update',{analytics_storage:enabled?'granted':'denied'});
+  if(enabled&&action&&usageEnabled()&&owner===user?.id)analyticsClient('event','fooddate_click',{send_to:measurementId,action,screen,platform:'web'});
  }).catch(()=>{});
  return analyticsQueue;
 }
@@ -2384,13 +2511,13 @@ async function sendFeedback(form){
  }catch{toast('Couldn’t send feedback. Please try again.')}
  finally{field.readOnly=false}
 }
-function renderSettings(checking=false){root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="nav" data-value="${settingsOrigin}" aria-label="Back">${rowArrow}</button><h1>Settings</h1></header><main class="app settings"><!--mobile-notice-->${membershipStatus(checking)}${review?`<section class="settings-group"><h2>Test account</h2><p>Profiles, chats and dates are fictional. Nothing is sent to real members and payments are disabled. Signing in again starts fresh.</p>${settingsRow(hasPlus()?'Switch to Free':'Try FoodDate+','review-plan')}</section>`:''}${androidSettings()}<div class="settings-group"><h2>Account</h2><p class="muted small">${E(user.email||'')}</p>${settingsRow('Edit profile','edit')}${review?'':settingsRow('Change password','password')}</div><div class="settings-group"><h2>Privacy & safety</h2>${settingsRow('Blocked accounts','blocked')}${settingsRow('Privacy policy','legal','privacy')}${settingsRow('Terms & community guidelines','legal','terms')}${settingsRow('Help & support','legal','support')}</div><div class="settings-group">${settingsRow('Help improve FoodDate','feedback')}</div><div class="settings-group"><h2>Account management</h2>${settingsRow('Sign out','logout')}${review?'<button type="button" class="setting-row review-delete" disabled><span>Delete account permanently<small>Disabled for review account</small></span></button>':settingsRow('Delete account permanently','delete-account','',true)}</div></main>`}
+function renderSettings(checking=false){root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="nav" data-value="${settingsOrigin}" aria-label="Back">${rowArrow}</button><h1>Settings</h1></header><main class="app settings"><!--mobile-notice-->${membershipStatus(checking)}${inviteOffer()}${review?`<section class="settings-group"><h2>Test account</h2><p>Profiles, chats and dates are fictional. Nothing is sent to real members and payments are disabled. Signing in again starts fresh.</p>${settingsRow(hasPlus()?'Switch to Free':'Try FoodDate+','review-plan')}</section>`:''}${androidSettings()}<div class="settings-group"><h2>Account</h2><p class="muted small">${E(user.email||'')}</p>${settingsRow('Edit profile','edit')}${review?'':settingsRow('Change password','password')}</div><div class="settings-group"><h2>Privacy & safety</h2>${settingsRow('Blocked accounts','blocked')}${settingsRow('Privacy policy','legal','privacy')}${settingsRow('Terms & community guidelines','legal','terms')}${settingsRow('Help & support','legal','support')}</div><div class="settings-group">${settingsRow('Help improve FoodDate','feedback')}</div><div class="settings-group"><h2>Account management</h2>${settingsRow('Sign out','logout')}${review?'<button type="button" class="setting-row review-delete" disabled><span>Delete account permanently<small>Disabled for review account</small></span></button>':settingsRow('Delete account permanently','delete-account','',true)}</div></main>`}
 async function rpc(name,args={}){
  if(review&&name!=='city_options')return review.action(name,args);
  const {data,error:e}=await db.rpc(name,args);if(e)throw e;return data}
 function targetPerson(){return page==='matches'?matches.find(m=>m.id===currentMatch)?.person:candidates[candidateIndex]}
 function safetyMenu(){safetyTarget=targetPerson();if(!safetyTarget||(safetyTarget.fictional&&!review))return;dialog(`<h2>${E(safetyTarget.name)}</h2>${page==='matches'&&currentMatch?settingsRow(pinnedChat()===currentMatch?'Unpin chat':'Pin chat to top','toggle-pin'):''}${settingsRow('Report profile or conversation','report')}${settingsRow('Block this person','block','',true)}${page==='matches'?settingsRow('Remove match','unmatch'):''}<button class="btn secondary full" data-action="close-dialog">Cancel</button>`)}
-async function blockPerson(){const p=safetyTarget;if(!p)return;await rpc('block_person',{target_id:p.id});closeDialog();await navigate(page==='matches'?'matches':'discover');toast('Account blocked.')}
+async function blockPerson(){clearTabs();const p=safetyTarget;if(!p)return;await rpc('block_person',{target_id:p.id});closeDialog();await navigate(page==='matches'?'matches':'discover');toast('Account blocked.')}
 async function blockedList(){const list=await rpc('blocked_people');dialog(`<h2>Blocked accounts</h2>${list.length?list.map(p=>`<div class="setting-row"><span>${E(p.name)}</span><button class="btn ghost" data-action="unblock" data-value="${E(p.id)}">Unblock</button></div>`).join(''):'<p>No blocked accounts.</p>'}<button class="btn secondary full" data-action="close-dialog">Close</button>`)}
 async function deleteAccount(password){if(review){toast('Disabled for review account');return}{const {data,error:err}=await db.functions.invoke('delete-account',{body:{confirm:true,password}});if(err||!data?.deleted)throw Error('Account deletion could not finish. Please retry or contact support.');usageCommand('off');if(androidClient){localStorage.removeItem('fooddate-android');await pushCommand('disable').catch(()=>{})}await db.auth.signOut({scope:'local'})}clearAlerts();stopPoll();user=null;profile=null;draft=null;matches=[];messages=[];candidates=[];currentMatch=null;editing=false;page='discover';closeDialog();renderAuth();toast('Account deleted.')}
 
@@ -2416,9 +2543,9 @@ case'starter':{
  break}
 case'retry-init':b.disabled=true;if(nativeApp)await init();else location.reload();break;
 case'review-plan':if(review){review.plus=!review.plus;closeDialog();await fetchQuota();if(page==='likes')await navigate('likes');else if(page==='settings')renderSettings();toast(review.plus?'FoodDate+ activated':'Free plan activated')}break;
-case'premium':await openPremium();break;case'plan-term':selectPlan(Number(v));break;case'buy-premium':await buyPremium(b);break;case'jump-date':jumpToDate();break;case'propose-meetup':if(pinnedDate())jumpToDate();else proposeMeetup();break;case'meetup-response':b.disabled=true;try{await respondMeetup(b.dataset.id,v)}finally{b.disabled=false}break;case'feedback':page='feedback';renderFeedback();window.scrollTo(0,0);break;
+case'premium':await openPremium();break;case'plan-term':selectPlan(Number(v));break;case'buy-premium':await buyPremium(b);break;case'jump-date':jumpToDate();break;case'propose-meetup':if(pinnedDate())jumpToDate();else proposeMeetup();break;case'meetup-response':b.disabled=true;try{await respondMeetup(b.dataset.id,v)}finally{b.disabled=false}break;case'invite':await openInvite();break;case'feedback':page='feedback';renderFeedback();window.scrollTo(0,0);break;
 case'feedback-back':page='settings';renderSettings();window.scrollTo(0,0);break;
-case'settings':if(!user||!profile||editing)break;settingsOrigin=page;viewRequest++;stopPoll();page='settings';renderSettings(!quota);window.scrollTo(0,0);
+case'settings':if(!user||!profile||editing)break;void checkInviteReward();settingsOrigin=page;viewRequest++;stopPoll();page='settings';renderSettings(!quota);window.scrollTo(0,0);
  {const panel=root.querySelector('.plan-info'),before=membershipStatus(!quota);
  await fetchQuota();
  if(panel?.isConnected&&page==='settings'&&user){
