@@ -1009,6 +1009,10 @@ body .app.discover-page .swipe-actions .btn svg{width:26px;height:26px}
 .profile-card .taste-list .taste-row svg{color:#514e57}
 body .settings .plan-info .plan-details{grid-template-rows:minmax(24px,auto) minmax(56px,auto);align-items:center}
 body .settings .plan-info .plan-details strong{line-height:24px}
+body .settings .plan-info .plan-details.active-plan{grid-template-rows:auto auto;align-content:center;min-height:calc(80px + var(--space-2) + 2 * var(--panel-inset))}
+.active-plan strong{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.active-plan .plan-status{font-size:13px;letter-spacing:0;line-height:24px;padding:0 10px;border-radius:12px;color:#186449;background:#dff4eb}
+body .settings .plan-info .active-plan small{font-size:15px;line-height:1.4}
 .plan-info[aria-busy=true] .plan-details strong{color:transparent;background:#e9e8ed;border-radius:8px;width:48%}
 .plan-info[aria-busy=true] .plan-details:after{content:'';height:48px;background:#ebe9ee;border-radius:12px;margin-top:8px}
 body .dialog-bg .dialog:has(.plan-wait){width:auto;height:auto;padding:0;background:none;box-shadow:none;overflow:visible}
@@ -2201,8 +2205,9 @@ function renderOwnProfile(){
 function membershipStatus(checking){
  const active=hasPlus();
  const title=checking?'Checking plan…':!quota?'Plan unavailable':active?'FoodDate+':'FoodDate Free';
- const detail=checking?'':!quota?'Try reopening Settings.':active?'Active until '+new Date(quota.expires).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):'';
- return `<section class="settings-group plan-info" aria-busy="${checking}" role="status"><h2>Your plan</h2><div class="plan-details"><strong>${title}</strong>${detail?'<small>'+E(detail)+'</small>':''}
+ const expiry=active&&!checking?new Date(quota.expires):null;
+ const detail=checking?'':!quota?'Try reopening Settings.':expiry?'Expires '+expiry.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' at '+expiry.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';
+ return `<section class="settings-group plan-info" aria-busy="${checking}" role="status"><h2>Your plan</h2><div class="plan-details${expiry?' active-plan':''}"><strong>${title}${expiry?'<span class="plan-status">Active</span>':''}</strong>${detail?'<small>'+E(detail)+'</small>':''}
  ${!checking&&quota&&!active&&profile?.moderation_status==='approved'?'<button type="button" class="btn full" data-action="premium">Get FoodDate+</button>':''}</div></section>`;
 }
 function renderSettings(checking=false){root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="nav" data-value="${settingsOrigin}" aria-label="Back">${rowArrow}</button><h1>Settings</h1></header><main class="app settings"><!--mobile-notice-->${membershipStatus(checking)}${review?`<section class="settings-group"><h2>Test account</h2><p>Profiles, chats and dates are fictional. Nothing is sent to real members and payments are disabled. Signing in again starts fresh.</p>${settingsRow(hasPlus()?'Switch to Free':'Try FoodDate+','review-plan')}</section>`:''}${androidSettings()}<div class="settings-group"><h2>Account</h2><p class="muted small">${E(user.email||'')}</p>${settingsRow('Edit profile','edit')}${review?'':settingsRow('Change password','password')}</div><div class="settings-group"><h2>Privacy & safety</h2>${settingsRow('Blocked accounts','blocked')}${settingsRow('Privacy policy','legal','privacy')}${settingsRow('Terms & community guidelines','legal','terms')}${settingsRow('Help & support','legal','support')}</div><div class="settings-group"><h2>Account management</h2>${settingsRow('Sign out','logout')}${review?'':settingsRow('Delete account permanently','delete-account','',true)}</div></main>`}
