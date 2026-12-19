@@ -128,6 +128,8 @@ class _AppViewState extends State<_AppView> {
                 ),
                 initialSettings: InAppWebViewSettings(
                   allowFileAccess: false,
+                  verticalScrollBarEnabled: false,
+                  horizontalScrollBarEnabled: false,
                   disallowOverScroll: true,
                   overScrollMode: OverScrollMode.NEVER,
                   supportZoom: false,
@@ -486,7 +488,8 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 #birthdate{appearance:none;display:block;box-sizing:border-box;max-width:100%;text-align:left}
 #birthdate::-webkit-date-and-time-value{text-align:left}
 #age-hint{font-size:13px;line-height:1.4}
-html{scrollbar-gutter:stable}
+html,body,*{scrollbar-width:none!important;scrollbar-gutter:auto}
+*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 .nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .nav button,.nav button.active,.nav button:active{font-weight:600;justify-content:center;transform:none;transition:color .15s}
 @media(min-width:761px){.nav{width:432px;gap:8px}}
