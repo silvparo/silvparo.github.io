@@ -639,10 +639,7 @@ body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select
 .plus-content .pass-card .btn{min-height:54px}
 .purchase-tag{display:inline-block;background:#ffffff30;border-radius:20px;padding:4px 9px;margin-left:6px;font-size:12px;vertical-align:middle}
 .plus-content .plus-benefits li,.plus-content .plus-price{border-color:var(--line)}
-.discover-page #swipe-card{overflow-anchor:none;transform-origin:50% 55%}
-.discover-page #swipe-card.leaving{opacity:.65;transition:opacity .14s ease}
-.discover-page #swipe-card.arriving{animation:deal-card .22s cubic-bezier(.16,.8,.32,1)}
-@keyframes deal-card{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.discover-page #swipe-card{overflow-anchor:none}
 /* Discover portrait and photo navigation */
 .app .app-heading h1{margin:0}
 .discover-page .location-filter{min-height:34px;padding:6px 12px;gap:6px;font-size:13px;position:relative}
@@ -2056,15 +2053,6 @@ function haptic(kind){
  }catch{}
 }
 const reduceMotion=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-function resetCard(card){
- card?.classList.remove('leaving','arriving');
-}
-function dismissCard(card){
- if(!card||reduceMotion())return Promise.resolve();
- card.classList.remove('arriving');
- card.classList.add('leaving');
- return new Promise(resolve=>setTimeout(resolve,140));
-}
 let afterMatch=null;
 async function advanceProfile(card,member){
   photoIndex=0;
@@ -2076,7 +2064,6 @@ async function advanceProfile(card,member){
   if((card&&!card.isConnected)||user?.id!==member)return;
   renderDiscover();
   window.scrollTo({top:0,left:0,behavior:'instant'});
-  if(!reduceMotion())document.getElementById('swipe-card')?.classList.add('arriving');
 }
 async function swipe(v){
  if(loading||afterMatch)return;
@@ -2087,20 +2074,17 @@ async function swipe(v){
  loading=true;
  try{
   if(yes&&quota&&!quota.expires&&!leftToday()&&Date.parse(quota.reset)>Date.now()){
-   resetCard(card);haptic('threshold');void openPremium();return;
+   haptic('threshold');void openPremium();return;
   }
   haptic(yes?'date':'pass');
-  const departure=dismissCard(card);
   let matchId=null;
   {
    matchId=await rpc('web_swipe',{target:p.id,decision:yes});
    if(user?.id!==member)return;
    if(yes&&quota&&!hasPlus()){quota.used++;await fetchQuota().catch(()=>{})}
   }
-  await departure;
   if((card&&!card.isConnected)||user?.id!==member||candidates[candidateIndex]!==p)return;
   if(matchId){
-   resetCard(card);
    afterMatch=()=>{
     if(user?.id!==member||!card?.isConnected||candidates[candidateIndex]!==p)return;
     loading=true;
@@ -2112,7 +2096,6 @@ async function swipe(v){
   await advanceProfile(card,member);
   if(yes&&quota&&!leftToday()&&!quota.expires&&user?.id===member&&['discover','likes'].includes(page))void openPremium();
  }catch(e){
-  resetCard(card);
   if(e.message==='Daily like limit reached'){if(quota)quota.used=quota.daily;void openPremium()}
   else toast(e.message||'Could not save swipe.');
  }finally{loading=false}
