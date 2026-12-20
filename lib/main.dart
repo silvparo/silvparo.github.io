@@ -1256,6 +1256,62 @@ body .story-buttons button:disabled{cursor:progress}
 body .conversation-head.settings-head h1{padding:0}
 body .story-buttons .btn.full+.btn.full{margin-top:0}
 body button{-webkit-tap-highlight-color:transparent}
+/* Illustrated quiet screens and Snack Match */
+.quiet-page{display:grid;gap:var(--panel-gap);width:100%;min-width:0}
+.quiet-hero,.pair-launch,.idea-card{border-radius:20px;padding:var(--panel-inset);text-align:center;min-width:0}
+.quiet-hero{background:linear-gradient(165deg,#fff1e7,#fff6f4 55%,#fff1f4);position:relative;overflow:hidden}
+.quiet-hero:before,.snack-tile:not(.open):before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,#de254410 0 12px,transparent 12px 24px),repeating-linear-gradient(#de254410 0 12px,transparent 12px 24px)}
+.quiet-hero:before{height:110px;mask-image:linear-gradient(black,transparent);-webkit-mask-image:linear-gradient(black,transparent)}
+.quiet-art{position:relative;width:min(76%,220px);margin:0 auto 12px}
+.quiet-art svg{display:block;width:100%}
+.quiet-hero h2{font-size:clamp(22px,5vw,26px);line-height:1.16;letter-spacing:-.85px;margin:0;text-wrap:balance}
+.quiet-hero p,.idea-card p{font-size:15px;line-height:1.45;color:#68595d;text-wrap:pretty;margin:10px auto 18px;max-width:34ch}
+body .quiet-hero .btn.full+.btn.full{margin-top:10px}
+.pair-launch,.idea-card{border:1px solid var(--line);background:white;text-align:left;color:var(--ink)}
+.pair-launch{display:flex;align-items:center;gap:16px;width:100%;font:inherit}
+.pair-launch strong,.idea-card h3{display:block;letter-spacing:-.5px;line-height:1.2;font-weight:700;font-size:19px;margin:4px 0 6px}
+.pair-launch small,.idea-card>div>strong{text-transform:uppercase;font-size:11px;letter-spacing:1.1px;color:var(--red);font-weight:700}
+.pair-launch span span{display:block;font-size:14px;line-height:1.35;color:var(--muted)}
+.pair-launch .row-arrow{margin-left:auto;flex:none;color:var(--muted)}
+.tile-fan{position:relative;width:76px;height:76px;flex:none}
+.tile-fan svg{width:50px;height:62px;padding:4px;background:#fff5d8;border-radius:10px;position:absolute;top:3px;left:0;rotate:-13deg;border:2px solid white}
+.tile-fan svg+svg{left:24px;top:12px;rotate:12deg;background:#ffdde1}
+.idea-card>div:first-child{display:flex;align-items:center;justify-content:space-between;margin:-10px 0 0}
+.idea-card button{display:flex;gap:6px;align-items:center;color:var(--red);background:none;font-size:14px;font-weight:600;min-height:44px;padding:0}
+.idea-card button svg{width:19px;stroke:currentColor;stroke-width:5}
+.idea-card p{margin:0;max-width:none;color:var(--muted)}
+.empty-likes .quiet-hero{background:#fff9f1}
+.empty-likes .quiet-art{width:165px}
+.empty-likes .likes-offer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px;text-align:left}
+.empty-likes .likes-offer h2{font-size:20px}
+.empty-likes .likes-offer p{font-size:14px;text-align:left;margin:0}
+.empty-likes .likes-offer .btn{grid-area:1/2/3/3;margin:0;max-width:150px}
+.empty-likes .likes-offer small{grid-column:1/-1;text-align:left}
+body .dialog-bg .dialog:has(.snack-game){padding:18px;width:min(100%,420px)}
+.snack-head{display:flex;justify-content:space-between;align-items:center}
+.snack-head h2{margin:0}
+.snack-head button{margin-right:-10px}
+body .dialog .snack-game p{font-size:15px;line-height:1.4;margin:4px 0 14px;color:var(--muted)}
+.snack-score{color:var(--red);font-size:15px;font-weight:600;min-height:22px;font-variant-numeric:tabular-nums}
+.snack-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,max(208px,45dvh));margin:12px auto 18px;gap:8px}
+.snack-grid .snack-tile{padding:0;aspect-ratio:1.14;position:relative;display:grid;place-items:center;border:1px solid #f4cfd3;border-radius:13px;overflow:hidden;background:#ffebeb}
+.snack-tile:not(.open):after{content:"?";color:var(--red);font-size:25px;font-weight:700}
+.snack-grid .open{background:#fff6dc;border-color:#f2c882}
+.snack-grid .paired{background:#f5f5f8;border-color:transparent;cursor:default}
+.snack-tile svg{position:absolute;width:68%;max-height:85%}
+.snack-tile.paired svg{width:56%}
+@media(prefers-reduced-motion:no-preference){.snack-tile.open svg{animation:food-pop .2s ease-out}}
+body .conversation .chat-body .starter{width:100%;margin:auto;padding:14px 0}
+.starter .quiet-art{width:min(155px,24dvh)}
+body .conversation .starter strong{font-size:21px;letter-spacing:-.6px}
+body .conversation .starter button{background:#fff5f4;border:0;padding:12px 14px;font-weight:500;line-height:1.4;color:#a61c37;text-align:left;justify-content:flex-start}
+@media(max-width:380px),(min-width:761px) and (max-height:720px){
+ .empty-likes .likes-offer{display:flex;text-align:center}
+ .empty-likes .likes-offer :is(p,small){text-align:center}
+ .empty-likes .likes-offer .btn{max-width:none;margin-top:6px}
+ .tile-fan{width:56px;scale:.76;transform-origin:left center}
+ .pair-launch{gap:10px;padding:14px}
+}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
 <script>
@@ -1911,19 +1967,104 @@ async function loadLikes(){
  if(request!==viewRequest||owner!==user?.id||page!=='likes')return;
  incomingTotal=data.total;candidates=people;candidateIndex=-1;photoIndex=0;
 }
-function tableArt(){
- return `<svg class="table-art" aria-hidden="true" viewBox="0 0 108 62" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
- <ellipse cx="54" cy="37" rx="45" ry="22" fill="#fff2f4" stroke="none"/>
- <path d="M24 45h60l-6 6H30zM30 41a24 24 0 0 1 48 0z" fill="white"/>
- <path d="M50 17a4 4 0 1 1 8 0M39 32q2-5 8-7M49 35q5 5 10 0M18 17v10m-5-5h10M88 9v14m-7-7h14M91 34h6m-3-3v6"/>
- </svg>`;
+// Small, self-contained illustrations also work offline in the mobile WebView.
+const inkArt=(body,view='0 0 64 64')=>`<svg aria-hidden="true" viewBox="${view}" fill="none" stroke="#48242b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
+const foodTiles=[
+ ['Pizza','<path fill="#ffda83" d="M10 19Q30 1 55 15L34 57Z"/><path fill="#ed9046" d="M9 22Q3 19 9 13Q32 -2 56 11Q62 15 55 21Q33 9 9 22Z"/><g fill="#e9414f"><circle cx="25" cy="25" r="5"/><circle cx="41" cy="26" r="4"/><circle cx="33" cy="40" r="4"/></g>'],
+ ['Strawberry','<path fill="#ff5365" d="M31 15C52 8 61 25 45 46Q32 67 19 47C3 26 9 10 31 15Z"/><path fill="#83bc77" d="M30 13Q17 5 14 9L23 17L16 23L30 20L37 27L39 19L51 18L40 12L46 5L33 10L29 4Z"/><path stroke="#fff0bd" d="M21 29l1 2m9-3v2m12-3-1 2m-15 9 1 2m9-3-1 2m-4 7v1"/>'],
+ ['Coffee','<path fill="#fff9ef" d="M42 25C67 15 62 46 44 43L44 36Q59 33 45 30Z"/><ellipse cx="30" cy="51" rx="26" ry="6" fill="#ffbba9"/><path fill="#ffede0" d="M9 23H48Q50 52 28 52Q9 52 9 23Z"/><ellipse cx="28.5" cy="23" rx="19.5" ry="6" fill="#9c6142"/><path stroke="#fff4db" d="M18 24q8-5 20-1"/><path d="M23 13Q18 10 23 5m11 8q5-4 1-9M16 34q1 5 4 7"/>'],
+ ['Gelato','<path fill="#ffcc80" d="M16 28L32 60L49 27Z"/><path stroke="#b97538" d="M26 40l8-8m-4 16 11-11m-15-4 10 10"/><path fill="#ffafbc" d="M14 24C10 0 50-4 50 24C60 34 43 38 38 31Q32 41 26 32C15 39 6 29 14 24Z"/><path stroke="#fff8ed" d="M21 17q2-5 8-6"/><path d="M34 19l2 2m5-6 1 2m-20 8 3-1"/>'],
+ ['Croissant','<path fill="#efa34c" d="M6 47Q1 11 31 13Q60 11 58 47Q57 53 51 49Q32 27 13 49Q7 53 6 47Z"/><path fill="#ffca74" d="M10 25Q9 17 25 16L27 38L18 43ZM54 25Q55 17 39 16L37 38L46 43Z"/><path fill="#ffda8b" d="M20 15Q30 6 44 15L38 38Q31 35 26 38Z"/><path d="M9 34l5 1m41-1-5 1M27 18l4-1"/>'],
+ ['Sushi','<rect x="8" y="22" width="48" height="29" rx="12" fill="#fffaf0"/><path fill="#ff8c6f" d="M5 28Q4 12 20 12H45Q59 12 59 28L57 32H7Z"/><path stroke="#fff5e6" d="M11 25l8-10m2 13 8-13m11 13 7-11m2 11 5-7"/><path fill="#426c5b" d="M27 12H38V51H27Z"/><path d="M15 39l2 1m26 4 2-2m3-5 1 1"/>']
+];
+function quietArt(kind){
+ const spark='<g stroke="#df1c3e" stroke-width="2.8"><path d="M31 52v14m-7-7h14M181 88v10m-5-5h10M166 24v12m-6-6h12"/><circle cx="55" cy="28" r="2"/><circle cx="192" cy="60" r="2"/></g>';
+ const plate='<ellipse fill="#ffd7d7" stroke="none" cx="110" cy="114" rx="71" ry="8"/>';
+ const face='<g fill="#48242b" stroke="none"><ellipse cx="98" cy="90" rx="2.4" ry="3.6"/><ellipse cx="122" cy="90" rx="2.4" ry="3.6"/></g><path d="M105 94q5 6 10 0"/><path stroke="#ffa79d" stroke-width="4" d="M88 95h4m36 0h4"/>';
+ const bowl=`<path fill="#fac55b" d="M59 76q3-18 23-19Q95 44 112 54q14-9 27 6 17-2 21 16Z"/>
+ <path d="M75 69q5-9 16-5m-2 9q4-12 18-9m14-2q12-4 18 6m-2 5q8-5 13-1"/>
+ <path fill="#fffbef" d="M54 74Q62 113 110 114Q158 113 166 74Z"/>
+ <rect x="51" y="70" width="118" height="9" rx="4.5" fill="#e82847"/>${face}
+ <path fill="#fff9ef" d="M155 9q7 0 4 6l-29 17-6-4Z"/>
+ <path d="M80 30h49m-49 6h48m-48 6h41q9 0 11-10"/>
+ <g stroke="#fac55b" stroke-width="6"><path d="M92 55V31q0-6 5-6t5 6v17m2 10V31q0-6 5-6t5 6v28m2-9V31q0-6 5-6t5 6v11"/></g>
+ <path stroke-width="1.6" d="M98 31v22m12-22v21m11-21v10"/><path fill="#7fb478" d="M72 60Q56 64 54 46q17 0 18 14Zm2-1q-5-17 8-20 5 15-8 20Z"/>`;
+ const note=`<g transform="rotate(-7 110 76)"><rect x="55" y="46" width="110" height="67" rx="9" fill="#ffafb1"/><path fill="#f78288" d="M56 53l49-34q5-4 10 0l49 34-54 43Z"/><rect x="70" y="29" width="80" height="66" rx="6" fill="#fffdf7"/><g transform="translate(83 32) scale(.85)">${foodTiles[1][1]}</g><path fill="#ffbfc2" d="M55 53l55 39 55-39v51q0 9-9 9H64q-9 0-9-9Z"/><path fill="#ffe2d7" d="M58 109l47-30q5-3 10 0l47 30q-2 4-8 4H66q-6 0-8-4Z"/>${face}</g>`;
+ const cup=`<path d="M56 64C26 54 34 94 57 88" stroke-width="10"/><path d="M56 64C26 54 34 94 57 88" stroke="#fffbef" stroke-width="5"/><path fill="#fffbef" d="M52 52h54v29Q106 108 79 108T52 81Z"/><ellipse cx="79" cy="52" rx="27" ry="7" fill="#b3734b"/><path stroke="#fff2cc" d="M65 52q10-5 25 0"/><path d="M73 74v3m18-3v3m-13 5q4 5 8 0" stroke-width="3.4"/><path stroke="#ffa79d" stroke-width="4" d="M66 82h4m24 0h4"/>`;
+ const cups=`<g transform="rotate(10 79 80)">${cup}</g><g transform="translate(220 0) scale(-1 1) rotate(10 79 80)">${cup.replaceAll('#fffbef','#ffb3bb')}</g><path stroke="#df1c3e" stroke-width="3.5" d="M110 32V17m-10 18-8-10m28 10 8-10"/>`;
+ return inkArt(plate+spark+(kind==='discover'?bowl:kind==='likes'?note:cups),'0 0 220 132');
+}
+const dateIdeas=[
+ ['The bakery swap','Each pick a pastry for the other. Split both over coffee.'],
+ ['A tiny food tour','Choose one street and share a snack from two different places.'],
+ ['The blind taste test','Order two gelato flavours each. Take turns guessing what’s in the other cup.'],
+ ['Brunch roulette','One of you picks the café. The other picks something sweet to share.'],
+ ['A two-stop dinner','Start with dumplings at one spot and finish with dessert somewhere new.'],
+ ['The market challenge','Build a picnic together with just three things from a local market.']
+];
+let ideaIndex=Math.floor(Math.random()*dateIdeas.length);
+const ideaCopy=()=>`<h3>${dateIdeas[ideaIndex][0]}</h3><p>${dateIdeas[ideaIndex][1]}</p>`;
+const shuffleIcon=inkArt('<path d="M10 16h6c14 0 16 32 31 32h7m-9-9 9 9-9 9M10 48h6q7 0 12-10m9-13q5-9 11-9h6m-9-9 9 9-9 9"/>');
+function quietPage(kind,filters=0){
+ const discover=kind==='discover',likes=kind==='likes';
+ const title=discover?'You’re all caught up':likes?'No new likes yet':'Your table for two';
+ const copy=discover?(filters?'No more profiles match your filters.':'You’ve seen everyone nearby. Come back later to meet someone new.'):likes?'Anyone who likes you will show up here. Give them a taste of your favourites with a Story.':'No matches yet. When you both tap Date, your conversation starts here.';
+ const action=discover?'refresh-passes':likes?'story':'nav';
+ const label=discover?'Refresh profiles':likes?'Create a Story':'Discover people';
+ return `<div class="quiet-page"><section class="quiet-hero"><div class="quiet-art">${quietArt(kind)}</div>
+ <h2>${title}</h2><p>${copy}</p>
+ <button type="button" class="btn full" data-action="${action}" ${!likes&&!discover?'data-value="discover"':''}>${label}</button>
+ ${discover&&filters?'<button class="btn secondary full" data-action="clear-location">Reset filters</button>':''}</section>
+ ${discover?`<button class="pair-launch" data-action="play-pairs"><span class="tile-fan">${inkArt(foodTiles[0][1])}${inkArt(foodTiles[1][1])}</span><span><small>Mini game</small><strong>Snack Match</strong><span>Find six pairs in as few moves as you can.</span></span>${rowArrow}</button>`:likes?'':`<section class="idea-card"><div><strong>First date idea</strong><button type="button" data-action="next-idea">${shuffleIcon}Shuffle</button></div><div aria-live="polite">${ideaCopy()}</div></section>`}
+ </div>`;
+}
+function playPairs(){
+ let moves=0,first=null,locked=false,found=0,best=0;
+ try{best=Number(localStorage.getItem('fooddate.snack.best'))||0}catch{}
+ const deck=foodTiles.concat(foodTiles);
+ for(let i=deck.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];
+ }
+ dialog(`<div class="snack-game"><div class="snack-head"><h2>Snack Match</h2><button type="button" class="close-icon" aria-label="Close game" data-action="close-dialog">${icon('x')}</button></div>
+ <p>Turn over two cards to find a matching pair.</p><div class="snack-score" aria-live="polite"></div>
+ <div class="snack-grid">${deck.map((d,i)=>`<button type="button" aria-label="Card ${i+1}" class="snack-tile"></button>`).join('')}</div>
+ <button class="btn secondary full" type="button" data-redeal>Start over</button></div>`);
+ const game=overlay.querySelector('.snack-game'),score=game.querySelector('.snack-score'),cards=[...game.querySelectorAll('.snack-tile')];
+ const update=()=>{score.textContent=found===6?'All six pairs in '+moves+' moves!':found+'/6 pairs · '+moves+(moves===1?' move':' moves')+(best?' · Best '+best:'')};
+ update();
+ game.querySelector('[data-redeal]').onclick=playPairs;
+ function reveal(i,open){
+  const card=cards[i];
+  card.classList.toggle('open',open);
+  card.setAttribute('aria-label','Card '+(i+1)+(open?', '+deck[i][0]:''));
+  card.innerHTML=open?inkArt(deck[i][1]):'';
+ }
+ cards.forEach((card,i)=>card.onclick=()=>{
+  if(locked||card.disabled||i===first)return;
+  reveal(i,true);
+  if(first===null){first=i;return}
+  const other=first;first=null;moves++;
+  if(deck[other]===deck[i]){
+   found++;
+   for(const k of [other,i]){cards[k].disabled=true;cards[k].classList.add('paired')}
+   if(found===6){
+    if(!best||moves<best){try{localStorage.setItem('fooddate.snack.best',String(moves))}catch{}}
+    const again=game.querySelector('[data-redeal]');
+    again.textContent='Play again';again.classList.remove('secondary');again.focus();
+   }
+  }else{
+   locked=true;
+   setTimeout(()=>{if(game.isConnected){reveal(other,false);reveal(i,false);locked=false}},700);
+  }
+  update();
+ });
 }
 function likesPanel(){
  const paid=hasPlus()&&likesExpiry>Date.now();
  const offer=paid?'':`<section class="likes-offer"><h2>FoodDate+</h2><p>See who liked you and send unlimited likes.</p>
  <button class="btn full" data-action="${!nativeApp&&checkoutReady?'buy-premium':'premium'}">${!nativeApp&&checkoutReady?'Get FoodDate+ · CHF '+(quota.cents/100).toFixed(2):'View FoodDate+'}</button>
  ${!nativeApp&&checkoutReady?`<small>${quota.days} days · One payment via Stripe</small>`:''}</section>`;
- if(!incomingTotal)return `<div class="empty-likes">${offer}<section class="status-panel">${tableArt()}<h2>No new likes yet</h2><p>When someone likes you, you’ll find them here.</p></section></div>`;
+ if(!incomingTotal)return `<div class="empty-likes">${offer}${quietPage('likes')}</div>`;
  const rows=paid?candidates.map((p,i)=>`<li><button class="like-row" data-action="open-like" data-value="${i}">${avatar(p)}<span><strong>${E(p.name)}, ${E(p.age)}</strong><small>${E(p.city)}</small></span>${rowArrow}</button></li>`).join(''):
  Array.from({length:Math.min(incomingTotal,likesShown)},(_,i)=>`<li><button class="like-row locked" data-action="premium" aria-label="Hidden profile ${i+1}. View FoodDate+"><span class="blur-face" aria-hidden="true" style="--tile:${i%4}"></span><span class="blur-lines" aria-hidden="true" style="--name:${83+i%5*12}px"></span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></button></li>`).join('');
  return offer+`<ul class="like-list">${rows}</ul>`+(!paid&&incomingTotal>likesShown?'<button class="btn secondary full" data-action="more-likes">Show more</button>':'');
@@ -1944,7 +2085,7 @@ function warmProfiles(){
   img.decode?.().catch(()=>{if(warmPhotos.get(url)===img)warmPhotos.delete(url)});
  }
 }
-function renderDiscover(keepHeading=false){const likes=page==='likes',count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${p?'has-candidate':''}">${likes?`<div class="app-heading likes-heading">${p?'<button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button>':''}<h1>Likes you</h1><span class="likes-count">${incomingTotal}</span></div>`:''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():p?personCard(p)+`<div class="swipe-actions"><button class="btn secondary" data-action="swipe" data-value="no">${icon('x')} Pass</button><button class="btn" data-action="swipe" data-value="yes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 3.7 12.3a5.25 5.25 0 0 1 7.43-7.43L12 5.74l.87-.87a5.25 5.25 0 0 1 7.43 7.43Z"/></svg> Date</button></div>`:`<div class="status-panel">${tableArt()}<h2>You’re all caught up.</h2><p>${count?'No more profiles match your filters.':'Check back later for new people nearby.'}</p>${count?'<button class="btn secondary full" data-action="clear-location">Reset filters</button>':''}<button class="btn full" data-action="refresh-passes">Refresh profiles</button></div>`}</section></div></main>`;
+function renderDiscover(keepHeading=false){const likes=page==='likes',count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${p?'has-candidate':''}">${likes?`<div class="app-heading likes-heading">${p?'<button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button>':''}<h1>Likes you</h1><span class="likes-count">${incomingTotal}</span></div>`:''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():p?personCard(p)+`<div class="swipe-actions"><button class="btn secondary" data-action="swipe" data-value="no">${icon('x')} Pass</button><button class="btn" data-action="swipe" data-value="yes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 3.7 12.3a5.25 5.25 0 0 1 7.43-7.43L12 5.74l.87-.87a5.25 5.25 0 0 1 7.43 7.43Z"/></svg> Date</button></div>`:quietPage('discover',count)}</section></div></main>`;
  const main=keepHeading&&root.querySelector('.discover-page');
  if(main){
   const template=document.createElement('template');template.innerHTML=html;
@@ -1991,7 +2132,7 @@ function renderMatches(){
  ${datesList()}${matches.length?`<section class="conversation-list" aria-label="Conversations">${plannedDates?.some(d=>d.status==='accepted'&&Date.parse(d.meeting_at)>Date.now()&&matches.some(m=>m.id===d.match_id))?'<h2>Conversations</h2>':''}
  ${ordered.map(x=>`<div class="match-row"><button class="avatar-link" aria-label="View ${E(x.person.name)}’s profile" data-action="match-profile" data-value="${E(x.id)}"><span class="match-portrait">${avatar(x.person)}${pins.has(x.id)?'<span class="chat-pin" role="img" aria-label="Pinned"><svg viewBox="0 0 24 24"><path d="M6 3h12M8 3v7l-4 5h16l-4-5V3M12 15v7"/></svg></span>':''}</span></button><button class="chat-link" data-action="open-match" data-value="${E(x.id)}">
  <span class="meta"><strong>${E(x.person.name)}</strong><span class="snippet">${E(x.last||'Say hello to '+x.person.name)}</span>${matchSignals(x.id)}</span>${rowArrow}</button></div>`).join('')}</section>`:
- '<div class="status-panel">'+tableArt()+'<h2>No matches yet.</h2><p>When someone you want to date likes you back, you’ll find them here.</p><button class="btn" data-action="nav" data-value="discover">Discover profiles</button></div>'}</main>`;
+ quietPage('matches')}</main>`;
 }
 function renderConversation(m){
  const p=m.person;
@@ -2053,9 +2194,9 @@ function updateDateSummary(){
  const when=new Date(m.meeting_at).toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
  summary.innerHTML=`<strong>${status} · ${E(when)}</strong><small>${E(m.meeting_place)}</small>`;
 }
-function renderMessages(force=false){const el=document.getElementById('chat-body');if(!el)return;updateDateSummary();const previous=el.scrollTop,bottom=el.scrollHeight-previous-el.clientHeight<=2;const items=[...messages.map(x=>({...x,kind:'message'})),...meetups.filter(m=>m.match_id===currentMatch).map(x=>({...x,kind:'meetup'}))].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));const html=items.length?items.map(x=>x.kind==='meetup'?meetupCard(x):`<div class="bubble ${x.sender===user.id?'mine':''}">${E(x.body)}<time>${E(new Date(x.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}</time></div>`).join(''):`<div class="starter"><strong>You matched!</strong>Pick a question to edit before sending.<button type="button" data-action="starter">What’s one dish you’d travel for?</button><button type="button" data-action="starter">Where’s your favourite spot for a first date?</button><button type="button" data-action="starter">Would you rather meet for brunch or dinner?</button></div>`;const changed=el.renderedMessages!==html;
+function renderMessages(force=false){const el=document.getElementById('chat-body');if(!el)return;updateDateSummary();const previous=el.scrollTop,bottom=el.scrollHeight-previous-el.clientHeight<=2;const items=[...messages.map(x=>({...x,kind:'message'})),...meetups.filter(m=>m.match_id===currentMatch).map(x=>({...x,kind:'meetup'}))].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));const html=items.length?items.map(x=>x.kind==='meetup'?meetupCard(x):`<div class="bubble ${x.sender===user.id?'mine':''}">${E(x.body)}<time>${E(new Date(x.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}</time></div>`).join(''):`<div class="starter"><div class="quiet-art">${quietArt('matches')}</div><strong>What’s on the menu?</strong>Tap a question to make it your own.<button type="button" data-action="starter">What’s one dish you’d travel for?</button><button type="button" data-action="starter">Which local spot deserves a second date?</button><button type="button" data-action="starter">Sunday brunch or midnight noodles?</button></div>`;const changed=el.renderedMessages!==html;
  if(changed){el.renderedMessages=html;el.innerHTML=html}
- if(force||(changed&&bottom))el.scrollTop=el.scrollHeight;
+ if(force||(changed&&bottom))el.scrollTop=items.length?el.scrollHeight:0;
  else if(changed)el.scrollTop=Math.max(0,previous)}
 function proposeMeetup(){if(!currentMatch)return;const now=new Date();now.setMinutes(now.getMinutes()-now.getTimezoneOffset());const day=now.toISOString().slice(0,10);dialog(`<h2>Send date invitation</h2><p>Suggest a time and a public meeting point for ${E(targetPerson().name)}.</p><form id="meetup-form" class="meetup-form" data-match="${E(currentMatch)}"><div class="field"><label for="meeting-place">Meetup place</label><input id="meeting-place" name="place" placeholder="Main station, outside the entrance" required maxlength="250"></div><div class="grid2"><div class="field"><label for="meeting-date">Date</label><input id="meeting-date" name="date" type="date" min="${day}" required></div><div class="field"><label for="meeting-time">Time</label><input id="meeting-time" name="time" type="time" required></div></div><div class="field"><label for="restaurant">Restaurant afterwards (optional)</label><input id="restaurant" name="restaurant" maxlength="250" placeholder="Restaurant name or address"></div><fieldset class="filter-group bill-choice"><legend>Who pays?</legend><div>
 <label><input type="radio" name="payer" value="me" required><span>I’ll pay</span></label>
@@ -2776,7 +2917,7 @@ async function openStory(){
  const origin=page,screen=root.firstElementChild,requestId=++storyRequest;
  const stage=document.createElement('div');
  let mounted=false;
- const storySource=origin==='settings'?'settings':'profile';
+ const storySource=['settings','likes'].includes(origin)?origin:'profile';
  const person=profile,owner=user.id;
  let index=storySource==='profile'?Math.min(photoIndex,person.photos.length-1):0;
  stage.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="story-back" aria-label="Back">${rowArrow}</button><h1>Instagram Story</h1></header>
@@ -2922,6 +3063,11 @@ case'make-main':{
  const i=Number(b.dataset.index);
  if(i>0&&i<draft.photos.length){draft.photos.unshift(draft.photos.splice(i,1)[0]);renderSetup()}
  break}
+case'play-pairs':playPairs();break;
+case'next-idea':{
+ ideaIndex=(ideaIndex+1)%dateIdeas.length;
+ b.closest('.idea-card').querySelector('[aria-live]').innerHTML=ideaCopy();break;
+}
 case'starter':{
  const field=document.querySelector('#chat-form input');
  if(field){if(!field.value.trim())field.value=b.textContent;field.focus()}
@@ -2929,7 +3075,7 @@ case'starter':{
 case'retry-init':b.disabled=true;if(nativeApp)await init();else location.reload();break;
 case'review-plan':if(review){review.plus=!review.plus;closeDialog();await fetchQuota();if(page==='likes')await navigate('likes');else if(page==='settings')renderSettings();toast(review.plus?'FoodDate+ activated':'Free plan activated')}break;
 case'premium':await openPremium();break;case'plan-term':selectPlan(Number(v));break;case'buy-premium':await buyPremium(b);break;case'jump-date':jumpToDate();break;case'propose-meetup':if(pinnedDate())jumpToDate();else proposeMeetup();break;case'meetup-response':b.disabled=true;try{await respondMeetup(b.dataset.id,v)}finally{b.disabled=false}break;case'story':await openStory();break;
-case'story-back':page=storyOrigin;if(page==='settings')renderSettings();else renderOwnProfile();window.scrollTo(0,0);break;
+case'story-back':page=storyOrigin;if(page==='settings')renderSettings();else if(page==='likes')renderDiscover();else renderOwnProfile();window.scrollTo(0,0);break;
 case'feedback':page='feedback';renderFeedback();window.scrollTo(0,0);break;
 case'feedback-back':page='settings';renderSettings();window.scrollTo(0,0);break;
 case'settings':if(!user||!profile||editing)break;
