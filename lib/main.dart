@@ -1126,9 +1126,10 @@ body .profile-editor .photos .photo-slot button.replace-photo{position:absolute;
 .match-pair .avatar + .avatar{margin-left:-10px}
 .match-pair>img{position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);background:white;border-radius:50%;padding:5px;box-shadow:0 3px 10px #50132120}
 .dialog .match-celebration h2{margin:0 0 8px;font-size:clamp(25px,6vw,30px);letter-spacing:-.95px}
-.dialog .match-celebration p{max-width:30ch;margin:0 auto 24px;text-wrap:balance;font-size:16px;line-height:1.45}
-body .dialog .match-celebration .btn{margin:0}
-body .dialog .match-celebration .btn+.btn{margin-top:12px}
+.dialog .match-celebration p{max-width:30ch;margin:0 auto 20px;overflow-wrap:anywhere;text-wrap:balance;font-size:16px;line-height:1.45}
+.match-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+body .dialog .match-choices .btn{margin:0;min-width:0;padding-inline:6px;border-radius:999px}
+body .dialog .match-choices .secondary{background:#eff1f4;border:0;color:#242a34}
 .auth:has(>.auth-footer){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .auth>.auth-main{flex:1 0 auto}
 .auth>.auth-footer{flex:none;width:100%;padding:12px var(--gutter) calc(20px + env(safe-area-inset-bottom))}
@@ -2792,9 +2793,11 @@ function matchDialog(p,id){
  dialog(`<div class="match-celebration">
  <div class="match-pair" aria-hidden="true">${avatar(profile)}${avatar(p)}<img src="favicon.svg" alt="" width="40" height="40"></div>
  <h2 id="match-title">It’s a FoodDate!</h2>
- <p>You and ${E(p.name)} matched. What’s on the menu?</p>
- <button class="btn full" data-action="match-chat" data-value="${E(id)}">Start chatting</button>
- <button class="btn secondary full" data-action="close-dialog">Keep discovering</button>
+ <p>You and ${E(p.name)} matched.</p>
+ <div class="match-choices">
+ <button class="btn secondary" data-action="close-dialog">Discover</button>
+ <button class="btn" data-action="match-chat" data-value="${E(id)}">Start chat</button>
+ </div>
  </div>`);
  overlay.querySelector('.dialog').setAttribute('aria-labelledby','match-title');
 }
