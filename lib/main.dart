@@ -1230,13 +1230,7 @@ body .app.discover-page.has-candidate .swipe-actions button.btn:active{filter:br
 @media(prefers-reduced-motion:no-preference){
  body .app.discover-page.has-candidate .swipe-actions button.btn:active{transform:scale(.975)}
 }
-body .app .plus-link{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:16px;border:1px solid var(--line);border-radius:18px;background:white;color:var(--ink);text-align:left}
-.plus-link strong{display:block;font-size:19px;font-weight:700;letter-spacing:-.6px;line-height:1.2}
-.plus-link strong span{color:var(--red);font-size:1.1em}
-.plus-link small{display:block;font-size:14px;font-weight:400;line-height:1.4;color:var(--muted);margin-top:4px}
-body .app .plus-link .row-arrow{color:var(--red)}
-body .app .plus-link:active{background:#fff6f7}
-.liked-grid{list-style:none;padding:0;margin:var(--panel-gap) 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,3vw,16px)}
+.liked-grid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,3vw,16px)}
 .liked-grid .liked-person{position:relative;isolation:isolate;display:flex;align-items:flex-end;width:100%;aspect-ratio:4/5;border:0;border-radius:18px;padding:0;overflow:hidden;background:#465969;color:white;text-align:left;cursor:pointer}
 .liked-initial,.liked-person img,.liked-person:after{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .liked-initial{display:grid;place-items:center;font-size:40px;font-weight:700;color:#fff9}
@@ -2098,9 +2092,7 @@ function quietPage(kind,filters=0){
 }
 function likesPanel(){
  const paid=hasPlus()&&likesExpiry>Date.now();
- const offer=paid?'':`<button type="button" class="plus-link" data-action="premium">
- <span><strong>FoodDate<span>+</span></strong><small>See who liked you and send unlimited likes.</small></span>${rowArrow}</button>`;
- if(!incomingTotal)return `<div class="empty-likes">${offer}${quietPage('likes')}</div>`;
+ if(!incomingTotal)return `<div class="empty-likes">${quietPage('likes')}</div>`;
  if(paid)return `<ul class="liked-grid">${candidates.map((p,i)=>{
   const photo=imgURL(p.photos?.[0]);
   return `<li><button class="liked-person" data-action="open-like" data-value="${i}">
@@ -2115,7 +2107,7 @@ function likesPanel(){
    <span class="liked-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
    <span class="liked-caption" aria-hidden="true"><span class="blur-lines" style="--name:${62+i%4*7}%"></span></span>
   </button></li>`).join('');
- return offer+`<ul class="liked-grid">${rows}</ul>`+(incomingTotal>likesShown?'<button class="btn secondary full" data-action="more-likes">Show more</button>':'');
+ return `<ul class="liked-grid">${rows}</ul>`+(incomingTotal>likesShown?'<button class="btn secondary full" data-action="more-likes">Show more</button>':'');
 }
 let likesShown=20;
 // Retain decoded images for a bounded window, never the entire feed.
