@@ -437,7 +437,7 @@ body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select
 .location-filter:after{content:'';position:absolute;inset:-5px 0}
 .discover-page .location-filter svg{width:16px;height:16px}
 .discover-page .profile-visual{position:relative;border-radius:22px;overflow:hidden;isolation:isolate;background:#ddd}
-.discover-page .profile-visual .profile-photo,.setup .photos .photo-slot{width:100%;height:auto;min-height:0;max-height:none;aspect-ratio:4/5}
+.discover-page .profile-visual .profile-photo,.discover-page .vacant .profile-visual,.setup .photos .photo-slot{width:100%;height:auto;min-height:0;max-height:none;aspect-ratio:4/5}
 .discover-page .profile-photo{border-radius:0}
 .profile-card .profile-photo img,.setup .photos .photo-slot img{object-fit:cover;object-position:50% 35%}
 .discover-page .profile-visual .gallery-nav{position:absolute;inset:0;z-index:3;margin:0;padding:0;pointer-events:none;min-height:0}
@@ -1060,16 +1060,15 @@ body .single-setup .setup-header:has([data-action=exit-setup]){margin-bottom:20p
  body .auth-box:has(#auth-form) .auth-brand{margin-bottom:20px}
 }
 body .app.discover-page .vacant .profile-visual{
- display:flex;flex-direction:column;align-items:center;justify-content:center;
- width:100%;min-height:300px;position:relative;
- min-height:max(300px,calc(100dvh - var(--header-height) - var(--page-gap) - var(--nav-offset) - var(--decision-height) - 2 * var(--bar-inset) - var(--space-4) - env(safe-area-inset-bottom)));
- background:linear-gradient(165deg,#fafafb,#f2f2f5);border:1px solid #ebebef;
- padding:36px 20px 58px;text-align:center
+ box-sizing:border-box;background:linear-gradient(165deg,#fafafb,#f2f2f5);
+ box-shadow:inset 0 0 0 1px #ebebef;text-align:center
 }
-.vacant-copy{display:grid;justify-items:center;max-width:310px}
+.vacant-copy{position:absolute;inset:0;overflow:auto;display:flex;align-items:center;flex-direction:column;padding:24px 16px}
+.vacant-copy>*{max-width:310px;flex:none}
+.vacant-copy:before{content:"";margin-top:auto}
+.vacant-copy>small{margin-top:auto;padding-top:12px;font-size:13px;color:var(--muted);line-height:1.35}
 body .vacant-copy h2,body .quiet-hero h2{font-size:clamp(23px,5vw,28px);line-height:1.14;letter-spacing:-.85px;text-wrap:balance;margin:0}
 .vacant-copy p{font-size:15px;line-height:1.5;color:var(--muted);text-wrap:balance;overflow-wrap:anywhere;margin:12px 0 20px}
-.vacant .profile-visual>small{position:absolute;bottom:18px;inset-inline:12px;font-size:13px;color:var(--muted);line-height:1.35}
 body .app .vacant-copy .btn.secondary{background:white;padding-inline:20px;border-radius:30px}
 body .app .quiet-hero{padding:clamp(26px,6vw,36px) 20px;background:#f7f7f9;border:0}
 body .quiet-hero p{color:var(--muted);margin:12px auto 24px}
@@ -1789,8 +1788,8 @@ function quietPage(kind,filters=0){
     <p>${filters?'Try a wider age range or distance.':'New profiles'+(city?' near '+E(city):' nearby')+' will appear here. Refresh to revisit people you passed.'}</p>
     <button class="btn secondary" data-action="refresh-passes">Refresh profiles</button>
     ${filters?'<button class="btn ghost" data-action="clear-location">Reset filters</button>':''}
+    <small>Pass and Date won’t use any likes here.</small>
    </div>
-   <small>Pass and Date won’t use any likes here.</small>
   </div></article>`;
  }
  const likes=kind==='likes';
