@@ -1393,6 +1393,24 @@ body .thread-planner .date-summary:not([hidden]){order:3;width:100%;text-align:l
  .decision-in{animation:arrive .2s ease-out}
  @keyframes arrive{from{transform:translateY(9px)}to{transform:translateY(0)}}
 }
+/* Keep the settings labels aligned when longer rows wrap. */
+.setting-symbol{display:none}
+body .app.settings .settings-group .setting-row{height:auto;min-height:56px;padding:13px 0;gap:14px}
+.settings-group .setting-row .setting-symbol{display:block;width:21px;height:21px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.settings-group .setting-row>span:first-of-type{flex:1;min-width:0;text-align:left}
+.settings-group .setting-row .row-arrow{color:var(--muted);flex:none}
+.app.settings .settings-group p{overflow-wrap:anywhere;line-height:1.45}
+.app.settings .settings-group h2{color:var(--ink);font-size:17px;font-weight:700;margin-bottom:4px}
+.inbox .chat-link .meta .date-signal{display:flex;align-items:center;gap:5px;padding:4px 10px}
+.date-signal:before{content:"";width:14px;height:14px;background:currentColor;flex:none;mask:var(--signal) center/contain no-repeat;-webkit-mask:var(--signal) center/contain no-repeat}
+.date-signal.sent{--signal:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M5 19L19 5M6 5h13v13'/%3E%3C/svg%3E")}
+.date-signal.incoming{--signal:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M5 19L19 5M18 19H5V6'/%3E%3C/svg%3E")}
+.date-signal.confirmed{--signal:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M4 12l5 5L20 6'/%3E%3C/svg%3E")}
+@media(hover:hover) and (pointer:fine){
+ .settings-group .setting-row:hover,.inbox .chat-link:hover strong{color:var(--red)}
+ .inbox .avatar-link:hover .avatar{outline:2px solid var(--red);outline-offset:2px}
+}
+body :is(button,a,[role=button]):focus-visible{outline:2px solid var(--red);outline-offset:2px}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
 <script>
@@ -3005,7 +3023,24 @@ document.addEventListener('click',e=>{
  if(!e.isTrusted||!usageEnabled())return;
  countClick(classifyTap(e.target),overlay.contains(e.target));
 },true);
-function settingsRow(label,action,value='',danger=false){return `<button class="setting-row ${danger?'danger':''}" data-action="${action}" data-value="${value}"><span>${label}</span>${rowArrow}</button>`}
+const settingPaths={
+ edit:'M14 5l5 5M4 20l5-1L21 7l-4-4L5 15z',
+ password:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 15v2',
+ blocked:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M6 6l12 12',
+ privacy:'M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM9 12l2 2 4-5',
+ terms:'M6 3h8l5 5v13H5V3zM14 3v6h5M9 13h6M9 17h4',
+ support:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9a3 3 0 1 1 4 3q-1 .5-1 2M12 17h.01',
+ feedback:'M21 13a5 5 0 0 1-5 5H9l-6 3V9a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5zM8 11h.01M12 11h.01M16 11h.01',
+ logout:'M10 4H4v16h6M9 12h12m-4-4 4 4-4 4',
+ 'delete-account':'M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7',
+ 'push-toggle':'M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3zM10 20q2 3 4 0',
+ 'review-plan':'M4 8h16l-4-4M20 16H4l4 4'
+};
+function settingSymbol(action,value){
+ const path=settingPaths[action==='legal'?value:action];
+ return path||action==='story'?'<svg class="setting-symbol" aria-hidden="true" viewBox="0 0 24 24">'+(path?'<path d="'+path+'"/>':ico.share)+'</svg>':'';
+}
+function settingsRow(label,action,value='',danger=false){return `<button class="setting-row ${danger?'danger':''}" data-action="${action}" data-value="${value}">${settingSymbol(action,value)}<span>${label}</span>${rowArrow}</button>`}
 const androidClient=nativeApp&&/Android/i.test(navigator.userAgent);
 const pushCommand=action=>window.flutter_inappwebview.callHandler('fooddateNotifications',action);
 function pushDevice(){
