@@ -793,7 +793,17 @@ body .app .portrait-tools .profile-options{justify-items:end}
 .own-preview .app-heading .btn{padding:6px 10px;min-height:38px}
 .pass-card h2{letter-spacing:-.035em;text-wrap:balance}
 .pass-card .plus-pitch{font-size:16px;line-height:1.45;max-width:39ch;margin:0 0 20px}
-.plus-content .pass-card h2{font-size:clamp(24px,5vw,30px);line-height:1.13;margin:6px 0 16px}
+.plus-content .pass-card h2{font-size:clamp(21px,5vw,25px);line-height:1.16;margin:4px 0 18px}
+body .plus-content .plan-options{margin:0 0 16px}
+body .plus-content .pass-card .btn.full{margin:0}
+@media(max-height:480px) and (min-width:400px){
+ body .plus-content .pass-card h2{font-size:17px;margin:0 0 12px}
+ body .plus-content .pass-card h2 br{display:none}
+ body .plus-content .pass-card .plan-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}
+ body .plus-content .plan-options button[data-action=plan-term]{display:grid;justify-items:center;padding:8px 2px;gap:3px;font-size:14px}
+ body .plus-content .plan-options button[data-action=plan-term]::before{display:none}
+ body .plus-content .plan-options button strong{margin:0}
+}
 .pass-card .plus-benefits{margin:16px 0 20px;padding:0;border-block:1px solid var(--line)}
 .pass-card .plus-benefits li{padding:12px 0}
 .pass-card .plus-benefits span{margin-top:2px;line-height:1.4}
@@ -1322,8 +1332,6 @@ body .conversation .starter .prompts button{width:100%;height:auto;min-height:48
 body .conversation .bubble{font-size:16px;line-height:1.4;padding:10px 14px;overflow-wrap:anywhere}
 body .conversation .bubble time{font-size:12px;line-height:1.25;opacity:.8;letter-spacing:0;font-variant-numeric:tabular-nums}
 body .conversation .chat-body .bubble{max-width:min(85%,44ch)}
-body .plus-content .pass-card .plus-benefits li{padding:14px 0}
-body .plus-content .pass-card .plus-benefits span{display:block;margin-top:4px;font-size:15px;line-height:1.45}
 .thread-wait{margin:auto;text-align:center;color:var(--muted);font-size:14px}
 body .dialog .pass-card .plan-options{gap:10px}
 body .pass-card .plan-options button{padding-block:12px;height:auto;min-height:52px}
@@ -1857,27 +1865,22 @@ function selectPlan(i){
  if(panel){
   const buttons=panel.querySelectorAll('[data-action="plan-term"]');
   buttons.forEach(button=>button.setAttribute('aria-pressed',String(+button.dataset.value===i)));
-  const [duration,amount]=previewPlans[i];
-  panel.querySelector('.plan-summary').textContent=planSummary(duration);
+  const [,amount]=previewPlans[i];
   const unavailable=panel.querySelector('.btn:disabled');
   if(unavailable)unavailable.textContent='CHF '+amount+' · Coming soon';
  }
 }
-const planSummary=duration=>'Unlimited likes and access to everyone who liked you for 1 '+duration.toLowerCase()+'.';
 function planCard(){
  if(!quota||!profile)return '';
- const [term,price]=previewPlans[chosenPlan];
+ const [,price]=previewPlans[chosenPlan];
  const options=previewPlans.map(([duration,amount],i)=>`<button type="button" data-action="plan-term" data-value="${i}" aria-pressed="${chosenPlan===i}"><span>1 ${duration.toLowerCase()}</span><strong><small>CHF</small> ${amount}</strong></button>`).join('');
  const offer=(nativeApp||review)?`<div class="plan-options" role="group" aria-label="Duration">${options}</div>
- <p class="plan-summary">${planSummary(term)}</p>
  ${review?'<button class="btn full" data-action="review-plan">Try FoodDate+ · No charge</button>':`<button class="btn full" disabled>CHF ${price} · Coming soon</button>`}`:
  checkoutReady?`<p class="plan-summary">${quota.days} days · One payment · No automatic renewal</p>
  <button class="btn full" data-action="buy-premium">Continue to Stripe · CHF ${(quota.cents/100).toFixed(2)}</button>`:
  '<p>Checkout is unavailable right now.</p>';
  return `<section class="pass-card" aria-label="FoodDate+">
- <h2>See who likes you. Like without limits.</h2>
- <ul class="plus-benefits"><li><strong>See who liked you</strong><span>View their photos and profiles, then like them back to match.</span></li>
- <li><strong>Unlimited likes</strong><span>Keep meeting people without waiting for a daily reset.</span></li></ul>
+ <h2>See who liked you.<br> <span>Send unlimited likes.</span></h2>
  ${hasPlus()?'<p>Your FoodDate+ plan is active.</p>':profile.moderation_status==='approved'?offer:'<p>Account suspended.</p>'}</section>`;
 }
 async function checkCheckout(){
