@@ -1433,17 +1433,6 @@ function toast(t){const el=document.getElementById('toast');el.textContent=t;el.
 function error(t){const n=document.getElementById('notice');if(n)n.textContent=t;else toast(t)}
 function avatar(p){
  return `<div class="avatar">${E(p?.name?.[0]||'?')}${p?.photos?.[0]&&imgURL(p.photos[0])?`<img src="${imgURL(p.photos[0])}" alt="" onerror="this.remove()">`:''}</div>`}
-function scheduleHeartbeat(){
- setTimeout(()=>{
-  const mark=root.querySelector('.top .brand-mark');
-  if(mark&&!document.hidden&&!root.inert&&!reduceMotion()){
-   mark.classList.add('pulse');
-   setTimeout(()=>mark.classList.remove('pulse'),650);
-  }
-  scheduleHeartbeat();
- },18000+Math.random()*27000);
-}
-scheduleHeartbeat();
 function logo(label='FoodDate'){return '<span class="logo"><svg class="brand-mark" viewBox="0 0 128 128" aria-hidden="true"><path fill="#db1939" d="M64 32C47 4 10 16 10 46C10 70 35 92 60 111Q64 114 68 111C93 92 118 70 118 46C118 16 81 4 64 32Z"/><g transform="translate(64 63)" fill="white"><g transform="rotate(-42)"><path d="M-9-26H9V-23Q9-18 4-16Q2.5-15 2.5-12L4 28A4 4 0 0 1-4 28L-2.5-12Q-2.5-15-4-16Q-9-18-9-23Z"/><path d="M-7-25V-38M0-25V-38M7-25V-38" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/></g><path transform="rotate(42)" d="M0-40C-5.6-40-10-32-10-25C-10-20-7-17-4-16Q-2.5-15-2.5-12L-4 28A4 4 0 0 0 4 28L2.5-12Q2.5-15 4-16C7-17 10-20 10-25C10-32 5.6-40 0-40Z"/></g></svg><span class="brand-name">'+E(label)+'</span></span>'}
 let alertOwner='',alerts=[],alertRead=new Set(),alertRequest=0,alertLoaded=false;
 const alertKey=a=>[a.kind,a.chat,a.event_time].join('/');
@@ -2657,6 +2646,18 @@ function rememberTab(){
  tabState.set(page,{owner:user.id,stamp,people:candidates,index:candidateIndex,total:incomingTotal,expiry:likesExpiry,filters:JSON.stringify(discoverFilters())});
 }
 async function navigate(p){
+ let beatPending=page!==p;
+ function showScreen(draw){
+  draw();
+  if(beatPending&&!reduceMotion()){
+   const mark=root.querySelector('.top .brand-mark');
+   if(mark){
+    mark.classList.add('pulse');
+    mark.addEventListener('animationend',()=>mark.classList.remove('pulse'),{once:true});
+   }
+  }
+  beatPending=false;
+ }
  rememberTab();
  const seq=++navSequence,owner=user.id;
  viewRequest++;stopPoll();page=p;candidates=[];likesExpiry=0;incomingTotal=0;photoIndex=0;currentMatch=null;messages=[];
@@ -2666,7 +2667,7 @@ async function navigate(p){
 
  if(recent&&(p==='discover'||(p==='likes'&&(!cached.expiry||cached.expiry>Date.now())&&hasPlus()===!!cached.expiry))){
   candidates=cached.people;candidateIndex=p==='likes'?-1:cached.index;incomingTotal=cached.total;likesExpiry=cached.expiry;
-  renderDiscover();window.scrollTo(0,0);return;
+  showScreen(renderDiscover);window.scrollTo(0,0);return;
  }
  // Acknowledge navigation immediately while retaining the previous content.
  root.querySelectorAll('.nav [data-action=nav]').forEach(button=>{
@@ -2680,12 +2681,12 @@ async function navigate(p){
  if(actions)actions.inert=true;
  if(p==='profile'){
   await preparePhotos([profile]).catch(()=>{});
-  if(current())renderOwnProfile();
+  if(current())showScreen(renderOwnProfile);
   return;
  }
  const reuse=p==='matches'&&recent;
  const prior=reuse?JSON.stringify([matches,plannedDates]):null;
- if(reuse){renderMatches();window.scrollTo(0,0)}
+ if(reuse){showScreen(renderMatches);window.scrollTo(0,0)}
  try{
   if(p==='matches'){await loadMatches();if(current())startPoll()}
   else if(p==='discover')await loadCandidates();
@@ -2697,7 +2698,7 @@ async function navigate(p){
  if(!current()||currentMatch)return;
  tabState.delete(p);
  if(reuse&&prior===JSON.stringify([matches,plannedDates]))return;
- render();window.scrollTo(0,0);
+ showScreen(render);window.scrollTo(0,0);
 }
 function haptic(kind){
  try{
