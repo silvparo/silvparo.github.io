@@ -1218,29 +1218,42 @@ body .status-panel h2{letter-spacing:-.7px}
 }
 .tab-pending{display:grid;gap:16px}
 .tab-pending i{height:76px;border-radius:16px;background:linear-gradient(#f2f2f5,#f2f2f5) 82px 20px/35% 12px no-repeat,linear-gradient(#f5f5f7,#f5f5f7) 82px 44px/53% 11px no-repeat,radial-gradient(circle at 36px 38px,#f3f3f6 27px,transparent 28px)}
-.story-stage{position:relative;display:grid;place-items:center;aspect-ratio:9/16;width:min(100%,max(175px,29dvh),285px);margin:0 auto 14px;border-radius:20px;overflow:hidden;background:#f6f6f8}
-.story-stage canvas{display:block;width:100%;height:auto}
-.story-stage [hidden],.story-buttons [hidden]{display:none!important}
-.story-stage span{text-align:center;color:var(--muted);font-size:14px;padding:12px}
-.story-photos,.story-styles,.story-buttons{display:flex;justify-content:center;gap:10px}
-.story-photos button{width:54px;height:54px;min-height:0;padding:0;border:0;overflow:hidden;border-radius:12px;background:var(--line)}
-.story-photos img{display:block;width:100%;height:100%;object-fit:cover}
-.story-photos [aria-pressed=true]{outline:2px solid var(--red);outline-offset:2px}
-.story-styles{margin-top:16px}
-.story-styles button,.story-buttons .btn{flex:1;min-width:0;margin:0}
-.story-styles button{min-height:48px;border:1px solid var(--line);border-radius:12px;color:var(--ink);background:white;font-size:15px;font-weight:600}
-.story-styles button[aria-pressed=true]{background:var(--redlight);border-color:var(--red);color:var(--red)}
 body .top .header-actions{position:relative;right:calc((var(--ui-hit) - 20px)/ -2)}
 body .top .header-actions button .icon{display:flex;align-items:center;justify-content:center}
-.story-editor .usage-control{font-size:15px;margin:0;padding:12px 0}
-.story-editor .story-stage{border:1px solid var(--line);border-radius:16px;background:white;margin-bottom:18px}
-.story-editor .story-styles{background:#f3f4f7;border-radius:14px;padding:4px;gap:4px;margin:18px 0 8px}
-.story-editor .story-styles button{border:none;background:transparent;color:var(--muted);min-height:40px;border-radius:11px}
-.story-editor .story-styles button[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 4px #1112}
-.story-editor>p.small{text-align:center;font-size:13px}
-.story-editor .story-photos{flex-wrap:wrap}
-.story-editor>p{margin:12px 0 18px;line-height:1.45}
-.story-editor .story-buttons{margin-top:6px}
+body .app.settings.story-editor{
+ display:flex;flex-direction:column;height:calc(100vh - var(--header-height));height:calc(100dvh - var(--header-height));min-height:480px;
+ padding:0 var(--gutter) calc(14px + env(safe-area-inset-bottom));box-sizing:border-box;gap:12px
+}
+.story-editor [hidden]{display:none!important}
+.story-preview{flex:1;min-height:0;display:grid;place-items:center;grid-template-rows:minmax(0,1fr);margin-inline:calc(-1 * var(--gutter));padding:18px;background:linear-gradient(150deg,#f8f8fb,#efeff4)}
+.story-stage{position:relative;display:grid;place-items:center;aspect-ratio:9/16;height:100%;max-width:100%;max-height:640px;background:white;border-radius:15px;box-shadow:0 6px 25px #17182719,0 1px 3px #19182412;overflow:hidden}
+.story-stage canvas{display:block;width:100%;height:100%;object-fit:contain}
+.story-stage span{text-align:center;color:var(--muted);font-size:14px;padding:12px}
+.story-tools{display:grid;gap:8px}
+.story-switch,.story-styles,.story-photos,.story-buttons,#story-extras{display:flex;align-items:center;justify-content:center;gap:10px}
+.story-switch{gap:4px}
+.story-switch button,.story-styles button,#story-extras label{flex:1;min-width:0;min-height:44px;display:flex;justify-content:center;align-items:center;gap:7px;border:0;border-radius:13px;background:white;color:var(--muted);font-size:14px;font-weight:600;padding:4px}
+.story-switch button[aria-pressed=true]{color:var(--red);background:var(--redlight)}
+.story-editor :is(.story-switch,.story-buttons) svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.story-panels{height:76px;display:grid;align-items:center}
+.story-photos{gap:14px}
+.story-photos button{width:54px;height:66px;min-height:0;border:0;border-radius:12px;padding:0;overflow:hidden;background:var(--line)}
+.story-photos img{display:block;width:100%;height:100%;object-fit:cover}
+.story-photos [aria-pressed=true]{outline:2px solid var(--red);outline-offset:2px}
+.story-styles button,#story-extras label{height:50px;border:1px solid var(--line);color:var(--ink);cursor:pointer}
+.story-styles button:before{content:"Aa";display:grid;place-items:center;font-size:13px;width:28px;height:30px;border:1px solid var(--line);border-radius:7px;background:white}
+.story-styles button:last-child:before{background:#121318;color:white;border-color:#121318}
+.story-styles button[aria-pressed=true],#story-extras label:has(:checked){border-color:var(--red);background:var(--redlight)}
+body .story-editor #story-extras input{width:18px;height:18px;min-height:0;accent-color:var(--red);margin:0}
+body .story-editor .story-buttons{position:sticky;bottom:0;background:white}
+body .story-editor .story-buttons .btn{flex:1;margin:0;display:flex;align-items:center;justify-content:center;gap:9px;height:50px}
+body .story-editor .story-buttons button.save-story{flex:0 0 50px;min-width:50px;padding:0}
+@media(max-width:355px){.story-switch button,#story-extras label{font-size:13px;gap:4px}}
+@media(min-width:761px){
+ body .app.settings.story-editor{gap:14px}
+ .story-preview{border-radius:20px;margin:14px 0 0}
+}
+
 @media(min-width:761px){
  body .top,body .top:has(.nav),body .top .nav{padding-inline:var(--desktop-inset)}
  body .app:not(.match-profile),body .setup.single-setup,body .setup.single-setup.profile-editor{max-width:calc(var(--content-width) + 2 * var(--gutter));margin-inline:auto;padding-inline:var(--gutter)}
@@ -3098,17 +3111,32 @@ async function openStory(){
  let index=storySource==='profile'?Math.min(photoIndex,person.photos.length-1):0;
  stage.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="story-back" aria-label="Back">${rowArrow}</button><h1>Instagram Story</h1></header>
  <main class="app settings story-editor">
- <div class="story-stage"><canvas width="1080" height="1920" aria-label="Story preview" hidden></canvas><span role="status">Preparing photo…</span></div>
- <div class="story-photos" aria-label="Choose a photo"></div>
- <div class="story-styles"><button type="button" aria-pressed="true">Light</button><button type="button" aria-pressed="false">Dark</button></div>
- ${person.city?'<label class="usage-control"><input type="checkbox" data-story-city>Show my city</label>':''}
- ${person.dislikes?.length?'<label class="usage-control"><input type="checkbox" data-story-dislikes>Show foods I dislike</label>':''}
- <div class="story-buttons"><button type="button" class="btn" disabled>Share Story</button>${nativeApp?'':'<button type="button" class="btn secondary" disabled>Save image</button>'}</div>
- <p class="small muted">Choose Instagram Stories in the share sheet, or save the image and add it to your Story.</p>
+ <div class="story-preview"><div class="story-stage"><canvas width="1080" height="1920" aria-label="Story preview" hidden></canvas><span role="status">Preparing photo…</span></div></div>
+ <section class="story-tools" aria-label="Customize your Story">
+ <div class="story-switch" role="group" aria-label="Editing tools">
+ <button type="button" aria-controls="story-images" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 5-6 4 5"/></svg>Photo</button>
+ <button type="button" aria-controls="story-colors" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 1 0 18Z"/></svg>Style</button>
+ ${person.city||person.dislikes?.length?'<button type="button" aria-controls="story-extras" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>Details</button>':''}
+ </div>
+ <div class="story-panels">
+ <div id="story-images" class="story-photos" aria-label="Choose a photo"></div>
+ <div id="story-colors" class="story-styles" hidden><button type="button" aria-pressed="true">Light</button><button type="button" aria-pressed="false">Dark</button></div>
+ <div id="story-extras" hidden>
+ ${person.city?'<label><input type="checkbox" data-story-city><span>Show city</span></label>':''}
+ ${person.dislikes?.length?'<label><input type="checkbox" data-story-dislikes><span>Show dislikes</span></label>':''}
+ </div></div></section>
+ <div class="story-buttons"><button type="button" class="btn" disabled>${icon('share')} Share Story</button>${nativeApp?'':'<button type="button" class="btn secondary save-story" aria-label="Save image" title="Save image" disabled><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></button>'}</div>
  </main>`;
  const editor=stage.querySelector('.story-editor'),canvas=editor.querySelector('canvas'),status=editor.querySelector('[role=status]');
  const photos=editor.querySelector('.story-photos'),styles=[...editor.querySelectorAll('.story-styles button')],city=editor.querySelector('[data-story-city]'),dislikes=editor.querySelector('[data-story-dislikes]');
  const [share,save]=editor.querySelectorAll('.story-buttons button');
+ const tools=[...editor.querySelectorAll('.story-switch button')];
+ tools.forEach(tool=>tool.onclick=()=>{
+  tools.forEach(t=>{
+   t.setAttribute('aria-pressed',String(t===tool));
+   editor.querySelector('#'+t.getAttribute('aria-controls')).hidden=t!==tool;
+  });
+ });
  const alive=()=>requestId===storyRequest&&owner===user?.id&&profile===person&&
   (mounted?editor.isConnected:page===origin&&screen===root.firstElementChild&&!overlay.firstElementChild);
  let night=false,revision=0,blob=null,loaded=null;
@@ -3129,7 +3157,7 @@ async function openStory(){
    if(!data)throw Error();
    blob=data;ready(true);
    if(save&&!navigator.canShare?.({files:[new File([blob],'FoodDate.png',{type:'image/png'})]})){
-    share.hidden=true;save.className='btn full';
+    share.hidden=true;save.className='btn full';save.textContent='Save Story';save.setAttribute('aria-label','Save Story');
    }
   }catch{
    if(revision!==request||!alive())return;
