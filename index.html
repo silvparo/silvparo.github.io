@@ -544,6 +544,13 @@ body .app .portrait-tools .profile-options{justify-items:end}
 .meetup-form .field,.meetup-form input{min-width:0;max-width:100%}
 @media(max-width:390px){.meetup-form .grid2{grid-template-columns:1fr}}
 .meetup-form .bill-choice{margin:16px 0}
+.plan-picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+body .plan-picks button,.custom-plan{display:grid;place-items:center;position:relative;background:white;color:var(--ink);border:1px solid var(--line);border-radius:var(--control-radius);font-size:clamp(13px,3.8vw,15px);font-weight:600;padding:0 2px;min-width:0;height:var(--action-height);text-align:center}
+body .plan-picks button[aria-pressed=true],.custom-plan.chosen{color:var(--red);background:var(--redlight);border-color:var(--red)}
+body .plan-picks button:disabled{opacity:.35;cursor:default}
+.custom-plan:focus-within{outline:2px solid var(--red)}
+body .meetup-form .field .custom-plan input{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-width:0;margin:0;padding:0;cursor:pointer}
+.custom-plan input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
 .meetup-form .bill-choice>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)}
 .meetup-form .bill-choice input{width:100%}
 .thread-planner .date-summary{display:block;min-width:0;background:none;color:var(--ink);text-align:right;padding:3px 0;border-radius:0}
@@ -892,7 +899,15 @@ body .status-panel h2{letter-spacing:-.7px}
 .story-styles button,.story-buttons .btn{flex:1;min-width:0;margin:0}
 .story-styles button{min-height:48px;border:1px solid var(--line);border-radius:12px;color:var(--ink);background:white;font-size:15px;font-weight:600}
 .story-styles button[aria-pressed=true]{background:var(--redlight);border-color:var(--red);color:var(--red)}
-.story-editor .usage-control{font-size:15px;margin:4px 0}
+body .top .header-actions{position:relative;right:calc((var(--ui-hit) - 20px)/ -2)}
+body .top .header-actions button .icon{display:flex;align-items:center;justify-content:center}
+.story-editor .usage-control{font-size:15px;margin:0;padding:12px 0}
+.story-editor .story-stage{border:1px solid var(--line);border-radius:16px;background:white;margin-bottom:18px}
+.story-editor .story-styles{background:#f3f4f7;border-radius:14px;padding:4px;gap:4px;margin:18px 0 8px}
+.story-editor .story-styles button{border:none;background:transparent;color:var(--muted);min-height:40px;border-radius:11px}
+.story-editor .story-styles button[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 4px #1112}
+.story-editor>p.small{text-align:center;font-size:13px}
+.story-editor .story-photos{flex-wrap:wrap}
 .story-editor>p{margin:12px 0 18px;line-height:1.45}
 .story-editor .story-buttons{margin-top:6px}
 @media(min-width:761px){
@@ -962,29 +977,23 @@ body .app.discover-page.has-candidate .swipe-actions button.btn:active{filter:br
  .liked-person img{transition:transform .2s ease-out}
  .liked-person:hover img{transform:scale(1.04)}
 }
-.quiet-hero,.pair-launch,.idea-card{border-radius:20px;padding:var(--panel-inset);text-align:center;min-width:0}
-.quiet-hero{background:linear-gradient(165deg,#f6f2e8,#faf8f2 55%,#f7f5ee);position:relative;overflow:hidden}
-.quiet-hero:before,.snack-tile:not(.open):before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,#3448610c 0 12px,transparent 12px 24px),repeating-linear-gradient(#3448610c 0 12px,transparent 12px 24px)}
-.quiet-hero:before{height:110px;mask-image:linear-gradient(black,transparent);-webkit-mask-image:linear-gradient(black,transparent)}
+.quiet-hero,.pair-launch{border-radius:20px;padding:var(--panel-inset);text-align:center;min-width:0}
+.quiet-hero{background:white;border:1px solid var(--line);position:relative;overflow:hidden}
+.snack-tile:not(.open):before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,#3448610c 0 12px,transparent 12px 24px),repeating-linear-gradient(#3448610c 0 12px,transparent 12px 24px)}
 .quiet-art{position:relative;width:min(76%,220px);margin:0 auto 12px}
 .quiet-art svg{display:block;width:100%}
 .quiet-hero h2{font-size:clamp(22px,5vw,26px);line-height:1.16;letter-spacing:-.85px;margin:0;text-wrap:balance}
-.quiet-hero p,.idea-card p{font-size:15px;line-height:1.45;color:#535965;text-wrap:pretty;margin:10px auto 18px;max-width:34ch}
+.quiet-hero p{font-size:15px;line-height:1.45;color:#535965;text-wrap:pretty;margin:10px auto 18px;max-width:34ch}
 body .quiet-hero .btn.full+.btn.full{margin-top:10px}
-.pair-launch,.idea-card{border:1px solid var(--line);background:white;text-align:left;color:var(--ink)}
+.pair-launch{border:1px solid var(--line);background:white;text-align:left;color:var(--ink)}
 .pair-launch{display:flex;align-items:center;gap:16px;width:100%;font:inherit}
-.pair-launch strong,.idea-card h3{display:block;letter-spacing:-.5px;line-height:1.2;font-weight:700;font-size:19px;margin:4px 0 6px}
-.pair-launch small,.idea-card>div>strong{text-transform:uppercase;font-size:11px;letter-spacing:1.1px;color:var(--red);font-weight:700}
+.pair-launch strong{display:block;letter-spacing:-.5px;line-height:1.2;font-weight:700;font-size:19px;margin:4px 0 6px}
+.pair-launch small{text-transform:uppercase;font-size:11px;letter-spacing:1.1px;color:var(--red);font-weight:700}
 .pair-launch span span{display:block;font-size:14px;line-height:1.35;color:var(--muted)}
 .pair-launch .row-arrow{margin-left:auto;flex:none;color:var(--muted)}
 .tile-fan{position:relative;width:76px;height:76px;flex:none}
 .tile-fan svg{width:50px;height:62px;padding:4px;background:#fff5d8;border-radius:10px;position:absolute;top:3px;left:0;rotate:-13deg;border:2px solid white}
 .tile-fan svg+svg{left:24px;top:12px;rotate:12deg;background:#ffdde1}
-.idea-card>div:first-child{display:flex;align-items:center;justify-content:space-between;margin:-10px 0 0}
-.idea-card button{display:flex;gap:6px;align-items:center;color:var(--red);background:none;font-size:14px;font-weight:600;min-height:44px;padding:0}
-.idea-card button svg{width:19px;stroke:currentColor;stroke-width:5}
-.idea-card p{margin:0;max-width:none;color:var(--muted)}
-.empty-likes .quiet-hero{background:#fff9f1}
 .empty-likes .quiet-art{width:165px}
 .empty-likes .likes-offer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px;text-align:left}
 .empty-likes .likes-offer h2{font-size:20px}
@@ -997,8 +1006,8 @@ body .dialog-bg .dialog:has(.snack-game){padding:18px;width:min(100%,420px)}
 .snack-head button{margin-right:-10px}
 body .dialog .snack-game p{font-size:15px;line-height:1.4;margin:4px 0 14px;color:var(--muted)}
 .snack-score{color:var(--red);font-size:15px;font-weight:600;min-height:22px;font-variant-numeric:tabular-nums}
-.snack-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,max(208px,45dvh));margin:12px auto 18px;gap:8px}
-.snack-grid .snack-tile{padding:0;aspect-ratio:1.14;position:relative;display:grid;place-items:center;border:1px solid #d5dee5;border-radius:13px;overflow:hidden;background:#e8eef2}
+.snack-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,max(194px,39dvh));margin:12px auto 18px;gap:8px}
+.snack-grid .snack-tile{padding:0;aspect-ratio:1;min-height:0;min-width:0;width:100%;position:relative;display:grid;place-items:center;border:1px solid #d5dee5;border-radius:13px;overflow:hidden;background:#e8eef2}
 .snack-tile:not(.open):after{content:"?";color:var(--red);font-size:25px;font-weight:700}
 .snack-grid .open{background:#fff6dc;border-color:#f2c882}
 .snack-grid .paired{background:#f5f5f8;border-color:transparent;cursor:default}
@@ -1006,15 +1015,58 @@ body .dialog .snack-game p{font-size:15px;line-height:1.4;margin:4px 0 14px;colo
 .snack-tile.paired svg{width:56%}
 @media(prefers-reduced-motion:no-preference){.snack-tile.open svg{animation:food-pop .2s ease-out}}
 body .conversation .chat-body .starter{width:100%;margin:auto;padding:14px 0}
-.starter .quiet-art{width:min(155px,24dvh)}
-body .conversation .starter strong{font-size:21px;letter-spacing:-.6px}
-body .conversation .starter button{background:#fff5f4;border:0;padding:12px 14px;font-weight:500;line-height:1.4;color:#a61c37;text-align:left;justify-content:flex-start}
+body .conversation .conversation-head .thread-back{margin-right:4px}
+body .conversation .conversation-head .thread-menu svg{translate:5px 0}
+body .conversation .thread-person .avatar{width:36px;height:36px;flex:none}
+body .conversation .thread-name strong{font-size:18px;letter-spacing:-.45px;line-height:1.2}
+body .conversation .starter strong{font-size:23px;letter-spacing:-.7px;margin:14px 0 6px}
+.starter .intro-pair{display:flex;align-items:center;justify-content:center}
+.starter .intro-pair .avatar{display:grid;margin:0;width:84px;height:84px;border:3px solid white}
+.starter .intro-pair .avatar+.avatar{margin-left:-16px}
+.starter .prompts{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:22px}
+body .conversation .starter button{background:white;border:1px solid var(--line);width:fit-content;border-radius:24px;padding:11px 17px;font-weight:500;font-size:15px;line-height:1.35;color:var(--ink);margin:0}
+body .conversation .starter button:focus-visible,body .conversation .starter button:active{border-color:var(--red);color:var(--red)}
+
 @media(max-width:380px),(min-width:761px) and (max-height:720px){
  .empty-likes .likes-offer{display:flex;text-align:center}
  .empty-likes .likes-offer :is(p,small){text-align:center}
  .empty-likes .likes-offer .btn{max-width:none;margin-top:6px}
  .tile-fan{width:56px;scale:.76;transform-origin:left center}
  .pair-launch{gap:10px;padding:14px}
+}
+body .discover-page .profile-card .taste-list{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:18px;padding:0 16px}
+body .discover-page .profile-card .taste-list .taste-row:nth-child(n){display:grid;grid-template-columns:22px minmax(0,1fr);gap:3px 10px;border-radius:0;background:white;padding:13px 0}
+body .discover-page .profile-card .taste-list .taste-row+.taste-row{border-top:1px solid var(--line)}
+body .discover-page .profile-card .taste-list .taste-row:nth-child(n) p{grid-column:2;text-align:left;font-size:16px;overflow-wrap:anywhere}
+@media(max-width:760px){body .top:has(.nav){padding-right:var(--gutter)}}
+@media(min-width:521px) and (max-width:760px){body .top:has(.nav){padding-right:calc((100% - 488px)/2)}}
+body .app.discover-page.has-candidate .swipe-actions{display:flex;align-items:center;justify-content:start;gap:10px}
+body .app.discover-page.has-candidate .swipe-actions button.btn[data-action=swipe]{border-radius:40px;flex:none;width:min(38vw,152px);min-width:0}
+body .app.discover-page.has-candidate .swipe-actions button.btn[data-value=no]{width:var(--decision-height);padding:0}
+body .app.discover-page.has-candidate .swipe-actions .games-button{margin-left:auto}
+.games-button{background:white;border:0;color:var(--ink);display:flex;align-items:center;gap:5px;padding:0;min-height:44px;font-size:14px;font-weight:600}
+.games-button svg,.zoom-open svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:360px){.swipe-actions .games-button span{display:none}.swipe-actions .games-button{width:44px;justify-content:center}}
+.game-choice{margin-top:12px}
+.game-choice>svg:first-child{width:44px;flex:none}
+.table-game{text-align:center;padding-top:20px}
+.table-game small{display:block;color:var(--red);font-weight:600;margin-bottom:12px}
+.table-game .btn+.btn{margin-top:10px}
+body .thread-planner{flex-wrap:wrap}
+body .thread-planner .date-summary:not([hidden]){order:3;width:100%;text-align:left}
+.profile-visual .zoom-open{position:absolute;bottom:8px;right:8px;z-index:5;background:none;color:white;width:48px;height:48px;display:grid;place-items:center;border:0;filter:drop-shadow(0 1px 3px #0008)}
+.profile-visual .profile-caption{padding-right:62px}
+html:has(.full-photo[open]){overflow:hidden}
+dialog.full-photo{background:#09090a;color:white;position:fixed;inset:0;margin:0;border:0;max-width:none;max-height:none;width:100%;height:100%;padding:0;overflow:hidden}
+.full-photo .photo-surface{position:absolute;inset:0;touch-action:none;overflow:hidden}
+.full-photo img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.full-photo button{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top));width:48px;height:48px;border:0;border-radius:50%;display:grid;place-items:center;color:white;background:#111b;font-size:18px}
+.full-photo button:last-child{top:auto;bottom:calc(16px + env(safe-area-inset-bottom))}
+.full-photo svg{width:25px;stroke:white;stroke-width:2}
+@media(prefers-reduced-motion:no-preference){
+ .launch-icon img{animation:brand-pop .26s ease-in-out}
+ .decision-in{animation:arrive .2s ease-out}
+ @keyframes arrive{from{transform:translateY(9px)}to{transform:translateY(0)}}
 }
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
@@ -1290,7 +1342,7 @@ function bindPicker(id,model,onChange){
 function renderSetup(){const scroll=root.querySelector('.setup')?window.scrollY:0;root.innerHTML=`${editing?`<header class="conversation-head settings-head edit-head"><button type="button" class="thread-back" data-action="cancel-edit" aria-label="Back to settings">${rowArrow}</button><h1>Edit profile</h1></header><main class="setup single-setup profile-editor">`:`${top(true)}<main class="setup single-setup"><div class="setup-header"><h1>Create your profile</h1><button data-action="exit-setup" class="btn ghost">Cancel</button></div>`}<form id="setup-form" novalidate>${signupOpen&&!user?`<section class="setup-section" aria-labelledby="setup-account"><h2 id="setup-account">Account</h2><div class="field"><label for="signup-email">Email address</label><input id="signup-email" data-credential="email" type="email" autocomplete="email" value="${E(credentials.email)}" placeholder="Email address" required></div><div class="field"><label for="signup-password">Password</label><div class="password-wrap"><input id="signup-password" data-credential="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required><button type="button" data-action="reveal" aria-controls="signup-password" aria-label="Show password" aria-pressed="false">Show</button></div></div></section>`:''}<section class="setup-section" aria-labelledby="${editing?'setup-photos':'setup-about'}">${editing?'<h2 id="setup-photos">Photos</h2>':'<h2 id="setup-about">About you</h2><div class="field-label">Profile photos · 3 required</div>'}<div class="photos">${[0,1,2].map(i=>`<div class="photo-slot" ${draft.photos[i]?'':'data-action="photo"'} data-index="${i}" ${draft.photos[i]?'':'role="button" tabindex="0"'}>${draft.photos[i]?`<img src="${imgURL(draft.photos[i])}" alt="Profile photo ${i+1}">${i===0?'<span class="photo-primary">Main</span>':`<button type="button" class="photo-primary" data-action="make-main" data-index="${i}" aria-label="Use photo ${i+1} as main photo">Set main</button>`}<button type="button" class="replace-photo" data-action="photo" data-index="${i}" aria-label="Replace photo ${i+1}">${editing?'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></svg>':'Replace'}</button>`:'<span class="plus">+</span><span>Add photo</span>'}</div>`).join('')}</div><input id="photo-input" type="file" accept="image/*" hidden>${editing?'</section><section class="setup-section" aria-labelledby="setup-about"><h2 id="setup-about">About you</h2>':''}${setupField('name','First name','text','maxlength="40" autocomplete="given-name"')}<div class="field"><label for="birthdate">Date of birth</label><input id="birthdate" type="date" autocomplete="bday" data-field="birthdate" min="${birthLimit(121,1)}" max="${birthLimit(18)}" value="${E(draft.birthdate||'')}" aria-describedby="age-hint" required><small class="muted" id="age-hint" aria-live="polite">${birthHint(draft.birthdate)}</small></div><div class="field-label">Gender</div>${choice('gender',Object.fromEntries(Object.entries(genderLabels).filter(([k])=>k!=='all')))}</section><section class="setup-section" aria-labelledby="setup-food"><h2 id="setup-food">Food &amp; drink</h2><div class="field"><label for="favorite-food">What is your favourite food?</label><textarea id="favorite-food" data-field="favoriteFood" class="food-textarea" maxlength="1000" placeholder="I love homemade pasta, sushi and a good coffee…" rows="4">${E((draft.likes||[]).join(', '))}</textarea></div><div class="field"><label for="disliked-food">What food do you not like at all?</label><textarea id="disliked-food" data-field="dislikedFood" class="food-textarea" maxlength="1000" placeholder="Seafood, mushrooms, olives…" rows="4">${E((draft.dislikes||[]).join(', '))}</textarea></div></section><section class="setup-section" aria-labelledby="setup-dating"><h2 id="setup-dating">Dating preferences</h2>${locationField('country')}${locationField('city')}<div class="field-label">Who should pay for the date?</div>${choice('pay',payLabels)}<div class="field-label">Who would you like to date?</div>${choice('want',genderLabels)}</section>${signupOpen&&!user?`<div class="consent"><input id="signup-consent" type="checkbox" data-credential="consent" aria-labelledby="signup-consent-text" ${credentials.consent?'checked':''} required><span id="signup-consent-text"><label for="signup-consent">I am 18 or older and agree to the</label> <button type="button" class="safety-link" data-action="legal" data-value="terms">terms</button> <label for="signup-consent">and acknowledge the</label> <button type="button" class="safety-link" data-action="legal" data-value="privacy">privacy policy</button>.</span></div>`:''}<div id="notice" class="notice" role="alert"></div><button type="submit" class="btn full setup-submit">${editing?'Save changes':signupOpen&&!user?'Create account':'Start discovering'}</button></form></main>`;bindLocations();const pass=root.querySelector('#signup-password');if(pass)pass.value=credentials.password;if(scroll)window.scrollTo(0,scroll)}
 function validateSetup(){if(signupOpen&&!user){const email=document.getElementById('signup-email');if(!credentials.email.trim()||!email?.validity.valid)return ['Enter a valid email address.','#signup-email'];if(credentials.password.length<8)return ['Choose a password with at least 8 characters.','#signup-password'];}if(draft.name.trim().length>40)return ['Use up to 40 characters for your name.','#name'];if(!draft.name.trim())return ['Enter your first name.','#name'];if(!validBirthdate(draft.birthdate))return ['Enter a valid birthdate. You must be 18 to 120 years old.','#birthdate'];if(!draft.gender)return ['Choose your gender.','[data-field="gender"]'];if(draft.photos.length!==3)return ['Add all 3 profile photos.','.photo-slot[data-action]'];if(!(draft.likes||[]).some(x=>x.trim()))return ['Tell us what you like to eat or drink.','#favorite-food'];if(!countries.includes(draft.country)||document.getElementById('country').value!==draft.country)return ['Select a country from the list.','#country'];if(draft.city.trim().length>80)return ['Use up to 80 characters for your city.','#city'];if(!draft.city.trim())return ['Select a city from the dropdown.','#city'];if(draft.likes.join(', ').trim()===draft.dislikes.join(', ').trim())return ['Choose different foods for likes and dislikes.','#favorite-food'];if(!draft.pay)return ['Choose your payment preference.','[data-field="pay"]'];if(!draft.want)return ['Choose who you would like to date.','[data-field="want"]'];if(signupOpen&&!user&&!credentials.consent)return ['Confirm your age and acknowledge the terms and privacy policy.','#signup-consent'];return null}
 function setupError(msg,selector){error(msg);toast(msg);const field=document.querySelector(selector);if(field){field.scrollIntoView({block:'center'});field.focus({preventScroll:true})}}
-function personCard(p,own=false){const photos=(p.photos||[]).map(imgURL).filter(Boolean),idx=Math.max(0,Math.min(photoIndex,Math.max(0,photos.length-1)));return `<article class="profile-card" id="swipe-card"><div class="profile-visual" data-gallery data-count="${photos.length}" data-index="${idx}" role="region" aria-label="${E(p.name)}’s photos" ${photos.length>1?'tabindex="0"':''}><div class="profile-photo"><div class="photo-track" style="--position:${-100*idx}%">${(photos.length?photos:['']).map((src,i)=>`<div class="photo-slide" style="left:${100*i}%;width:100%" aria-hidden="${i!==idx}"><span class="avatar-fallback">${icon('profile')}<span>${src?'Photo unavailable':'No photo yet'}</span></span>${src?`<img src="${src}" alt="${E(p.name)} — photo ${i+1}" draggable="false" ${i===idx?'fetchpriority="high"':''} onerror="this.remove()">`:''}</div>`).join('')}</div></div><div class="profile-caption"><div class="identity-line"><h2>${E(p.name)}, ${E(p.birthdate?yearsOld(p.birthdate):p.age)}</h2></div></div><div class="portrait-tools">${own?'':`<button class="profile-options" data-action="safety" aria-label="Report or block profile">${moreIcon}</button>`}</div></div>${photos.length>1?`<div class="photo-bars"><span class="sr-only" aria-live="polite" aria-atomic="true">Photo ${idx+1} of ${photos.length}</span>${photos.map((_,i)=>`<span aria-hidden="true" class="photo-bar${idx===i?' active':''}"></span>`).join('')}</div>`:''}<div class="profile-body taste-list">
+function personCard(p,own=false){const photos=(p.photos||[]).map(imgURL).filter(Boolean),idx=Math.max(0,Math.min(photoIndex,Math.max(0,photos.length-1)));return `<article class="profile-card" id="swipe-card"><div class="profile-visual" data-gallery data-count="${photos.length}" data-index="${idx}" role="region" aria-label="${E(p.name)}’s photos" ${photos.length>1?'tabindex="0"':''}><div class="profile-photo"><div class="photo-track" style="--position:${-100*idx}%">${(photos.length?photos:['']).map((src,i)=>`<div class="photo-slide" style="left:${100*i}%;width:100%" aria-hidden="${i!==idx}"><span class="avatar-fallback">${icon('profile')}<span>${src?'Photo unavailable':'No photo yet'}</span></span>${src?`<img style="visibility:hidden" onload="this.style.visibility='visible'" src="${src}" alt="${E(p.name)} — photo ${i+1}" draggable="false" ${i===idx?'fetchpriority="high"':''} onerror="this.remove()">`:''}</div>`).join('')}</div></div><div class="profile-caption"><div class="identity-line"><h2>${E(p.name)}, ${E(p.birthdate?yearsOld(p.birthdate):p.age)}</h2></div></div>${photos.length?'<button type="button" class="zoom-open" data-action="zoom-photo" aria-label="Zoom photo"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>':''}<div class="portrait-tools">${own?'':`<button class="profile-options" data-action="safety" aria-label="Report or block profile">${moreIcon}</button>`}</div></div>${photos.length>1?`<div class="photo-bars"><span class="sr-only" aria-live="polite" aria-atomic="true">Photo ${idx+1} of ${photos.length}</span>${photos.map((_,i)=>`<span aria-hidden="true" class="photo-bar${idx===i?' active':''}"></span>`).join('')}</div>`:''}<div class="profile-body taste-list">
  ${tasteRow('location','Location',[p.city,p.country])}
  ${tasteRow('favourites','Favourites',p.likes)}
  ${tasteRow('avoid','Not for me',p.dislikes)}
@@ -1340,7 +1392,7 @@ function showPhoto(index,gallery=overlay.querySelector('[data-gallery]')||docume
 }
 function bindGallery(){
  const gallery=overlay.querySelector('[data-gallery]')||root.querySelector('[data-gallery]');
- if(!gallery||+gallery.dataset.count<2)return;
+ if(!gallery||+gallery.dataset.count<1)return;
  const track=gallery.querySelector('.photo-track');
  const photo=gallery.querySelector('.profile-photo');
  // Decode adjacent images before revealing them, including on slow connections.
@@ -1689,43 +1741,31 @@ const foodTiles=[
 ];
 function quietArt(kind){
  const spark='<g stroke="#df1c3e" stroke-width="2.8"><path d="M31 52v14m-7-7h14M181 88v10m-5-5h10M166 24v12m-6-6h12"/><circle cx="55" cy="28" r="2"/><circle cx="192" cy="60" r="2"/></g>';
- const plate='<ellipse fill="#e4ddd0" stroke="none" cx="110" cy="114" rx="71" ry="8"/>';
+ const plate='<ellipse fill="#edf0f6" stroke="none" cx="110" cy="114" rx="71" ry="8"/>';
  const face='<g fill="#263341" stroke="none"><ellipse cx="98" cy="90" rx="2.4" ry="3.6"/><ellipse cx="122" cy="90" rx="2.4" ry="3.6"/></g><path d="M105 94q5 6 10 0"/><path stroke="#eba765" stroke-width="4" d="M88 95h4m36 0h4"/>';
- const bowl=`<path fill="#fac55b" d="M59 76q3-18 23-19Q95 44 112 54q14-9 27 6 17-2 21 16Z"/>
- <path d="M75 69q5-9 16-5m-2 9q4-12 18-9m14-2q12-4 18 6m-2 5q8-5 13-1"/>
+ const bowl=`<path d="M72 54q-5-8 2-15t1-16m23 25q-6-8 2-16t1-15" stroke="#93aabc" stroke-width="3"/>
+ <path fill="#ffcc77" d="M50 77q10-23 30-21 12-14 26-3 20-6 29 15Z"/>
+ <path fill="#91bd75" d="M120 64q-1-27 24-32 3 25-24 32Zm6 3q15-23 37-15-7 19-37 15Z"/>
+ <ellipse cx="105" cy="60" rx="21" ry="19" fill="#fffdf5"/><circle cx="106" cy="60" r="10" fill="#ffad24"/>
  <path fill="#fffbef" d="M54 74Q62 113 110 114Q158 113 166 74Z"/>
- <rect x="51" y="70" width="118" height="9" rx="4.5" fill="#e82847"/>${face}
- <path fill="#fff9ef" d="M155 9q7 0 4 6l-29 17-6-4Z"/>
- <path d="M80 30h49m-49 6h48m-48 6h41q9 0 11-10"/>
- <g stroke="#fac55b" stroke-width="6"><path d="M92 55V31q0-6 5-6t5 6v17m2 10V31q0-6 5-6t5 6v28m2-9V31q0-6 5-6t5 6v11"/></g>
- <path stroke-width="1.6" d="M98 31v22m12-22v21m11-21v10"/><path fill="#7fb478" d="M72 60Q56 64 54 46q17 0 18 14Zm2-1q-5-17 8-20 5 15-8 20Z"/>`;
+ <rect x="51" y="68" width="118" height="10" rx="5" fill="#e82847"/>${face}`;
  const note=`<g transform="rotate(-7 110 76)"><rect x="55" y="46" width="110" height="67" rx="9" fill="#e5ab4e"/><path fill="#cb8540" d="M56 53l49-34q5-4 10 0l49 34-54 43Z"/><rect x="70" y="29" width="80" height="66" rx="6" fill="#fffdf7"/><g transform="translate(83 32) scale(.85)">${foodTiles[1][1]}</g><path fill="#ffd17a" d="M55 53l55 39 55-39v51q0 9-9 9H64q-9 0-9-9Z"/><path fill="#ffe4ac" d="M58 109l47-30q5-3 10 0l47 30q-2 4-8 4H66q-6 0-8-4Z"/>${face}</g>`;
  const cup=`<path d="M56 64C26 54 34 94 57 88" stroke-width="10"/><path d="M56 64C26 54 34 94 57 88" stroke="#fffbef" stroke-width="5"/><path fill="#fffbef" d="M52 52h54v29Q106 108 79 108T52 81Z"/><ellipse cx="79" cy="52" rx="27" ry="7" fill="#b3734b"/><path stroke="#fff2cc" d="M65 52q10-5 25 0"/><path d="M73 74v3m18-3v3m-13 5q4 5 8 0" stroke-width="3.4"/><path stroke="#eba765" stroke-width="4" d="M66 82h4m24 0h4"/>`;
  const cups=`<g transform="rotate(10 79 80)">${cup}</g><g transform="translate(220 0) scale(-1 1) rotate(10 79 80)">${cup.replaceAll('#fffbef','#81a8bc')}</g><path stroke="#df1c3e" stroke-width="3.5" d="M110 32V17m-10 18-8-10m28 10 8-10"/>`;
  return inkArt(plate+spark+(kind==='discover'?bowl:kind==='likes'?note:cups),'0 0 220 132');
 }
-const dateIdeas=[
- ['The bakery swap','Each pick a pastry for the other. Split both over coffee.'],
- ['A tiny food tour','Choose one street and share a snack from two different places.'],
- ['The blind taste test','Order two gelato flavours each. Take turns guessing what’s in the other cup.'],
- ['Brunch roulette','One of you picks the café. The other picks something sweet to share.'],
- ['A two-stop dinner','Start with dumplings at one spot and finish with dessert somewhere new.'],
- ['The market challenge','Build a picnic together with just three things from a local market.']
-];
-let ideaIndex=Math.floor(Math.random()*dateIdeas.length);
-const ideaCopy=()=>`<h3>${dateIdeas[ideaIndex][0]}</h3><p>${dateIdeas[ideaIndex][1]}</p>`;
-const shuffleIcon=inkArt('<path d="M10 16h6c14 0 16 32 31 32h7m-9-9 9 9-9 9M10 48h6q7 0 12-10m9-13q5-9 11-9h6m-9-9 9 9-9 9"/>');
+const gamesButton=`<button type="button" class="games-button" aria-label="Games" data-action="games"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 8h.1M16 16h.1M8 16h.1M16 8h.1M12 12h.1" stroke-width="3"/></svg><span>Games</span></button>`;
 function quietPage(kind,filters=0){
  const discover=kind==='discover',likes=kind==='likes';
  const title=discover?'You’re all caught up':likes?'No new likes yet':'Your table for two';
- const copy=discover?(filters?'No more profiles match your filters.':'You’ve seen everyone nearby. Come back later to meet someone new.'):likes?'Anyone who likes you will show up here. Give them a taste of your favourites with a Story.':'No matches yet. When you both tap Date, your conversation starts here.';
+ const copy=discover?(filters?'No more profiles match your filters.':'You’ve seen everyone nearby. Come back later to meet someone new.'):likes?'Share your Story on Instagram and invite friends to join FoodDate.':'No matches yet. When you both tap Date, your conversation starts here.';
  const action=discover?'refresh-passes':likes?'story':'nav';
- const label=discover?'Refresh profiles':likes?'Create a Story':'Discover people';
+ const label=discover?'Refresh profiles':likes?'Create Instagram Story':'Discover people';
  return `<div class="quiet-page"><section class="quiet-hero"><div class="quiet-art">${quietArt(kind)}</div>
  <h2>${title}</h2><p>${copy}</p>
  <button type="button" class="btn full" data-action="${action}" ${!likes&&!discover?'data-value="discover"':''}>${label}</button>
  ${discover&&filters?'<button class="btn secondary full" data-action="clear-location">Reset filters</button>':''}</section>
- ${discover?`<button class="pair-launch" data-action="play-pairs"><span class="tile-fan">${inkArt(foodTiles[0][1])}${inkArt(foodTiles[1][1])}</span><span><small>Mini game</small><strong>Snack Match</strong><span>Find six pairs in as few moves as you can.</span></span>${rowArrow}</button>`:likes?'':`<section class="idea-card"><div><strong>First date idea</strong><button type="button" data-action="next-idea">${shuffleIcon}Shuffle</button></div><div aria-live="polite">${ideaCopy()}</div></section>`}
+ ${discover?`<button class="pair-launch" data-action="play-pairs"><span class="tile-fan">${inkArt(foodTiles[0][1])}${inkArt(foodTiles[1][1])}</span><span><small>Mini game</small><strong>Snack Match</strong><span>Find six pairs in as few moves as you can.</span></span>${rowArrow}</button><button class="btn secondary full" data-action="games">More games</button>`:''}
  </div>`;
 }
 let previousSnacks=[];
@@ -1736,6 +1776,87 @@ function shuffled(items){
  }
  return deck;
 }
+function zoomPhoto(gallery){
+ const img=gallery.querySelectorAll('.photo-slide')[+gallery.dataset.index]?.querySelector('img');
+ if(!img)return;
+ const viewer=document.createElement('dialog');
+ viewer.className='full-photo';
+ viewer.innerHTML='<div class="photo-surface"></div><button aria-label="Close photo">'+icon('x')+'</button><button aria-label="Toggle zoom">2×</button>';
+ const surface=viewer.firstElementChild,pic=img.cloneNode();
+ pic.removeAttribute('style');surface.append(pic);
+ document.body.append(viewer);viewer.showModal();
+ const [close,zoom]=viewer.querySelectorAll('button');
+ close.onclick=()=>viewer.close();
+ viewer.onclose=()=>viewer.remove();
+ viewer.onkeydown=e=>{if(e.key==='Escape')e.stopPropagation()};
+ let z=1,x=0,y=0,start=null;
+ const points=new Map();
+ function paint(){
+  const limitX=surface.clientWidth*(z-1)/2,limitY=surface.clientHeight*(z-1)/2;
+  x=Math.max(-limitX,Math.min(limitX,x));y=Math.max(-limitY,Math.min(limitY,y));
+  pic.style.transform='translate('+x+'px,'+y+'px) scale('+z+')';
+  zoom.textContent=z>1?'1×':'2×';
+ }
+ function gesture(){
+  const [a,b=a]=points.values();
+  return a?{cx:(a.x+b.x)/2-surface.clientWidth/2,cy:(a.y+b.y)/2-surface.clientHeight/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),x,y,z}:null;
+ }
+ surface.onpointerdown=e=>{surface.setPointerCapture(e.pointerId);points.set(e.pointerId,e);start=gesture()};
+ surface.onpointermove=e=>{
+  if(!points.has(e.pointerId)||!start)return;
+  points.set(e.pointerId,e);const g=gesture();
+  z=Math.min(4,Math.max(1,start.z*g.d/start.d));
+  x=g.cx-(start.cx-start.x)*z/start.z;y=g.cy-(start.cy-start.y)*z/start.z;paint();
+ };
+ surface.onpointerup=surface.onpointercancel=e=>{points.delete(e.pointerId);start=gesture()};
+ zoom.onclick=surface.ondblclick=()=>{z=z>1?1:2;x=y=0;paint()};
+ surface.onwheel=e=>{e.preventDefault();z=Math.max(1,Math.min(4,z-e.deltaY*.005));paint()};
+}
+function gameMenu(){
+ dialog(`<div class="snack-head"><h2>Table games</h2><button class="close-icon" aria-label="Close" data-action="close-dialog">${icon('x')}</button></div>
+ <p>Play on one phone. Take turns or play solo.</p>
+ ${[['Same Taste','Pick in secret and compare your answers.',1,'taste'],['Five in Fifteen','Name five foods before time runs out.',6,'five'],['Snack Match','Find six pairs in as few moves as you can.',0,'pairs']].map(([name,copy,i,key])=>`<button class="pair-launch game-choice" data-action="play-${key}">${inkArt(foodTiles[i][1])}<span><strong>${name}</strong><span>${copy}</span></span>${rowArrow}</button>`).join('')}`);
+}
+function tableGame(taste){
+ const rounds=shuffled(taste?[
+ ['Sweet','Salty'],['Pasta','Pizza'],['Cook together','Eat out'],['Sunrise picnic','Midnight snack'],['Coffee','Tea'],['Hot sauce','Garlic sauce'],['Sushi','Tacos'],['Share dessert','One each']
+ ]:['Pizza toppings','Pasta shapes','Green vegetables','Ice cream flavours','Foods starting with B','Things you eat with your hands','Breakfast foods','Types of cheese']).slice(0,5);
+ dialog(`<div class="snack-head"><h2>${taste?'Same Taste':'Five in Fifteen'}</h2><button class="close-icon" aria-label="Close" data-action="close-dialog">${icon('x')}</button></div><div class="table-game"></div>`);
+ const box=overlay.querySelector('.table-game');
+ let turn=0,score=0;
+ function screen(title,body,actions){
+  box.innerHTML=`<small>${turn===5?'Final score':'Round '+(turn+1)+' of 5'}</small><h2>${title}</h2><p aria-live="polite">${body}</p>`;
+  actions.forEach(([label,run],i)=>{
+   const btn=document.createElement('button');btn.className='btn full'+(i?' secondary':'');btn.textContent=label;btn.onclick=run;box.append(btn);
+  });
+  box.querySelector('button').focus();
+ }
+ function next(){
+  if(++turn<5)return begin();
+  screen(score+' / 5',taste?'Times you picked the same answer.':'Rounds completed in time.',[['Play again',()=>tableGame(taste)],['All games',gameMenu]]);
+ }
+ function begin(){
+  const round=rounds[turn];
+  if(taste){
+   const pick=(player,cb)=>screen('Player '+player,'Which would you choose?',round.map(v=>[v,()=>cb(v)]));
+   pick(1,a=>screen('Pass the phone','Player 2, make your pick.',[['Ready',()=>pick(2,b=>{
+    if(a===b)score++;
+    screen(a===b?'Same taste!':'A little different',a===b?'You both chose '+a+'.':'Player 1 picked '+a+'. Player 2 picked '+b+'.',[[turn===4?'See score':'Next round',next]]);
+   })]]));
+  }else screen('Name five','Take turns. Say five answers out loud in 15 seconds.',[['Start round',()=>{
+   screen(round,'15 seconds',[['Got five',()=>{if(Date.now()<end){score++;finish(true)}else finish(false)}]]);
+   const end=Date.now()+15000;
+   function finish(win){clearInterval(timer);screen(win?'You got it!':'Time’s up',round,[[turn===4?'See score':'Next round',next]])}
+   const timer=setInterval(()=>{
+    if(!box.isConnected){clearInterval(timer);return}
+    const left=Math.ceil((end-Date.now())/1000);
+    if(left<=0)finish(false);else box.querySelector('p').textContent=left+(left===1?' second':' seconds');
+   },150);
+  }]]);
+ }
+ begin();
+}
+
 function playPairs(){
  let moves=0,first=null,locked=false,found=0,best=0;
  try{best=Number(localStorage.getItem('fooddate.snack.best'))||0}catch{}
@@ -1806,7 +1927,7 @@ let likesShown=20;
 // Retain decoded images for a bounded window, never the entire feed.
 const warmPhotos=new Map();
 function warmProfiles(){
- const paths=candidates.slice(candidateIndex,candidateIndex+4).flatMap((p,i)=>p.photos?.slice(0,i<2?3:1)||[]);
+ const paths=[...(profile?.photos||[]),...candidates.slice(candidateIndex,candidateIndex+4).flatMap((p,i)=>p.photos?.slice(0,i<2?3:1)||[])];
  const urls=paths.map(path=>photoLinks.get(path)?.url).filter(Boolean);
  for(const url of warmPhotos.keys())if(!urls.includes(url))warmPhotos.delete(url);
  for(const url of urls){
@@ -1818,7 +1939,7 @@ function warmProfiles(){
   img.decode?.().catch(()=>{if(warmPhotos.get(url)===img)warmPhotos.delete(url)});
  }
 }
-function renderDiscover(keepHeading=false){const likes=page==='likes',count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${p?'has-candidate':''}">${likes?`<div class="app-heading likes-heading">${p?'<button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button>':''}<h1>Likes you</h1><span class="likes-count">${incomingTotal}</span></div>`:''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():p?personCard(p)+`<div class="swipe-actions"><button class="btn secondary" data-action="swipe" data-value="no">${icon('x')} Pass</button><button class="btn" data-action="swipe" data-value="yes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 3.7 12.3a5.25 5.25 0 0 1 7.43-7.43L12 5.74l.87-.87a5.25 5.25 0 0 1 7.43 7.43Z"/></svg> Date</button></div>`:quietPage('discover',count)}</section></div></main>`;
+function renderDiscover(keepHeading=false){const likes=page==='likes',count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${p?'has-candidate':''}">${likes?`<div class="app-heading likes-heading">${p?'<button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button>':''}<h1>Likes you</h1><span class="likes-count">${incomingTotal}</span></div>`:''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():p?personCard(p)+`<div class="swipe-actions"><button class="btn secondary" data-action="swipe" data-value="no" aria-label="Pass" title="Pass">${icon('x')}</button><button class="btn" data-action="swipe" data-value="yes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 3.7 12.3a5.25 5.25 0 0 1 7.43-7.43L12 5.74l.87-.87a5.25 5.25 0 0 1 7.43 7.43Z"/></svg> Date</button>${gamesButton}</div>`:quietPage('discover',count)}</section></div></main>`;
  const main=keepHeading&&root.querySelector('.discover-page');
  if(main){
   const template=document.createElement('template');template.innerHTML=html;
@@ -1873,11 +1994,12 @@ function renderConversation(m){
  <header class="conversation-head">
  <button type="button" class="thread-back" data-action="close-chat" aria-label="Back to matches">${rowArrow}</button>
  <button type="button" class="thread-person" data-action="view-match" aria-label="View ${E(p.name)}’s profile">
- ${avatar(p)}<span class="thread-name"><strong>${E(p.name)}, ${E(p.age)}</strong><small>${E(p.city)}</small></span></button>
+ ${avatar(p)}<span class="thread-name"><strong>${E(p.name)}</strong></span></button>
  <button type="button" class="thread-menu" data-action="safety" aria-label="Conversation options" aria-haspopup="dialog">${moreIcon}</button>
  </header>
  <div class="thread-planner">
  <button type="button" data-action="propose-meetup"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg><span>Plan a date</span></button>
+ ${gamesButton}
  <button type="button" class="date-summary" data-action="jump-date" hidden></button>
  ${presence(p)}
  </div>
@@ -1916,7 +2038,7 @@ function jumpToDate(){
 function updateDateSummary(){
  const summary=root.querySelector('.thread-planner .date-summary');
  if(!summary)return;
- const m=pinnedDate(),label=summary.previousElementSibling.querySelector('span');
+ const m=pinnedDate(),label=root.querySelector('.thread-planner [data-action=propose-meetup] span');
  const key=m?JSON.stringify(m):'none';
  if(summary.dataset.key===key)return;
  summary.dataset.key=key;
@@ -1927,14 +2049,60 @@ function updateDateSummary(){
  const when=new Date(m.meeting_at).toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
  summary.innerHTML=`<strong>${status} · ${E(when)}</strong><small>${E(m.meeting_place)}</small>`;
 }
-function renderMessages(force=false){const el=document.getElementById('chat-body');if(!el)return;updateDateSummary();const previous=el.scrollTop,bottom=el.scrollHeight-previous-el.clientHeight<=2;const items=[...messages.map(x=>({...x,kind:'message'})),...meetups.filter(m=>m.match_id===currentMatch).map(x=>({...x,kind:'meetup'}))].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));const html=items.length?items.map(x=>x.kind==='meetup'?meetupCard(x):`<div class="bubble ${x.sender===user.id?'mine':''}">${E(x.body)}<time>${E(new Date(x.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}</time></div>`).join(''):`<div class="starter"><div class="quiet-art">${quietArt('matches')}</div><strong>What’s on the menu?</strong>Tap a question to make it your own.<button type="button" data-action="starter">What’s one dish you’d travel for?</button><button type="button" data-action="starter">Which local spot deserves a second date?</button><button type="button" data-action="starter">Sunday brunch or midnight noodles?</button></div>`;const changed=el.renderedMessages!==html;
+function chatWelcome(){
+ const person=matches.find(m=>m.id===currentMatch)?.person;
+ if(!person)return '';
+ return `<div class="starter"><div class="intro-pair" aria-hidden="true">${avatar(profile)}${avatar(person)}</div>
+ <strong>Say hi to ${E(person.name)}</strong>
+ <div class="prompts">${['What’s your go-to dinner spot?', 'Coffee or a late-night pizza?'].map(t=>`<button type="button" data-action="starter">${t}</button>`).join('')}</div></div>`;
+}
+function renderMessages(force=false){const el=document.getElementById('chat-body');if(!el)return;updateDateSummary();const previous=el.scrollTop,bottom=el.scrollHeight-previous-el.clientHeight<=2;const items=[...messages.map(x=>({...x,kind:'message'})),...meetups.filter(m=>m.match_id===currentMatch).map(x=>({...x,kind:'meetup'}))].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));const html=items.length?items.map(x=>x.kind==='meetup'?meetupCard(x):`<div class="bubble ${x.sender===user.id?'mine':''}">${E(x.body)}<time>${E(new Date(x.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}</time></div>`).join(''):chatWelcome();const changed=el.renderedMessages!==html;
  if(changed){el.renderedMessages=html;el.innerHTML=html}
  if(force||(changed&&bottom))el.scrollTop=items.length?el.scrollHeight:0;
  else if(changed)el.scrollTop=Math.max(0,previous)}
-function proposeMeetup(){if(!currentMatch)return;const now=new Date();now.setMinutes(now.getMinutes()-now.getTimezoneOffset());const day=now.toISOString().slice(0,10);dialog(`<h2>Send date invitation</h2><p>Suggest a time and a public meeting point for ${E(targetPerson().name)}.</p><form id="meetup-form" class="meetup-form" data-match="${E(currentMatch)}"><div class="field"><label for="meeting-place">Meetup place</label><input id="meeting-place" name="place" placeholder="Main station, outside the entrance" required maxlength="250"></div><div class="grid2"><div class="field"><label for="meeting-date">Date</label><input id="meeting-date" name="date" type="date" min="${day}" required></div><div class="field"><label for="meeting-time">Time</label><input id="meeting-time" name="time" type="time" required></div></div><div class="field"><label for="restaurant">Restaurant afterwards (optional)</label><input id="restaurant" name="restaurant" maxlength="250" placeholder="Restaurant name or address"></div><fieldset class="filter-group bill-choice"><legend>Who pays?</legend><div>
+function proposeMeetup(){
+ if(!currentMatch)return;
+ const localDay=offset=>{
+  const d=new Date();d.setDate(d.getDate()+offset);
+  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+ };
+ const day=localDay(0),tomorrow=localDay(1);
+ function picker(type,title,options){
+  return `<div class="field quick-plan"><label for="meeting-${type}">${title}</label><div class="plan-picks">
+   ${options.map(([v,label])=>`<button type="button" aria-pressed="false" data-pick="${v}">${label}</button>`).join('')}
+   <div class="custom-plan"><span aria-hidden="true">${type==='date'?'Pick date':'Pick time'}</span><input id="meeting-${type}" name="${type}" type="${type}" ${type==='date'?'min="'+day+'"':''} required></div>
+  </div></div>`;
+ }
+ dialog(`<h2>Send date invitation</h2><p>Suggest a time and a public meeting point for ${E(targetPerson().name)}.</p><form id="meetup-form" class="meetup-form" data-match="${E(currentMatch)}"><div class="field"><label for="meeting-place">Meetup place</label><input id="meeting-place" name="place" placeholder="Main station, outside the entrance" required maxlength="250"></div>${picker('date','Date',[[day,'Today'],[tomorrow,'Tomorrow']])}${picker('time','Time',[['12:30','12:30'],['19:00','19:00']])}<div class="field"><label for="restaurant">Restaurant afterwards (optional)</label><input id="restaurant" name="restaurant" maxlength="250" placeholder="Restaurant name or address"></div><fieldset class="filter-group bill-choice"><legend>Who pays?</legend><div>
 <label><input type="radio" name="payer" value="me" required><span>I’ll pay</span></label>
 <label><input type="radio" name="payer" value="date" required><span>I’d like my date to pay</span></label></div>
-</fieldset><div class="meetup-form-note">Times use your local time zone. Your date is confirmed when both of you agree.</div><button type="submit" class="btn full">Send date invitation</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`)}
+</fieldset><div class="meetup-form-note">Times use your local time zone. Your date is confirmed when both of you agree.</div><button type="submit" class="btn full">Send date invitation</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);
+ const form=overlay.querySelector('#meetup-form'),date=form.elements.namedItem('date'),time=form.elements.namedItem('time');
+ const past=t=>date.value&&t&&new Date(date.value+'T'+t).getTime()<=Date.now();
+ function sync(){
+  if(past(time.value))time.value='';
+  for(const field of [date,time]){
+   const group=field.closest('.plan-picks');
+   let preset=false;
+   group.querySelectorAll('[data-pick]').forEach(btn=>{
+    const active=field.value===btn.dataset.pick;
+    btn.disabled=field===time&&!!past(btn.dataset.pick);
+    btn.setAttribute('aria-pressed',String(active));preset=preset||active;
+   });
+   const custom=field.value&&!preset;
+   field.parentElement.classList.toggle('chosen',!!custom);
+   field.previousElementSibling.textContent=custom?(field===date?new Date(field.value+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'2-digit'}):field.value):(field===date?'Pick date':'Pick time');
+  }
+ }
+ form.querySelectorAll('[data-pick]').forEach(btn=>btn.onclick=()=>{
+  btn.closest('.plan-picks').querySelector('input').value=btn.dataset.pick;sync();
+ });
+ for(const field of [date,time]){
+  field.onchange=sync;
+  field.onclick=()=>{try{field.showPicker?.()}catch{}};
+ }
+ sync();
+}
 async function submitMeetup(form){const f=new FormData(form),id=form.dataset.match;if(!id||id!==currentMatch)throw Error('Open the conversation again.');const payer=f.get('payer');
  if(!['me','date'].includes(payer))throw Error('Choose who pays.');
  const paying=payer==='me';
@@ -2351,6 +2519,7 @@ async function advanceProfile(card,member){
   }else{candidateIndex++;if(candidateIndex>=100&&!candidates[candidateIndex])await loadCandidates()}
   if((card&&!card.isConnected)||user?.id!==member)return;
   renderDiscover();
+  root.querySelector('.profile-card')?.classList.add('decision-in');
   window.scrollTo({top:0,left:0,behavior:'instant'});
 }
 async function swipe(v){
@@ -2365,9 +2534,12 @@ async function swipe(v){
    haptic('threshold');void openPremium();return;
   }
   haptic(yes?'date':'pass');
+  const selected=root.querySelector('.swipe-actions [data-value="'+v+'"]');
+  const bounce=!reduceMotion()&&selected?.animate?.([{transform:'scale(1)'},{transform:'scale(.91)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:240,easing:'ease-out'});
   let matchId=null;
   {
    matchId=await rpc('web_swipe',{target:p.id,decision:yes});
+   if(bounce)await bounce.finished.catch(()=>{});
    if(user?.id!==member)return;
    if(yes&&quota&&!hasPlus()){quota.used++;await fetchQuota().catch(()=>{})}
   }
@@ -2579,26 +2751,56 @@ function androidSettings(){if(review)return '';
 }
 function drawStory(canvas,image,person,night,city,dislikes=false){
  const c=canvas.getContext('2d');
- const accent=night?'#ff8d9d':'#da193b',ink=night?'#fff9f2':'#231921';
- const fill=(colour,x,y,w,h)=>{c.fillStyle=colour;c.fillRect(x,y,w,h)};
- const font=(size,bold=700,serif=false)=>{c.font=(serif?'italic ':'')+bold+' '+size+'px '+(serif?'Georgia, serif':'Arial, sans-serif')};
- function line(text,x,y,width,size,color,bold=700,serif=false){
-  font(size,bold,serif);
-  while(size>40&&c.measureText(text).width>width)font(--size,bold,serif);
+ const paper=night?'#121318':'#ffffff',ink=night?'#ffffff':'#131419',accent=night?'#ff536c':'#df1839';
+ function line(text,x,y,width,size,color,weight=700,align='left'){
+  c.textAlign=align;c.fillStyle=color;
+  const font=()=>{c.font=weight+' '+size+'px Arial, sans-serif'};
+  font();
+  while(size>42&&c.measureText(text).width>width){size-=2;font()}
   const chars=Array.from(text);
   if(c.measureText(text).width>width){
    while(chars.length&&c.measureText(chars.join('')+'…').width>width)chars.pop();
    text=chars.join('')+'…';
   }
-  c.fillStyle=color;c.textAlign='center';c.fillText(text,x,y,width);
+  c.fillText(text,x,y,width);
  }
- fill(night?'#261020':'#fff7ed',0,0,1080,1920);
- for(let i=0;i<1920;i+=144){
-  const stripe=night?'#fc7b9811':'#e1375411';
-  fill(stripe,0,i,1080,72);if(i<1080)fill(stripe,i,0,72,1920);
+ const w=image.naturalWidth||image.width,h=image.naturalHeight||image.height;
+ const scale=Math.max(1080/w,1210/h);
+ c.fillStyle=paper;c.fillRect(0,0,1080,1920);
+ c.save();c.beginPath();c.rect(0,0,1080,1210);c.clip();
+ c.drawImage(image,(1080-w*scale)/2,(1210-h*scale)*.34,w*scale,h*scale);
+ const shade=c.createLinearGradient(0,640,0,1210);
+ shade.addColorStop(0,'#090b1000');shade.addColorStop(1,'#090b10db');
+ c.fillStyle=shade;c.fillRect(0,640,1080,570);
+ const age=yearsOld(person.birthdate)||person.age;
+ line(person.name.trim().split(/\s+/)[0]+(age?', '+age:''),72,city?1027:1095,936,116,'#fff');
+ if(city)line(person.city,76,1102,930,50,'#fff',400);
+ c.restore();
+ const food=(person.likes||[]).join(', ').replace(/\s+/g,' ').trim()||'Good food and good company';
+ const both=dislikes&&person.dislikes?.length;
+ function heading(text,y){
+  c.fillStyle=accent;c.fillRect(74,y-17,46,7);
+  line(text,140,y,860,36,accent);
  }
- const paper=night?'#39182d':'#fffdf9';
- c.beginPath();c.roundRect(66,186,948,1548,64);c.fillStyle=paper;c.fill();
+ heading(both?'ALWAYS YES TO':'TAKE ME OUT FOR',1294);
+ if(both){
+  line(food,72,1373,936,66,ink);
+  heading('I’LL PASS ON',1455);
+  line(person.dislikes.join(', '),72,1534,936,66,ink);
+ }else{
+  const words=food.split(' ');
+  c.font='700 88px Arial, sans-serif';
+  let split=0,best=Infinity;
+  if(c.measureText(food).width>936){
+   for(let i=1;i<words.length;i++){
+    const width=Math.max(c.measureText(words.slice(0,i).join(' ')).width,c.measureText(words.slice(i).join(' ')).width);
+    if(width<best){split=i;best=width}
+   }
+  }
+  line(split?words.slice(0,split).join(' '):food,70,split?1400:1430,936,split?82:98,ink);
+  if(split)line(words.slice(split).join(' '),70,1494,936,82,ink);
+ }
+ c.fillStyle=night?'#36373c':'#e7e8ed';c.fillRect(72,1580,936,2);
  c.save();c.translate(485,1611);c.scale(.42,.42);
  c.fillStyle=accent;
  c.fill(new Path2D('M64 32C47 4 10 16 10 46C10 70 35 92 60 111Q64 114 68 111C93 92 118 70 118 46C118 16 81 4 64 32Z'));
@@ -2607,39 +2809,8 @@ function drawStory(canvas,image,person,night,city,dislikes=false){
  c.stroke(new Path2D('M-7-25V-38M0-25V-38M7-25V-38'));c.rotate(84*Math.PI/180);
  c.fill(new Path2D('M0-40C-5.6-40-10-32-10-25C-10-20-7-17-4-16Q-2.5-15-2.5-12L-4 28A4 4 0 0 0 4 28L2.5-12Q2.5-15 4-16C7-17 10-20 10-25C10-32 5.6-40 0-40Z'));c.restore();
 
- c.save();c.beginPath();c.roundRect(104,224,872,1049,40);c.clip();
- const w=image.naturalWidth||image.width,h=image.naturalHeight||image.height,scale=Math.max(872/w,1049/h);
- c.drawImage(image,104+(872-w*scale)/2,224+(1049-h*scale)*.36,w*scale,h*scale);
- const fade=c.createLinearGradient(0,870,0,1273);fade.addColorStop(0,'#00000000');fade.addColorStop(1,'#10050dcc');fill(fade,104,870,872,403);
- const age=yearsOld(person.birthdate)||person.age;
- line(person.name.trim().split(/\s+/)[0]+(age?', '+age:''),540,city?1140:1206,790,92,'#fff');
- if(city)line(person.city,540,1210,790,48,'#fff',500);
- c.restore();
- if(dislikes&&person.dislikes?.length){
-  line('I love',540,1340,810,43,ink,400,true);
-  line(person.likes.join(', '),540,1405,810,58,accent);
-  line('Not for me',540,1469,810,43,ink,400,true);
-  line(person.dislikes.join(', '),540,1534,810,58,accent);
- }else{
- line('My perfect date involves',540,1375,812,55,ink,400,true);
- const food=(person.likes||[]).join(', ').replace(/\s+/g,' ').trim()||'good food and good company';
- font(76);
- const words=food.split(' ');
- let lines=[food],best=Infinity,size=76;
- if(c.measureText(food).width>810&&words.length>1){
-  for(let i=1;i<words.length;i++){
-   const pair=[words.slice(0,i).join(' '),words.slice(i).join(' ')];
-   const width=Math.max(...pair.map(t=>c.measureText(t).width));
-   if(width<best){lines=pair;best=width}
-  }
-  size=Math.max(44,Math.min(72,Math.floor(76*810/best)));
- }
- line(lines[0],540,lines.length===2?1450:1484,826,size,accent);
- if(lines[1])line(lines[1],540,1526,826,size,accent);
- }
- c.setLineDash([12,12]);c.beginPath();c.moveTo(112,1576);c.lineTo(968,1576);c.lineWidth=3;c.strokeStyle=night?'#70445c':'#e8d8d0';c.stroke();
- line('Find me on',391,1650,170,33,ink,400);
- line('FoodDate.app',663,1650,235,34,ink);
+ line('Find me on',391,1650,170,33,ink,400,'center');
+ line('FoodDate.app',663,1650,235,34,ink,700,'center');
 }
 let storyOrigin='profile';
 let storyRequest=0;
@@ -2655,7 +2826,7 @@ async function openStory(){
  <main class="app settings story-editor">
  <div class="story-stage"><canvas width="1080" height="1920" aria-label="Story preview" hidden></canvas><span role="status">Preparing photo…</span></div>
  <div class="story-photos" aria-label="Choose a photo"></div>
- <div class="story-styles"><button type="button" aria-pressed="true">Brunch</button><button type="button" aria-pressed="false">Dinner</button></div>
+ <div class="story-styles"><button type="button" aria-pressed="true">Light</button><button type="button" aria-pressed="false">Dark</button></div>
  ${person.city?'<label class="usage-control"><input type="checkbox" data-story-city>Show my city</label>':''}
  ${person.dislikes?.length?'<label class="usage-control"><input type="checkbox" data-story-dislikes>Show foods I dislike</label>':''}
  <div class="story-buttons"><button type="button" class="btn" disabled>Share Story</button>${nativeApp?'':'<button type="button" class="btn secondary" disabled>Save image</button>'}</div>
@@ -2794,14 +2965,14 @@ case'make-main':{
  const i=Number(b.dataset.index);
  if(i>0&&i<draft.photos.length){draft.photos.unshift(draft.photos.splice(i,1)[0]);renderSetup()}
  break}
+case'games':gameMenu();break;
+case'play-taste':tableGame(true);break;
+case'play-five':tableGame(false);break;
+case'zoom-photo':zoomPhoto(b.closest('[data-gallery]'));break;
 case'play-pairs':playPairs();break;
-case'next-idea':{
- ideaIndex=(ideaIndex+1)%dateIdeas.length;
- b.closest('.idea-card').querySelector('[aria-live]').innerHTML=ideaCopy();break;
-}
 case'starter':{
  const field=document.querySelector('#chat-form input');
- if(field){if(!field.value.trim())field.value=b.textContent;field.focus()}
+ if(field){if(!field.value.trim()||field.value===field.dataset.starter){field.value=b.textContent;field.dataset.starter=field.value}field.focus()}
  break}
 case'retry-init':b.disabled=true;if(nativeApp)await init();else location.reload();break;
 case'review-plan':if(review){review.plus=!review.plus;closeDialog();await fetchQuota();if(page==='likes')await navigate('likes');else if(page==='settings')renderSettings();toast(review.plus?'FoodDate+ activated':'Free plan activated')}break;
