@@ -984,14 +984,9 @@ body .conversation .starter strong{font-size:23px;letter-spacing:-.7px;margin:14
 body .conversation .starter button{background:white;border:1px solid var(--line);width:fit-content;border-radius:24px;padding:11px 17px;font-weight:500;font-size:15px;line-height:1.35;color:var(--ink);margin:0}
 body .conversation .starter button:focus-visible,body .conversation .starter button:active{border-color:var(--red);color:var(--red)}
 
-body .profile-card .profile-summary{display:grid;gap:16px;padding:12px 0 16px;text-align:left;overflow-wrap:anywhere}
-body .profile-card .profile-summary p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
-.profile-summary .summary-place{display:flex;align-items:center;gap:6px}
-.summary-place svg{width:17px;height:17px;flex:none;stroke:currentColor;stroke-width:1.8;fill:none}
-.profile-summary dl{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:10px 16px;margin:0}
-.profile-summary dt{font-size:14px;color:var(--muted)}
-.profile-summary dd{margin:0;font-size:16px;line-height:1.4;font-weight:600;white-space:pre-line}
-@media(max-width:340px){.profile-summary dl{column-gap:10px}}
+body .profile-card .profile-summary{display:grid;gap:10px;padding:12px 0 16px;text-align:left;overflow-wrap:anywhere}
+body .profile-card .profile-summary p{margin:0;color:var(--ink);font-size:17px;font-weight:400;line-height:1.5;letter-spacing:-.15px;text-wrap:pretty}
+body .profile-card .profile-summary .bio-meta{font-size:14px;line-height:1.45;color:var(--muted);letter-spacing:0}
 @media(max-width:760px){body .top:has(.nav){padding-right:var(--gutter)}}
 @media(min-width:521px) and (max-width:760px){body .top:has(.nav){padding-right:calc((100% - 488px)/2)}}
 body .app.discover-page.has-candidate .swipe-actions{display:flex;align-items:center;justify-content:start;gap:10px}
@@ -1387,14 +1382,22 @@ function profileSummary(p){
  const gender=p.gender&&p.gender!=='all'?genderLabels[p.gender]:'';
  const interest={woman:'women',man:'men',nonbinary:'non-binary people',other:'Other',all:'everyone'}[p.want]||(p.fictional?'everyone':'');
  const about=[gender,interest?'Interested in '+interest:''].filter(Boolean).join(' · ');
- const facts=[['Favourites',p.likes],['Not for me',p.dislikes],['Who pays?',[payLabels[p.pay]]]]
- .map(([label,values])=>{
-  const value=(values||[]).filter(Boolean).join(', ').trim();
-  return value?`<dt>${label}</dt><dd>${E(value)}</dd>`:'';
- }).join('');
- return `${place?`<p class="summary-place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg>${E(place)}</p>`:''}
- ${facts?`<dl>${facts}</dl>`:''}
- ${about?`<p>${E(about)}</p>`:''}`;
+ function foodLine(values,lead){
+  const text=(values||[]).filter(Boolean).join(', ').trim();
+  if(!text)return '';
+  const sentence=/^(?:i\b|my\b|we\b|no\b|please\b|don[’']t\b|anything but\b|love\b|hate\b|can[’']t\b|not\b)|\s(?:is|are|makes|make|has|have)\s|[.!?]\s/i.test(text);
+  const food=text.replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase());
+  return (sentence?text:lead+food)+(/[.!?…]$/.test(text)?'':'.');
+ }
+ const favourite=foodLine(p.likes,'I love ');
+ const avoid=foodLine(p.dislikes,'I’ll skip ');
+ const tastes=favourite.startsWith('I love ')&&favourite.endsWith('.')&&avoid.startsWith('I’ll skip ')
+  ?favourite.slice(0,-1)+', but '+avoid:[favourite,avoid].filter(Boolean).join(' ');
+ const bio=[place?'I’m based in '+place+'.':'',
+  tastes,
+  {pay:'I like to pick up the bill.',notpay:'I prefer it when my date pays.',any:'I don’t mind who pays.'}[p.pay]
+ ].filter(Boolean).join(' ');
+ return `${bio?`<p>${E(bio)}</p>`:''}${about?`<p class="bio-meta">${E(about)}</p>`:''}`;
 }
 // Keep unrelated photos out of the compositor during a swipe.
 function visiblePhotos(track,from,to=from){
