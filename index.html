@@ -729,17 +729,14 @@ body .top .header-actions .location-filter[data-active=true]{color:var(--red)}
 
 body .app .profile-photo,body .app .profile-photo:active{cursor:pointer}
 body .empty-likes{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--panel-gap)}
-body .status-panel,body .likes-offer{
+body .status-panel{
  width:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;align-items:stretch;gap:var(--space-2);
  padding:var(--panel-inset);border:1px solid var(--line);border-radius:var(--panel-radius);text-align:center;background:white;box-shadow:none
 }
-body .likes-offer{background:#fff3f4;border-color:#fbe2e6}
-body .likes-offer h2,body .status-panel h2{margin:0;font-size:21px;font-weight:700;line-height:1.25;letter-spacing:-.55px;color:var(--ink)}
-body .likes-offer p,body .status-panel p{margin:0 auto;max-width:38ch;line-height:1.5;font-size:15px;color:var(--muted);text-wrap:pretty}
-body .likes-offer .btn,body .status-panel .btn{width:100%;margin:var(--space-2) 0 0}
+body .status-panel h2{margin:0;font-size:21px;font-weight:700;line-height:1.25;letter-spacing:-.55px;color:var(--ink)}
+body .status-panel p{margin:0 auto;max-width:38ch;line-height:1.5;font-size:15px;color:var(--muted);text-wrap:pretty}
+body .status-panel .btn{width:100%;margin:var(--space-2) 0 0}
 body .status-panel .btn+.btn{margin-top:0}
-body .likes-offer small{font-size:12px;line-height:1.5;color:var(--muted);text-align:center}
-body .likes-offer+.like-list{margin-top:var(--panel-gap)}
 body .settings .plan-info .plan-details{display:grid;gap:var(--space-2);padding:var(--panel-inset);border-radius:var(--panel-radius);background:#f6f6f8}
 .plan-details .btn{margin-top:var(--space-2)}
 @media(max-width:380px){
@@ -865,8 +862,6 @@ body .app.match-profile>.profile-card{width:calc(100% - 2 * var(--gutter));paddi
 .inbox .chat-link .snippet{font-size:15px;line-height:1.35;margin-top:3px}
 .inbox .chat-link .meta .date-signal{margin:7px 0 0}
 .inbox .chat-link .row-arrow{color:#94949e}
-body .likes-offer{background:linear-gradient(135deg,#fff0f3,#fff9f4)}
-body .likes-offer h2{color:var(--red)}
 
 body .status-panel h2{letter-spacing:-.7px}
 .conversation .bubble{border-radius:18px 18px 18px 5px}
@@ -962,6 +957,12 @@ body .app.discover-page.has-candidate .swipe-actions button.btn:active{filter:br
  body .app.discover-page.has-candidate .swipe-actions button.btn:active{transform:scale(.975)}
 }
 .snack-combo{color:#445366;font-weight:700;min-height:20px;line-height:20px;font-size:14px}
+body .app .plus-link{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:16px;border:1px solid var(--line);border-radius:18px;background:white;color:var(--ink);text-align:left}
+.plus-link strong{display:block;font-size:19px;font-weight:700;letter-spacing:-.6px;line-height:1.2}
+.plus-link strong span{color:var(--red);font-size:1.1em}
+.plus-link small{display:block;font-size:14px;font-weight:400;line-height:1.4;color:var(--muted);margin-top:4px}
+body .app .plus-link .row-arrow{color:var(--red)}
+body .app .plus-link:active{background:#fff6f7}
 .liked-grid{list-style:none;padding:0;margin:var(--panel-gap) 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,3vw,16px)}
 .liked-grid .liked-person{position:relative;isolation:isolate;display:flex;align-items:flex-end;width:100%;aspect-ratio:4/5;border:0;border-radius:18px;padding:0;overflow:hidden;background:#465969;color:white;text-align:left;cursor:pointer}
 .liked-initial,.liked-person img,.liked-person:after{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -995,11 +996,6 @@ body .quiet-hero .btn.full+.btn.full{margin-top:10px}
 .tile-fan svg{width:50px;height:62px;padding:4px;background:#fff5d8;border-radius:10px;position:absolute;top:3px;left:0;rotate:-13deg;border:2px solid white}
 .tile-fan svg+svg{left:24px;top:12px;rotate:12deg;background:#ffdde1}
 .empty-likes .quiet-art{width:165px}
-.empty-likes .likes-offer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px;text-align:left}
-.empty-likes .likes-offer h2{font-size:20px}
-.empty-likes .likes-offer p{font-size:14px;text-align:left;margin:0}
-.empty-likes .likes-offer .btn{grid-area:1/2/3/3;margin:0;max-width:150px}
-.empty-likes .likes-offer small{grid-column:1/-1;text-align:left}
 body .dialog-bg .dialog:has(.snack-game){padding:18px;width:min(100%,420px)}
 .snack-head{display:flex;justify-content:space-between;align-items:center}
 .snack-head h2{margin:0}
@@ -1028,9 +1024,6 @@ body .conversation .starter button{background:white;border:1px solid var(--line)
 body .conversation .starter button:focus-visible,body .conversation .starter button:active{border-color:var(--red);color:var(--red)}
 
 @media(max-width:380px),(min-width:761px) and (max-height:720px){
- .empty-likes .likes-offer{display:flex;text-align:center}
- .empty-likes .likes-offer :is(p,small){text-align:center}
- .empty-likes .likes-offer .btn{max-width:none;margin-top:6px}
  .tile-fan{width:56px;scale:.76;transform-origin:left center}
  .pair-launch{gap:10px;padding:14px}
 }
@@ -1043,18 +1036,9 @@ body .discover-page .profile-card .taste-list .taste-row:nth-child(n) p{grid-col
 body .app.discover-page.has-candidate .swipe-actions{display:flex;align-items:center;justify-content:start;gap:10px}
 body .app.discover-page.has-candidate .swipe-actions button.btn[data-action=swipe]{border-radius:40px;flex:none;width:min(38vw,152px);min-width:0}
 body .app.discover-page.has-candidate .swipe-actions button.btn[data-value=no]{width:var(--decision-height);padding:0}
-.games-button svg,.zoom-open svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.games-button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 body .thread-planner{flex-wrap:wrap}
 body .thread-planner .date-summary:not([hidden]){order:3;width:100%;text-align:left}
-.profile-visual .zoom-open{position:absolute;bottom:8px;right:8px;z-index:5;background:none;color:white;width:48px;height:48px;display:grid;place-items:center;border:0;filter:drop-shadow(0 1px 3px #0008)}
-.profile-visual .profile-caption{padding-right:62px}
-html:has(.full-photo[open]){overflow:hidden}
-dialog.full-photo{background:#09090a;color:white;position:fixed;inset:0;margin:0;border:0;max-width:none;max-height:none;width:100%;height:100%;padding:0;overflow:hidden}
-.full-photo .photo-surface{position:absolute;inset:0;touch-action:none;overflow:hidden}
-.full-photo img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
-.full-photo button{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top));width:48px;height:48px;border:0;border-radius:50%;display:grid;place-items:center;color:white;background:#111b;font-size:18px}
-.full-photo button:last-child{top:auto;bottom:calc(16px + env(safe-area-inset-bottom))}
-.full-photo svg{width:25px;stroke:white;stroke-width:2}
 @media(prefers-reduced-motion:no-preference){
  .launch-icon img{animation:brand-pop .26s ease-in-out}
  .decision-in{animation:arrive .2s ease-out}
@@ -1334,7 +1318,7 @@ function bindPicker(id,model,onChange){
 function renderSetup(){const scroll=root.querySelector('.setup')?window.scrollY:0;root.innerHTML=`${editing?`<header class="conversation-head settings-head edit-head"><button type="button" class="thread-back" data-action="cancel-edit" aria-label="Back to settings">${rowArrow}</button><h1>Edit profile</h1></header><main class="setup single-setup profile-editor">`:`${top(true)}<main class="setup single-setup"><div class="setup-header"><h1>Create your profile</h1><button data-action="exit-setup" class="btn ghost">Cancel</button></div>`}<form id="setup-form" novalidate>${signupOpen&&!user?`<section class="setup-section" aria-labelledby="setup-account"><h2 id="setup-account">Account</h2><div class="field"><label for="signup-email">Email address</label><input id="signup-email" data-credential="email" type="email" autocomplete="email" value="${E(credentials.email)}" placeholder="Email address" required></div><div class="field"><label for="signup-password">Password</label><div class="password-wrap"><input id="signup-password" data-credential="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required><button type="button" data-action="reveal" aria-controls="signup-password" aria-label="Show password" aria-pressed="false">Show</button></div></div></section>`:''}<section class="setup-section" aria-labelledby="${editing?'setup-photos':'setup-about'}">${editing?'<h2 id="setup-photos">Photos</h2>':'<h2 id="setup-about">About you</h2><div class="field-label">Profile photos · 3 required</div>'}<div class="photos">${[0,1,2].map(i=>`<div class="photo-slot" ${draft.photos[i]?'':'data-action="photo"'} data-index="${i}" ${draft.photos[i]?'':'role="button" tabindex="0"'}>${draft.photos[i]?`<img src="${imgURL(draft.photos[i])}" alt="Profile photo ${i+1}">${i===0?'<span class="photo-primary">Main</span>':`<button type="button" class="photo-primary" data-action="make-main" data-index="${i}" aria-label="Use photo ${i+1} as main photo">Set main</button>`}<button type="button" class="replace-photo" data-action="photo" data-index="${i}" aria-label="Replace photo ${i+1}">${editing?'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></svg>':'Replace'}</button>`:'<span class="plus">+</span><span>Add photo</span>'}</div>`).join('')}</div><input id="photo-input" type="file" accept="image/*" hidden>${editing?'</section><section class="setup-section" aria-labelledby="setup-about"><h2 id="setup-about">About you</h2>':''}${setupField('name','First name','text','maxlength="40" autocomplete="given-name"')}<div class="field"><label for="birthdate">Date of birth</label><input id="birthdate" type="date" autocomplete="bday" data-field="birthdate" min="${birthLimit(121,1)}" max="${birthLimit(18)}" value="${E(draft.birthdate||'')}" aria-describedby="age-hint" required><small class="muted" id="age-hint" aria-live="polite">${birthHint(draft.birthdate)}</small></div><div class="field-label">Gender</div>${choice('gender',Object.fromEntries(Object.entries(genderLabels).filter(([k])=>k!=='all')))}</section><section class="setup-section" aria-labelledby="setup-food"><h2 id="setup-food">Food &amp; drink</h2><div class="field"><label for="favorite-food">What is your favourite food?</label><textarea id="favorite-food" data-field="favoriteFood" class="food-textarea" maxlength="1000" placeholder="I love homemade pasta, sushi and a good coffee…" rows="4">${E((draft.likes||[]).join(', '))}</textarea></div><div class="field"><label for="disliked-food">What food do you not like at all?</label><textarea id="disliked-food" data-field="dislikedFood" class="food-textarea" maxlength="1000" placeholder="Seafood, mushrooms, olives…" rows="4">${E((draft.dislikes||[]).join(', '))}</textarea></div></section><section class="setup-section" aria-labelledby="setup-dating"><h2 id="setup-dating">Dating preferences</h2>${locationField('country')}${locationField('city')}<div class="field-label">Who should pay for the date?</div>${choice('pay',payLabels)}<div class="field-label">Who would you like to date?</div>${choice('want',genderLabels)}</section>${signupOpen&&!user?`<div class="consent"><input id="signup-consent" type="checkbox" data-credential="consent" aria-labelledby="signup-consent-text" ${credentials.consent?'checked':''} required><span id="signup-consent-text"><label for="signup-consent">I am 18 or older and agree to the</label> <button type="button" class="safety-link" data-action="legal" data-value="terms">terms</button> <label for="signup-consent">and acknowledge the</label> <button type="button" class="safety-link" data-action="legal" data-value="privacy">privacy policy</button>.</span></div>`:''}<div id="notice" class="notice" role="alert"></div><button type="submit" class="btn full setup-submit">${editing?'Save changes':signupOpen&&!user?'Create account':'Start discovering'}</button></form></main>`;bindLocations();const pass=root.querySelector('#signup-password');if(pass)pass.value=credentials.password;if(scroll)window.scrollTo(0,scroll)}
 function validateSetup(){if(signupOpen&&!user){const email=document.getElementById('signup-email');if(!credentials.email.trim()||!email?.validity.valid)return ['Enter a valid email address.','#signup-email'];if(credentials.password.length<8)return ['Choose a password with at least 8 characters.','#signup-password'];}if(draft.name.trim().length>40)return ['Use up to 40 characters for your name.','#name'];if(!draft.name.trim())return ['Enter your first name.','#name'];if(!validBirthdate(draft.birthdate))return ['Enter a valid birthdate. You must be 18 to 120 years old.','#birthdate'];if(!draft.gender)return ['Choose your gender.','[data-field="gender"]'];if(draft.photos.length!==3)return ['Add all 3 profile photos.','.photo-slot[data-action]'];if(!(draft.likes||[]).some(x=>x.trim()))return ['Tell us what you like to eat or drink.','#favorite-food'];if(!countries.includes(draft.country)||document.getElementById('country').value!==draft.country)return ['Select a country from the list.','#country'];if(draft.city.trim().length>80)return ['Use up to 80 characters for your city.','#city'];if(!draft.city.trim())return ['Select a city from the dropdown.','#city'];if(draft.likes.join(', ').trim()===draft.dislikes.join(', ').trim())return ['Choose different foods for likes and dislikes.','#favorite-food'];if(!draft.pay)return ['Choose your payment preference.','[data-field="pay"]'];if(!draft.want)return ['Choose who you would like to date.','[data-field="want"]'];if(signupOpen&&!user&&!credentials.consent)return ['Confirm your age and acknowledge the terms and privacy policy.','#signup-consent'];return null}
 function setupError(msg,selector){error(msg);toast(msg);const field=document.querySelector(selector);if(field){field.scrollIntoView({block:'center'});field.focus({preventScroll:true})}}
-function personCard(p,own=false){const photos=(p.photos||[]).map(imgURL).filter(Boolean),idx=Math.max(0,Math.min(photoIndex,Math.max(0,photos.length-1)));return `<article class="profile-card" id="swipe-card"><div class="profile-visual" data-gallery data-count="${photos.length}" data-index="${idx}" role="region" aria-label="${E(p.name)}’s photos" ${photos.length>1?'tabindex="0"':''}><div class="profile-photo"><div class="photo-track" style="--position:${-100*idx}%">${(photos.length?photos:['']).map((src,i)=>`<div class="photo-slide" style="left:${100*i}%;width:100%" aria-hidden="${i!==idx}"><span class="avatar-fallback">${icon('profile')}<span>${src?'Photo unavailable':'No photo yet'}</span></span>${src?`<img style="visibility:hidden" onload="this.style.visibility='visible'" src="${src}" alt="${E(p.name)} — photo ${i+1}" draggable="false" ${i===idx?'fetchpriority="high"':''} onerror="this.remove()">`:''}</div>`).join('')}</div></div><div class="profile-caption"><div class="identity-line"><h2>${E(p.name)}, ${E(p.birthdate?yearsOld(p.birthdate):p.age)}</h2></div></div>${photos.length?'<button type="button" class="zoom-open" data-action="zoom-photo" aria-label="Zoom photo"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>':''}<div class="portrait-tools">${own?'':`<button class="profile-options" data-action="safety" aria-label="Report or block profile">${moreIcon}</button>`}</div></div>${photos.length>1?`<div class="photo-bars"><span class="sr-only" aria-live="polite" aria-atomic="true">Photo ${idx+1} of ${photos.length}</span>${photos.map((_,i)=>`<span aria-hidden="true" class="photo-bar${idx===i?' active':''}"></span>`).join('')}</div>`:''}<div class="profile-body taste-list">
+function personCard(p,own=false){const photos=(p.photos||[]).map(imgURL).filter(Boolean),idx=Math.max(0,Math.min(photoIndex,Math.max(0,photos.length-1)));return `<article class="profile-card" id="swipe-card"><div class="profile-visual" data-gallery data-count="${photos.length}" data-index="${idx}" role="region" aria-label="${E(p.name)}’s photos" ${photos.length>1?'tabindex="0"':''}><div class="profile-photo"><div class="photo-track" style="--position:${-100*idx}%">${(photos.length?photos:['']).map((src,i)=>`<div class="photo-slide" style="left:${100*i}%;width:100%" aria-hidden="${i!==idx}"><span class="avatar-fallback">${icon('profile')}<span>${src?'Photo unavailable':'No photo yet'}</span></span>${src?`<img style="visibility:hidden" onload="this.style.visibility='visible'" src="${src}" alt="${E(p.name)} — photo ${i+1}" draggable="false" ${i===idx?'fetchpriority="high"':''} onerror="this.remove()">`:''}</div>`).join('')}</div></div><div class="profile-caption"><div class="identity-line"><h2>${E(p.name)}, ${E(p.birthdate?yearsOld(p.birthdate):p.age)}</h2></div></div><div class="portrait-tools">${own?'':`<button class="profile-options" data-action="safety" aria-label="Report or block profile">${moreIcon}</button>`}</div></div>${photos.length>1?`<div class="photo-bars"><span class="sr-only" aria-live="polite" aria-atomic="true">Photo ${idx+1} of ${photos.length}</span>${photos.map((_,i)=>`<span aria-hidden="true" class="photo-bar${idx===i?' active':''}"></span>`).join('')}</div>`:''}<div class="profile-body taste-list">
  ${tasteRow('location','Location',[p.city,p.country])}
  ${tasteRow('favourites','Favourites',p.likes)}
  ${tasteRow('avoid','Not for me',p.dislikes)}
@@ -1419,10 +1403,42 @@ function bindGallery(){
  };
  gallery.addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
-   e.preventDefault();step(e.key==='ArrowRight'?1:-1);
+   e.preventDefault();clearTap();paint(1,0,0);step(e.key==='ArrowRight'?1:-1);
   }
  });
- let drag=null;
+ let drag=null,pinch=null,tap=null,z=1,tx=0,ty=0;
+ function clearTap(){if(tap)clearTimeout(tap.timer);tap=null}
+ function paint(scale,x,y){
+  const img=slides[+gallery.dataset.index]?.querySelector('img');
+  if(!img)return;
+  z=Math.max(1,Math.min(4,scale));
+  const r=photo.getBoundingClientRect();
+  const bound=(v,size)=>Math.sign(v)*Math.min(Math.abs(v),size*(z-1)/2);
+  tx=bound(x,r.width);ty=bound(y,r.height);
+  img.style.transform=z===1?'':'translate3d('+tx+'px,'+ty+'px,0) scale('+z+')';
+  photo.style.touchAction=z===1?'':'none';
+ }
+ function focusZoom(x,y,scale){
+  const r=photo.getBoundingClientRect(),k=Math.min(4,Math.max(1,scale))/z;
+  paint(z*k,tx*k+(x-r.left-r.width/2)*(1-k),ty*k+(y-r.top-r.height/2)*(1-k));
+ }
+ function tapPhoto(x,y,dir){
+  if(z>1){paint(1,0,0);return}
+  if(tap&&Math.hypot(tap.x-x,tap.y-y)<36){
+   clearTap();focusZoom(x,y,2.4);return;
+  }
+  clearTap();
+  tap={x,y,timer:setTimeout(()=>{tap=null;if(gallery.isConnected&&!drag&&!pinch&&z===1)step(dir)},250)};
+ }
+ function fingers([a,b]){
+  const r=photo.getBoundingClientRect();
+  return {x:(a.clientX+b.clientX-r.width)/2-r.left,y:(a.clientY+b.clientY-r.height)/2-r.top,
+   d:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)),z,tx,ty};
+ }
+ photo.addEventListener('wheel',e=>{
+  if(!e.ctrlKey)return;
+  e.preventDefault();clearTap();focusZoom(e.clientX,e.clientY,z*Math.exp(-e.deltaY*.01));
+ },{passive:false});
  function cancel(){
   if(!drag)return;
   const moved=drag.horizontal;drag=null;
@@ -1434,11 +1450,13 @@ function bindGallery(){
   if(loading)return;
   intent++;
   const rect=photo.getBoundingClientRect();
-  drag={id,x,y,width:rect.width,mid:rect.left+rect.width/2,horizontal:false};
+  drag={id,x,y,tx,ty,width:rect.width,mid:rect.left+rect.width/2,horizontal:false};
  }
  function move(id,x,y){
   if(!drag||drag.id!==id)return;
   const dx=x-drag.x,dy=y-drag.y;
+  if(Math.hypot(dx,dy)>=9)clearTap();
+  if(z>1){paint(z,drag.tx+dx,drag.ty+dy);return}
   if(!drag.horizontal){
    if(Math.max(Math.abs(dx),Math.abs(dy))<9)return;
    if(!sideways(dx,dy)){cancel();return}
@@ -1460,25 +1478,35 @@ function bindGallery(){
   if(!drag||drag.id!==id)return;
   const d=drag;drag=null;
   const dx=x-d.x,dy=y-d.y;
-  if(!d.horizontal&&Math.hypot(dx,dy)<9)step(x<d.mid?-1:1);
+  if(z>1&&Math.hypot(dx,dy)>=9)return;
+  if(!d.horizontal&&Math.hypot(dx,dy)<9)tapPhoto(x,y,x<d.mid?-1:1);
   else if((d.horizontal||sideways(dx,dy))&&Math.abs(dx)>=Math.min(44,Math.max(24,d.width*.09)))step(dx<0?1:-1);
   else if(d.horizontal)step(0);
  }
- // CSS pan-y owns vertical momentum. Touch listeners only observe and move photos sideways.
+ // Only capture two-finger zoom or an already enlarged photo.
  photo.addEventListener('touchstart',e=>{
-  if(e.touches.length!==1){cancel();return}
-  const t=e.touches[0];
-  begin('touch'+t.identifier,t.clientX,t.clientY);
- },{passive:true});
+  if(e.touches.length>=2){
+   clearTap();cancel();intent++;pinch=fingers(e.touches);
+   if(e.cancelable)e.preventDefault();return;
+  }
+  const t=e.touches[0];begin('touch'+t.identifier,t.clientX,t.clientY);
+ },{passive:false});
  photo.addEventListener('touchmove',e=>{
-  if(e.touches.length!==1){cancel();return}
-  const t=e.touches[0];
-  move('touch'+t.identifier,t.clientX,t.clientY);
- },{passive:true});
+  if(pinch&&e.touches.length>=2){
+   if(e.cancelable)e.preventDefault();
+   const g=fingers(e.touches),next=Math.max(1,Math.min(4,pinch.z*g.d/pinch.d));
+   paint(next,g.x-(pinch.x-pinch.tx)*next/pinch.z,g.y-(pinch.y-pinch.ty)*next/pinch.z);
+   return;
+  }
+  if(e.touches.length!==1)return;
+  if(z>1&&e.cancelable)e.preventDefault();
+  const t=e.touches[0];move('touch'+t.identifier,t.clientX,t.clientY);
+ },{passive:false});
  photo.addEventListener('touchend',e=>{
+  if(pinch){if(e.touches.length<2)pinch=null;if(z<1.05)paint(1,0,0);return}
   for(const t of e.changedTouches)end('touch'+t.identifier,t.clientX,t.clientY);
  },{passive:true});
- photo.addEventListener('touchcancel',cancel);
+ photo.addEventListener('touchcancel',()=>{clearTap();pinch=null;cancel()});
  photo.addEventListener('pointerdown',e=>{
   if(e.pointerType==='touch'||!e.isPrimary||e.button!==0||loading||drag)return;
   begin(e.pointerId,e.clientX,e.clientY);
@@ -1767,42 +1795,6 @@ function shuffled(items){
  }
  return deck;
 }
-function zoomPhoto(gallery){
- const img=gallery.querySelectorAll('.photo-slide')[+gallery.dataset.index]?.querySelector('img');
- if(!img)return;
- const viewer=document.createElement('dialog');
- viewer.className='full-photo';
- viewer.innerHTML='<div class="photo-surface"></div><button aria-label="Close photo">'+icon('x')+'</button><button aria-label="Toggle zoom">2×</button>';
- const surface=viewer.firstElementChild,pic=img.cloneNode();
- pic.removeAttribute('style');surface.append(pic);
- document.body.append(viewer);viewer.showModal();
- const [close,zoom]=viewer.querySelectorAll('button');
- close.onclick=()=>viewer.close();
- viewer.onclose=()=>viewer.remove();
- viewer.onkeydown=e=>{if(e.key==='Escape')e.stopPropagation()};
- let z=1,x=0,y=0,start=null;
- const points=new Map();
- function paint(){
-  const limitX=surface.clientWidth*(z-1)/2,limitY=surface.clientHeight*(z-1)/2;
-  x=Math.max(-limitX,Math.min(limitX,x));y=Math.max(-limitY,Math.min(limitY,y));
-  pic.style.transform='translate('+x+'px,'+y+'px) scale('+z+')';
-  zoom.textContent=z>1?'1×':'2×';
- }
- function gesture(){
-  const [a,b=a]=points.values();
-  return a?{cx:(a.x+b.x)/2-surface.clientWidth/2,cy:(a.y+b.y)/2-surface.clientHeight/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),x,y,z}:null;
- }
- surface.onpointerdown=e=>{surface.setPointerCapture(e.pointerId);points.set(e.pointerId,e);start=gesture()};
- surface.onpointermove=e=>{
-  if(!points.has(e.pointerId)||!start)return;
-  points.set(e.pointerId,e);const g=gesture();
-  z=Math.min(4,Math.max(1,start.z*g.d/start.d));
-  x=g.cx-(start.cx-start.x)*z/start.z;y=g.cy-(start.cy-start.y)*z/start.z;paint();
- };
- surface.onpointerup=surface.onpointercancel=e=>{points.delete(e.pointerId);start=gesture()};
- zoom.onclick=surface.ondblclick=()=>{z=z>1?1:2;x=y=0;paint()};
- surface.onwheel=e=>{e.preventDefault();z=Math.max(1,Math.min(4,z-e.deltaY*.005));paint()};
-}
 function playPairs(){
  let moves=0,first=null,locked=false,found=0,best=0;
  try{best=Number(localStorage.getItem('fooddate.snack.best'))||0}catch{}
@@ -1849,9 +1841,8 @@ function playPairs(){
 }
 function likesPanel(){
  const paid=hasPlus()&&likesExpiry>Date.now();
- const offer=paid?'':`<section class="likes-offer"><h2>FoodDate+</h2><p>See who liked you and send unlimited likes.</p>
- <button class="btn full" data-action="${!nativeApp&&checkoutReady?'buy-premium':'premium'}">${!nativeApp&&checkoutReady?'Get FoodDate+ · CHF '+(quota.cents/100).toFixed(2):'View FoodDate+'}</button>
- ${!nativeApp&&checkoutReady?`<small>${quota.days} days · One payment via Stripe</small>`:''}</section>`;
+ const offer=paid?'':`<button type="button" class="plus-link" data-action="premium">
+ <span><strong>FoodDate<span>+</span></strong><small>See who liked you and send unlimited likes.</small></span>${rowArrow}</button>`;
  if(!incomingTotal)return `<div class="empty-likes">${offer}${quietPage('likes')}</div>`;
  if(paid)return `<ul class="liked-grid">${candidates.map((p,i)=>{
   const photo=imgURL(p.photos?.[0]);
@@ -2911,7 +2902,6 @@ case'make-main':{
  const i=Number(b.dataset.index);
  if(i>0&&i<draft.photos.length){draft.photos.unshift(draft.photos.splice(i,1)[0]);renderSetup()}
  break}
-case'zoom-photo':zoomPhoto(b.closest('[data-gallery]'));break;
 case'play-pairs':playPairs();break;
 case'starter':{
  const field=document.querySelector('#chat-form input');
