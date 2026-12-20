@@ -1350,23 +1350,14 @@ body .single-setup .setup-header:has([data-action=exit-setup]){margin-bottom:20p
  body .auth-box:has(#auth-form) .brand-mark{width:42px;height:42px}
  body .auth-box:has(#auth-form) .auth-brand{margin-bottom:20px}
 }
-body .app.discover-page .vacant .profile-visual{
- background:linear-gradient(155deg,#fff1f3 0%,#fff8f6 55%,#fff1ee);
- text-align:center;container-type:inline-size
-}
-.vacant-copy{position:absolute;inset:0;overflow:auto;display:flex;align-items:center;flex-direction:column;padding:clamp(16px,7cqw,32px);gap:12px}
-.vacant-copy>*{flex:none}
-.vacant-copy .area{display:flex;align-items:center;gap:6px;max-width:100%;color:#b41633;font-size:15px;font-weight:600;margin-top:auto}
-.area svg{flex:none;width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linejoin:round}
-.area span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-body .vacant-copy h2{font-size:32px;font-size:clamp(26px,10cqw,44px);line-height:1.04;letter-spacing:-.05em;text-wrap:balance;margin:0;max-width:10em}
-body .quiet-hero h2{font-size:clamp(23px,5vw,28px);line-height:1.14;letter-spacing:-.85px;text-wrap:balance;margin:0}
-.vacant-copy p{font-size:16px;line-height:1.45;color:#645a60;text-wrap:balance;margin:0 auto auto;max-width:30ch}
-body .app .vacant-copy .btn.secondary{background:white;border-color:#ecd9db;width:100%;padding-inline:8px;border-radius:var(--control-radius)}
-body .app .vacant-copy .btn.ghost{color:#b41633}
-.vacant-copy small{color:#706369;font-size:13px;line-height:1.4}
-@container(max-width:300px){.vacant-copy{gap:8px;padding:14px}.vacant-copy p{font-size:14px}}
-.tab-placeholder .liked-grid li{background:#f5f5f7;aspect-ratio:4/5;border-radius:18px}
+body .app.discover-page .vacant .profile-visual{background:#f7f7f9;text-align:center}
+.vacant-copy{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:20px 16px}
+.vacant-copy:before,.vacant-copy:after{content:"";margin-block:auto}
+.vacant-copy>*{flex:none;max-width:100%}
+body .vacant-copy h2,body .quiet-hero h2{font-size:clamp(22px,5vw,26px);line-height:1.2;letter-spacing:-.7px;text-wrap:balance;margin:0}
+.vacant-copy p{font-size:15px;line-height:1.45;color:var(--muted);text-wrap:balance;overflow-wrap:anywhere;margin:10px 0 20px;width:30ch}
+body .app .vacant-copy .btn.secondary{background:white;border-color:var(--line);padding-inline:20px;border-radius:var(--control-radius)}
+body .app .vacant-copy .btn.ghost{color:var(--red);margin-top:4px}
 body .app .quiet-hero{padding:clamp(26px,6vw,36px) 20px;background:#f7f7f9;border:0}
 body .quiet-hero p{color:var(--muted);margin:12px auto 0}
 body .decision-trail{position:fixed;z-index:24;pointer-events:none;width:36px;height:36px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:3;color:#36363e;filter:drop-shadow(0 1px 2px #ffffffba)}
@@ -2037,12 +2028,10 @@ function quietPage(kind,filters=0){
   const city=String(profile?.city||'').trim();
   return `<article class="profile-card vacant"><div class="profile-visual">
    <div class="vacant-copy">
-    <div class="area"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>${E(city||'Nearby')}</span></div>
-    <h2>${filters?'No more profiles':'You’re all<br>caught up'}</h2>
-    <p>${filters?'Widen your age range or distance to see more people.':'Check back soon for new people in your area.'}</p>
+    <h2>${filters?'No more profiles':'You’re all caught up'}</h2>
+    <p>${filters?'Try a wider age range or distance.':'Check back later for new profiles '+(city?'near '+E(city):'nearby')+'.'}</p>
+    <button class="btn secondary" data-action="refresh-passes">See passed profiles</button>
     ${filters?'<button class="btn ghost" data-action="clear-location">Reset filters</button>':''}
-    <button class="btn secondary" data-action="refresh-passes">Revisit passed profiles</button>
-    <small>Likes won’t be used on this card.</small>
    </div>
   </div></article>`;
  }
