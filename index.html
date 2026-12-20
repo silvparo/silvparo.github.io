@@ -1054,8 +1054,8 @@ body .thread-planner{flex-wrap:wrap}
 body .thread-planner .date-summary:not([hidden]){order:3;width:100%;text-align:left}
 @media(prefers-reduced-motion:no-preference){
  .launch-icon img{animation:brand-pop .26s ease-in-out}
- .decision-in{animation:arrive .2s ease-out}
- @keyframes arrive{from{transform:translateY(9px)}to{transform:translateY(0)}}
+ .decision-in{animation:arrive .13s ease-out}
+ @keyframes arrive{from{transform:translateY(4px)}to{transform:translateY(0)}}
 }
 /* Keep the settings labels aligned when longer rows wrap. */
 body .app.settings .settings-group .setting-row{height:auto;min-height:56px;padding:13px 0;gap:14px}
@@ -1073,6 +1073,49 @@ body .app.settings .settings-group .setting-row{height:auto;min-height:56px;padd
  .inbox .avatar-link:hover .avatar{outline:2px solid var(--red);outline-offset:2px}
 }
 body :is(button,a,[role=button]):focus-visible{outline:2px solid var(--red);outline-offset:2px}
+/* Shared type and spacing across the main flows. */
+body :where(button,a,label,select,[role=button]){touch-action:manipulation}
+body button:enabled:active:not(.snack-tile,.photo-slot){filter:brightness(.94)}
+body .app .likes-heading{align-items:center;gap:10px;margin-bottom:16px}
+body .app .likes-heading h1{font-size:26px;line-height:1.18;letter-spacing:-.85px;margin:0}
+body .likes-heading .likes-count{font-size:14px;line-height:1;font-variant-numeric:tabular-nums}
+body .inbox .dates-list{margin:18px 0 24px;gap:12px}
+body .app .conversation-list h2,body .app .dates-list h2{font-size:18px;line-height:1.3;letter-spacing:-.35px;margin:0}
+body .single-setup .setup-section h2{font-size:19px;line-height:1.25;letter-spacing:-.45px;margin:0 0 12px}
+body .app .conversation-list .chat-link .meta strong{font-size:17px;letter-spacing:-.25px}
+body .inbox .chat-link .snippet{margin-top:4px;line-height:1.4}
+body .app .liked-grid{gap:12px}
+body .liked-grid .liked-caption{padding:12px 14px 14px}
+body .liked-grid .liked-caption strong{font-size:clamp(17px,4.6vw,20px);line-height:1.2;letter-spacing:-.4px}
+body .liked-grid .liked-caption small{line-height:1.35;margin-top:4px}
+body .app .quiet-hero{padding:clamp(18px,5vw,26px)}
+body .quiet-hero .quiet-art{margin-bottom:16px}
+body .quiet-hero p{max-width:34ch;line-height:1.5;margin:8px auto 20px;text-wrap:balance}
+body .app .pair-launch{gap:14px;padding:16px}
+body .discover-page .profile-card .taste-list .taste-row:nth-child(n){padding:15px 0;gap:4px 12px}
+body .discover-page .profile-card .taste-list .taste-row h3{line-height:22px;margin:0;font-size:14px;letter-spacing:0}
+body .discover-page .profile-card .taste-list .taste-row:nth-child(n) p{margin:0;line-height:1.4;letter-spacing:-.15px;font-weight:600}
+body .auth-box .field,body .single-setup .field{margin-bottom:18px}
+body :is(.auth-box,.single-setup) .field>label,body .single-setup .field-label{display:block;font-size:15px;font-weight:600;line-height:1.4;letter-spacing:0;margin-bottom:8px}
+body .single-setup .setup-section:not(:last-of-type){padding-bottom:24px;margin-bottom:24px}
+body .single-setup .setup-section>:last-child{margin-bottom:0}
+body .conversation .starter .prompts{align-items:stretch;max-width:370px;margin:20px auto 0;gap:8px}
+body .conversation .starter .prompts button{width:100%;height:auto;min-height:48px;padding:12px 16px;border-radius:14px;text-wrap:balance}
+body .conversation .bubble{font-size:16px;line-height:1.4;padding:10px 14px;overflow-wrap:anywhere}
+body .conversation .bubble time{font-size:12px;line-height:1.25;opacity:.8;letter-spacing:0;font-variant-numeric:tabular-nums}
+body .conversation .chat-body .bubble{max-width:min(85%,44ch)}
+body .plus-content .pass-card .plus-benefits li{padding:14px 0}
+body .plus-content .pass-card .plus-benefits span{display:block;margin-top:4px;font-size:15px;line-height:1.45}
+.thread-wait{margin:auto;text-align:center;color:var(--muted);font-size:14px}
+body .dialog .pass-card .plan-options{gap:10px}
+body .pass-card .plan-options button{padding-block:12px;height:auto;min-height:52px}
+body .pass-card .plan-options button strong{letter-spacing:-.2px}
+@media(max-width:360px){
+ body .app .liked-grid{gap:8px}
+ body .liked-grid .liked-caption{padding:10px}
+ body .app .pair-launch{gap:10px;padding:12px}
+ body .app .pair-launch .tile-fan{transform:scale(.8);margin-inline:-6px}
+}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
 <script>
@@ -1553,11 +1596,13 @@ function bindGallery(){
 const nativeApp=document.documentElement.classList.contains('native-app');
 let quota=null,checkoutReady=false,checkingOut=false;
 // The original web_app flag enables the server-verified account pass on every platform.
-async function fetchQuota(){
+let quotaRequest=0;
+async function fetchQuota(keepOnFailure=false){
+ const request=++quotaRequest;
  const member=user?.id;
  if(!member)return;
  const result=await rpc('like_status',{web_app:true}).catch(()=>null);
- if(user?.id===member)quota=result;
+ if(request===quotaRequest&&user?.id===member&&(result||!keepOnFailure))quota=result;
 }
 const hasPlus=()=>!!quota?.expires&&Date.parse(quota.expires)>Date.now();
 const leftToday=()=>hasPlus()?Infinity:quota?Math.max(0,(quota.daily??quota.free)-quota.used):0;
@@ -1766,8 +1811,7 @@ async function applyFilters(form){
 }
 async function loadLikes(){
  const owner=user.id,request=++viewRequest;
- await fetchQuota();
- const data=await rpc('incoming_likes',{web_app:true});
+ const [,data]=await Promise.all([fetchQuota(),rpc('incoming_likes',{web_app:true})]);
  if(request!==viewRequest||owner!==user?.id||page!=='likes')return;
  likesExpiry=Date.parse(quota?.expires)||0;
  const people=likesExpiry>Date.now()?data.people:[];
@@ -1957,7 +2001,7 @@ function renderMatches(){
  <span class="meta"><strong>${E(x.person.name)}</strong><span class="snippet">${E(x.last||'Say hello to '+x.person.name)}</span>${matchSignals(x.id)}</span>${rowArrow}</button></div>`).join('')}</section>`:
  quietPage('matches')}</main>`;
 }
-function renderConversation(m){
+function renderConversation(m,pending=false){
  const p=m.person;
  root.innerHTML=`<main class="conversation" aria-label="Conversation with ${E(p.name)}">
  <header class="conversation-head">
@@ -1977,7 +2021,13 @@ function renderConversation(m){
  <input class="input" name="message" placeholder="Write a message…" maxlength="2000" required autocomplete="off" aria-label="Message">
  <button class="btn" type="submit" aria-label="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>
  </form></main>`;
- renderMessages(true);
+ if(pending){
+  const body=root.querySelector('.chat-body');
+  body.setAttribute('aria-busy','true');
+  body.innerHTML='<div class="thread-wait" role="status">Loading conversation…</div>';
+  root.querySelector('.thread-planner').inert=true;
+  root.querySelector('.chat-form').inert=true;
+ }else renderMessages(true);
 }
 function viewMatchProfile(id=currentMatch){
  const person=matches.find(x=>x.id===id)?.person;
@@ -2386,8 +2436,11 @@ function distance(a,b){
    &&(!f.radius_km||distance(origin,p.city)<=Math.sin(f.radius_km/12742)**2))
  .sort((a,b)=>distance(origin,a.city)-distance(origin,b.city));
 }
-async function loadCandidates(){const request=++viewRequest;await fetchQuota();if(!user||request!==viewRequest)return;{const member=user.id;
- const {data:status,error:statusError}=review?{data:profile}:await db.from('profiles').select('moderation_status').eq('id',member).maybeSingle();
+async function loadCandidates(){const request=++viewRequest;if(!user)return;{const member=user.id;
+ const [{data:status,error:statusError}]=await Promise.all([
+  review?{data:profile}:db.from('profiles').select('moderation_status').eq('id',member).maybeSingle(),
+  fetchQuota()
+ ]);
  if(statusError)throw statusError;
  if(request!==viewRequest||member!==user?.id||!profile)return;
  profile.moderation_status=status?.moderation_status||'rejected';
@@ -2444,7 +2497,12 @@ async function navigate(p){
   candidates=cached.people;candidateIndex=p==='likes'?-1:cached.index;incomingTotal=cached.total;likesExpiry=cached.expiry;
   renderDiscover();window.scrollTo(0,0);return;
  }
- // Never clear the current page for an intermediate loading frame.
+ // Acknowledge navigation immediately while retaining the previous content.
+ root.querySelectorAll('.nav [data-action=nav]').forEach(button=>{
+  const selected=button.dataset.value===p;
+  button.classList.toggle('active',selected);
+  button.setAttribute('aria-current',selected?'page':'false');
+ });
  const previous=root.querySelector('main');
  if(previous){previous.inert=true;previous.setAttribute('aria-busy','true')}
  const actions=root.querySelector('.header-actions');
@@ -2504,13 +2562,12 @@ async function swipe(v){
   }
   haptic(yes?'date':'pass');
   const selected=root.querySelector('.swipe-actions [data-value="'+v+'"]');
-  const bounce=!reduceMotion()&&selected?.animate?.([{transform:'scale(1)'},{transform:'scale(.91)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:240,easing:'ease-out'});
+  if(!reduceMotion())selected?.animate?.([{transform:'scale(1)'},{transform:'scale(.91)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:135,easing:'ease-out'});
   let matchId=null;
   {
    matchId=await rpc('web_swipe',{target:p.id,decision:yes});
-   if(bounce)await bounce.finished.catch(()=>{});
    if(user?.id!==member)return;
-   if(yes&&quota&&!hasPlus()){quota.used++;await fetchQuota().catch(()=>{})}
+   if(yes&&quota&&!hasPlus()){quota.used++;void fetchQuota(true).catch(()=>{})}
   }
   if((card&&!card.isConnected)||user?.id!==member||candidates[candidateIndex]!==p)return;
   if(matchId){
@@ -2553,8 +2610,18 @@ function matchDialog(p,id){
  overlay.querySelector('.dialog').setAttribute('aria-labelledby','match-title');
 }
 async function openMatch(id){if(page!=='matches'||!matches.some(m=>m.id===id))return;currentMatch=id;messages=[];meetups=[];
- try{await loadMessages(id)}catch(err){if(currentMatch===id)currentMatch=null;throw err}
- if(page==='matches'&&currentMatch===id)renderMatches()}
+ renderConversation(matches.find(m=>m.id===id),true);
+ const thread=root.querySelector('.conversation');
+ try{await loadMessages(id)}catch(err){
+  if(thread.isConnected&&currentMatch===id){currentMatch=null;renderMatches();throw err}
+  return;
+ }
+ if(!thread.isConnected||page!=='matches'||currentMatch!==id)return;
+ thread.querySelector('.chat-body').removeAttribute('aria-busy');
+ thread.querySelector('.thread-planner').inert=false;
+ thread.querySelector('.chat-form').inert=false;
+ renderMessages(true);
+}
 async function removeMatch(){clearTabs();const id=currentMatch;if(!id||targetPerson()?.id!==safetyTarget?.id)return;
  if(review)review.action('remove_match',{match_to_remove:id});else{const {error:e}=await db.rpc('remove_match',{match_to_remove:id});if(e)throw e}currentMatch=null;messages=[];await loadMatches();closeDialog();renderMatches();refreshAlerts();toast('Match removed.')}
 async function uploadPhoto(file){if(!file||setupBusy||photoBusy)return;const target=draft;photoBusy=true;try{if(!file.type.startsWith('image/'))throw Error('Choose an image file.');if(file.size>20*1024*1024)throw Error('Choose an image smaller than 20 MB.');const bitmap=await createImageBitmap(file);const scale=Math.min(1,1000/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();if(draft!==target)return;const url=canvas.toDataURL('image/jpeg',.72);draft.photos[Math.min(photoSlot,draft.photos.length)]=url;renderSetup()}finally{photoBusy=false}}
