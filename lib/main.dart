@@ -397,7 +397,7 @@ body{font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45}h1,h
 
 .single-setup{max-width:560px;padding:32px 24px 48px}.single-setup .setup-header{align-items:center;gap:12px;margin-bottom:26px}.single-setup .setup-header h1{margin:0;line-height:1.15;font-size:30px}.single-setup .setup-header .btn{flex:none}.setup-section{margin:0 0 26px;padding:0 0 26px;border-bottom:1px solid var(--line)}.setup-section h2{font-size:19px;line-height:1.3;letter-spacing:-.02em;font-weight:700;margin:0 0 18px}.setup-section .choice:last-child,.setup-section .field:last-child{margin-bottom:0}.setup-section .photos{margin-bottom:18px}.single-setup .setup-submit{margin-top:4px}.single-setup .notice:empty{display:none}@media(max-width:760px){.single-setup{padding:24px 18px calc(32px + env(safe-area-inset-bottom))}.single-setup .setup-header h1{font-size:26px}.single-setup .setup-header{margin-bottom:24px}.setup-section{margin-bottom:22px;padding-bottom:22px}}
 /* Consistent 4px spacing system across the entire application. */
-:root{--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-10:40px;--gutter:24px;--header-height:72px;--nav-height:60px;--action-height:48px;--decision-height:58px;--bar-inset:var(--space-2);--content-width:960px}
+:root{--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-10:40px;--gutter:24px;--header-height:72px;--nav-height:68px;--action-height:48px;--decision-height:58px;--bar-inset:var(--space-2);--content-width:960px}
 .top{height:var(--header-height);padding-inline:max(var(--gutter),calc((100% - var(--content-width))/2));gap:var(--space-6)}
 .nav{gap:var(--space-6)}
 .nav button{gap:var(--space-2);padding-inline:var(--space-1)}
@@ -1080,7 +1080,7 @@ body .settings .plan-info .plan-details{display:grid;gap:var(--space-2);padding:
 }
 .top .nav button[aria-current]{
  width:100%;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
- gap:4px;padding:0 2px 2px;border:0;border-top:2px solid transparent;font-size:12px;line-height:1.2;font-weight:600
+ gap:4px;padding:5px 2px 1px;border:0;border-top:2px solid transparent;font-size:12px;line-height:1.2;font-weight:600
 }
 .top .nav button[aria-current=page]{border-top-color:var(--red)}
 @media(max-width:760px){.top .nav button[aria-current]{font-size:11px}}
@@ -1189,11 +1189,12 @@ body .status-panel h2{letter-spacing:-.7px}
 .conversation .bubble.mine{border-radius:18px 18px 5px 18px}
 .table-art{display:block;width:90px;height:52px;color:var(--red);margin:0 auto}
 .top .nav button[data-value=matches]{position:relative}
-.invitation-badge{position:absolute;top:2px;left:calc(50% + 7px);min-width:18px;height:18px;padding:0 4px;border-radius:12px;background:var(--red);border:1px solid white;color:white;font-size:11px;line-height:16px;font-weight:700}
+.invitation-badge{position:absolute;top:7px;left:calc(50% + 7px);min-width:18px;height:18px;padding:0 4px;border-radius:12px;background:var(--red);border:1px solid white;color:white;font-size:11px;line-height:16px;font-weight:700}
 
 @media(prefers-reduced-motion:no-preference){
- .top .brand-mark.pulse{animation:food-pop .28s ease-out 2}
+ .top .brand-mark.pulse{animation:brand-pop .26s ease-in-out;transform-origin:center}
  .top .nav button[aria-current=page] svg,.match-pair>img{animation:food-pop .28s ease-out}
+ @keyframes brand-pop{0%,100%{transform:scale(1)}48%{transform:scale(1.14)}}
  @keyframes food-pop{0%{scale:.9}65%{scale:1.08}100%{scale:1}}
 
 }
@@ -1258,14 +1259,25 @@ body .story-buttons .btn.full+.btn.full{margin-top:0}
 body button{-webkit-tap-highlight-color:transparent}
 /* Illustrated quiet screens and Snack Match */
 .quiet-page{display:grid;gap:var(--panel-gap);width:100%;min-width:0}
+body .top .nav button[aria-current] .nav-content svg{width:26px;height:26px;flex:none;stroke-width:1.9}
+body .top .nav button:is([data-value=profile],[data-value=likes]) .nav-content svg{transform:scale(1.12);stroke-width:1.7}
+body .app.discover-page.has-candidate .swipe-actions button.btn[data-action=swipe]{border-radius:16px;box-shadow:none;font-weight:700;letter-spacing:-.3px;border:0}
+body .app.discover-page.has-candidate .swipe-actions button.btn.secondary{background:#eff1f4;color:#252b35}
+body .app.discover-page.has-candidate .swipe-actions button.btn svg{stroke-width:2.3}
+body .app.discover-page.has-candidate .swipe-actions button.btn[data-value=yes] svg{fill:currentColor;stroke-width:1.2}
+body .app.discover-page.has-candidate .swipe-actions button.btn:active{filter:brightness(.94)}
+@media(prefers-reduced-motion:no-preference){
+ body .app.discover-page.has-candidate .swipe-actions button.btn:active{transform:scale(.975)}
+}
+.snack-combo{color:#445366;font-weight:700;min-height:20px;line-height:20px;font-size:14px}
 .quiet-hero,.pair-launch,.idea-card{border-radius:20px;padding:var(--panel-inset);text-align:center;min-width:0}
-.quiet-hero{background:linear-gradient(165deg,#fff1e7,#fff6f4 55%,#fff1f4);position:relative;overflow:hidden}
-.quiet-hero:before,.snack-tile:not(.open):before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,#de254410 0 12px,transparent 12px 24px),repeating-linear-gradient(#de254410 0 12px,transparent 12px 24px)}
+.quiet-hero{background:linear-gradient(165deg,#f6f2e8,#faf8f2 55%,#f7f5ee);position:relative;overflow:hidden}
+.quiet-hero:before,.snack-tile:not(.open):before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,#3448610c 0 12px,transparent 12px 24px),repeating-linear-gradient(#3448610c 0 12px,transparent 12px 24px)}
 .quiet-hero:before{height:110px;mask-image:linear-gradient(black,transparent);-webkit-mask-image:linear-gradient(black,transparent)}
 .quiet-art{position:relative;width:min(76%,220px);margin:0 auto 12px}
 .quiet-art svg{display:block;width:100%}
 .quiet-hero h2{font-size:clamp(22px,5vw,26px);line-height:1.16;letter-spacing:-.85px;margin:0;text-wrap:balance}
-.quiet-hero p,.idea-card p{font-size:15px;line-height:1.45;color:#68595d;text-wrap:pretty;margin:10px auto 18px;max-width:34ch}
+.quiet-hero p,.idea-card p{font-size:15px;line-height:1.45;color:#535965;text-wrap:pretty;margin:10px auto 18px;max-width:34ch}
 body .quiet-hero .btn.full+.btn.full{margin-top:10px}
 .pair-launch,.idea-card{border:1px solid var(--line);background:white;text-align:left;color:var(--ink)}
 .pair-launch{display:flex;align-items:center;gap:16px;width:100%;font:inherit}
@@ -1294,7 +1306,7 @@ body .dialog-bg .dialog:has(.snack-game){padding:18px;width:min(100%,420px)}
 body .dialog .snack-game p{font-size:15px;line-height:1.4;margin:4px 0 14px;color:var(--muted)}
 .snack-score{color:var(--red);font-size:15px;font-weight:600;min-height:22px;font-variant-numeric:tabular-nums}
 .snack-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,max(208px,45dvh));margin:12px auto 18px;gap:8px}
-.snack-grid .snack-tile{padding:0;aspect-ratio:1.14;position:relative;display:grid;place-items:center;border:1px solid #f4cfd3;border-radius:13px;overflow:hidden;background:#ffebeb}
+.snack-grid .snack-tile{padding:0;aspect-ratio:1.14;position:relative;display:grid;place-items:center;border:1px solid #d5dee5;border-radius:13px;overflow:hidden;background:#e8eef2}
 .snack-tile:not(.open):after{content:"?";color:var(--red);font-size:25px;font-weight:700}
 .snack-grid .open{background:#fff6dc;border-color:#f2c882}
 .snack-grid .paired{background:#f5f5f8;border-color:transparent;cursor:default}
@@ -1968,19 +1980,25 @@ async function loadLikes(){
  incomingTotal=data.total;candidates=people;candidateIndex=-1;photoIndex=0;
 }
 // Small, self-contained illustrations also work offline in the mobile WebView.
-const inkArt=(body,view='0 0 64 64')=>`<svg aria-hidden="true" viewBox="${view}" fill="none" stroke="#48242b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
+const inkArt=(body,view='0 0 64 64')=>`<svg aria-hidden="true" viewBox="${view}" fill="none" stroke="#263341" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
 const foodTiles=[
  ['Pizza','<path fill="#ffda83" d="M10 19Q30 1 55 15L34 57Z"/><path fill="#ed9046" d="M9 22Q3 19 9 13Q32 -2 56 11Q62 15 55 21Q33 9 9 22Z"/><g fill="#e9414f"><circle cx="25" cy="25" r="5"/><circle cx="41" cy="26" r="4"/><circle cx="33" cy="40" r="4"/></g>'],
  ['Strawberry','<path fill="#ff5365" d="M31 15C52 8 61 25 45 46Q32 67 19 47C3 26 9 10 31 15Z"/><path fill="#83bc77" d="M30 13Q17 5 14 9L23 17L16 23L30 20L37 27L39 19L51 18L40 12L46 5L33 10L29 4Z"/><path stroke="#fff0bd" d="M21 29l1 2m9-3v2m12-3-1 2m-15 9 1 2m9-3-1 2m-4 7v1"/>'],
  ['Coffee','<path fill="#fff9ef" d="M42 25C67 15 62 46 44 43L44 36Q59 33 45 30Z"/><ellipse cx="30" cy="51" rx="26" ry="6" fill="#ffbba9"/><path fill="#ffede0" d="M9 23H48Q50 52 28 52Q9 52 9 23Z"/><ellipse cx="28.5" cy="23" rx="19.5" ry="6" fill="#9c6142"/><path stroke="#fff4db" d="M18 24q8-5 20-1"/><path d="M23 13Q18 10 23 5m11 8q5-4 1-9M16 34q1 5 4 7"/>'],
  ['Gelato','<path fill="#ffcc80" d="M16 28L32 60L49 27Z"/><path stroke="#b97538" d="M26 40l8-8m-4 16 11-11m-15-4 10 10"/><path fill="#ffafbc" d="M14 24C10 0 50-4 50 24C60 34 43 38 38 31Q32 41 26 32C15 39 6 29 14 24Z"/><path stroke="#fff8ed" d="M21 17q2-5 8-6"/><path d="M34 19l2 2m5-6 1 2m-20 8 3-1"/>'],
  ['Croissant','<path fill="#efa34c" d="M6 47Q1 11 31 13Q60 11 58 47Q57 53 51 49Q32 27 13 49Q7 53 6 47Z"/><path fill="#ffca74" d="M10 25Q9 17 25 16L27 38L18 43ZM54 25Q55 17 39 16L37 38L46 43Z"/><path fill="#ffda8b" d="M20 15Q30 6 44 15L38 38Q31 35 26 38Z"/><path d="M9 34l5 1m41-1-5 1M27 18l4-1"/>'],
- ['Sushi','<rect x="8" y="22" width="48" height="29" rx="12" fill="#fffaf0"/><path fill="#ff8c6f" d="M5 28Q4 12 20 12H45Q59 12 59 28L57 32H7Z"/><path stroke="#fff5e6" d="M11 25l8-10m2 13 8-13m11 13 7-11m2 11 5-7"/><path fill="#426c5b" d="M27 12H38V51H27Z"/><path d="M15 39l2 1m26 4 2-2m3-5 1 1"/>']
+ ['Sushi','<rect x="8" y="22" width="48" height="29" rx="12" fill="#fffaf0"/><path fill="#ff8c6f" d="M5 28Q4 12 20 12H45Q59 12 59 28L57 32H7Z"/><path stroke="#fff5e6" d="M11 25l8-10m2 13 8-13m11 13 7-11m2 11 5-7"/><path fill="#426c5b" d="M27 12H38V51H27Z"/><path d="M15 39l2 1m26 4 2-2m3-5 1 1"/>'],
+ ['Burger','<rect x="6" y="34" width="52" height="19" rx="9" fill="#ec9941"/><rect x="4" y="29" width="56" height="14" rx="7" fill="#965032"/><path fill="#ffdb56" d="M7 31H56L42 42 31 34H7Z"/><path fill="#86b355" d="M7 22H56Q65 34 49 31Q43 37 34 31Q26 36 18 31Q1 36 7 22Z"/><path fill="#ffbc58" d="M6 25Q6 7 32 7T58 25Z"/><path stroke="#fff5c7" d="M18 18l3-2m9-3h3m7 4 3 2"/>'],
+ ['Watermelon','<path fill="#77b276" d="M3 24L58 12Q67 46 38 52Q10 58 3 24Z"/><path fill="#fff0ba" d="M4 24L58 12Q61 40 37 45Q15 50 4 24Z"/><path fill="#ff5b50" d="M5 24L57 13Q57 34 36 40Q16 44 5 24Z"/><path d="M21 28l2 2m9-4 1 3m11-6-1 3"/>'],
+ ['Avocado','<path fill="#85ab55" d="M18 18Q22 4 32 4T46 18C49 28 57 32 55 42C53 65 10 65 9 42Q8 34 18 18Z"/><path fill="#d7ed82" d="M22 20Q32 -2 42 20C44 29 53 34 50 43C45 58 18 58 14 42Q13 35 22 20Z"/><circle fill="#aa6338" cx="32" cy="38" r="11"/><path stroke="#ffca89" d="M26 36l3-3"/>'],
+ ['Pretzel','<path fill="none" stroke-width="13" d="M17 48C55 19 21 5 12 20C-5 48 50 65 54 32C56 5 14 12 46 48"/><path stroke="#d98934" stroke-width="8" d="M17 48C55 19 21 5 12 20C-5 48 50 65 54 32C56 5 14 12 46 48"/><path stroke="#fff2cc" d="M14 21l2-1m12 26 2 1m15-28 2 1m3 16-1 1"/>'],
+ ['Fried egg','<path fill="#fffdf4" d="M6 31Q4 18 19 16C32 -3 60 10 54 29C70 48 46 61 30 53Q1 57 6 31Z"/><circle cx="31" cy="30" r="14" fill="#ffbc20"/><path stroke="#fff5cd" stroke-width="4" d="M23 28q1-5 7-6"/>'],
+ ['Cherries','<path fill="#7cb474" d="M36 11Q26 1 10 10Q21 23 36 11Z"/><path d="M17 38Q31 28 38 6Q46 21 45 36"/><g fill="#d93045"><circle cx="18" cy="42" r="13"/><circle cx="45" cy="40" r="14"/></g><path stroke="#ffd7c9" stroke-width="4" d="M11 40l3-4m24 2 3-4"/>']
 ];
 function quietArt(kind){
  const spark='<g stroke="#df1c3e" stroke-width="2.8"><path d="M31 52v14m-7-7h14M181 88v10m-5-5h10M166 24v12m-6-6h12"/><circle cx="55" cy="28" r="2"/><circle cx="192" cy="60" r="2"/></g>';
- const plate='<ellipse fill="#ffd7d7" stroke="none" cx="110" cy="114" rx="71" ry="8"/>';
- const face='<g fill="#48242b" stroke="none"><ellipse cx="98" cy="90" rx="2.4" ry="3.6"/><ellipse cx="122" cy="90" rx="2.4" ry="3.6"/></g><path d="M105 94q5 6 10 0"/><path stroke="#ffa79d" stroke-width="4" d="M88 95h4m36 0h4"/>';
+ const plate='<ellipse fill="#e4ddd0" stroke="none" cx="110" cy="114" rx="71" ry="8"/>';
+ const face='<g fill="#263341" stroke="none"><ellipse cx="98" cy="90" rx="2.4" ry="3.6"/><ellipse cx="122" cy="90" rx="2.4" ry="3.6"/></g><path d="M105 94q5 6 10 0"/><path stroke="#eba765" stroke-width="4" d="M88 95h4m36 0h4"/>';
  const bowl=`<path fill="#fac55b" d="M59 76q3-18 23-19Q95 44 112 54q14-9 27 6 17-2 21 16Z"/>
  <path d="M75 69q5-9 16-5m-2 9q4-12 18-9m14-2q12-4 18 6m-2 5q8-5 13-1"/>
  <path fill="#fffbef" d="M54 74Q62 113 110 114Q158 113 166 74Z"/>
@@ -1989,9 +2007,9 @@ function quietArt(kind){
  <path d="M80 30h49m-49 6h48m-48 6h41q9 0 11-10"/>
  <g stroke="#fac55b" stroke-width="6"><path d="M92 55V31q0-6 5-6t5 6v17m2 10V31q0-6 5-6t5 6v28m2-9V31q0-6 5-6t5 6v11"/></g>
  <path stroke-width="1.6" d="M98 31v22m12-22v21m11-21v10"/><path fill="#7fb478" d="M72 60Q56 64 54 46q17 0 18 14Zm2-1q-5-17 8-20 5 15-8 20Z"/>`;
- const note=`<g transform="rotate(-7 110 76)"><rect x="55" y="46" width="110" height="67" rx="9" fill="#ffafb1"/><path fill="#f78288" d="M56 53l49-34q5-4 10 0l49 34-54 43Z"/><rect x="70" y="29" width="80" height="66" rx="6" fill="#fffdf7"/><g transform="translate(83 32) scale(.85)">${foodTiles[1][1]}</g><path fill="#ffbfc2" d="M55 53l55 39 55-39v51q0 9-9 9H64q-9 0-9-9Z"/><path fill="#ffe2d7" d="M58 109l47-30q5-3 10 0l47 30q-2 4-8 4H66q-6 0-8-4Z"/>${face}</g>`;
- const cup=`<path d="M56 64C26 54 34 94 57 88" stroke-width="10"/><path d="M56 64C26 54 34 94 57 88" stroke="#fffbef" stroke-width="5"/><path fill="#fffbef" d="M52 52h54v29Q106 108 79 108T52 81Z"/><ellipse cx="79" cy="52" rx="27" ry="7" fill="#b3734b"/><path stroke="#fff2cc" d="M65 52q10-5 25 0"/><path d="M73 74v3m18-3v3m-13 5q4 5 8 0" stroke-width="3.4"/><path stroke="#ffa79d" stroke-width="4" d="M66 82h4m24 0h4"/>`;
- const cups=`<g transform="rotate(10 79 80)">${cup}</g><g transform="translate(220 0) scale(-1 1) rotate(10 79 80)">${cup.replaceAll('#fffbef','#ffb3bb')}</g><path stroke="#df1c3e" stroke-width="3.5" d="M110 32V17m-10 18-8-10m28 10 8-10"/>`;
+ const note=`<g transform="rotate(-7 110 76)"><rect x="55" y="46" width="110" height="67" rx="9" fill="#e5ab4e"/><path fill="#cb8540" d="M56 53l49-34q5-4 10 0l49 34-54 43Z"/><rect x="70" y="29" width="80" height="66" rx="6" fill="#fffdf7"/><g transform="translate(83 32) scale(.85)">${foodTiles[1][1]}</g><path fill="#ffd17a" d="M55 53l55 39 55-39v51q0 9-9 9H64q-9 0-9-9Z"/><path fill="#ffe4ac" d="M58 109l47-30q5-3 10 0l47 30q-2 4-8 4H66q-6 0-8-4Z"/>${face}</g>`;
+ const cup=`<path d="M56 64C26 54 34 94 57 88" stroke-width="10"/><path d="M56 64C26 54 34 94 57 88" stroke="#fffbef" stroke-width="5"/><path fill="#fffbef" d="M52 52h54v29Q106 108 79 108T52 81Z"/><ellipse cx="79" cy="52" rx="27" ry="7" fill="#b3734b"/><path stroke="#fff2cc" d="M65 52q10-5 25 0"/><path d="M73 74v3m18-3v3m-13 5q4 5 8 0" stroke-width="3.4"/><path stroke="#eba765" stroke-width="4" d="M66 82h4m24 0h4"/>`;
+ const cups=`<g transform="rotate(10 79 80)">${cup}</g><g transform="translate(220 0) scale(-1 1) rotate(10 79 80)">${cup.replaceAll('#fffbef','#81a8bc')}</g><path stroke="#df1c3e" stroke-width="3.5" d="M110 32V17m-10 18-8-10m28 10 8-10"/>`;
  return inkArt(plate+spark+(kind==='discover'?bowl:kind==='likes'?note:cups),'0 0 220 132');
 }
 const dateIdeas=[
@@ -2018,19 +2036,30 @@ function quietPage(kind,filters=0){
  ${discover?`<button class="pair-launch" data-action="play-pairs"><span class="tile-fan">${inkArt(foodTiles[0][1])}${inkArt(foodTiles[1][1])}</span><span><small>Mini game</small><strong>Snack Match</strong><span>Find six pairs in as few moves as you can.</span></span>${rowArrow}</button>`:likes?'':`<section class="idea-card"><div><strong>First date idea</strong><button type="button" data-action="next-idea">${shuffleIcon}Shuffle</button></div><div aria-live="polite">${ideaCopy()}</div></section>`}
  </div>`;
 }
-function playPairs(){
- let moves=0,first=null,locked=false,found=0,best=0;
- try{best=Number(localStorage.getItem('fooddate.snack.best'))||0}catch{}
- const deck=foodTiles.concat(foodTiles);
+let previousSnacks=[];
+function shuffled(items){
+ const deck=items.slice();
  for(let i=deck.length-1;i>0;i--){
   const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];
  }
+ return deck;
+}
+function playPairs(){
+ let moves=0,first=null,locked=false,found=0,best=0;
+ try{best=Number(localStorage.getItem('fooddate.snack.best'))||0}catch{}
+ const fresh=shuffled(foodTiles.filter(item=>!previousSnacks.includes(item))).slice(0,4);
+ previousSnacks=fresh.concat(shuffled(foodTiles.filter(item=>!fresh.includes(item))).slice(0,2));
+ const deck=shuffled([...previousSnacks,...previousSnacks]);
+ let streak=0,peak=0;
  dialog(`<div class="snack-game"><div class="snack-head"><h2>Snack Match</h2><button type="button" class="close-icon" aria-label="Close game" data-action="close-dialog">${icon('x')}</button></div>
- <p>Turn over two cards to find a matching pair.</p><div class="snack-score" aria-live="polite"></div>
+ <p>Find six pairs. Two in a row start a combo.</p><div class="snack-score" aria-live="polite"></div><div class="snack-combo" aria-live="polite"></div>
  <div class="snack-grid">${deck.map((d,i)=>`<button type="button" aria-label="Card ${i+1}" class="snack-tile"></button>`).join('')}</div>
  <button class="btn secondary full" type="button" data-redeal>Start over</button></div>`);
  const game=overlay.querySelector('.snack-game'),score=game.querySelector('.snack-score'),cards=[...game.querySelectorAll('.snack-tile')];
- const update=()=>{score.textContent=found===6?'All six pairs in '+moves+' moves!':found+'/6 pairs · '+moves+(moves===1?' move':' moves')+(best?' · Best '+best:'')};
+ const update=()=>{score.textContent=found===6?'All six pairs in '+moves+' moves!':found+'/6 pairs · '+moves+(moves===1?' move':' moves')+(best?' · Best '+best:'');
+  const combo=game.querySelector('.snack-combo');
+  combo.textContent=found===6?(peak>1?'Best combo ×'+peak:'Round complete'):streak>1?'Combo ×'+streak:streak?'Keep it going!':'';
+ };
  update();
  game.querySelector('[data-redeal]').onclick=playPairs;
  function reveal(i,open){
@@ -2045,7 +2074,7 @@ function playPairs(){
   if(first===null){first=i;return}
   const other=first;first=null;moves++;
   if(deck[other]===deck[i]){
-   found++;
+   found++;streak++;peak=Math.max(peak,streak);
    for(const k of [other,i]){cards[k].disabled=true;cards[k].classList.add('paired')}
    if(found===6){
     if(!best||moves<best){try{localStorage.setItem('fooddate.snack.best',String(moves))}catch{}}
@@ -2053,7 +2082,7 @@ function playPairs(){
     again.textContent='Play again';again.classList.remove('secondary');again.focus();
    }
   }else{
-   locked=true;
+   streak=0;locked=true;
    setTimeout(()=>{if(game.isConnected){reveal(other,false);reveal(i,false);locked=false}},700);
   }
   update();
