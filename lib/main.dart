@@ -1235,6 +1235,8 @@ body .plan-info .plan-details small{font-size:14px;color:var(--muted)}
 body .plan-info .active-plan .logo{color:var(--red)}
 body .settings .plan-info[aria-busy=true] .plan-details strong{color:transparent}
 body .settings .plan-info .plan-details{min-height:calc(116px + 2 * var(--panel-inset))}
+.auth-help{display:block;margin:10px auto 0;padding:12px;background:transparent;color:var(--red);font-size:15px;font-weight:600;border:0}
+.auth-box .recovery-heading{font-size:24px;letter-spacing:-.7px;margin-bottom:20px}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
 <script>
@@ -1382,7 +1384,7 @@ function headerAction(){
 }
 let settingsOrigin='profile';
 function top(setup=false){const active=page==='settings'?settingsOrigin:page;return `<header class="top">${logo()}${setup?'':`<nav class="nav" aria-label="Main navigation">${['discover','likes','matches','profile'].map(n=>`<button aria-current="${active===n?'page':'false'}" class="${active===n?'active':''}" data-action="nav" data-value="${n}"><span class="nav-content">${icon(n==="likes"?"heart":n)}${n[0].toUpperCase()+n.slice(1)}</span>${n==='matches'?invitationBadge():''}</button>`).join('')}</nav><div class="header-actions">${headerAction()}</div>`}</header>`}
-function renderAuth(){root.innerHTML=`<main class="auth"><section class="auth-main"><div class="auth-box"><div class="auth-brand">${logo()}<p>Meet over a meal.</p></div><form id="auth-form"><div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" placeholder="Email address" required></div><div class="field"><label for="password">Password</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Password" required><button type="button" data-action="reveal" aria-controls="password" aria-label="Show password" aria-pressed="false">Show</button></div></div><div id="notice" class="notice" role="alert"></div><button class="btn full" type="submit">Log in</button></form><button class="btn secondary full" data-action="start-signup">Create account</button><!--mobile-notice--></div></section><footer class="auth-footer">${legalLinks()}</footer></main>`}
+function renderAuth(){root.innerHTML=`<main class="auth"><section class="auth-main"><div class="auth-box"><div class="auth-brand">${logo()}<p>Meet over a meal.</p></div><form id="auth-form"><div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" placeholder="Email address" required></div><div class="field"><label for="password">Password</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Password" required><button type="button" data-action="reveal" aria-controls="password" aria-label="Show password" aria-pressed="false">Show</button></div></div><div id="notice" class="notice" role="alert"></div><button class="btn full" type="submit">Log in</button></form><button class="btn secondary full" data-action="start-signup">Create account</button><button type="button" class="auth-help" data-action="forgot-password">Forgot password?</button><!--mobile-notice--></div></section><footer class="auth-footer">${legalLinks()}</footer></main>`}
 function yearsOld(value,today=new Date().toISOString().slice(0,10)){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(value||''))return null;
  const date=new Date(value+'T00:00:00Z');
@@ -2503,8 +2505,44 @@ async function removeMatch(){clearTabs();const id=currentMatch;if(!id||targetPer
 async function uploadPhoto(file){if(!file||setupBusy||photoBusy)return;const target=draft;photoBusy=true;try{if(!file.type.startsWith('image/'))throw Error('Choose an image file.');if(file.size>20*1024*1024)throw Error('Choose an image smaller than 20 MB.');const bitmap=await createImageBitmap(file);const scale=Math.min(1,1000/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();if(draft!==target)return;const url=canvas.toDataURL('image/jpeg',.72);draft.photos[Math.min(photoSlot,draft.photos.length)]=url;renderSetup()}finally{photoBusy=false}}
 async function storePhoto(blob){const path=`${user.id}/${crypto.randomUUID()}.jpg`;const {error:e}=await db.storage.from('profile-photos').upload(path,blob,{contentType:'image/jpeg'});if(e)throw e;return path}
 
+const authReturn='https://fooddate.app/';
+function forgotPassword(){
+ const address=document.getElementById('email')?.value.trim()||'';
+ dialog(`<h2>Reset your password</h2><p>Enter your FoodDate email to request a reset link.</p>
+ <form id="request-reset"><div class="field"><label for="reset-email">Email address</label><input type="email" id="reset-email" name="email" autocomplete="email" value="${E(address)}" required></div>
+ <p role="alert" class="notice"></p><button class="btn full" type="submit">Send reset link</button>
+ <button class="btn secondary full" type="button" data-action="close-dialog">Cancel</button></form>`);
+}
+async function requestReset(form){
+ const email=String(new FormData(form).get('email')).trim().toLowerCase();
+ const {error:err}=await db.auth.resetPasswordForEmail(email,{redirectTo:authReturn});
+ if(!form.isConnected)return;
+ if(err){form.querySelector('[role=alert]').textContent=err.status===429?'Please wait before requesting another link.':'Couldn’t send a reset link. Please try again later.';return}
+ dialog('<h2>Check your email</h2><p>If this address has a FoodDate account, you’ll receive a link to choose a new password.</p><button type="button" class="btn full" data-action="close-dialog">Back to login</button>');
+}
+let recoveryOwner=null;
+function showRecovery(){
+ recoveryOwner=user.id;
+ root.innerHTML=`<main class="auth"><section class="auth-main"><div class="auth-box">
+ <div class="auth-brand">${logo()}</div><h1 class="recovery-heading">Choose a new password</h1>
+ <form id="finish-reset"><div class="field"><label for="reset-new">New password</label><input id="reset-new" name="next" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters"></div>
+ <div class="field"><label for="reset-repeat">Confirm password</label><input id="reset-repeat" name="repeat" type="password" autocomplete="new-password" required minlength="8"></div>
+ <div class="notice" id="notice" role="alert"></div><button type="submit" class="btn full">Save password</button>
+ <button class="btn secondary full" type="button" data-action="logout">Cancel</button></form></div></section></main>`;
+}
+async function finishReset(form){
+ const fields=new FormData(form),password=String(fields.get('next'));
+ if(password!==fields.get('repeat'))throw Error('The passwords don’t match.');
+ const {data,error:sessionError}=await db.auth.getSession();
+ if(!form.isConnected||!recoveryOwner||sessionError||data.session?.user.id!==recoveryOwner||user?.id!==recoveryOwner)throw Error('Please request a new reset link.');
+ const {error:err}=await db.auth.updateUser({password});
+ if(err)throw err;
+ recoveryOwner=null;
+ await db.auth.signOut({scope:'local'});
+ sessionEnded();toast('Password updated. Log in with your new password.');
+}
 async function authSubmit(form){const fd=new FormData(form),email=String(fd.get('email')).trim().toLowerCase(),pass=String(fd.get('password'));if(email===reviewerEmail)return startReview(pass);{const result=await db.auth.signInWithPassword({email,password:pass});if(result.error)throw result.error;user=result.data.user}await loadProfile()}
-async function createAccount(){const email=credentials.email.trim().toLowerCase(),pass=credentials.password;{const result=await db.auth.signUp({email,password:pass,options:{data:{terms_version:'2026-12-16',adult_confirmed:true}}});if(result.error)throw result.error;if(!result.data.session){const saved=rememberPending(email);signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();document.getElementById('email').value=email;error(saved?'Check your email to confirm your account, then log in here to finish creating your profile.':'Check your email to confirm your account, then log in. You may need to enter your profile details again.');window.scrollTo(0,0);return}user=result.data.user}signupOpen=false;credentials={email:'',password:'',consent:false};try{await saveProfile()}catch(e){renderSetup();throw e}}
+async function createAccount(){const email=credentials.email.trim().toLowerCase(),pass=credentials.password;{const result=await db.auth.signUp({email,password:pass,options:{emailRedirectTo:authReturn,data:{terms_version:'2026-12-16',adult_confirmed:true}}});if(result.error)throw result.error;if(!result.data.session){const saved=rememberPending(email);signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();document.getElementById('email').value=email;error(saved?'Check your email to confirm your account, then log in here to finish creating your profile.':'Check your email to confirm your account, then log in. You may need to enter your profile details again.');window.scrollTo(0,0);return}user=result.data.user}signupOpen=false;credentials={email:'',password:'',consent:false};try{await saveProfile()}catch(e){renderSetup();throw e}}
 async function logout(){
  clearTabs();
  usageCommand('off');
@@ -2816,7 +2854,7 @@ async function deleteAccount(password){if(review){toast('Disabled for review acc
 document.addEventListener('input',e=>{const c=e.target.dataset.credential;if(c)credentials[c]=c==='consent'?e.target.checked:e.target.value;if(e.target.dataset.field&&e.target.matches('input,textarea,select')&&draft)setDraft(e.target.dataset.field,e.target.value)});
 document.addEventListener('change',async e=>{if(e.target.id==='birthdate'&&draft)setDraft('birthdate',e.target.value);if(e.target.id==='photo-input'){try{await uploadPhoto(e.target.files[0])}catch(err){error(err.message)}}});
 document.addEventListener('keydown',e=>{if(e.target.matches('.photo-slot[data-action]')&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.click()}if(e.key==='Escape'&&overlay.innerHTML)closeDialog()});
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action,v=b.dataset.value;try{switch(a){case'reveal':{
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action,v=b.dataset.value;try{switch(a){case'forgot-password':forgotPassword();break;case'reveal':{
  const input=document.getElementById(b.getAttribute('aria-controls'));
  const show=input.type==='password';
  input.type=show?'text':'password';
@@ -2865,7 +2903,7 @@ case'toggle-pin':togglePin();break;case'open-date':await openMatch(v);
  if(currentMatch===v)document.getElementById('invitation-'+b.dataset.invitation)?.scrollIntoView({block:'center',behavior:'instant'});
  break;case'open-match':await openMatch(v);break;case'close-chat':currentMatch=null;generation++;messages=[];renderMatches();
  await loadMatches().catch(()=>{});if(page==='matches'&&!currentMatch)renderMatches();break;case'unmatch':dialog(`<h2>Remove this match?</h2><p>Your conversation will be deleted for both people. You won’t be able to undo this.</p><button class="btn full" data-action="confirm-unmatch">Remove match</button><button class="btn secondary full" data-action="close-dialog">Cancel</button>`);break;case'confirm-unmatch':b.disabled=true;try{await removeMatch()}finally{b.disabled=false}break}}catch(err){error(err.message||'Something went wrong.')}});
-document.addEventListener('submit',async e=>{e.preventDefault();const form=e.target;const btn=form.querySelector('button[type=submit]');if(btn?.disabled)return;if(btn)btn.disabled=true;try{if(form.id==='feedback-form'){await sendFeedback(form)}else if(form.id==='location-form'){await applyFilters(form)}else if(form.id==='setup-form'){if(setupBusy||photoBusy){error('Please finish adding your photo first.');return}const invalid=validateSetup();if(invalid){setupError(...invalid);return}error('');setupBusy=true;try{if(editing){
+document.addEventListener('submit',async e=>{e.preventDefault();const form=e.target;const btn=form.querySelector('button[type=submit]');if(btn?.disabled)return;if(btn)btn.disabled=true;try{if(form.id==='request-reset')await requestReset(form);else if(form.id==='finish-reset')await finishReset(form);else if(form.id==='feedback-form'){await sendFeedback(form)}else if(form.id==='location-form'){await applyFilters(form)}else if(form.id==='setup-form'){if(setupBusy||photoBusy){error('Please finish adding your photo first.');return}const invalid=validateSetup();if(invalid){setupError(...invalid);return}error('');setupBusy=true;try{if(editing){
  const save=form.querySelector('.setup-submit');
  form.inert=true;save.textContent='Saving…';
  try{await saveProfile();toast('Profile saved.')}
@@ -2876,6 +2914,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const form=e.tar
  form.reset();if(currentMatch===id){await loadMessages(id);renderMessages(true)}}}catch(err){error(err.message||'Something went wrong.')}finally{if(btn)btn.disabled=false}});
 let authSubscription;
 function sessionEnded(){
+ recoveryOwner=null;
  if(!user||review)return;
  clearTabs();stopPoll();clearAlerts();viewRequest++;matchRequest++;afterMatch=null;
  closeDialog();clearPending();photoLinks.clear();warmPhotos.clear();
@@ -2888,12 +2927,19 @@ function sessionEnded(){
 }
 function watchSession(client){
  authSubscription?.unsubscribe();
- authSubscription=client.auth.onAuthStateChange(event=>{
+ authSubscription=client.auth.onAuthStateChange((event,session)=>{
+  if(event==='PASSWORD_RECOVERY'&&db===client&&session)recoveryOwner=session.user.id;
   if(event==='SIGNED_OUT'&&db===client)sessionEnded();
  }).data.subscription;
 }
 let initAttempt=0;
-async function init(){try{{const sdk='https://esm.sh/@supabase/supabase-js@2';const {createClient}=await Promise.race([import(initAttempt++?sdk+'?retry='+initAttempt:sdk),new Promise((_,reject)=>setTimeout(()=>reject(Error('Network timeout')),12000))]);db=createClient(SUPABASE_URL,SUPABASE_KEY);watchSession(db);const {data,error:e}=await db.auth.getSession();if(e&&e.status!==401&&!['session_not_found','refresh_token_not_found','refresh_token_already_used'].includes(e.code))throw e;user=data.session?.user||null}if(user){await loadProfile();await handleReturn().catch(()=>toast('Check Settings for your current plan.'))}else{const saved=reviewTab();if(saved)await openReviewTab(saved);else renderAuth()} }catch(e){
+async function init(){
+ const callback=new URLSearchParams(location.hash.slice(1));
+ const reset=callback.get('type')==='recovery'&&callback.has('access_token');
+ const expired=callback.get('error_code')==='otp_expired';
+ try{{const sdk='https://esm.sh/@supabase/supabase-js@2';const {createClient}=await Promise.race([import(initAttempt++?sdk+'?retry='+initAttempt:sdk),new Promise((_,reject)=>setTimeout(()=>reject(Error('Network timeout')),12000))]);db=createClient(SUPABASE_URL,SUPABASE_KEY);watchSession(db);const {data,error:e}=await db.auth.getSession();if(e&&e.status!==401&&!['session_not_found','refresh_token_not_found','refresh_token_already_used'].includes(e.code))throw e;user=data.session?.user||null}if(expired&&!user){history.replaceState(null,'',location.pathname);renderAuth();error('This email link has expired. Request a new link.');return}
+ if(user&&(reset||recoveryOwner===user.id)){showRecovery();return}
+ if(user){await loadProfile();await handleReturn().catch(()=>toast('Check Settings for your current plan.'))}else{const saved=reviewTab();if(saved)await openReviewTab(saved);else renderAuth()} }catch(e){
  stopPoll();user=null;profile=null;
  root.innerHTML='<main class="auth"><section class="status-panel" role="alert"><h2>FoodDate couldn’t load</h2><p>Check your connection and try again.</p><button class="btn" data-action="retry-init">Try again</button></section></main>';
 }}init();
