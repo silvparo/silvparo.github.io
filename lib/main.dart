@@ -1373,15 +1373,6 @@ body .decision-trail.positive{fill:var(--red);color:var(--red);stroke-width:1.3}
 body .conversation .thread-planner [data-action=propose-meetup]{flex:1;justify-content:center}
 /* Reserve photo space, then paint the decoded frame in one step. */
 body img[data-await-photo]{opacity:0;transition:none}
-body .app.discover-page.has-candidate .swipe-actions button.btn[data-value=yes]{gap:7px;padding-inline:6px}
-.date-balance{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;border-radius:20px;padding:0 8px;min-width:26px;height:24px;background:#fff;color:var(--red);font-size:13px;line-height:1;font-weight:700;letter-spacing:0;font-variant-numeric:tabular-nums}
-.date-balance.unlimited{font-size:20px}
-.date-balance:empty{display:none}
-@media(max-width:380px){
- body .app.discover-page.has-candidate .swipe-actions button.btn[data-value=yes]{gap:5px}
- body .app.discover-page .swipe-actions .btn svg{width:22px;height:22px}
- .date-balance{padding-inline:6px;font-size:12px}
-}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
 <script>
@@ -1825,37 +1816,10 @@ async function fetchQuota(keepOnFailure=false){
  const result=await rpc('like_status',{web_app:true}).catch(()=>null);
  if(request===quotaRequest&&user?.id===member&&(result||!keepOnFailure)){
   quota=result;
-  syncDateBalance();
  }
 }
 const hasPlus=()=>!!quota?.expires&&Date.parse(quota.expires)>Date.now();
 const leftToday=()=>hasPlus()?Infinity:quota?Math.max(0,(quota.daily??quota.free)-quota.used):0;
-let balanceTimer;
-function syncDateBalance(){
- clearTimeout(balanceTimer);
- const badge=root.querySelector('.date-balance');
- if(!badge)return;
- const button=badge.closest('button');
- const left=leftToday(),unlimited=left===Infinity;
- const until=Date.parse(unlimited?quota?.expires:quota?.reset);
- const remaining=until-Date.now();
- if(!quota||!Number.isFinite(left)&&!unlimited||remaining<=0){
-  badge.textContent='';
-  button.removeAttribute('aria-label');
-  return;
- }
- badge.textContent=unlimited?'∞':left+' left';
- badge.classList.toggle('unlimited',unlimited);
- button.setAttribute('aria-label',unlimited?'Date, unlimited likes':'Date, '+left+(left===1?' like':' likes')+' left today');
- if(remaining>0&&remaining<2147483000){
-  balanceTimer=setTimeout(()=>{
-   if(user&&root.querySelector('.date-balance'))void fetchQuota(true);
-  },remaining+100);
- }
-}
-document.addEventListener('visibilitychange',()=>{
- if(!document.hidden&&user&&root.querySelector('.date-balance'))void fetchQuota(true);
-});
 const previewPlans=[['Week','1.90'],['Month','4.90'],['Year','39.90']];
 let chosenPlan=1;
 function selectPlan(i){
@@ -1870,7 +1834,7 @@ function selectPlan(i){
   if(unavailable)unavailable.textContent='CHF '+amount+' · Coming soon';
  }
 }
-function planCard(){
+function planCard(limitReached=false){
  if(!quota||!profile)return '';
  const [,price]=previewPlans[chosenPlan];
  const options=previewPlans.map(([duration,amount],i)=>`<button type="button" data-action="plan-term" data-value="${i}" aria-pressed="${chosenPlan===i}"><span>1 ${duration.toLowerCase()}</span><strong><small>CHF</small> ${amount}</strong></button>`).join('');
@@ -1880,7 +1844,7 @@ function planCard(){
  <button class="btn full" data-action="buy-premium">Continue to Stripe · CHF ${(quota.cents/100).toFixed(2)}</button>`:
  '<p>Checkout is unavailable right now.</p>';
  return `<section class="pass-card" aria-label="FoodDate+">
- <h2>See who liked you.<br> <span>Send unlimited likes.</span></h2>
+ ${limitReached&&!hasPlus()?'<h2>You’ve used today’s free likes</h2><p class="plan-summary">Wait for your daily reset or get unlimited likes and see who liked you.</p>':'<h2>See who liked you.<br> <span>Send unlimited likes.</span></h2>'}
  ${hasPlus()?'<p>Your FoodDate+ plan is active.</p>':profile.moderation_status==='approved'?offer:'<p>Account suspended.</p>'}</section>`;
 }
 async function checkCheckout(){
@@ -1892,7 +1856,7 @@ async function checkCheckout(){
  if(member===user?.id)checkoutReady=!error&&data?.available===true;
 }
 let premiumRequest=0;
-async function openPremium(){
+async function openPremium(limitReached=false){
  if(!user||!profile)return;
  const owner=user.id,origin=page,request=++premiumRequest,screen=root.firstElementChild;
  const current=()=>owner===user?.id&&origin===page&&request===premiumRequest&&root.firstElementChild===screen;
@@ -1903,7 +1867,7 @@ async function openPremium(){
  }
  if(!current())return;
  if(!quota){toast('Plan information unavailable. Please try again.');return}
- dialog(premiumPanel(planCard()));
+ dialog(premiumPanel(planCard(limitReached)));
 }
 function premiumPanel(content){
  return `<div class="plus-top"><strong>FoodDate+</strong><button type="button" aria-label="Close FoodDate+" class="close-icon" data-action="close-dialog">${icon('x')}</button></div><div class="plus-content">${content}</div>`;
@@ -2117,14 +2081,13 @@ function warmProfiles(){
   img.decode?.().catch(()=>{if(warmPhotos.get(url)===img)warmPhotos.delete(url)});
  }
 }
-function renderDiscover(keepHeading=false){const likes=page==='likes',count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${ready&&(!likes||p)?'has-candidate':''}">${likes?`<div class="app-heading likes-heading">${p?'<button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button>':''}<h1>Likes you</h1><span class="likes-count">${incomingTotal}</span></div>`:''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():(p?personCard(p):quietPage('discover',count))+`<div class="swipe-actions"><button class="btn secondary" data-action="swipe" data-value="no" aria-label="Pass">${icon('x')} Pass</button><button class="btn" data-action="swipe" data-value="yes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 3.7 12.3a5.25 5.25 0 0 1 7.43-7.43L12 5.74l.87-.87a5.25 5.25 0 0 1 7.43 7.43Z"/></svg> Date<span class="date-balance" aria-hidden="true"></span></button></div>`}</section></div></main>`;
+function renderDiscover(keepHeading=false){const likes=page==='likes',count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${ready&&(!likes||p)?'has-candidate':''}">${likes?`<div class="app-heading likes-heading">${p?'<button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button>':''}<h1>Likes you</h1><span class="likes-count">${incomingTotal}</span></div>`:''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():(p?personCard(p):quietPage('discover',count))+`<div class="swipe-actions"><button class="btn secondary" data-action="swipe" data-value="no" aria-label="Pass">${icon('x')} Pass</button><button class="btn" data-action="swipe" data-value="yes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 3.7 12.3a5.25 5.25 0 0 1 7.43-7.43L12 5.74l.87-.87a5.25 5.25 0 0 1 7.43 7.43Z"/></svg> Date</button></div>`}</section></div></main>`;
  const main=keepHeading&&root.querySelector('.discover-page');
  if(main){
   const template=document.createElement('template');template.innerHTML=html;
   main.classList.toggle('has-candidate',ready&&(!likes||!!p));
   main.querySelector('.discover-layout').replaceWith(template.content.querySelector('.discover-layout'));
  }else root.innerHTML=html;
- syncDateBalance();
  if(p)bindGallery();
  if(!likes&&p)warmProfiles();
 }
@@ -2778,14 +2741,14 @@ async function swipe(v){
  loading=true;
  try{
   if(yes&&quota&&!quota.expires&&!leftToday()&&Date.parse(quota.reset)>Date.now()){
-   haptic('threshold');void openPremium();return;
+   haptic('threshold');void openPremium(true);return;
   }
   decisionFeedback(yes);
   let matchId=null;
   {
    matchId=await rpc('web_swipe',{target:p.id,decision:yes});
    if(user?.id!==member)return;
-   if(yes&&quota&&!hasPlus()){quota.used++;syncDateBalance();void fetchQuota(true).catch(()=>{})}
+   if(yes&&quota&&!hasPlus()){quota.used++;void fetchQuota(true).catch(()=>{})}
   }
   if((card&&!card.isConnected)||user?.id!==member||candidates[candidateIndex]!==p)return;
   if(matchId){
@@ -2799,9 +2762,9 @@ async function swipe(v){
    return;
   }
   await advanceProfile(card,member);
-  if(yes&&quota&&!leftToday()&&!quota.expires&&user?.id===member&&['discover','likes'].includes(page))void openPremium();
+  if(yes&&quota&&!leftToday()&&!quota.expires&&user?.id===member&&['discover','likes'].includes(page))void openPremium(true);
  }catch(e){
-  if(e.message==='Daily like limit reached'){if(quota)quota.used=quota.daily??quota.free;syncDateBalance();void openPremium()}
+  if(e.message==='Daily like limit reached'){if(quota)quota.used=quota.daily??quota.free;void openPremium(true)}
   else toast(e.message||'Could not save swipe.');
  }finally{loading=false}
 }
