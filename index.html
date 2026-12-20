@@ -570,11 +570,14 @@ body .top .header-actions :is(.story-launch,.settings-wheel) .icon svg{width:24p
 .like-row small{display:block;color:var(--muted);margin-top:4px}
 .like-row svg,.chat-link .row-arrow{margin-left:auto;flex:none;color:var(--muted)}
 .like-row .avatar,.blur-face{flex:none;display:grid;border-radius:50%;width:56px;height:56px;margin:0}
-.blur-face{overflow:hidden;position:relative;isolation:isolate}
-.blur-face:before{content:'';position:absolute;inset:0;background:url(https://fooddate.app/samples/swiss-0.jpg) 0 calc(var(--tile) * 100% / 3)/300% 400%;filter:blur(9px);transform:scale(1.2)}
-.blur-lines{display:grid;gap:10px;filter:blur(5px);opacity:.66}
-.blur-lines:before,.blur-lines:after{content:'';border-radius:20px;height:13px;background:#56545b;width:var(--name)}
-.blur-lines:after{height:10px;width:calc(var(--name) + 32px);background:#a7a6ae}
+ .liked-person .blur-face{position:absolute;inset:0;width:100%;height:100%;border-radius:0;overflow:hidden}
+.liked-person .blur-face:before{content:"";position:absolute;inset:0;background:url(https://fooddate.app/samples/swiss-0.jpg) var(--col) var(--row)/300% 400%;filter:blur(15px);transform:scale(1.18)}
+.liked-person .blur-lines{display:grid;gap:10px;filter:blur(5px);padding-block:5px}
+.liked-person .blur-lines:before,.liked-person .blur-lines:after{content:"";border-radius:8px;height:14px;background:#fff;width:var(--name)}
+.liked-person .blur-lines:after{height:10px;width:46%;opacity:.82}
+.liked-person .liked-lock{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:42px;height:42px;background:#10131b59;border:1px solid #ffffff55;border-radius:50%;color:white;z-index:1}
+.liked-lock svg{width:22px;height:22px}
+.liked-grid+.btn{margin-top:var(--panel-gap)}
 .locked svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7}
 .conversation-list .match-row{display:flex;align-items:stretch;padding:0}
 .avatar-link{flex:none;padding:14px 0}
@@ -1791,9 +1794,13 @@ function likesPanel(){
    <span class="liked-caption"><strong>${E(p.name)}, ${E(p.age)}</strong>${p.city?`<small>${E(p.city)}</small>`:''}</span>
   </button></li>`;
  }).join('')}</ul>`;
- const rows=
- Array.from({length:Math.min(incomingTotal,likesShown)},(_,i)=>`<li><button class="like-row locked" data-action="premium" aria-label="Hidden profile ${i+1}. View FoodDate+"><span class="blur-face" aria-hidden="true" style="--tile:${i%4}"></span><span class="blur-lines" aria-hidden="true" style="--name:${83+i%5*12}px"></span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></button></li>`).join('');
- return offer+`<ul class="like-list">${rows}</ul>`+(!paid&&incomingTotal>likesShown?'<button class="btn secondary full" data-action="more-likes">Show more</button>':'');
+ const rows=Array.from({length:Math.min(incomingTotal,likesShown)},(_,i)=>
+  `<li><button class="liked-person locked" data-action="premium" aria-label="Hidden profile ${i+1}. View FoodDate+">
+   <span class="blur-face" aria-hidden="true" style="--col:${i%3*50}%;--row:${i%4*100/3}%"></span>
+   <span class="liked-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+   <span class="liked-caption" aria-hidden="true"><span class="blur-lines" style="--name:${62+i%4*7}%"></span></span>
+  </button></li>`).join('');
+ return offer+`<ul class="liked-grid">${rows}</ul>`+(incomingTotal>likesShown?'<button class="btn secondary full" data-action="more-likes">Show more</button>':'');
 }
 let likesShown=20;
 // Retain decoded images for a bounded window, never the entire feed.
