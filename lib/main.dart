@@ -1270,6 +1270,21 @@ body .app.discover-page.has-candidate .swipe-actions button.btn:active{filter:br
  body .app.discover-page.has-candidate .swipe-actions button.btn:active{transform:scale(.975)}
 }
 .snack-combo{color:#445366;font-weight:700;min-height:20px;line-height:20px;font-size:14px}
+.liked-grid{list-style:none;padding:0;margin:var(--panel-gap) 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,3vw,16px)}
+.liked-grid .liked-person{position:relative;isolation:isolate;display:flex;align-items:flex-end;width:100%;aspect-ratio:4/5;border:0;border-radius:18px;padding:0;overflow:hidden;background:#465969;color:white;text-align:left;cursor:pointer}
+.liked-initial,.liked-person img,.liked-person:after{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.liked-initial{display:grid;place-items:center;font-size:40px;font-weight:700;color:#fff9}
+.liked-person img{object-fit:cover;object-position:50% 32%}
+.liked-person:after{content:"";background:linear-gradient(transparent 44%,#07091038 60%,#070910dc)}
+.liked-caption{z-index:1;width:100%;min-width:0;padding:clamp(10px,3.4vw,16px)}
+.liked-caption strong,.liked-caption small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:white;line-height:1.25}
+.liked-caption strong{font-size:clamp(17px,4.8vw,22px);letter-spacing:-.5px;font-weight:700}
+.liked-caption small{font-size:14px;margin-top:3px}
+.liked-person:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .liked-person img{transition:transform .2s ease-out}
+ .liked-person:hover img{transform:scale(1.04)}
+}
 .quiet-hero,.pair-launch,.idea-card{border-radius:20px;padding:var(--panel-inset);text-align:center;min-width:0}
 .quiet-hero{background:linear-gradient(165deg,#f6f2e8,#faf8f2 55%,#f7f5ee);position:relative;overflow:hidden}
 .quiet-hero:before,.snack-tile:not(.open):before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,#3448610c 0 12px,transparent 12px 24px),repeating-linear-gradient(#3448610c 0 12px,transparent 12px 24px)}
@@ -2094,7 +2109,15 @@ function likesPanel(){
  <button class="btn full" data-action="${!nativeApp&&checkoutReady?'buy-premium':'premium'}">${!nativeApp&&checkoutReady?'Get FoodDate+ · CHF '+(quota.cents/100).toFixed(2):'View FoodDate+'}</button>
  ${!nativeApp&&checkoutReady?`<small>${quota.days} days · One payment via Stripe</small>`:''}</section>`;
  if(!incomingTotal)return `<div class="empty-likes">${offer}${quietPage('likes')}</div>`;
- const rows=paid?candidates.map((p,i)=>`<li><button class="like-row" data-action="open-like" data-value="${i}">${avatar(p)}<span><strong>${E(p.name)}, ${E(p.age)}</strong><small>${E(p.city)}</small></span>${rowArrow}</button></li>`).join(''):
+ if(paid)return `<ul class="liked-grid">${candidates.map((p,i)=>{
+  const photo=imgURL(p.photos?.[0]);
+  return `<li><button class="liked-person" data-action="open-like" data-value="${i}">
+   <span class="liked-initial" aria-hidden="true">${E(p.name?.[0]||'')}</span>
+   ${photo?`<img src="${photo}" alt="" loading="${i<6?'eager':'lazy'}" onerror="this.remove()">`:''}
+   <span class="liked-caption"><strong>${E(p.name)}, ${E(p.age)}</strong>${p.city?`<small>${E(p.city)}</small>`:''}</span>
+  </button></li>`;
+ }).join('')}</ul>`;
+ const rows=
  Array.from({length:Math.min(incomingTotal,likesShown)},(_,i)=>`<li><button class="like-row locked" data-action="premium" aria-label="Hidden profile ${i+1}. View FoodDate+"><span class="blur-face" aria-hidden="true" style="--tile:${i%4}"></span><span class="blur-lines" aria-hidden="true" style="--name:${83+i%5*12}px"></span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></button></li>`).join('');
  return offer+`<ul class="like-list">${rows}</ul>`+(!paid&&incomingTotal>likesShown?'<button class="btn secondary full" data-action="more-likes">Show more</button>':'');
 }
