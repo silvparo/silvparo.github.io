@@ -1379,15 +1379,7 @@ body .discover-page .profile-card .taste-list .taste-row:nth-child(n) p{grid-col
 body .app.discover-page.has-candidate .swipe-actions{display:flex;align-items:center;justify-content:start;gap:10px}
 body .app.discover-page.has-candidate .swipe-actions button.btn[data-action=swipe]{border-radius:40px;flex:none;width:min(38vw,152px);min-width:0}
 body .app.discover-page.has-candidate .swipe-actions button.btn[data-value=no]{width:var(--decision-height);padding:0}
-body .app.discover-page.has-candidate .swipe-actions .games-button{margin-left:auto}
-.games-button{background:white;border:0;color:var(--ink);display:flex;align-items:center;gap:5px;padding:0;min-height:44px;font-size:14px;font-weight:600}
 .games-button svg,.zoom-open svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:360px){.swipe-actions .games-button span{display:none}.swipe-actions .games-button{width:44px;justify-content:center}}
-.game-choice{margin-top:12px}
-.game-choice>svg:first-child{width:44px;flex:none}
-.table-game{text-align:center;padding-top:20px}
-.table-game small{display:block;color:var(--red);font-weight:600;margin-bottom:12px}
-.table-game .btn+.btn{margin-top:10px}
 body .thread-planner{flex-wrap:wrap}
 body .thread-planner .date-summary:not([hidden]){order:3;width:100%;text-align:left}
 .profile-visual .zoom-open{position:absolute;bottom:8px;right:8px;z-index:5;background:none;color:white;width:48px;height:48px;display:grid;place-items:center;border:0;filter:drop-shadow(0 1px 3px #0008)}
@@ -2090,7 +2082,6 @@ function quietArt(kind){
  const cups=`<g transform="rotate(10 79 80)">${cup}</g><g transform="translate(220 0) scale(-1 1) rotate(10 79 80)">${cup.replaceAll('#fffbef','#81a8bc')}</g><path stroke="#df1c3e" stroke-width="3.5" d="M110 32V17m-10 18-8-10m28 10 8-10"/>`;
  return inkArt(plate+spark+(kind==='discover'?bowl:kind==='likes'?note:cups),'0 0 220 132');
 }
-const gamesButton=`<button type="button" class="games-button" aria-label="Games" data-action="games"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 8h.1M16 16h.1M8 16h.1M16 8h.1M12 12h.1" stroke-width="3"/></svg><span>Games</span></button>`;
 function quietPage(kind,filters=0){
  const discover=kind==='discover',likes=kind==='likes';
  const title=discover?'You’re all caught up':likes?'No new likes yet':'Your table for two';
@@ -2101,7 +2092,7 @@ function quietPage(kind,filters=0){
  <h2>${title}</h2><p>${copy}</p>
  <button type="button" class="btn full" data-action="${action}" ${!likes&&!discover?'data-value="discover"':''}>${label}</button>
  ${discover&&filters?'<button class="btn secondary full" data-action="clear-location">Reset filters</button>':''}</section>
- ${discover?`<button class="pair-launch" data-action="play-pairs"><span class="tile-fan">${inkArt(foodTiles[0][1])}${inkArt(foodTiles[1][1])}</span><span><small>Mini game</small><strong>Snack Match</strong><span>Find six pairs in as few moves as you can.</span></span>${rowArrow}</button><button class="btn secondary full" data-action="games">More games</button>`:''}
+ ${discover?`<button class="pair-launch" data-action="play-pairs"><span class="tile-fan">${inkArt(foodTiles[0][1])}${inkArt(foodTiles[1][1])}</span><span><small>Mini game</small><strong>Snack Match</strong><span>Find six pairs in as few moves as you can.</span></span>${rowArrow}</button>`:''}
  </div>`;
 }
 let previousSnacks=[];
@@ -2148,51 +2139,6 @@ function zoomPhoto(gallery){
  zoom.onclick=surface.ondblclick=()=>{z=z>1?1:2;x=y=0;paint()};
  surface.onwheel=e=>{e.preventDefault();z=Math.max(1,Math.min(4,z-e.deltaY*.005));paint()};
 }
-function gameMenu(){
- dialog(`<div class="snack-head"><h2>Table games</h2><button class="close-icon" aria-label="Close" data-action="close-dialog">${icon('x')}</button></div>
- <p>Play on one phone. Take turns or play solo.</p>
- ${[['Same Taste','Pick in secret and compare your answers.',1,'taste'],['Five in Fifteen','Name five foods before time runs out.',6,'five'],['Snack Match','Find six pairs in as few moves as you can.',0,'pairs']].map(([name,copy,i,key])=>`<button class="pair-launch game-choice" data-action="play-${key}">${inkArt(foodTiles[i][1])}<span><strong>${name}</strong><span>${copy}</span></span>${rowArrow}</button>`).join('')}`);
-}
-function tableGame(taste){
- const rounds=shuffled(taste?[
- ['Sweet','Salty'],['Pasta','Pizza'],['Cook together','Eat out'],['Sunrise picnic','Midnight snack'],['Coffee','Tea'],['Hot sauce','Garlic sauce'],['Sushi','Tacos'],['Share dessert','One each']
- ]:['Pizza toppings','Pasta shapes','Green vegetables','Ice cream flavours','Foods starting with B','Things you eat with your hands','Breakfast foods','Types of cheese']).slice(0,5);
- dialog(`<div class="snack-head"><h2>${taste?'Same Taste':'Five in Fifteen'}</h2><button class="close-icon" aria-label="Close" data-action="close-dialog">${icon('x')}</button></div><div class="table-game"></div>`);
- const box=overlay.querySelector('.table-game');
- let turn=0,score=0;
- function screen(title,body,actions){
-  box.innerHTML=`<small>${turn===5?'Final score':'Round '+(turn+1)+' of 5'}</small><h2>${title}</h2><p aria-live="polite">${body}</p>`;
-  actions.forEach(([label,run],i)=>{
-   const btn=document.createElement('button');btn.className='btn full'+(i?' secondary':'');btn.textContent=label;btn.onclick=run;box.append(btn);
-  });
-  box.querySelector('button').focus();
- }
- function next(){
-  if(++turn<5)return begin();
-  screen(score+' / 5',taste?'Times you picked the same answer.':'Rounds completed in time.',[['Play again',()=>tableGame(taste)],['All games',gameMenu]]);
- }
- function begin(){
-  const round=rounds[turn];
-  if(taste){
-   const pick=(player,cb)=>screen('Player '+player,'Which would you choose?',round.map(v=>[v,()=>cb(v)]));
-   pick(1,a=>screen('Pass the phone','Player 2, make your pick.',[['Ready',()=>pick(2,b=>{
-    if(a===b)score++;
-    screen(a===b?'Same taste!':'A little different',a===b?'You both chose '+a+'.':'Player 1 picked '+a+'. Player 2 picked '+b+'.',[[turn===4?'See score':'Next round',next]]);
-   })]]));
-  }else screen('Name five','Take turns. Say five answers out loud in 15 seconds.',[['Start round',()=>{
-   screen(round,'15 seconds',[['Got five',()=>{if(Date.now()<end){score++;finish(true)}else finish(false)}]]);
-   const end=Date.now()+15000;
-   function finish(win){clearInterval(timer);screen(win?'You got it!':'Time’s up',round,[[turn===4?'See score':'Next round',next]])}
-   const timer=setInterval(()=>{
-    if(!box.isConnected){clearInterval(timer);return}
-    const left=Math.ceil((end-Date.now())/1000);
-    if(left<=0)finish(false);else box.querySelector('p').textContent=left+(left===1?' second':' seconds');
-   },150);
-  }]]);
- }
- begin();
-}
-
 function playPairs(){
  let moves=0,first=null,locked=false,found=0,best=0;
  try{best=Number(localStorage.getItem('fooddate.snack.best'))||0}catch{}
@@ -2275,7 +2221,7 @@ function warmProfiles(){
   img.decode?.().catch(()=>{if(warmPhotos.get(url)===img)warmPhotos.delete(url)});
  }
 }
-function renderDiscover(keepHeading=false){const likes=page==='likes',count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${p?'has-candidate':''}">${likes?`<div class="app-heading likes-heading">${p?'<button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button>':''}<h1>Likes you</h1><span class="likes-count">${incomingTotal}</span></div>`:''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():p?personCard(p)+`<div class="swipe-actions"><button class="btn secondary" data-action="swipe" data-value="no" aria-label="Pass" title="Pass">${icon('x')}</button><button class="btn" data-action="swipe" data-value="yes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 3.7 12.3a5.25 5.25 0 0 1 7.43-7.43L12 5.74l.87-.87a5.25 5.25 0 0 1 7.43 7.43Z"/></svg> Date</button>${gamesButton}</div>`:quietPage('discover',count)}</section></div></main>`;
+function renderDiscover(keepHeading=false){const likes=page==='likes',count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${p?'has-candidate':''}">${likes?`<div class="app-heading likes-heading">${p?'<button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button>':''}<h1>Likes you</h1><span class="likes-count">${incomingTotal}</span></div>`:''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():p?personCard(p)+`<div class="swipe-actions"><button class="btn secondary" data-action="swipe" data-value="no" aria-label="Pass" title="Pass">${icon('x')}</button><button class="btn" data-action="swipe" data-value="yes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 3.7 12.3a5.25 5.25 0 0 1 7.43-7.43L12 5.74l.87-.87a5.25 5.25 0 0 1 7.43 7.43Z"/></svg> Date</button></div>`:quietPage('discover',count)}</section></div></main>`;
  const main=keepHeading&&root.querySelector('.discover-page');
  if(main){
   const template=document.createElement('template');template.innerHTML=html;
@@ -2335,7 +2281,7 @@ function renderConversation(m){
  </header>
  <div class="thread-planner">
  <button type="button" data-action="propose-meetup"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg><span>Plan a date</span></button>
- ${gamesButton}
+ <button type="button" class="games-button" data-action="play-pairs"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="5" width="12" height="16" rx="2"/><path d="M5 17H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9"/><path d="m14 10 2 3-2 3-2-3Z"/></svg><span>Snack Match</span></button>
  <button type="button" class="date-summary" data-action="jump-date" hidden></button>
  ${presence(p)}
  </div>
@@ -3303,9 +3249,6 @@ case'make-main':{
  const i=Number(b.dataset.index);
  if(i>0&&i<draft.photos.length){draft.photos.unshift(draft.photos.splice(i,1)[0]);renderSetup()}
  break}
-case'games':gameMenu();break;
-case'play-taste':tableGame(true);break;
-case'play-five':tableGame(false);break;
 case'zoom-photo':zoomPhoto(b.closest('[data-gallery]'));break;
 case'play-pairs':playPairs();break;
 case'starter':{
