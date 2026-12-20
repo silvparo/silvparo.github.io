@@ -693,7 +693,14 @@ body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select
  padding-bottom:calc(var(--nav-offset) + var(--decision-height) + 2 * var(--bar-inset) + var(--space-4) + env(safe-area-inset-bottom))
 }
 @media(max-width:760px){
- .app.discover-page.has-candidate{--bar-width:488px}
+ /* Fit the 4:5 card above both fixed bars, including on narrow tablet windows. */
+ .app.discover-page.has-candidate{
+  --heading-space:0px;
+  --reserved:calc(var(--header-height) + var(--page-gap) + var(--heading-space) + var(--nav-offset) + var(--decision-height) + 2 * var(--bar-inset) + 28px + env(safe-area-inset-bottom));
+  --bar-width:clamp(260px,calc((100dvh - var(--reserved)) * .8),488px)
+ }
+ .app.discover-page.has-candidate:has(>.likes-heading){--heading-space:52px}
+ .app.discover-page.has-candidate .discover-layout{max-width:var(--bar-width);margin-inline:auto}
 }
 .app.discover-page.has-candidate .swipe-actions{
  position:fixed;inset:auto 0 calc(var(--nav-offset) + env(safe-area-inset-bottom));z-index:15;
