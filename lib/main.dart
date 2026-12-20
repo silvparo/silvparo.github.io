@@ -1773,13 +1773,17 @@ function bindGallery(){
   const r=photo.getBoundingClientRect(),k=Math.min(4,Math.max(1,scale))/z;
   paint(z*k,tx*k+(x-r.left-r.width/2)*(1-k),ty*k+(y-r.top-r.height/2)*(1-k));
  }
- function tapPhoto(x,y,dir){
+ function tapPhoto(x,y,mid,width){
   if(z>1){paint(1,0,0);return}
+  // Keep repeat taps on either side instant. Reserve the middle fifth for zoom.
+  if(Math.abs(x-mid)>width*.1){
+   clearTap();step(x<mid?-1:1);return;
+  }
   if(tap&&Math.hypot(tap.x-x,tap.y-y)<36){
    clearTap();focusZoom(x,y,2.4);return;
   }
   clearTap();
-  tap={x,y,timer:setTimeout(()=>{tap=null;if(gallery.isConnected&&!drag&&!pinch&&z===1)step(dir)},185)};
+  tap={x,y,timer:setTimeout(clearTap,260)};
  }
  function fingers([a,b]){
   const r=photo.getBoundingClientRect();
@@ -1829,7 +1833,7 @@ function bindGallery(){
   const d=drag;drag=null;
   const dx=x-d.x,dy=y-d.y;
   if(z>1&&Math.hypot(dx,dy)>=9)return;
-  if(!d.horizontal&&Math.hypot(dx,dy)<9)tapPhoto(x,y,x<d.mid?-1:1);
+  if(!d.horizontal&&Math.hypot(dx,dy)<9)tapPhoto(x,y,d.mid,d.width);
   else if((d.horizontal||sideways(dx,dy))&&Math.abs(dx)>=Math.min(30,Math.max(16,d.width*.055)))step(dx<0?1:-1);
   else if(d.horizontal)step(0);
  }
