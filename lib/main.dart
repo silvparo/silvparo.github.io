@@ -1362,8 +1362,7 @@ body .vacant-copy h2,body .quiet-hero h2{font-size:clamp(23px,5vw,28px);line-hei
 .vacant-copy p{font-size:15px;line-height:1.5;color:var(--muted);text-wrap:balance;overflow-wrap:anywhere;margin:12px 0 20px}
 body .app .vacant-copy .btn.secondary{background:white;padding-inline:20px;border-radius:30px}
 body .app .quiet-hero{padding:clamp(26px,6vw,36px) 20px;background:#f7f7f9;border:0}
-body .quiet-hero p{color:var(--muted);margin:12px auto 24px}
-body .empty-likes .quiet-hero p{margin-bottom:0}
+body .quiet-hero p{color:var(--muted);margin:12px auto 0}
 body .decision-trail{position:fixed;z-index:24;pointer-events:none;width:36px;height:36px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:3;color:#36363e;filter:drop-shadow(0 1px 2px #ffffffba)}
 body .decision-trail.positive{fill:var(--red);color:var(--red);stroke-width:1.3}
 body .conversation .thread-planner [data-action=propose-meetup]{flex:1;justify-content:center}
@@ -2074,9 +2073,8 @@ function quietPage(kind,filters=0){
  }
  const likes=kind==='likes';
  return `<section class="quiet-hero">
-  <h2>${likes?'No new likes yet':'Your first match starts here'}</h2>
-  <p>${likes?'When someone taps Date on your profile, you’ll see them here.':'When you both tap Date, you can chat and pick a place to eat.'}</p>
-  ${likes?'':'<button type="button" class="btn full" data-action="nav" data-value="discover">Discover people</button>'}
+  <h2>${likes?'No new likes yet':'No matches yet'}</h2>
+  <p>${likes?'When someone taps Date on your profile, you’ll see them here.':'When you both tap Date, your chat will appear here.'}</p>
  </section>`;
 }
 function likesPanel(){
