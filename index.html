@@ -742,7 +742,7 @@ body .settings .plan-info .plan-details{display:grid;gap:var(--space-2);padding:
 @media(max-width:380px){
  body #location-form .filters-footer .btn,body .app .swipe-actions button.btn:not(.ghost,.close-icon),body .meetup-card button.btn:not(.ghost,.close-icon){padding-inline:6px}
 }
-.profile-visual .photo-track{transform:translate3d(calc(var(--position) + var(--drag,0px)),0,0);transition:transform .22s cubic-bezier(.2,.7,.2,1)}
+.profile-visual .photo-track{transform:translate3d(calc(var(--position) + var(--drag,0px)),0,0);transition:transform .145s cubic-bezier(.18,.76,.24,1)}
 .profile-visual .photo-track.dragging{transition:none}
 .profile-visual .photo-slide{backface-visibility:hidden;transition:none}
 .photo-slide:has(img) .avatar-fallback{visibility:hidden}
@@ -1343,7 +1343,8 @@ function tasteRow(kind,title,values){
 function visiblePhotos(track,from,to=from){
  const low=Math.floor(Math.min(from,to)),high=Math.ceil(Math.max(from,to));
  for(let i=0;i<track.children.length;i++){
-  track.children[i].style.visibility=i>=low&&i<=high?'visible':'hidden';
+  const style=track.children[i].style,next=i>=low&&i<=high?'visible':'hidden';
+  if(style.visibility!==next)style.visibility=next;
  }
 }
 function showPhoto(index,gallery=overlay.querySelector('[data-gallery]')||document.querySelector('[data-gallery]')){
@@ -1385,6 +1386,7 @@ function bindGallery(){
   const img=slide.querySelector('img');
   if(!img?.decode)return null;
   img.loading='eager';
+  if(img.complete&&img.naturalWidth&&img.style.visibility!=='hidden')return null;
   return img.decode().catch(()=>{}).then(()=>{pending[i]=null});
  });
  let intent=0;
@@ -1398,7 +1400,7 @@ function bindGallery(){
    countClick(direction>0?'photo-next':'photo-prev',overlay.contains(gallery));
    showPhoto(next,gallery);
   };
-  if(pending[next]){showPhoto(index,gallery);pending[next].then(reveal)}
+  if(pending[next]){if(track.classList.contains('dragging'))showPhoto(index,gallery);pending[next].then(reveal)}
   else reveal();
  };
  gallery.addEventListener('keydown',e=>{
@@ -1428,7 +1430,7 @@ function bindGallery(){
    clearTap();focusZoom(x,y,2.4);return;
   }
   clearTap();
-  tap={x,y,timer:setTimeout(()=>{tap=null;if(gallery.isConnected&&!drag&&!pinch&&z===1)step(dir)},250)};
+  tap={x,y,timer:setTimeout(()=>{tap=null;if(gallery.isConnected&&!drag&&!pinch&&z===1)step(dir)},185)};
  }
  function fingers([a,b]){
   const r=photo.getBoundingClientRect();
@@ -1447,7 +1449,6 @@ function bindGallery(){
  // Lock the gesture early. Let the browser handle vertical movement and momentum.
  const sideways=(x,y)=>Math.abs(x)>Math.abs(y);
  function begin(id,x,y){
-  if(loading)return;
   intent++;
   const rect=photo.getBoundingClientRect();
   drag={id,x,y,tx,ty,width:rect.width,mid:rect.left+rect.width/2,horizontal:false};
@@ -1455,10 +1456,10 @@ function bindGallery(){
  function move(id,x,y){
   if(!drag||drag.id!==id)return;
   const dx=x-drag.x,dy=y-drag.y;
-  if(Math.hypot(dx,dy)>=9)clearTap();
+  if(tap&&Math.hypot(dx,dy)>=4)clearTap();
   if(z>1){paint(z,drag.tx+dx,drag.ty+dy);return}
   if(!drag.horizontal){
-   if(Math.max(Math.abs(dx),Math.abs(dy))<9)return;
+   if(Math.max(Math.abs(dx),Math.abs(dy))<4)return;
    if(!sideways(dx,dy)){cancel();return}
    drag.horizontal=true;
    // Continue from the visible position if the last slide is still moving.
@@ -1480,35 +1481,33 @@ function bindGallery(){
   const dx=x-d.x,dy=y-d.y;
   if(z>1&&Math.hypot(dx,dy)>=9)return;
   if(!d.horizontal&&Math.hypot(dx,dy)<9)tapPhoto(x,y,x<d.mid?-1:1);
-  else if((d.horizontal||sideways(dx,dy))&&Math.abs(dx)>=Math.min(44,Math.max(24,d.width*.09)))step(dx<0?1:-1);
+  else if((d.horizontal||sideways(dx,dy))&&Math.abs(dx)>=Math.min(30,Math.max(16,d.width*.055)))step(dx<0?1:-1);
   else if(d.horizontal)step(0);
  }
- // Only capture two-finger zoom or an already enlarged photo.
+ // CSS pan-y handles page scrolling. Pinch and pan stay local to the photo.
  photo.addEventListener('touchstart',e=>{
   if(e.touches.length>=2){
    clearTap();cancel();intent++;pinch=fingers(e.touches);
-   if(e.cancelable)e.preventDefault();return;
+   return;
   }
   const t=e.touches[0];begin('touch'+t.identifier,t.clientX,t.clientY);
- },{passive:false});
+ },{passive:true});
  photo.addEventListener('touchmove',e=>{
   if(pinch&&e.touches.length>=2){
-   if(e.cancelable)e.preventDefault();
    const g=fingers(e.touches),next=Math.max(1,Math.min(4,pinch.z*g.d/pinch.d));
    paint(next,g.x-(pinch.x-pinch.tx)*next/pinch.z,g.y-(pinch.y-pinch.ty)*next/pinch.z);
    return;
   }
   if(e.touches.length!==1)return;
-  if(z>1&&e.cancelable)e.preventDefault();
   const t=e.touches[0];move('touch'+t.identifier,t.clientX,t.clientY);
- },{passive:false});
+ },{passive:true});
  photo.addEventListener('touchend',e=>{
   if(pinch){if(e.touches.length<2)pinch=null;if(z<1.05)paint(1,0,0);return}
   for(const t of e.changedTouches)end('touch'+t.identifier,t.clientX,t.clientY);
  },{passive:true});
  photo.addEventListener('touchcancel',()=>{clearTap();pinch=null;cancel()});
  photo.addEventListener('pointerdown',e=>{
-  if(e.pointerType==='touch'||!e.isPrimary||e.button!==0||loading||drag)return;
+  if(e.pointerType==='touch'||!e.isPrimary||e.button!==0||drag)return;
   begin(e.pointerId,e.clientX,e.clientY);
   photo.setPointerCapture?.(e.pointerId);
  });
