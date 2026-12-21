@@ -1683,8 +1683,25 @@ body .match-profile .profile-visual.exploring .profile-caption{padding-bottom:ca
  .exploring .portrait-note:not([hidden]){animation:reveal-up .18s ease-out}
  @keyframes reveal-up{from{opacity:.6;transform:translateY(5px)}to{opacity:1;transform:none}}
 }
+/* Keep app content out of browser selection and long-press menus. */
+html,body,body *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none}
+body :is(input,textarea,[contenteditable=true],[contenteditable=true] *){
+ -webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default
+}
+body :is(img,svg,a){-webkit-user-drag:none}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
+<script>
+// Allow native editing and paste without exporting selected content.
+for(const type of ['copy','cut','dragstart']){
+ document.addEventListener(type,event=>event.preventDefault(),true);
+}
+for(const type of ['selectstart','contextmenu']){
+ document.addEventListener(type,event=>{
+  if(!event.target.closest?.('input,textarea,[contenteditable=true]'))event.preventDefault();
+ },true);
+}
+</script>
 <script>
 // The iOS standalone viewport can begin below the status bar.
 (()=>{
