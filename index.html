@@ -1115,6 +1115,19 @@ body #location-form .radius-label{align-items:baseline;flex-wrap:wrap;gap:4px 10
 #meetup-form .meetup-form-note{margin:16px 0;font-size:14px;text-align:center;color:var(--muted);line-height:1.4;text-wrap:balance}
 body .swipe-actions,body .swipe-actions *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 body .app.discover-page.has-candidate .swipe-actions button.btn.pressed{filter:brightness(.89)}
+/* Neutral controls share the Pass icon colour. Preserve active and inverse icons. */
+:root{--control-ink:#242a34}
+body .top .nav button:not([aria-current=page]) .nav-content svg,
+body .top .header-actions button:not([data-active=true]) svg,
+body .conversation .thread-menu svg,body .thread-back svg.row-arrow,
+body .app .chat-link svg.row-arrow,body .settings-group .setting-row svg.row-arrow,
+body .app .row-arrow,body .dialog .row-arrow,body .thread-planner [data-action=propose-meetup] svg,
+body .dialog button.close-icon .icon svg,
+body .app.discover-page.has-candidate .swipe-actions button[data-value=no] .icon svg{color:var(--control-ink)}
+body .dialog button.close-icon .icon svg,
+body .app.discover-page.has-candidate .swipe-actions button[data-value=no] .icon svg{
+ width:26px;height:26px;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;fill:none
+}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
 <script>
