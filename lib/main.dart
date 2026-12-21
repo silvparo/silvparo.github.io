@@ -1258,6 +1258,7 @@ body button{-webkit-tap-highlight-color:transparent}
 /* Empty screens */
 .quiet-page{display:grid;gap:var(--panel-gap);width:100%;min-width:0}
 body .top .nav button[aria-current] .nav-content svg{width:26px;height:26px;flex:none;stroke-width:1.9}
+body .top .nav button[data-value=likes] .fooddate-heart path{fill:none;stroke:currentColor;stroke-width:10;stroke-linejoin:round}
 body .top .nav button[data-value=profile] .nav-content svg{transform:scale(1.12);stroke-width:1.7}
 body .app.discover-page.has-candidate .swipe-actions button.btn[data-action=swipe]{border-radius:16px;box-shadow:none;font-weight:700;letter-spacing:-.3px;border:0}
 body .app.discover-page.has-candidate .swipe-actions button.btn.secondary{background:var(--secondary);color:var(--control-ink)}
