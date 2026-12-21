@@ -1366,7 +1366,8 @@ body .tour button.journey:not(.complete):active{cursor:grabbing}
 }
 .journey .slide-thumb svg{width:24px;height:24px;stroke:white;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;fill:none}
 .journey .fooddate-heart{width:25px;height:25px;stroke:none}
-body .tour button.journey:active{filter:brightness(.89)}
+body .tour button.journey:is(:hover,:active,:focus){filter:none;opacity:1}
+body .tour button.journey.complete.like-press:active{filter:brightness(.89)}
 .exploring .portrait-menu,.exploring .portrait-note button,.exploring .portrait-page{display:none}
 .exploring .portrait-note{right:var(--edge-gap)}
 .exploring .portrait-note dt:first-child{padding-right:0}
@@ -1782,6 +1783,7 @@ function bindTour(gallery,pending=[],detail=()=>{}){
  track.onpointerdown=e=>{
   if(sending||drag||!e.isPrimary||e.button!==0)return;
   ignoreClick=false;
+  track.classList.toggle('like-press',stage===total&&!matched);
   const bounds=track.getBoundingClientRect();
   track.setPointerCapture(e.pointerId);
   const travel=Math.max(1,bounds.width-bounds.height);
@@ -1793,12 +1795,13 @@ function bindTour(gallery,pending=[],detail=()=>{}){
   if(drag?.id!==e.pointerId)return;
   if(!ignoreClick&&Math.abs(e.clientX-drag.start)<6)return;
   ignoreClick=true;
-  track.classList.add('scrubbing');
+  track.classList.remove('like-press');track.classList.add('scrubbing');
   display(Math.round((e.clientX-drag.left)/drag.width*total));
  };
  function finish(e){
   if(drag?.id!==e.pointerId)return;
   track.classList.remove('scrubbing');
+  track.classList.remove('like-press');
   if(e.type!=='pointerup'){ignoreClick=true;display(drag.stage)}
   else if(stage===total)completed=true;
   drag=null;
