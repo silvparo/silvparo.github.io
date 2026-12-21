@@ -1346,7 +1346,16 @@ body .tour button.journey{
 }
 .journey .progress-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;pointer-events:none}
 .journey .filled{background:var(--red);color:white;clip-path:inset(0 calc(100% - var(--fill)) 0 0)}
-.journey small{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+body .tour button.journey:not(.complete){cursor:grab}
+body .tour button.journey:not(.complete):active{cursor:grabbing}
+.journey .slide-thumb{
+ position:absolute;left:calc(5px + (100% - var(--decision-height)) * var(--fraction));
+ top:5px;height:calc(100% - 10px);aspect-ratio:1;display:grid;place-items:center;
+ background:var(--red);border:2px solid white;border-radius:50%;pointer-events:none
+}
+.journey .slide-thumb svg{width:24px;height:24px;stroke:white;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.journey .step-count{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;pointer-events:none}
+.journey .step-count.leading{right:auto;left:18px;color:white}
 .journey .fooddate-heart{width:25px;height:25px;stroke:none}
 body .tour button.journey:active{filter:brightness(.89)}
 .exploring .portrait-menu,.exploring .portrait-note button,.exploring .portrait-page{display:none}
@@ -1734,10 +1743,17 @@ function bindTour(gallery,pending=[],detail=()=>{}){
   if(stage!==-1)haptic('threshold');
   stage=i;
   const ready=i===total,action=matched?'Restart':'Like';
-  const text=ready?(matched?'':icon('heart'))+action:'Next <small>'+i+'/'+total+'</small>';
+  track.classList.toggle('complete',ready);
   track.style.setProperty('--fill',100*i/total+'%');
+  track.style.setProperty('--fraction',i/total);
   track.setAttribute('aria-label',ready?(own||empty?'Like preview and reset':action):'Next, '+i+' of '+total);
-  track.innerHTML='<span aria-hidden="true" class="progress-label">'+text+'</span><span aria-hidden="true" class="progress-label filled">'+text+'</span>';
+  if(ready){
+   track.innerHTML='<span aria-hidden="true" class="progress-label filled">'+(matched?'':icon('heart'))+action+'</span>';
+  }else{
+   track.innerHTML='<span class="progress-label filled" aria-hidden="true"></span>'+
+    '<span class="step-count'+(i*2>=total?' leading':'')+'" aria-hidden="true">'+i+' / '+total+'</span>'+
+    '<span class="slide-thumb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>';
+  }
   [...bars.children].forEach((el,j)=>el.classList.toggle('done',j<i));
   if(!stops.length)return;
   const {index,key}=stops[ready?0:i];
@@ -1756,7 +1772,10 @@ function bindTour(gallery,pending=[],detail=()=>{}){
   ignoreClick=false;
   const bounds=track.getBoundingClientRect();
   track.setPointerCapture(e.pointerId);
-  drag={id:e.pointerId,start:e.clientX,stage,left:bounds.left,width:bounds.width};
+  const travel=Math.max(1,bounds.width-bounds.height);
+  const center=bounds.left+bounds.height/2+travel*stage/total;
+  const offset=Math.abs(center-e.clientX)<=bounds.height/2?e.clientX-center:0;
+  drag={id:e.pointerId,start:e.clientX,stage,left:bounds.left+bounds.height/2+offset,width:travel};
  };
  track.onpointermove=e=>{
   if(drag?.id!==e.pointerId)return;
