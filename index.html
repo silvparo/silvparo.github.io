@@ -1213,7 +1213,32 @@ body #root>.app.discover-page.has-candidate .swipe-actions{gap:var(--bar-inset)}
 }
 body #root>.app.discover-page.profile-tab>.profile-card{flex:1 1 0}
 body #root>.app.profile-tab>.btn{background:white;color:var(--control-ink);border:1px solid #d8d8df;width:100%;flex:none;height:var(--decision-height);min-height:var(--decision-height);margin:var(--bar-inset) 0;font-size:var(--type-section);border-radius:var(--control-radius)}
-body #root>.app.discover-page.has-candidate{padding-bottom:calc(var(--decision-height) + 2 * var(--bar-inset))}
+/* Keep decisions anchored to the portrait, outside its photo tap targets. */
+body #root>.app.discover-page.has-candidate{
+ --orb:clamp(48px,7.6dvh,64px);--action-space:calc(var(--orb) + 2 * var(--bar-inset));
+ padding-block:0;--page-gap:0
+}
+body #root>.app.has-candidate .discover-layout>section{position:relative}
+body #root>.app.discover-page.has-candidate .swipe-actions{
+ position:absolute;inset:auto 0 0;display:grid;grid-template-columns:1fr 1fr;
+ justify-items:center;background:transparent;padding:var(--bar-inset) 0;gap:0;
+ max-width:none;pointer-events:none
+}
+body #root>.app.has-candidate .swipe-actions button.btn[data-action=swipe]{
+ display:grid;place-items:center;width:var(--orb);height:var(--orb);min-height:0;min-width:0;
+ padding:0;border:0;border-radius:50%;box-shadow:0 2px 9px #0003;pointer-events:auto
+}
+body #root>.app.has-candidate .swipe-actions button.btn[data-value=yes]{background:var(--red);color:white}
+body #root>.app.has-candidate .swipe-actions button.btn[data-value=no]{background:white;color:var(--ink)}
+body #root>.app.has-candidate .profile-visual[data-gallery]{--caption:calc(var(--action-space) + 36px + var(--edge-gap))}
+body #root>.app.has-candidate .profile-visual .profile-caption{padding-bottom:var(--action-space)}
+body #root>.app.has-candidate .vacant-copy{bottom:var(--action-space)}
+@container (height < 390px){
+ .has-candidate .profile-visual .portrait-menu{bottom:var(--action-space);gap:1px}
+ .has-candidate .profile-visual .portrait-menu button{height:40px}
+ .has-candidate .profile-visual .portrait-note{bottom:calc(var(--action-space) + 40px);max-height:calc(100% - var(--action-space) - 60px)}
+ .has-candidate .profile-visual .profile-caption{padding-right:90px}
+}
 body #root>.app.discover-page .app-heading{flex:none}
 body #root>.app.discover-page.has-candidate .discover-layout,
 body #root>.app.discover-page.has-candidate .discover-layout>section,
@@ -1955,7 +1980,7 @@ function warmProfiles(){
   img.decode?.().catch(()=>{if(warmPhotos.get(url)===img)warmPhotos.delete(url)});
  }
 }
-function renderDiscover(keepHeading=false){const likes=page==='likes',count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${ready&&(!likes||p)?'has-candidate':''}">${likes?`<div class="app-heading likes-heading">${p?'<button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button>':''}<h1>Likes you</h1><span class="likes-count">${incomingTotal}</span></div>`:''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():(p?personCard(p):quietPage('discover',count))+`<div class="swipe-actions"><button class="btn secondary" data-action="swipe" data-value="no" aria-label="Pass">Pass</button><button class="btn" data-action="swipe" data-value="yes" aria-label="Like">Like</button></div>`}</section></div></main>`;
+function renderDiscover(keepHeading=false){const likes=page==='likes',count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${ready&&(!likes||p)?'has-candidate':''}">${likes?`<div class="app-heading likes-heading">${p?'<button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button>':''}<h1>Likes you</h1><span class="likes-count">${incomingTotal}</span></div>`:''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():(p?personCard(p):quietPage('discover',count))+`<div class="swipe-actions"><button class="btn secondary" data-action="swipe" data-value="no" aria-label="Pass">${icon('x')}</button><button class="btn" data-action="swipe" data-value="yes" aria-label="Like">${icon('heart')}</button></div>`}</section></div></main>`;
  const main=keepHeading&&root.querySelector('.discover-page');
  if(main){
   const template=document.createElement('template');template.innerHTML=html;
