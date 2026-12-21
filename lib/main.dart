@@ -1485,40 +1485,11 @@ body .app.settings button.setting-row:is(:hover,:active,:focus){
  background:var(--paper);filter:none;-webkit-tap-highlight-color:transparent
 }
 
-.decision-slider{display:flex;align-items:center;width:100%;isolation:isolate;position:relative;border-radius:999px;background:var(--secondary);--knob:calc(var(--decision-height) - 8px)}
-body .app.discover-page.has-candidate .decision-slider button.btn[data-action=swipe]{
- background:transparent;color:var(--control-ink);padding:0 4px;gap:6px;font-size:17px;margin:0
-}
-body .app.discover-page.has-candidate .decision-slider button.btn[data-value=yes]{color:var(--red)}
-body .swipe-actions .decision-handle{display:grid;place-items:center;flex:0 0 var(--knob);height:var(--knob);border-radius:50%;background:white;color:var(--control-ink);box-shadow:0 1px 5px #19191b25;cursor:grab;touch-action:none;z-index:1;transform:translateX(var(--shift,0px))}
-.decision-handle svg{pointer-events:none;width:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-body .app.discover-page.has-candidate .decision-slider button.btn[data-action=swipe]{
- justify-content:flex-start;padding-inline:20px;min-height:var(--decision-height);height:var(--decision-height)
-}
-body .app.discover-page.has-candidate .decision-slider button.btn[data-value=yes]{justify-content:flex-end}
-.decision-slider[data-side=yes]{--choice:var(--red)}
-.decision-slider[data-side=no]{--choice:var(--control-ink)}
-.decision-slider::after{
- content:"";position:absolute;inset:4px 50%;margin-inline:calc(var(--knob) / -2);
- border-radius:999px;background:var(--choice,transparent);pointer-events:none
-}
-.decision-slider[data-side=yes]::after{right:calc(50% - var(--travel))}
-.decision-slider[data-side=no]::after{left:calc(50% - var(--travel))}
-.decision-slider[data-side] button{opacity:.32;pointer-events:none}
-.decision-slider[data-side=yes] button[data-value=yes],.decision-slider[data-side=no] button[data-value=no]{opacity:0}
-.decision-slider[data-side] .decision-handle{color:var(--choice)}
-.decision-handle .drag-symbol,.decision-slider[data-side] .decision-handle>svg:first-child{display:none}
-.decision-slider[data-side=yes] .decision-handle .drag-yes,
-.decision-slider[data-side=no] .decision-handle .drag-no{display:block;stroke-width:2.3}
-.decision-slider .decision-handle .drag-yes{fill:currentColor;stroke-width:1.2}
-body .swipe-actions .decision-slider.ready .decision-handle{box-shadow:0 0 0 3px var(--choice),0 2px 6px #19191b26}
-body .swipe-actions .decision-handle:active{cursor:grabbing}
-@media(prefers-reduced-motion:no-preference){
- .decision-slider:not(.tracking) .decision-handle{transition:transform .16s ease-out}
- .decision-slider.tracking.ready .decision-handle{transition:transform .085s ease-out}
- .decision-slider.tracking.ready::after{transition:left .085s ease-out,right .085s ease-out}
- .decision-slider.ready .drag-symbol{animation:food-pop 260ms cubic-bezier(.2,.7,.3,1)}
-}
+/* Equal tap targets, stationary buttons, feedback on the chosen glyph only. */
+body .app.discover-page.has-candidate .swipe-actions button.btn[data-action=swipe] svg{width:30px;height:30px}
+body .app.discover-page.has-candidate .swipe-actions button.btn[data-value=no] svg{stroke-width:2.6}
+body .app.discover-page.has-candidate .swipe-actions button.btn[data-value=yes] svg{width:28px;height:28px}
+body .swipe-actions button:focus-visible{outline-offset:2px}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
 <script>
@@ -2237,67 +2208,13 @@ function warmProfiles(){
   img.decode?.().catch(()=>{if(warmPhotos.get(url)===img)warmPhotos.delete(url)});
  }
 }
-function bindDecisionSlider(){
- const track=root.querySelector('.decision-slider');
- if(!track)return;
- const handle=track.querySelector('.decision-handle');
- for(const button of track.querySelectorAll('button[data-value]')){
-  const symbol=button.querySelector('svg').cloneNode(true);
-  symbol.classList.add('drag-symbol','drag-'+button.dataset.value);
-  handle.append(symbol);
- }
- let drag=null;
- function reset(){
-  drag=null;
-  track.classList.remove('tracking','ready');
-  delete track.dataset.side;
-  track.style.removeProperty('--travel');
-  handle.style.removeProperty('--shift');
- }
- handle.onpointerdown=e=>{
-  if(drag||loading||afterMatch||!e.isPrimary||e.button!==0)return;
-  const limit=(track.clientWidth-handle.offsetWidth)/2-4;
-  if(limit<=0)return;
-  handle.setPointerCapture(e.pointerId);
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,limit};
-  track.classList.add('tracking');
- };
- function slide(e){
-  if(!drag||e.pointerId!==drag.id)return;
-  if(Math.abs(e.clientY-drag.y)>72){reset();return}
-  const x=Math.max(-drag.limit,Math.min(drag.limit,e.clientX-drag.x));
-  const side=Math.abs(x)<6?null:x>0?'yes':'no';
-  // Release the latch closer to centre so a slight tremor cannot toggle it.
-  const held=side&&drag.locked===side;
-  const ready=!!side&&Math.abs(x)>=drag.limit*(held ? .62 : .78);
-  if(side)track.dataset.side=side;
-  else delete track.dataset.side;
-  const travel=ready?drag.limit:Math.abs(x);
-  handle.style.setProperty('--shift',(Math.sign(x)*travel)+'px');
-  track.style.setProperty('--travel',travel+'px');
-  if(ready&&!held)haptic('threshold');
-  drag.locked=ready?side:null;
-  track.classList.toggle('ready',ready);
-  return ready?track.dataset.side:null;
- }
- handle.onpointermove=slide;
- handle.onpointerup=e=>{
-  if(!drag||e.pointerId!==drag.id)return;
-  const choice=slide(e);
-  reset();
-  if(choice&&track.isConnected&&!loading&&!afterMatch)
-   track.querySelector('[data-value="'+choice+'"]').click();
- };
- handle.onpointercancel=handle.onlostpointercapture=reset;
-}
-function renderDiscover(keepHeading=false){const likes=page==='likes',count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${ready&&(!likes||p)?'has-candidate':''}">${likes?`<div class="app-heading likes-heading">${p?'<button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button>':''}<h1>Likes you</h1><span class="likes-count">${incomingTotal}</span></div>`:''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():(p?personCard(p):quietPage('discover',count))+`<div class="swipe-actions"><div class="decision-slider" role="group" aria-label="Pass or Date. Tap an icon or drag the centre handle."><button class="btn secondary" data-action="swipe" data-value="no" aria-label="Pass">${icon('x')}</button><span class="decision-handle" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></svg></span><button class="btn" data-action="swipe" data-value="yes" aria-label="Date"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 3.7 12.3a5.25 5.25 0 0 1 7.43-7.43L12 5.74l.87-.87a5.25 5.25 0 0 1 7.43 7.43Z"/></svg></button></div></div>`}</section></div></main>`;
+function renderDiscover(keepHeading=false){const likes=page==='likes',count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${ready&&(!likes||p)?'has-candidate':''}">${likes?`<div class="app-heading likes-heading">${p?'<button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button>':''}<h1>Likes you</h1><span class="likes-count">${incomingTotal}</span></div>`:''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():(p?personCard(p):quietPage('discover',count))+`<div class="swipe-actions"><button class="btn secondary" data-action="swipe" data-value="no" aria-label="Pass">${icon('x')}</button><button class="btn" data-action="swipe" data-value="yes" aria-label="Date"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 3.7 12.3a5.25 5.25 0 0 1 7.43-7.43L12 5.74l.87-.87a5.25 5.25 0 0 1 7.43 7.43Z"/></svg></button></div>`}</section></div></main>`;
  const main=keepHeading&&root.querySelector('.discover-page');
  if(main){
   const template=document.createElement('template');template.innerHTML=html;
   main.classList.toggle('has-candidate',ready&&(!likes||!!p));
   main.querySelector('.discover-layout').replaceWith(template.content.querySelector('.discover-layout'));
  }else root.innerHTML=html;
- bindDecisionSlider();
  if(p)bindGallery();
  if(!likes&&p)warmProfiles();
 }
@@ -2916,7 +2833,11 @@ function finishPop(event){
 }
 document.addEventListener('click',e=>{
  const button=e.target.closest('button:enabled');
- if(!button||button.closest('.nav,.swipe-actions'))return;
+ if(!button||button.closest('.nav'))return;
+ if(button.closest('.swipe-actions')){
+  pulseVisual(button.querySelector('svg'));
+  return;
+ }
  if(button.matches('.btn,.liked-person,[data-action=choice],[type=submit]'))haptic('threshold');
  const visual=button.matches('.liked-person')?button:button.querySelector('.avatar')||
   (button.matches('.btn')||button.textContent.trim()?null:button.querySelector('svg'));
