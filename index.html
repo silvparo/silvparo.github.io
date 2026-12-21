@@ -1180,6 +1180,31 @@ body .app .likes-count,body .plan-info .plan-status,body .inbox .date-signal{
  border-radius:var(--action-radius);font-weight:600;line-height:1.2
 }
 body .conversation .chat-form input.input{border-radius:var(--action-radius);padding-inline:var(--space-4)}
+
+/* The photo, name and details share one portrait. */
+.profile-visual[data-gallery]{container-type:inline-size}
+body .profile-visual[data-gallery] .profile-photo{touch-action:none}
+.portrait-sheet{position:absolute;inset:auto 0 0;z-index:3;color:white;background:linear-gradient(transparent,#000a 92%);padding:56px 18px 12px;pointer-events:none}
+.portrait-sheet.open{background:linear-gradient(transparent,rgba(12,12,16,.9) 56px,#101014 100%)}
+.sheet-title{display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:auto;cursor:pointer;touch-action:none;user-select:none}
+.sheet-title .identity-line{min-width:0}
+.sheet-title .identity-line h2{margin:0;overflow-wrap:anywhere;line-height:1.15}
+.sheet-title button{width:44px;height:44px;margin-right:-8px;display:grid;place-items:center;flex:none;background:none;border:0;color:white;padding:0}
+.sheet-title svg{width:24px;height:24px;stroke:currentColor;stroke-width:2.3;fill:none;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 3px #0005)}
+.open .sheet-title svg{transform:rotate(180deg)}
+.sheet-content{display:grid;grid-template-rows:0fr;opacity:0}
+.open .sheet-content{grid-template-rows:1fr;opacity:1;pointer-events:auto}
+body .app.discover-page .profile-card .sheet-content .profile-summary{min-height:0;max-height: min(74cqw, 55dvh);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0;gap:14px;color:white;align-content:start}
+.sheet-content .profile-summary dl{gap:12px;padding-top:8px}
+.sheet-content .profile-summary dd,.sheet-content .profile-summary .favourite-answer dd{font-size:16px;color:white;line-height:1.35;margin:2px 0 0}
+.sheet-content .profile-summary dt,body .profile-card .sheet-content .profile-summary p{color:#d9d9df}
+body .profile-card .sheet-content .profile-summary .summary-place{color:white}
+.sheet-content .summary-meta{padding-bottom:6px}
+.sheet-content .profile-summary dl+.summary-meta{padding-top:12px;border-color:#ffffff36}
+@media(prefers-reduced-motion:no-preference){
+ .sheet-content{transition:grid-template-rows .22s ease,opacity .18s ease}
+ .sheet-title svg{transition:transform .2s ease}
+}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
 <script>
@@ -1473,7 +1498,7 @@ function bindPicker(id,model,onChange){
 function renderSetup(){const scroll=root.querySelector('.setup')?window.scrollY:0;root.innerHTML=`${editing?`<header class="conversation-head settings-head edit-head"><button type="button" class="thread-back" data-action="cancel-edit" aria-label="Back to settings">${rowArrow}</button><h1>Edit profile</h1></header><main class="setup single-setup profile-editor">`:`${top(true)}<main class="setup single-setup"><div class="setup-header"><h1>Create your profile</h1><button data-action="exit-setup" class="btn ghost">Cancel</button></div>`}<form id="setup-form" novalidate>${signupOpen&&!user?`<section class="setup-section" aria-labelledby="setup-account"><h2 id="setup-account">Account</h2><div class="field"><label for="signup-email">Email address</label><input id="signup-email" data-credential="email" type="email" autocomplete="email" value="${E(credentials.email)}" placeholder="Email address" required></div><div class="field"><label for="signup-password">Password</label><div class="password-wrap"><input id="signup-password" data-credential="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required><button type="button" data-action="reveal" aria-controls="signup-password" aria-label="Show password" aria-pressed="false">Show</button></div></div></section>`:''}<section class="setup-section" aria-labelledby="${editing?'setup-photos':'setup-about'}">${editing?'<h2 id="setup-photos">Photos</h2>':'<h2 id="setup-about">About you</h2><div class="field-label">Profile photos · 3 required</div>'}<div class="photos">${[0,1,2].map(i=>`<div class="photo-slot" ${draft.photos[i]?'':'data-action="photo"'} data-index="${i}" ${draft.photos[i]?'':'role="button" tabindex="0"'}>${draft.photos[i]?`<img data-await-photo decoding="async" src="${imgURL(draft.photos[i])}" alt="Profile photo ${i+1}">${i===0?'<span class="photo-primary">Main</span>':`<button type="button" class="photo-primary" data-action="make-main" data-index="${i}" aria-label="Use photo ${i+1} as main photo">Set main</button>`}<button type="button" class="replace-photo" data-action="photo" data-index="${i}" aria-label="Replace photo ${i+1}">${editing?'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></svg>':'Replace'}</button>`:'<span class="plus">+</span><span>Add photo</span>'}</div>`).join('')}</div><input id="photo-input" type="file" accept="image/*" hidden>${editing?'</section><section class="setup-section" aria-labelledby="setup-about"><h2 id="setup-about">About you</h2>':''}${setupField('name','First name','text','maxlength="40" autocomplete="given-name"')}<div class="field"><label for="birthdate">Date of birth</label><input id="birthdate" type="date" autocomplete="bday" data-field="birthdate" min="${birthLimit(121,1)}" max="${birthLimit(18)}" value="${E(draft.birthdate||'')}" aria-describedby="age-hint" required><small class="muted" id="age-hint" aria-live="polite">${birthHint(draft.birthdate)}</small></div><div class="field-label">Gender</div>${choice('gender',Object.fromEntries(Object.entries(genderLabels).filter(([k])=>k!=='all')))}</section><section class="setup-section" aria-labelledby="setup-food"><h2 id="setup-food">Food &amp; drink</h2><div class="field"><label for="favorite-food">What is your favourite food?</label><textarea id="favorite-food" data-field="favoriteFood" class="food-textarea" maxlength="1000" placeholder="I love homemade pasta, sushi and a good coffee…" rows="4">${E((draft.likes||[]).join(', '))}</textarea></div><div class="field"><label for="disliked-food">What food do you not like at all?</label><textarea id="disliked-food" data-field="dislikedFood" class="food-textarea" maxlength="1000" placeholder="Seafood, mushrooms, olives…" rows="4">${E((draft.dislikes||[]).join(', '))}</textarea></div></section><section class="setup-section" aria-labelledby="setup-dating"><h2 id="setup-dating">Dating preferences</h2>${locationField('country')}${locationField('city')}<div class="field-label">Who should pay for the date?</div>${choice('pay',payLabels)}<div class="field-label">Who would you like to date?</div>${choice('want',genderLabels)}</section>${signupOpen&&!user?`<div class="consent"><input id="signup-consent" type="checkbox" data-credential="consent" aria-labelledby="signup-consent-text" ${credentials.consent?'checked':''} required><span id="signup-consent-text"><label for="signup-consent">I am 18 or older and agree to the</label> <button type="button" class="safety-link" data-action="legal" data-value="terms">terms</button> <label for="signup-consent">and acknowledge the</label> <button type="button" class="safety-link" data-action="legal" data-value="privacy">privacy policy</button>.</span></div>`:''}<div id="notice" class="notice" role="alert"></div><button type="submit" class="btn full setup-submit">${editing?'Save changes':signupOpen&&!user?'Create account':'Start discovering'}</button></form></main>`;bindLocations();const pass=root.querySelector('#signup-password');if(pass)pass.value=credentials.password;if(scroll)window.scrollTo(0,scroll)}
 function validateSetup(){if(signupOpen&&!user){const email=document.getElementById('signup-email');if(!credentials.email.trim()||!email?.validity.valid)return ['Enter a valid email address.','#signup-email'];if(credentials.password.length<8)return ['Choose a password with at least 8 characters.','#signup-password'];}if(draft.name.trim().length>40)return ['Use up to 40 characters for your name.','#name'];if(!draft.name.trim())return ['Enter your first name.','#name'];if(!validBirthdate(draft.birthdate))return ['Enter a valid birthdate. You must be 18 to 120 years old.','#birthdate'];if(!draft.gender)return ['Choose your gender.','[data-field="gender"]'];if(draft.photos.length!==3)return ['Add all 3 profile photos.','.photo-slot[data-action]'];if(!(draft.likes||[]).some(x=>x.trim()))return ['Tell us what you like to eat or drink.','#favorite-food'];if(!countries.includes(draft.country)||document.getElementById('country').value!==draft.country)return ['Select a country from the list.','#country'];if(draft.city.trim().length>80)return ['Use up to 80 characters for your city.','#city'];if(!draft.city.trim())return ['Select a city from the dropdown.','#city'];if(draft.likes.join(', ').trim()===draft.dislikes.join(', ').trim())return ['Choose different foods for likes and dislikes.','#favorite-food'];if(!draft.pay)return ['Choose your payment preference.','[data-field="pay"]'];if(!draft.want)return ['Choose who you would like to date.','[data-field="want"]'];if(signupOpen&&!user&&!credentials.consent)return ['Confirm your age and acknowledge the terms and privacy policy.','#signup-consent'];return null}
 function setupError(msg,selector){error(msg);toast(msg);const field=document.querySelector(selector);if(field){field.scrollIntoView({block:'center'});field.focus({preventScroll:true})}}
-function personCard(p,own=false){const photos=(p.photos||[]).map(imgURL).filter(Boolean),idx=Math.max(0,Math.min(photoIndex,Math.max(0,photos.length-1)));return `<article class="profile-card" id="swipe-card"><div class="profile-visual" data-gallery data-count="${photos.length}" data-index="${idx}" role="region" aria-label="${E(p.name)}’s photos" ${photos.length>1?'tabindex="0"':''}><div class="profile-photo"><div class="photo-track" style="--position:${-100*idx}%">${(photos.length?photos:['']).map((src,i)=>`<div class="photo-slide" style="left:${100*i}%;width:100%" aria-hidden="${i!==idx}"><span class="avatar-fallback">${icon('profile')}<span>${src?'Photo unavailable':'No photo yet'}</span></span>${src?`<img data-await-photo decoding="async" src="${src}" alt="${E(p.name)} — photo ${i+1}" draggable="false" ${i===idx?'fetchpriority="high"':''} onerror="this.remove()">`:''}</div>`).join('')}</div></div><div class="profile-caption"><div class="identity-line"><h2>${E(p.name)}, ${E(p.birthdate?yearsOld(p.birthdate):p.age)}</h2></div></div><div class="portrait-tools">${own?'':`<button class="profile-options" data-action="safety" aria-label="Report or block profile">${moreIcon}</button>`}</div></div>${photos.length>1?`<div class="photo-bars"><span class="sr-only" aria-live="polite" aria-atomic="true">Photo ${idx+1} of ${photos.length}</span>${photos.map((_,i)=>`<span aria-hidden="true" class="photo-bar${idx===i?' active':''}"></span>`).join('')}</div>`:''}<div class="profile-body profile-summary">${profileSummary(p)}</div></article>`}
+function personCard(p,own=false){const photos=(p.photos||[]).map(imgURL).filter(Boolean),idx=Math.max(0,Math.min(photoIndex,Math.max(0,photos.length-1)));return `<article class="profile-card" id="swipe-card"><div class="profile-visual" data-gallery data-count="${photos.length}" data-index="${idx}" role="region" aria-label="${E(p.name)}’s photos" ${photos.length>1?'tabindex="0"':''}><div class="profile-photo"><div class="photo-track" style="--position:${-100*idx}%">${(photos.length?photos:['']).map((src,i)=>`<div class="photo-slide" style="left:${100*i}%;width:100%" aria-hidden="${i!==idx}"><span class="avatar-fallback">${icon('profile')}<span>${src?'Photo unavailable':'No photo yet'}</span></span>${src?`<img data-await-photo decoding="async" src="${src}" alt="${E(p.name)} — photo ${i+1}" draggable="false" ${i===idx?'fetchpriority="high"':''} onerror="this.remove()">`:''}</div>`).join('')}</div></div><div class="portrait-sheet"><div class="sheet-title"><div class="identity-line"><h2>${E(p.name)}, ${E(p.birthdate?yearsOld(p.birthdate):p.age)}</h2></div><button type="button" aria-expanded="false" aria-label="Show profile details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg></button></div><div class="sheet-content" inert><div class="profile-body profile-summary">${profileSummary(p)}</div></div></div><div class="portrait-tools">${own?'':`<button class="profile-options" data-action="safety" aria-label="Report or block profile">${moreIcon}</button>`}</div></div>${photos.length>1?`<div class="photo-bars"><span class="sr-only" aria-live="polite" aria-atomic="true">Photo ${idx+1} of ${photos.length}</span>${photos.map((_,i)=>`<span aria-hidden="true" class="photo-bar${idx===i?' active':''}"></span>`).join('')}</div>`:''}</article>`}
 function profileSummary(p){
  const place=[p.city,p.country].filter(Boolean).join(', ');
  const gender=p.gender&&p.gender!=='all'?genderLabels[p.gender]:'';
@@ -1518,7 +1543,41 @@ function showPhoto(index,gallery=overlay.querySelector('[data-gallery]')||docume
 }
 function bindGallery(){
  const gallery=overlay.querySelector('[data-gallery]')||root.querySelector('[data-gallery]');
- if(!gallery||+gallery.dataset.count<1)return;
+ if(!gallery)return;
+ const sheet=gallery.querySelector('.portrait-sheet'),title=sheet.querySelector('.sheet-title');
+ const toggle=title.querySelector('button'),content=sheet.querySelector('.sheet-content');
+ const summary=content.firstElementChild;
+ function expand(open){
+  if(sheet.classList.contains('open')===open)return;
+  sheet.classList.toggle('open',open);
+  toggle.setAttribute('aria-expanded',String(open));
+  toggle.setAttribute('aria-label',open?'Hide profile details':'Show profile details');
+  content.inert=!open;
+  if(!open)summary.scrollTop=0;
+ }
+ title.onclick=()=>expand(!sheet.classList.contains('open'));
+ gallery.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&sheet.classList.contains('open')){
+   e.stopPropagation();expand(false);toggle.focus();
+  }
+ });
+ let vertical=null;
+ gallery.addEventListener('touchstart',e=>{
+  const t=e.touches[0];
+  vertical=e.touches.length===1&&!e.target.closest('.portrait-tools')?
+   {x:t.clientX,y:t.clientY,inside:content.contains(e.target),top:summary.scrollTop}:null;
+ },{passive:true});
+ gallery.addEventListener('touchcancel',()=>vertical=null);
+ gallery.addEventListener('touchend',e=>{
+  const start=vertical;vertical=null;
+  if(!start||!e.changedTouches.length)return;
+  const t=e.changedTouches[0],dy=t.clientY-start.y;
+  if(Math.abs(dy)<32||Math.abs(dy)<Math.abs(t.clientX-start.x)*1.2)return;
+  if(start.inside&&(start.top>0||dy<0))return;
+  if(e.cancelable)e.preventDefault();
+  expand(dy<0);
+ },{passive:false});
+ if(+gallery.dataset.count<1)return;
  const track=gallery.querySelector('.photo-track');
  const photo=gallery.querySelector('.profile-photo');
  // Decode adjacent images before revealing them, including on slow connections.
@@ -1563,7 +1622,7 @@ function bindGallery(){
   const moved=drag.horizontal;drag=null;
   if(moved)step(0);
  }
- // Lock the gesture early. Let the browser handle vertical movement and momentum.
+ // Horizontal gestures only move the photo track.
  const sideways=(x,y)=>Math.abs(x)>Math.abs(y);
  function begin(id,x,y){
   intent++;
@@ -2529,30 +2588,30 @@ document.addEventListener('click',e=>{
   (button.matches('.btn')||button.textContent.trim()?null:button.querySelector('svg'));
  pulseVisual(visual);
 },true);
-function decisionFeedback(yes,card){
- haptic(yes?'date':'pass');
+function exitProfile(yes,card){
  if(!card?.animate||reduceMotion())return;
- // Move only the current card. The request and motion run together.
- const shift=Math.min(32,card.clientWidth*.08)*(yes?1:-1);
- const motion=card.animate([
-  {transform:'translateX(0)'},
-  {transform:'translateX('+shift+'px)',offset:.42},
-  {transform:'translateX(0)'}
- ],{duration:220,easing:'ease-in-out'});
- return motion.finished?.catch(()=>{});
+ const bounds=card.getBoundingClientRect();
+ const shift=yes?innerWidth-bounds.left+24:-bounds.right-24;
+ return card.animate([{transform:'translateX(0)'},{transform:'translateX('+shift+'px)'}],
+  {duration:230,easing:'cubic-bezier(.4,0,.85,.5)',fill:'forwards'});
+
 }
 async function swipe(v){
  if(loading||afterMatch)return;
  const p=candidates[candidateIndex],member=user?.id;
  if(!p&&page==='discover'&&root.querySelector('.vacant')&&member){
   const empty=root.querySelector('.vacant');
-  for(const a of empty.getAnimations?.()||[])a.cancel();
-  decisionFeedback(v==='yes',empty);
-  // Commit the unanimated state before replaying, even after the animation ended.
+  haptic(v==='yes'?'date':'pass');
   empty.classList.remove('decision-in');
-  void empty.offsetWidth;
-  empty.classList.add('decision-in');
-  window.scrollTo({top:0,left:0,behavior:'instant'});
+  loading=true;
+  try{
+   const exit=exitProfile(v==='yes',empty);
+   await exit?.finished?.catch(()=>{});
+   exit?.cancel();
+   if(!empty.isConnected)return;
+   empty.classList.add('decision-in');
+   window.scrollTo({top:0,left:0,behavior:'instant'});
+  }finally{loading=false}
   return;
  }
  if(!p||!member||Boolean(p.fictional)!==Boolean(review))return;
@@ -2563,10 +2622,13 @@ async function swipe(v){
   if(yes&&quota&&!quota.expires&&!leftToday()&&Date.parse(quota.reset)>Date.now()){
    haptic('threshold');void openPremium(true);return;
   }
-  const motion=decisionFeedback(yes,card);
+  haptic(yes?'date':'pass');
   let matchId=null;
   {
-   [matchId]=await Promise.all([rpc('web_swipe',{target:p.id,decision:yes}),motion]);
+   const exit=exitProfile(yes,card);
+   try{
+    [matchId]=await Promise.all([rpc('web_swipe',{target:p.id,decision:yes}),exit?.finished?.catch(()=>{})]);
+   }finally{exit?.cancel()}
    if(user?.id!==member)return;
    if(yes&&quota&&!hasPlus()){quota.used++;void fetchQuota(true).catch(()=>{})}
   }
