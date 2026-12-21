@@ -1645,10 +1645,21 @@ body .tour button.journey{
 }
 .journey .progress-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;pointer-events:none}
 .journey .filled{background:var(--red);color:white;clip-path:inset(0 calc(100% - var(--fill)) 0 0)}
-body .tour button.journey:not(.complete){cursor:grab}
+body .tour button.journey:not(.complete){
+ cursor:grab;--thumb-center:calc(var(--decision-height) / 2 + (100% - var(--decision-height)) * var(--fraction))
+}
+.journey:not(.complete) .filled{
+ inset:5px auto 5px 5px;width:calc(var(--thumb-center) - 5px);
+ border-radius:99px 0 0 99px;clip-path:none
+}
+.journey.at-start .filled{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+ .journey:not(.scrubbing) .slide-thumb{transition:left 125ms ease-out}
+ .journey:not(.scrubbing,.complete) .filled{transition:width 125ms ease-out}
+}
 body .tour button.journey:not(.complete):active{cursor:grabbing}
 .journey .slide-thumb{
- position:absolute;left:calc(5px + (100% - var(--decision-height)) * var(--fraction));
+ position:absolute;left:var(--thumb-center);transform:translateX(-50%);
  top:5px;height:calc(100% - 10px);aspect-ratio:1;display:grid;place-items:center;
  background:var(--red);border:2px solid white;border-radius:50%;pointer-events:none
 }
@@ -2044,15 +2055,21 @@ function bindTour(gallery,pending=[],detail=()=>{}){
   if(i===total&&!drag)completed=true;
   const ready=completed||i===total,action=matched?'Restart':'Like';
   track.classList.toggle('complete',ready);
+  track.classList.toggle('at-start',i===0&&!ready);
   track.style.setProperty('--fill',ready?'100%':100*i/total+'%');
   track.style.setProperty('--fraction',i/total);
   track.setAttribute('aria-label',ready?(own||empty?'Like preview and reset':action):'Next, '+i+' of '+total);
   if(ready){
    track.innerHTML='<span aria-hidden="true" class="progress-label filled">'+(matched?'':icon('heart'))+action+'</span>';
   }else{
-   track.innerHTML='<span class="progress-label filled" aria-hidden="true"></span>'+
-    '<span class="step-count'+(i*2>=total?' leading':'')+'" aria-hidden="true">'+i+' / '+total+'</span>'+
-    '<span class="slide-thumb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>';
+   if(!track.querySelector('.slide-thumb')){
+    track.innerHTML='<span class="progress-label filled" aria-hidden="true"></span>'+
+     '<span class="step-count" aria-hidden="true"></span>'+
+     '<span class="slide-thumb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>';
+   }
+   const count=track.querySelector('.step-count');
+   count.classList.toggle('leading',i*2>=total);
+   count.textContent=i+' / '+total;
   }
   [...bars.children].forEach((el,j)=>el.classList.toggle('done',j<i));
   if(!stops.length)return;
@@ -2081,10 +2098,12 @@ function bindTour(gallery,pending=[],detail=()=>{}){
   if(drag?.id!==e.pointerId)return;
   if(!ignoreClick&&Math.abs(e.clientX-drag.start)<6)return;
   ignoreClick=true;
+  track.classList.add('scrubbing');
   display(Math.round((e.clientX-drag.left)/drag.width*total));
  };
  function finish(e){
   if(drag?.id!==e.pointerId)return;
+  track.classList.remove('scrubbing');
   if(e.type!=='pointerup'){ignoreClick=true;display(drag.stage)}
   else if(stage===total)completed=true;
   drag=null;
