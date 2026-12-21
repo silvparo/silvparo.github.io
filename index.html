@@ -984,14 +984,17 @@ body .conversation .starter strong{font-size:23px;letter-spacing:-.7px;margin:14
 body .conversation .starter button{background:white;border:1px solid var(--line);width:fit-content;border-radius:24px;padding:11px 17px;font-weight:500;font-size:15px;line-height:1.35;color:var(--ink);margin:0}
 body .conversation .starter button:focus-visible,body .conversation .starter button:active{border-color:var(--red);color:var(--red)}
 
-body .profile-card .profile-summary{display:grid;gap:16px;padding:12px 0 16px;text-align:left;overflow-wrap:anywhere}
+body .profile-card .profile-summary{display:grid;gap:14px;padding:10px 0 18px;text-align:left;overflow-wrap:anywhere}
 body .profile-card .profile-summary p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
-.profile-summary .summary-place{display:flex;align-items:center;gap:6px}
-.summary-place svg{width:17px;height:17px;flex:none;stroke:currentColor;stroke-width:1.8;fill:none}
-.profile-summary dl{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:10px 16px;margin:0}
-.profile-summary dt{font-size:14px;color:var(--muted)}
-.profile-summary dd{margin:0;font-size:16px;line-height:1.4;font-weight:600;white-space:pre-line}
-@media(max-width:340px){.profile-summary dl{column-gap:10px}}
+body .profile-card .profile-summary .summary-place{display:flex;align-items:center;gap:7px;color:var(--ink);font-size:16px;font-weight:600;letter-spacing:-.2px}
+.summary-place svg{width:18px;height:18px;flex:none;stroke:var(--red);stroke-width:1.9;fill:none}
+.profile-summary dl{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:12px clamp(12px,4vw,22px);margin:0}
+.profile-summary dt{font-size:14px;line-height:1.5;color:var(--muted)}
+.profile-summary dd{margin:0;font-size:16px;line-height:1.4;font-weight:500;white-space:pre-line;text-wrap:pretty}
+.profile-summary dd:first-of-type{font-weight:650;letter-spacing:-.15px}
+.profile-summary .summary-meta{display:grid;gap:3px}
+.summary-meta .summary-place+p{padding-left:25px}
+@media(max-width:340px){.profile-summary dl{column-gap:10px}.summary-meta .summary-place+p{padding-left:0}}
 @media(max-width:760px){body .top:has(.nav){padding-right:var(--gutter)}}
 @media(min-width:521px) and (max-width:760px){body .top:has(.nav){padding-right:calc((100% - 488px)/2)}}
 body .app.discover-page.has-candidate .swipe-actions{display:flex;align-items:center;justify-content:start;gap:10px}
@@ -1001,6 +1004,8 @@ body .thread-planner .date-summary:not([hidden]){order:3;width:100%;text-align:l
 @media(prefers-reduced-motion:no-preference){
  .launch-icon img{animation:brand-pop .38s .08s ease-in-out}
  .decision-in{animation:arrive .13s ease-out}
+ .vacant.decision-in{animation:empty-arrive .24s ease-out}
+ @keyframes empty-arrive{0%{transform:translateY(6px) scale(.965)}65%{transform:scale(1.006)}100%{transform:none}}
  @keyframes arrive{from{transform:translateY(4px)}to{transform:translateY(0)}}
 }
 /* Keep the settings labels aligned when longer rows wrap. */
@@ -1094,12 +1099,26 @@ body .conversation .thread-planner{border:0;padding-block:6px 0}
 body .conversation .thread-planner button[data-action=propose-meetup]{border-radius:14px}
 body #location-form .filters-footer .btn{margin:0;min-height:48px;border-radius:24px}
 body #location-form .filters-footer .btn.secondary{color:var(--ink);background:#eff1f4;border:0}
-body #location-form .radius-block{background:#f7f7f9}
+body #location-form .radius-block{background:#f7f7f9;padding:16px;border-radius:16px}
+body #location-form .filters-footer{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px}
+body #location-form .filters-footer button.btn{padding-inline:6px;white-space:nowrap}
+body #location-form .radius-label{align-items:baseline;flex-wrap:wrap;gap:4px 10px}
 #meetup-form .date-fields{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px}
 #meetup-form .date-fields input{min-width:0;width:100%;height:48px;box-sizing:border-box;padding-inline:10px;font-size:16px;cursor:pointer}
-#meetup-form details{margin-bottom:18px}
+#meetup-form details{margin:0 0 16px}
+#meetup-form .date-fields .field{min-width:0;margin-bottom:8px}
+#meetup-form .date-fields input{appearance:none;background:white;color:var(--ink);font-variant-numeric:tabular-nums}
+#meetup-form summary{display:flex;align-items:center;gap:8px;list-style:none;min-height:44px}
+#meetup-form summary::-webkit-details-marker{display:none}
+#meetup-form summary::before{content:"+";font-size:20px;font-weight:500;line-height:1}
+#meetup-form details[open] summary::before{content:"−"}
+#meetup-form .bill-choice{margin:0}
+#meetup-form .bill-choice label span{display:flex;align-items:center;justify-content:center;min-height:48px}
+#meetup-form .btn.full{margin:0;border-radius:24px}
+@media(max-width:360px){#meetup-form .date-fields{grid-template-columns:minmax(0,1fr)}}
+
 #meetup-form summary{cursor:pointer;color:var(--red);font-size:15px;font-weight:600;padding:6px 0}
-#meetup-form .meetup-form-note{margin:14px 0;font-size:14px}
+#meetup-form .meetup-form-note{margin:16px 0;font-size:14px;text-align:center;color:var(--muted);line-height:1.4;text-wrap:balance}
 body .swipe-actions,body .swipe-actions *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 body .app.discover-page.has-candidate .swipe-actions button.btn.pressed{filter:brightness(.89);scale:.95}
 @media(prefers-reduced-motion:reduce){body .swipe-actions button.btn.pressed{scale:1!important}}
@@ -1417,9 +1436,9 @@ function profileSummary(p){
   const value=(values||[]).filter(Boolean).join(', ').trim();
   return value?`<dt>${label}</dt><dd>${E(value)}</dd>`:'';
  }).join('');
- return `${place?`<p class="summary-place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg>${E(place)}</p>`:''}
- ${facts?`<dl>${facts}</dl>`:''}
- ${about?`<p>${E(about)}</p>`:''}`;
+ return `${place||about?'<div class="summary-meta">':''}${place?`<p class="summary-place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg>${E(place)}</p>`:''}
+ ${about?`<p>${E(about)}</p>`:''}${place||about?'</div>':''}
+ ${facts?`<dl>${facts}</dl>`:''}`;
 }
 // Keep unrelated photos out of the compositor during a swipe.
 function visiblePhotos(track,from,to=from){
@@ -1970,7 +1989,7 @@ function proposeMeetup(){
  <div class="field"><label for="meeting-date">Date</label><input id="meeting-date" name="date" type="date" min="${localDay(0)}" required></div>
  <div class="field"><label for="meeting-time">Time</label><input id="meeting-time" name="time" type="time" required></div>
  </div>
- <details><summary>Add a restaurant afterwards</summary><div class="field"><label class="sr-only" for="restaurant">Restaurant</label><input id="restaurant" name="restaurant" maxlength="250" placeholder="Restaurant name or address"></div></details>
+ <details><summary>Add a restaurant</summary><div class="field"><label class="sr-only" for="restaurant">Restaurant</label><input id="restaurant" name="restaurant" maxlength="250" placeholder="Restaurant name or address"></div></details>
  <fieldset class="filter-group bill-choice"><legend>Who pays?</legend><div>
  <label><input type="radio" name="payer" value="me" required><span>I’ll pay</span></label>
  <label><input type="radio" name="payer" value="date" required><span>My date pays</span></label></div></fieldset>
@@ -2477,7 +2496,14 @@ async function swipe(v){
  if(loading||afterMatch)return;
  const p=candidates[candidateIndex],member=user?.id;
  if(!p&&page==='discover'&&root.querySelector('.vacant')&&member){
-  decisionFeedback(v==='yes');return;
+  decisionFeedback(v==='yes');
+  const empty=root.querySelector('.vacant');
+  empty.classList.add('decision-in');
+  for(const animation of empty.getAnimations?.()||[]){
+   if(animation.animationName==='empty-arrive')animation.currentTime=0;
+  }
+  window.scrollTo({top:0,left:0,behavior:'instant'});
+  return;
  }
  if(!p||!member||Boolean(p.fictional)!==Boolean(review))return;
  const yes=v==='yes';
