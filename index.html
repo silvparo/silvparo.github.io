@@ -2356,7 +2356,7 @@ const reviewKey='fooddate.reviewer.v1';
 function saveReviewTab(){
  if(!review||user?.email!==reviewerEmail)return;
  const {threads,plans,blocked,seen,passed,plus,used}=review;
- const snapshot={id:user.id,profile,threads,plans,pins:[...review.pins],blocked:[...blocked],seen:[...seen],passed:[...passed],plus,used};
+ const snapshot={id:user.id,profile,threads,plans,likeReset:review.likeReset,pins:[...review.pins],blocked:[...blocked],seen:[...seen],passed:[...passed],plus,used};
  try{sessionStorage.setItem(reviewKey,JSON.stringify(snapshot))}
  catch{try{sessionStorage.setItem(reviewKey,JSON.stringify({id:user.id}))}catch{}}
 }
@@ -2385,6 +2385,14 @@ async function openReviewTab(saved){clearTabs();
  const people=swissCards(me,filterDefaults).sort((a,b)=>Number(a.id.slice(7))-Number(b.id.slice(7)));
  const state={me,people,threads:[],plans:[],blocked:new Set(),seen:new Set(),passed:new Set(),likes:new Set(people.slice(7,10).map(p=>p.id)),plus:false,used:0};
  const at=minutes=>new Date(Date.now()+minutes*60000).toISOString();
+ const likeKey='fooddate.reviewer.likeReset';
+ function refreshReviewLimit(){
+  let reset=state.likeReset||0;
+  try{reset=Math.max(reset,Number(localStorage.getItem(likeKey))||0)}catch{}
+  state.likeReset=reset>Date.now()?reset:0;
+  state.used=state.likeReset?1:0;
+ }
+ const nextMidnight=()=>new Date().setHours(24,0,0,0);
  const thread=(person,lines,minutes)=>{
   const id='chat-'+person.id;
   const rows=lines.map((line,i)=>({id:crypto.randomUUID(),match_id:id,sender:line.startsWith('>')?me.id:person.id,body:line.replace(/^>/,''),created_at:at(-minutes-(lines.length-i)*4)}));
@@ -2400,14 +2408,12 @@ async function openReviewTab(saved){clearTabs();
  thread(people[2],['Is brunch your thing?','>Always. I’ll send you the details.'],58);
  thread(people[3],[],84);
  thread(people[4],['>Have you tried the weekend market?','I’m away this weekend. Next week instead?'],210);
- thread(people[5],['I have to work late, sorry!','>No worries. Let’s find another evening.'],360);
  thread(people[6],['>Did you ever try that ramen place?','Yes! The mushroom broth was incredible.'],3000);
  plan(0,'pending',26,'Opera House entrance','Pasta by the Lake',false,true);
  plan(1,'accepted',18,'Zug boat pier','Lakeside Café',true,true);
  plan(2,'pending',52,'Winterthur station clock','Sunday Brunch',true,false);
  plan(4,'declined',72,'Market square','',true,true);
- plan(5,'cancelled',32,'Chapel Bridge','',false,false);
- plan(6,'pending',-24,'Basel station','Ramen Bar',false,true);
+ plan(5,'pending',-24,'Basel station','Ramen Bar',false,true);
  state.pins=new Set(['chat-sample-3']); // Elin
  state.addThread=thread;
  state.available=p=>!state.seen.has(p.id)&&!state.passed.has(p.id)&&!state.blocked.has(p.id);
@@ -2418,7 +2424,9 @@ async function openReviewTab(saved){clearTabs();
  };
  state.action=(name,a={})=>{
   switch(name){
-   case 'like_status':return {free:5,daily:5,used:state.used,expires:state.plus?at(43200):null,reset:at(1440),premium:0,cents:490,days:30};
+   case 'like_status':
+    refreshReviewLimit();
+    return {free:1,daily:1,used:state.used,expires:state.plus?at(43200):null,reset:new Date(state.likeReset||nextMidnight()).toISOString(),premium:0,cents:490,days:30};
    case 'my_alerts':case 'touch_presence':return [];
    case 'incoming_likes':{
     const people=state.people.filter(p=>state.available(p)&&state.likes.has(p.id));
@@ -2429,8 +2437,13 @@ async function openReviewTab(saved){clearTabs();
     const p=people.find(p=>p.id===a.target);
     if(!p||!state.available(p))throw Error('Profile unavailable.');
     if(!a.decision){state.passed.add(p.id);return null}
+    if(!state.plus){
+     refreshReviewLimit();
+     if(state.used)throw Error('Daily like limit reached');
+     state.used=1;state.likeReset=nextMidnight();
+     try{localStorage.setItem(likeKey,String(state.likeReset))}catch{}
+    }
     state.seen.add(p.id);
-    if(!state.plus)state.used++;
     return state.likes.has(p.id)?thread(p,[],0):null;
    }
    case 'send_date_invitation':{
@@ -2456,13 +2469,17 @@ async function openReviewTab(saved){clearTabs();
  if(saved?.profile?.id===account.id&&Array.isArray(saved.threads)&&Array.isArray(saved.plans)){
   state.me=saved.profile;
   const roster=new Set(people.map(p=>p.id));
-  state.threads=saved.threads.filter(t=>roster.has(t.person?.id));
+  // Only retire the original seeded conversation, preserving later reviewer decisions.
+  const presetAnna=saved.threads.find(t=>t.person?.id==='sample-5'&&t.rows?.[0]?.body==='I have to work late, sorry!');
+  state.threads=saved.threads.filter(t=>t!==presetAnna&&roster.has(t.person?.id));
   const activeChats=new Set(state.threads.map(t=>t.id));
   state.plans=saved.plans.filter(d=>activeChats.has(d.match_id));
   for(const key of ['blocked','seen','passed'])state[key]=new Set((Array.isArray(saved[key])?saved[key]:[]).filter(id=>roster.has(id)));
+  if(presetAnna)state.seen.delete(presetAnna.person.id);
   if(Array.isArray(saved.pins))state.pins=new Set(saved.pins.filter(id=>activeChats.has(id)));
-  state.plus=!!saved.plus;state.used=Number(saved.used)||0;
+  state.plus=!!saved.plus;state.likeReset=Number(saved.likeReset)||0;
  }
+ refreshReviewLimit();
  review=state;user=account;profile=state.me;draft=structuredClone(profile);saveReviewTab();editing=false;signupOpen=false;page='discover';checkoutReady=false;likesShown=20;
  await loadCandidates();render();
 }
@@ -2873,7 +2890,6 @@ async function swipe(v){
    return;
   }
   await advanceProfile(card,member);
-  if(yes&&quota&&!leftToday()&&!quota.expires&&user?.id===member&&['discover','likes'].includes(page))void openPremium(true);
  }catch(e){
   if(e.message==='Daily like limit reached'){if(quota)quota.used=quota.daily??quota.free;void openPremium(true)}
   else toast(e.message||'Could not save swipe.');
