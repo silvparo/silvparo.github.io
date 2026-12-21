@@ -2795,10 +2795,10 @@ async function swipe(v){
  if(!p&&page==='discover'&&root.querySelector('.vacant')&&member){
   decisionFeedback(v==='yes');
   const empty=root.querySelector('.vacant');
+  // Commit the unanimated state before replaying, even after the animation ended.
+  empty.classList.remove('decision-in');
+  void empty.offsetWidth;
   empty.classList.add('decision-in');
-  for(const animation of empty.getAnimations?.()||[]){
-   if(animation.animationName==='empty-arrive')animation.currentTime=0;
-  }
   window.scrollTo({top:0,left:0,behavior:'instant'});
   return;
  }
