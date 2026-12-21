@@ -1684,8 +1684,8 @@ body .tour button.journey.complete.like-press:active{filter:brightness(.89)}
  box-shadow:0 -16px 42px 6px rgb(12 15 22 / 24%),0 3px 12px rgb(12 15 22 / 16%)
 }
 .exploring .portrait-note dt:first-child{padding-right:36px}
-.profile-visual.exploring .portrait-tools{top:calc(var(--edge-gap) + 14px)}
-.tour-bars{position:absolute;z-index:4;inset:12px 14px auto;display:flex;gap:4px;pointer-events:none}
+.profile-visual.exploring .portrait-tools{top:calc(var(--edge-gap) + 22px)}
+.tour-bars{position:absolute;z-index:4;inset:20px 14px auto;display:flex;gap:4px;pointer-events:none}
 .tour-bars i{height:3px;border-radius:3px;flex:1;background:#ffffff70;box-shadow:0 1px 3px #0003}
 .tour-bars i.done{background:white}
 .vacant .tour-bars i{background:var(--line);box-shadow:none}
