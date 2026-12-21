@@ -1301,13 +1301,25 @@ body .profile-card .profile-summary{display:grid;gap:var(--space-4);padding:8px 
 .profile-summary .summary-meta{display:grid;gap:3px}
 body .profile-card .profile-summary p{margin:0;color:var(--muted);font-size:var(--type-caption);line-height:1.45}
 body .profile-card .profile-summary .summary-place{font-size:var(--type-body);color:var(--ink);font-weight:600}
-.profile-summary dl{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-3);margin:0}
-.profile-summary .food-answer{background:var(--surface);border-radius:var(--panel-radius);padding:var(--space-4) var(--panel-inset)}
-.profile-summary dt{display:flex;align-items:center;gap:var(--space-2);color:var(--muted);font-size:var(--type-caption);line-height:1.4;font-weight:500}
-.profile-summary dt svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--control-ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.profile-summary dd{margin:var(--space-2) 0 0;font-size:clamp(18px,4.8vw,20px);line-height:1.35;font-weight:600;letter-spacing:-.35px;color:var(--ink);white-space:pre-line;text-wrap:pretty}
-.profile-summary .bill-answer{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
-.profile-summary .bill-answer span{font-size:var(--type-body);color:var(--ink);font-weight:500}
+.answer-deck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.answer-deck .wide,.answer-deck button:only-of-type{grid-column:1/-1}
+.answer-deck button{display:grid;min-width:0;background:none;border:0;padding:0;text-align:left;perspective:850px;border-radius:var(--panel-radius);color:var(--ink)}
+.answer-face{display:flex;flex-direction:column;justify-content:center;gap:8px;grid-area:1/1;min-width:0;min-height:112px;padding:16px;border-radius:inherit;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow-wrap:anywhere}
+.answer-front{background:var(--redlight);font-size:16px;font-weight:600;line-height:1.25}
+.answer-back{background:var(--surface);transform:rotateY(180deg)}
+.answer-deck [aria-expanded=true] .answer-front{transform:rotateY(-180deg)}
+.answer-deck [aria-expanded=true] .answer-back{transform:rotateY(0)}
+.answer-face svg{width:22px;height:22px;stroke:var(--control-ink);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.answer-face .turn{display:flex;align-items:center;justify-content:space-between}
+.answer-face .turn svg:last-child{width:17px;color:var(--red)}
+.answer-back small{font-size:14px;font-weight:500;color:var(--muted)}
+.answer-back strong{font-size:18px;line-height:1.3;letter-spacing:-.35px;white-space:pre-line}
+.answer-deck .wide .answer-face{min-height:96px}
+.answer-deck .wide strong{font-size:20px}
+.profile-summary .answer-tools{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.profile-summary .answer-tools button{flex:none;background:none;color:var(--red);font-weight:600;font-size:14px;min-height:44px;padding:0}
+@media(prefers-reduced-motion:no-preference){.answer-face{transition:transform .32s cubic-bezier(.2,.65,.35,1)}}
+@media(max-width:340px){.answer-deck{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){body .top:has(.nav){padding-right:var(--gutter)}}
 @media(min-width:521px) and (max-width:760px){body .top:has(.nav){padding-right:calc((100% - 488px)/2)}}
 body .app.discover-page.has-candidate .swipe-actions{display:flex;align-items:center;justify-content:start;gap:10px}
@@ -1794,16 +1806,37 @@ function profileSummary(p){
  const meta=(place?`<p class="summary-place">${E(place)}</p>`:'')+(about?`<p>${E(about)}</p>`:'');
  const food=[
   ['My favourites',p.likes,'<path d="M2 11h20a10 10 0 0 1-20 0ZM7 21h10M7 7c-2-2 2-3 0-5m5 5c-2-2 2-3 0-5m5 5c-2-2 2-3 0-5"/>'],
-  ['Definitely not for me',p.dislikes,'<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>']
- ].map(([label,values,symbol])=>{
-  const answer=(values||[]).filter(Boolean).join(', ').trim();
-  return answer?`<div class="food-answer"><dt><svg viewBox="0 0 24 24" aria-hidden="true">${symbol}</svg>${label}</dt><dd>${E(answer)}</dd></div>`:'';
+  ['Not for me',p.dislikes,'<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>'],
+  ['Who pays?',[payLabels[p.pay]],'<path d="M5 3h14v18l-3-2-4 2-4-2-3 2ZM9 8h6m-6 5h4"/>']
+ ].map(([label,values,symbol],i)=>({label,symbol,i,answer:(values||[]).filter(Boolean).join(', ').trim()})).filter(item=>item.answer);
+ const stack=food.length!==3||food.some(item=>item.i&&item.answer.length>38);
+ const cards=food.map(({label,answer,symbol,i})=>{
+  const open=i===0;
+  return `<button type="button" class="${stack||open?'wide':''}" aria-expanded="${open}">
+   <span class="answer-face answer-front" aria-hidden="${open}"><span class="turn"><svg viewBox="0 0 24 24" aria-hidden="true">${symbol}</svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></span>${label}</span>
+   <span class="answer-face answer-back" aria-hidden="${!open}"><small>${label}</small><strong>${E(answer)}</strong></span>
+  </button>`;
  }).join('');
- const bill=payLabels[p.pay];
- return (meta?`<div class="summary-meta">${meta}</div>`:'')+
-  (food?`<dl>${food}</dl>`:'')+
-  (bill?`<p class="bill-answer">Who pays? <span>${E(bill)}</span></p>`:'');
+ const all=food.length>1?'<button type="button" class="reveal-all">Show all</button>':'';
+ return (meta||all?`<div class="answer-tools"><div class="summary-meta">${meta}</div>${all}</div>`:'')+
+  (cards?`<div class="answer-deck">${cards}</div>`:'');
 }
+document.addEventListener('click',e=>{
+ const button=e.target.closest('.answer-deck button,.reveal-all');
+ if(!button)return;
+ const summary=button.closest('.profile-summary');
+ const cards=[...summary.querySelectorAll('.answer-deck button')];
+ const all=summary.querySelector('.reveal-all');
+ const isOpen=card=>card.getAttribute('aria-expanded')==='true';
+ const show=button===all?!cards.every(isOpen):!isOpen(button);
+ for(const card of cards){
+  if(button!==all&&card!==button)continue;
+  card.setAttribute('aria-expanded',String(show));
+  card.querySelector('.answer-front').setAttribute('aria-hidden',String(show));
+  card.querySelector('.answer-back').setAttribute('aria-hidden',String(!show));
+ }
+ if(all)all.textContent=cards.every(isOpen)?'Hide all':'Show all';
+});
 // Keep unrelated photos out of the compositor during a swipe.
 function visiblePhotos(track,from,to=from){
  const low=Math.floor(Math.min(from,to)),high=Math.ceil(Math.max(from,to));
