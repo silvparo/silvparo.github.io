@@ -1502,10 +1502,14 @@ body .swipe-actions button:focus-visible{outline-offset:2px}
 /* The portrait occupies the space between the fixed bars. */
 body #root>.app.discover-page:is(.has-candidate,.profile-tab){
  position:fixed;inset:var(--header-height) 0 calc(var(--nav-height) + env(safe-area-inset-bottom));
- min-height:0;height:auto;display:flex;flex-direction:column;padding-block:var(--page-gap) 12px;
+ --bar-inset:clamp(12px,2dvh,16px);--page-gap:var(--bar-inset);
+ min-height:0;height:auto;display:flex;flex-direction:column;padding-block:var(--page-gap) 0;
  margin-block:0;--bar-width:var(--content-width);overflow:hidden
 }
-body #root>.app.discover-page.profile-tab{padding-bottom:0}
+body #root>.app.discover-page.has-candidate .swipe-actions{gap:var(--bar-inset)}
+@media(max-width:520px) and (max-height:799px){
+ body #root>.app.discover-page:is(.has-candidate,.profile-tab){--gutter:var(--bar-inset);padding-inline:var(--gutter)}
+}
 body #root>.app.discover-page.profile-tab>.profile-card{flex:1 1 0}
 body #root>.app.profile-tab>.btn{background:white;color:var(--control-ink);border:1px solid #d8d8df;width:100%;flex:none;height:var(--decision-height);min-height:var(--decision-height);margin:var(--bar-inset) 0;font-size:var(--type-section);border-radius:var(--control-radius)}
 body #root>.app.discover-page.has-candidate{padding-bottom:calc(var(--decision-height) + 2 * var(--bar-inset))}
@@ -1524,14 +1528,14 @@ body .app.discover-page.match-profile .profile-visual{height:calc(100dvh - var(-
  body #root>.app.discover-page:is(.has-candidate,.profile-tab){--bar-width:488px;max-width:calc(488px + 2 * var(--gutter));margin-inline:auto}
 }
 body .profile-visual .photo-track{transition:none;will-change:auto}
-.profile-visual[data-gallery]{--rail:64px;--edge-gap:12px;--caption:68px;container-type:size}
-.profile-visual .photo-bars{position:absolute;inset:12px 14px auto;padding:0;gap:5px;pointer-events:none;z-index:3}
+.profile-visual[data-gallery]{--rail:64px;--edge-gap:clamp(12px,2dvh,16px);--caption:calc(36px + 2 * var(--edge-gap));container-type:size}
+.profile-visual .photo-bars{position:absolute;inset:var(--edge-gap) var(--edge-gap) auto;padding:0;gap:5px;pointer-events:none;z-index:3}
 .profile-visual .photo-bar{height:3px;flex:1;background:#ffffff65;box-shadow:0 1px 3px #0002}
 .profile-visual .photo-bar.active{background:white}
-.profile-visual .portrait-tools{top:22px;right:12px;padding:0;background:none}
+.profile-visual .portrait-tools{top:calc(2 * var(--edge-gap) + 3px);right:var(--edge-gap);padding:0;background:none}
 body .app .profile-visual .portrait-tools .profile-options{display:grid;place-items:center;background:white;color:var(--control-ink);width:44px;height:44px;padding:0;border-radius:14px}
 body .app .profile-visual .portrait-tools .profile-options svg{filter:none;transform:none}
-.profile-card .profile-visual .profile-caption{padding:84px 16px 16px;background:linear-gradient(transparent,rgba(0,0,0,.16) 35%,rgba(0,0,0,.68))}
+.profile-card .profile-visual .profile-caption{padding:84px var(--edge-gap) var(--edge-gap);background:linear-gradient(transparent,rgba(0,0,0,.16) 35%,rgba(0,0,0,.68))}
 body .app .profile-card .profile-visual .identity-line{display:block;min-width:0;width:100%}
 .profile-visual .identity-line :is(h2,p){margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .profile-visual .identity-line p{font-size:14px;color:white;line-height:1.4;margin-top:3px}
@@ -1557,11 +1561,12 @@ body .app .portrait-page .row-arrow{color:white;filter:drop-shadow(0 1px 3px #00
 .portrait-note dd+dt{margin-top:16px}
 @container (height < 490px){
  .portrait-page{top:25%!important}
- .portrait-menu{gap:1px}
- .portrait-menu button{height:46px;gap:2px}
+ .portrait-menu{gap:2px}
+ .portrait-menu button{height:48px;gap:3px}
 }
 @container (height < 310px){
  .portrait-menu{bottom:6px;right:6px;gap:1px}
+ .profile-visual .portrait-tools{right:6px;top:18px}
  .portrait-menu button{height:40px}
  .profile-visual .profile-caption{padding:30px 72px 6px 12px}
  .portrait-note{bottom:6px;max-height:calc(100% - 16px)}
