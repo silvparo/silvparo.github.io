@@ -2094,7 +2094,9 @@ function bindTour(gallery,pending=[],detail=()=>{}){
   if(pending[index])pending[index].then(paint);else paint();
  }
  function browse(direction){
-  if(!drag&&!sending)display(stage+direction);
+  if(drag||sending)return;
+  const next=stage+direction;
+  display(completed?(next+total)%total:next);
  }
  track.onpointerdown=e=>{
   if(sending||drag||!e.isPrimary||e.button!==0)return;
@@ -2137,6 +2139,9 @@ function bindTour(gallery,pending=[],detail=()=>{}){
   if(e.repeat&&(e.key==='Enter'||e.key===' ')){e.preventDefault();return}
   const next={ArrowLeft:stage-1,ArrowRight:stage+1,Home:0,End:total}[e.key];
   if(completed&&e.currentTarget===track)return;
+  if(completed&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){
+   e.preventDefault();browse(e.key==='ArrowLeft'?-1:1);return;
+  }
   if(typeof next==='number'&&!sending&&!drag){e.preventDefault();display(next)}
  }
  track.onkeydown=keysForTour;
