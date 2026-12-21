@@ -889,11 +889,19 @@ body .status-panel h2{letter-spacing:-.7px}
 .invitation-badge{position:absolute;top:7px;left:calc(50% + 7px);min-width:18px;height:18px;padding:0 4px;border-radius:12px;background:var(--red);border:1px solid white;color:white;font-size:11px;line-height:16px;font-weight:700}
 
 @media(prefers-reduced-motion:no-preference){
- .top .brand-mark.pulse{animation:brand-pop .26s ease-in-out;transform-origin:center}
- .top .nav button[aria-current=page] svg,.match-pair>img{animation:food-pop .28s ease-out}
- @keyframes brand-pop{0%,100%{transform:scale(1)}48%{transform:scale(1.14)}}
- @keyframes food-pop{0%{scale:.9}65%{scale:1.08}100%{scale:1}}
-
+ /* Same compression, rebound and settle for every target. */
+ .tap-pop,.top .brand-mark.pulse,.top .nav button[aria-current=page] svg,
+ .match-pair>img,.launch-icon img,.decision-in{
+  animation:food-pop 260ms cubic-bezier(.2,.7,.3,1)
+ }
+ .launch-icon img{animation-delay:80ms;animation-fill-mode:backwards}
+ .decision-in,.tap-pop.liked-person{--pop-down:.975;--pop-up:1.008;transform-origin:50% 30%}
+ .tap-pop:not(.avatar):not(.liked-person):not(.close-icon):not(.thread-menu):not(.profile-options){--pop-down:.95;--pop-up:1.018}
+ @keyframes food-pop{
+  0%{scale:var(--pop-down,.9)}
+  48%{scale:var(--pop-up,1.07)}
+  100%{scale:1}
+ }
 }
 @media(max-width:1024px),(pointer:coarse){
  html body #root :is(input,select,textarea,[contenteditable=true]),html body #overlay :is(input,select,textarea,[contenteditable=true]){font-size:16px!important}
@@ -948,9 +956,6 @@ body .app.discover-page.has-candidate .swipe-actions button.btn.secondary{backgr
 body .app.discover-page.has-candidate .swipe-actions button.btn svg{stroke-width:2.3}
 body .app.discover-page.has-candidate .swipe-actions button.btn[data-value=yes] svg{fill:currentColor;stroke-width:1.2}
 body .app.discover-page.has-candidate .swipe-actions button.btn:active{filter:brightness(.94)}
-@media(prefers-reduced-motion:no-preference){
- body .app.discover-page.has-candidate .swipe-actions button.btn:active{transform:scale(.975)}
-}
 .liked-grid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,3vw,16px)}
 .liked-grid .liked-person{position:relative;isolation:isolate;display:flex;align-items:flex-end;width:100%;aspect-ratio:4/5;border:0;border-radius:18px;padding:0;overflow:hidden;background:#465969;color:white;text-align:left;cursor:pointer}
 .liked-initial,.liked-person img,.liked-person:after{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -1001,13 +1006,7 @@ body .app.discover-page.has-candidate .swipe-actions{display:flex;align-items:ce
 body .app.discover-page.has-candidate .swipe-actions button.btn[data-action=swipe]{border-radius:40px;flex:1 1 0;width:auto;min-width:0}
 body .thread-planner{flex-wrap:wrap}
 body .thread-planner .date-summary:not([hidden]){order:3;width:100%;text-align:left}
-@media(prefers-reduced-motion:no-preference){
- .launch-icon img{animation:brand-pop .38s .08s ease-in-out}
- .decision-in{animation:arrive .13s ease-out}
- .vacant.decision-in{animation:empty-arrive .24s ease-out}
- @keyframes empty-arrive{0%{transform:translateY(6px) scale(.965)}65%{transform:scale(1.006)}100%{transform:none}}
- @keyframes arrive{from{transform:translateY(4px)}to{transform:translateY(0)}}
-}
+
 /* Keep the settings labels aligned when longer rows wrap. */
 body .app.settings .settings-group .setting-row{height:auto;min-height:56px;padding:13px 0;gap:14px}
 .settings-group .setting-row>span:first-of-type{flex:1;min-width:0;text-align:left}
@@ -2456,17 +2455,26 @@ async function advanceProfile(card,member){
   window.scrollTo({top:0,left:0,behavior:'instant'});
 }
 // Animate the tap independently of navigation, image loading and the decision request.
-const buttonPulses=new WeakMap();
 function pulseButton(button){
- if(!button?.animate||reduceMotion())return;
- buttonPulses.get(button)?.cancel();
- const size=button.matches('.btn,.avatar') ? .92 : .975;
- buttonPulses.set(button,button.animate([{scale:'1'},{scale:String(size),offset:.28},{scale:'1.025',offset:.68},{scale:'1'}],{duration:175,easing:'ease-out'}));
+ if(!button||reduceMotion())return;
+ if(button.classList.contains('tap-pop')){
+  button.classList.remove('tap-pop');
+  void button.offsetWidth;
+ }
+ button.classList.add('tap-pop');
+ button.addEventListener('animationend',finishPop);
+}
+function finishPop(event){
+ const button=event.currentTarget;
+ if(event.target!==button||event.animationName!=='food-pop')return;
+ button.classList.remove('tap-pop');
+ button.removeEventListener('animationend',finishPop);
 }
 document.addEventListener('click',e=>{
  const button=e.target.closest('button:enabled');
  if(!button||button.closest('.nav,.swipe-actions'))return;
- pulseButton(button.querySelector('.avatar')||button);
+ if(button.matches('.btn,.liked-person,[data-action=choice],[type=submit]'))haptic('threshold');
+ pulseButton(button.matches('.liked-person')?button:button.querySelector('.avatar')||button);
 },true);
 function decisionFeedback(yes){
  const button=root.querySelector('.swipe-actions [data-value="'+(yes?'yes':'no')+'"]');
