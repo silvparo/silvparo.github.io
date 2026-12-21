@@ -1510,12 +1510,8 @@ body #root>.app.discover-page.has-candidate .swipe-actions{gap:var(--bar-inset)}
 @media(max-width:520px) and (max-height:799px){
  body #root>.app.discover-page:is(.has-candidate,.profile-tab){--gutter:var(--bar-inset);padding-inline:var(--gutter)}
 }
-body #root>.app.discover-page.profile-tab>.profile-card{flex:1 1 0}
-body #root>.app.profile-tab>.btn{
- position:absolute;inset:auto calc(var(--gutter) + var(--bar-inset)) var(--bar-inset);
- width:auto;height:var(--decision-height);min-height:0;margin:0;z-index:15;
- background:white;color:var(--control-ink);border:0;box-shadow:0 2px 8px #0002;
- font-size:var(--type-section);border-radius:var(--control-radius)
+body #root>.app.profile-tab .swipe-actions.tour button.btn[data-action=edit]{
+ background:white;color:var(--control-ink);height:var(--decision-height);padding:0;min-width:0;pointer-events:auto
 }
 /* Keep decisions anchored to the portrait, outside its photo tap targets. */
 body #root>.app.discover-page:is(.has-candidate,.profile-tab){
@@ -2024,7 +2020,8 @@ function showPhoto(index,gallery=overlay.querySelector('[data-gallery]')||root.q
 
 function bindTour(gallery,pending,detail){
  const bar=gallery.closest('section')?.querySelector('.swipe-actions');
- if(!bar||page!=='discover'||!gallery.closest('.has-candidate'))return;
+ const own=!!gallery.closest('.profile-tab');
+ if(!bar||(!own&&page!=='discover')||!gallery.closest('.has-candidate'))return;
  if(bar.classList.contains('tour'))return;
 
  const keys=['Payment','Food','Dating'].filter(key=>gallery.querySelector('[data-detail="'+key+'"]'));
@@ -2035,21 +2032,26 @@ function bindTour(gallery,pending,detail){
  }
  const full=stops.slice();
  const preview=full.filter(stop=>stop.key?stop.key!=='Dating':stop.index===0||stop.index<photos-1);
- stops.splice(0,stops.length,...preview);
- let total=stops.length,unlocked=false;
+ if(!own)stops.splice(0,stops.length,...preview);
+ let total=stops.length,unlocked=own;
  if(!total)return;
  const arrow='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
- const pass=bar.querySelector('[data-value=no]');
+ const pass=bar.querySelector(own?'[data-action=edit]':'[data-value=no]');
  const notice=document.createElement('div');
  notice.className='like-notice';
  notice.textContent='Slide fully to like and see the full profile';
- gallery.append(notice);
+ if(!own)gallery.append(notice);
  gallery.classList.add('exploring');
  gallery.querySelectorAll('.portrait-note button').forEach(button=>button.remove());
  bar.classList.add('tour','exploring');
  const heart=icon('heart');
  bar.innerHTML='<div class="journey" tabindex="0" role="slider" aria-label="Explore profile. Drag to the heart and release to like, or press End then Enter." aria-valuemin="0" aria-valuemax="'+total+'"><span></span><i class="goal">'+heart+'</i><i class="knob">'+arrow+'</i></div>';
  const track=bar.firstElementChild,knob=track.querySelector('.knob'),label=track.querySelector('span');
+ if(own){
+  track.querySelector('.goal').remove();
+  track.setAttribute('aria-label','Explore your photos and profile details');
+  track.setAttribute('aria-valuemax',total-1);
+ }
  bar.prepend(pass);
  const lastStop=.72;
  const position=i=>i===total?1:(unlocked?1:lastStop)*i/Math.max(total-1,1);
@@ -2065,7 +2067,7 @@ function bindTour(gallery,pending,detail){
   track.classList.toggle('running',i>0);
   track.classList.toggle('late',x>=.5);
   knob.innerHTML=armed?heart:arrow;
-  label.textContent=armed?(drag?'Release to like':'Enter to like'):!unlocked&&i===0?'Slide to explore':!unlocked&&i===total-1?'Like to see all':(i+1)+' / '+total;
+  label.textContent=armed?(drag?'Release to like':'Enter to like'):i===0?'Slide to explore':!unlocked&&i===total-1?'Like to see all':(i+1)+' / '+total;
   track.setAttribute('aria-valuenow',i);
   track.setAttribute('aria-valuetext',armed?label.textContent:(key||'Photo '+(index+1))+' · '+(i+1)+' of '+total);
   if(frame===j)return;
@@ -2078,7 +2080,7 @@ function bindTour(gallery,pending,detail){
   if(pending[index])pending[index].then(paint);else paint();
  }
  async function commit(){
-  if(sending||stage!==total||!gallery.isConnected)return;
+  if(own||sending||stage!==total||!gallery.isConnected)return;
   sending=true;
   try{await swipe('yes',()=>{
    unlocked=true;notice.remove();
@@ -3376,7 +3378,10 @@ function androidSettings(){if(review)return '';
 }
 function renderOwnProfile(){
  photoIndex=0;
- root.innerHTML=`${top()}<main class="app discover-page own-preview profile-tab">${personCard({...profile,id:user.id},true)}<button type="button" class="btn secondary" data-action="edit">Edit profile</button></main>`;
+ root.innerHTML=`${top()}<main class="app discover-page own-preview profile-tab has-candidate"><div class="discover-layout"><section>
+ ${personCard({...profile,id:user.id},true)}
+ <div class="swipe-actions"><button type="button" class="btn secondary" data-action="edit" aria-label="Edit profile">Edit</button></div>
+ </section></div></main>`;
  bindGallery();window.scrollTo(0,0);
 }
 function membershipStatus(checking){
