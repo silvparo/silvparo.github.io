@@ -477,10 +477,6 @@ body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select
 /* The last dot ends at 20.9 in a 24-unit viewBox. Align its ink, not the touch target. */
 body .app .portrait-tools .profile-options{justify-items:end}
 .portrait-tools .profile-options svg{fill:currentColor;transform:translateX(3px)}
-.photo-bars{display:flex;justify-content:center;gap:6px;padding:12px 0}
-.photo-bar{width:24px;height:4px;border-radius:4px;background:#d7d7dc}
-.photo-bar.active{background:var(--red)}
-.discover-page .photo-bars + .profile-body.taste-list{margin-top:0}
 .discover-page .profile-body.taste-list{
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
  min-width:0;gap:12px;margin:16px 0 0;padding:0;background:transparent
@@ -1256,10 +1252,7 @@ body .app.discover-page.match-profile .profile-visual{height:calc(100dvh - var(-
 }
 body .profile-visual .photo-track{transition:none;will-change:auto}
 .profile-visual[data-gallery]{--rail:64px;--edge-gap:clamp(12px,2dvh,16px);--caption:calc(36px + 2 * var(--edge-gap));container-type:size}
-.profile-visual .photo-bars{position:absolute;inset:var(--edge-gap) var(--edge-gap) auto;padding:0;gap:5px;pointer-events:none;z-index:3}
-.profile-visual .photo-bar{height:3px;flex:1;background:#ffffff65;box-shadow:0 1px 3px #0002}
-.profile-visual .photo-bar.active{background:white}
-.profile-visual .portrait-tools{top:calc(2 * var(--edge-gap) + 3px);right:var(--edge-gap);padding:0;background:none}
+.profile-visual .portrait-tools{top:var(--edge-gap);right:var(--edge-gap);padding:0;background:none}
 body .app .profile-visual .portrait-tools .profile-options{display:grid;place-items:center;background:white;color:var(--control-ink);width:44px;height:44px;padding:0;border-radius:14px}
 body .app .profile-visual .portrait-tools .profile-options svg{filter:none;transform:none}
 .profile-card .profile-visual .profile-caption{padding:84px var(--edge-gap) var(--edge-gap);background:linear-gradient(transparent,rgba(0,0,0,.16) 35%,rgba(0,0,0,.68))}
@@ -1293,7 +1286,7 @@ body .app .portrait-page .row-arrow{color:white;filter:drop-shadow(0 1px 3px #00
 }
 @container (height < 310px){
  .portrait-menu{bottom:6px;right:6px;gap:1px}
- .profile-visual .portrait-tools{right:6px;top:18px}
+ .profile-visual .portrait-tools{right:6px;top:6px}
  .portrait-menu button{height:40px}
  .profile-visual .profile-caption{padding:30px 72px 6px 12px}
  .portrait-note{bottom:6px;max-height:calc(100% - 16px)}
@@ -1674,7 +1667,7 @@ function validateSetup(){if(signupOpen&&!user){const email=document.getElementBy
 function setupError(msg,selector){error(msg);toast(msg);const field=document.querySelector(selector);if(field){field.scrollIntoView({block:'center'});field.focus({preventScroll:true})}}
 function personCard(p,own=false){const photos=(p.photos||[]).map(imgURL).filter(Boolean),idx=Math.max(0,Math.min(photoIndex,Math.max(0,photos.length-1)));return `<article class="profile-card" id="swipe-card"><div class="profile-visual" data-gallery data-count="${photos.length}" data-index="${idx}" role="region" aria-label="${E(p.name)}’s photos" ${photos.length>1?'tabindex="0"':''}><div class="profile-photo"><div class="photo-track" style="--position:${-100*idx}%">${(photos.length?photos:['']).map((src,i)=>`<div class="photo-slide" style="left:${100*i}%;width:100%" aria-hidden="${i!==idx}"><span class="avatar-fallback">${icon('profile')}<span>${src?'Photo unavailable':'No photo yet'}</span></span>${src?`<img data-await-photo decoding="async" src="${src}" alt="${E(p.name)} — photo ${i+1}" draggable="false" ${i===idx?'fetchpriority="high"':''} onerror="this.remove()">`:''}</div>`).join('')}</div></div><div class="profile-caption"><div class="identity-line"><h2>${E(p.name)}, ${E(p.birthdate?yearsOld(p.birthdate):p.age)}</h2></div></div>
  <div class="portrait-tools">${own?'':`<button class="profile-options" data-action="safety" aria-label="Report or block profile">${moreIcon}</button>`}</div>
- ${photos.length>1?`<div class="photo-bars"><span class="sr-only" aria-live="polite" aria-atomic="true">Photo ${idx+1} of ${photos.length}</span>${photos.map((_,i)=>`<span aria-hidden="true" class="photo-bar${idx===i?' active':''}"></span>`).join('')}</div>
+ ${photos.length>1?`<span class="sr-only photo-status" aria-live="polite" aria-atomic="true">Photo ${idx+1} of ${photos.length}</span>
  <button class="portrait-page prev" aria-label="Previous photo" ${idx===0?'hidden':''}></button>
  <button class="portrait-page next" aria-label="Next photo" ${idx===photos.length-1?'hidden':''}></button>`:''}
  ${profileSummary(p)}</div></article>`}
@@ -1707,10 +1700,9 @@ function showPhoto(index,gallery=overlay.querySelector('[data-gallery]')||root.q
   el.style.visibility=i===j?'visible':'hidden';
   el.setAttribute('aria-hidden',String(j!==i));
  });
- const bars=gallery.querySelector('.photo-bars');
- if(bars){
-  bars.querySelectorAll('.photo-bar').forEach((bar,j)=>bar.classList.toggle('active',i===j));
-  bars.querySelector('.sr-only').textContent=`Photo ${i+1} of ${n}`;
+ const status=gallery.querySelector('.photo-status');
+ if(status){
+  status.textContent=`Photo ${i+1} of ${n}`;
   gallery.querySelector('.prev').hidden=i===0;
   gallery.querySelector('.next').hidden=i===n-1;
  }
@@ -1808,6 +1800,20 @@ function bindTour(gallery,pending,detail){
   const next={ArrowLeft:stage-1,ArrowDown:stage-1,ArrowRight:stage+1,ArrowUp:stage+1,Home:0,End:total}[e.key];
   if(typeof next==='number'){e.preventDefault();display(Math.min(own?total-1:total,Math.max(0,next)))}
  };
+ // Taps browse only. The heart lock requires a deliberate slider action.
+ function browse(direction){
+  if(drag||sending||stage===total)return;
+  display(Math.max(0,Math.min(total-1,stage+direction)));
+ }
+ gallery.addEventListener('click',e=>{
+  if(e.target.closest('button,a,input')||e.defaultPrevented)return;
+  const rect=gallery.getBoundingClientRect();
+  browse(e.clientX<rect.left+rect.width/2?-1:1);
+ });
+ gallery.addEventListener('keydown',e=>{
+  if(e.target!==gallery||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+  e.preventDefault();browse(e.key==='ArrowLeft'?-1:1);
+ });
  track.onblur=()=>{if(!drag&&!sending&&stage===total)display(total-1)};
  display(0);
  return true;
