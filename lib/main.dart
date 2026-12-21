@@ -2035,15 +2035,16 @@ function bindTour(gallery,pending=[],detail=()=>{}){
  bars.innerHTML='<i></i>'.repeat(total);gallery.append(bars);
  const track=document.createElement('button');
  track.type='button';track.className='journey';bar.append(track);
- let stage=-1,drag=null,sending=false,ignoreClick=false;
+ let stage=-1,drag=null,sending=false,ignoreClick=false,completed=false;
  function display(n){
   const i=Math.max(0,Math.min(total,n));
   if(stage===i)return;
   if(stage!==-1)haptic('threshold');
   stage=i;
-  const ready=i===total,action=matched?'Restart':'Like';
+  if(i===total&&!drag)completed=true;
+  const ready=completed||i===total,action=matched?'Restart':'Like';
   track.classList.toggle('complete',ready);
-  track.style.setProperty('--fill',100*i/total+'%');
+  track.style.setProperty('--fill',ready?'100%':100*i/total+'%');
   track.style.setProperty('--fraction',i/total);
   track.setAttribute('aria-label',ready?(own||empty?'Like preview and reset':action):'Next, '+i+' of '+total);
   if(ready){
@@ -2055,7 +2056,7 @@ function bindTour(gallery,pending=[],detail=()=>{}){
   }
   [...bars.children].forEach((el,j)=>el.classList.toggle('done',j<i));
   if(!stops.length)return;
-  const {index,key}=stops[ready?0:i];
+  const {index,key}=stops[i===total?0:i];
   const paint=()=>{
    if(stage!==i||!gallery.isConnected)return;
    if(index>=0)showPhoto(index,gallery);
@@ -2085,14 +2086,15 @@ function bindTour(gallery,pending=[],detail=()=>{}){
  function finish(e){
   if(drag?.id!==e.pointerId)return;
   if(e.type!=='pointerup'){ignoreClick=true;display(drag.stage)}
+  else if(stage===total)completed=true;
   drag=null;
  }
  track.onpointerup=track.onpointercancel=track.onlostpointercapture=finish;
  track.onclick=async e=>{
   if(ignoreClick&&e.detail!==0){ignoreClick=false;return}
   if(sending||drag)return;
-  if(stage<total){browse(1);return}
-  if(own||matched||empty){display(0);if(own)pulseVisual(gallery);return}
+  if(!completed){browse(1);return}
+  if(own||matched||empty){completed=false;stage=-1;display(0);if(own)pulseVisual(gallery);return}
   sending=true;
   try{await swipe('yes')}finally{sending=false}
  };
