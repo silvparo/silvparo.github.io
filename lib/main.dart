@@ -1635,6 +1635,37 @@ body #root .inbox :is(.chat-link,.avatar-link,.date-link){
 body #root .inbox :is(.chat-link,.avatar-link,.date-link):active{
  scale:1;filter:none;transform:none
 }
+
+body #root>.app.has-candidate .swipe-actions.tour{
+ display:block;left:var(--bar-inset);right:var(--bar-inset);bottom:var(--bar-inset);width:auto;
+ height:var(--decision-height);padding:0;pointer-events:auto;border-radius:99px;background:white;
+ box-shadow:0 2px 10px #0002;isolation:isolate;touch-action:pan-y
+}
+.tour .journey,.tour .choice-track{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.tour .journey{border-radius:inherit;overflow:hidden}
+.tour .journey:before{content:"";position:absolute;inset:0;background:var(--redlight);transform:scaleX(var(--progress,0));transform-origin:left;transition:transform .22s ease-out}
+.tour .journey span{position:relative;font-size:15px;font-weight:600;color:var(--ink);pointer-events:none}
+.tour .journey input{appearance:none;-webkit-appearance:none;position:absolute;inset:0;margin:0;padding:0;width:100%;height:100%;opacity:0;cursor:grab;touch-action:pan-y}
+.tour:focus-within{outline:2px solid white;outline-offset:3px}
+.tour .knob{
+ position:absolute;display:grid;place-items:center;left:calc(5px + (100% - var(--decision-height)) * var(--progress,0));
+ width:calc(var(--decision-height) - 10px);aspect-ratio:1;border-radius:50%;color:white;background:var(--red);
+ transition:left .22s ease-out;pointer-events:none
+}
+.tour .knob svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tour .journey.running span{position:absolute;left:12px;right:12px;text-align:right;font-size:13px}
+.tour .journey.late span{text-align:left}
+.tour .choice-track{justify-content:space-between}
+body #root>.app.has-candidate .tour .choice-track button.btn[data-action=swipe]{
+ width:36%;background:none;color:var(--ink);box-shadow:none;border-radius:99px;height:100%;font-size:16px
+}
+body #root>.app.has-candidate .tour .choice-track button.btn[data-value=yes]{color:var(--red)}
+.tour .choice-track .knob{--progress:.5;pointer-events:auto;touch-action:none;cursor:grab;transition:transform .16s ease-out}
+.tour .choice-track .knob.dragging{transition:none}
+@media(prefers-reduced-motion:no-preference){
+ .tour .choice-track,.has-candidate .portrait-note:not([hidden]){animation:reveal-up .24s ease-out}
+ @keyframes reveal-up{from{opacity:.6;transform:translateY(6px)}to{opacity:1;transform:none}}
+}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
 <script>
@@ -1975,6 +2006,81 @@ function showPhoto(index,gallery=overlay.querySelector('[data-gallery]')||root.q
   gallery.querySelector('.next').hidden=i===n-1;
  }
 }
+
+function bindTour(gallery,pending,detail){
+ const bar=gallery.closest('section')?.querySelector('.swipe-actions');
+ if(!bar||page!=='discover'||!gallery.closest('.has-candidate'))return;
+ if(bar.classList.contains('tour'))return;
+ const decisions=bar.innerHTML;
+ const keys=['Payment','Food','Dating'].filter(key=>gallery.querySelector('[data-detail="'+key+'"]'));
+ const photos=+gallery.dataset.count,total=Math.max(1,photos,keys.length);
+ const arrow='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+ bar.classList.add('tour');
+ bar.innerHTML='<div class="journey"><span>Slide to explore</span><i class="knob">'+arrow+'</i><input type="range" aria-label="Explore photos and details" min="0" max="'+total+'" value="0"></div>';
+ const track=bar.firstElementChild,range=bar.querySelector('input'),label=bar.querySelector('span');
+ let shown=0,target=0,busy=false,held=false;
+ function decide(){
+  const focus=document.activeElement===range;
+  bar.innerHTML='<div class="choice-track">'+decisions+'<i class="knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></svg></i></div>';
+  if(focus)bar.querySelector('button').focus({preventScroll:true});
+  const knob=bar.querySelector('.knob');
+  let origin=0,dx=0,limit=0;
+  knob.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0)return;
+   knob.setPointerCapture(e.pointerId);origin=e.clientX;dx=0;
+   limit=(bar.clientWidth-knob.offsetWidth)/2-5;
+   knob.classList.add('dragging');
+  };
+  knob.onpointermove=e=>{
+   if(!knob.hasPointerCapture(e.pointerId))return;
+   dx=Math.max(-limit,Math.min(limit,e.clientX-origin));
+   knob.style.transform='translateX('+dx+'px)';
+  };
+  knob.onlostpointercapture=()=>{knob.classList.remove('dragging');knob.style.transform=''};
+  knob.onpointerup=e=>{
+   if(knob.hasPointerCapture(e.pointerId)&&limit>0&&Math.abs(dx)>=limit*.7){
+    bar.querySelector(dx>0?'[data-value=yes]':'[data-value=no]').click();
+   }
+  };
+ }
+ async function play(){
+  if(busy)return;
+  busy=true;
+  while(shown<target){
+   const i=shown,index=Math.min(i,photos-1);
+   if(pending[index])await pending[index];
+   if(!gallery.isConnected||page!=='discover')return;
+   if(index>=0)showPhoto(index,gallery);
+   detail(keys[i]||'');shown++;
+   track.classList.add('running');
+   track.classList.toggle('late',shown/total>=.5);
+   track.style.setProperty('--progress',shown/total);
+   label.textContent=shown+' / '+total;
+   range.setAttribute('aria-valuetext',(keys[i]||'Photo')+' '+shown+' of '+total);
+   haptic('threshold');
+   await new Promise(resolve=>setTimeout(resolve,window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?250:950));
+  }
+  busy=false;
+  if(shown===total&&!held&&bar.isConnected&&track.isConnected)decide();
+ }
+ range.onpointerdown=()=>{held=true};
+ // While parked at a stop, a tap on the thumb also advances one frame.
+ range.onclick=()=>{
+  if(!busy&&track.isConnected&&target===shown&&shown<total){
+   range.value=++target;play();
+  }
+ };
+ range.onpointerup=range.onpointercancel=range.onlostpointercapture=()=>{
+  held=false;
+  if(shown===total&&!busy&&track.isConnected)requestAnimationFrame(()=>{if(track.isConnected&&!held)decide()});
+ };
+ range.oninput=()=>{
+  target=Math.max(shown,+range.value);range.value=target;play();
+ };
+ range.onkeydown=e=>{
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();target=total;range.value=total;play()}
+ };
+}
 function bindGallery(){
  const gallery=overlay.querySelector('[data-gallery]')||root.querySelector('[data-gallery]');
  if(!gallery)return;
@@ -1995,6 +2101,7 @@ function bindGallery(){
    if(!panel.hidden)panel.scrollTop=0;
   }
  }
+ bindTour(gallery,pending,detail);
  function step(direction){
   const request=++intent,index=+gallery.dataset.index;
   const next=index+direction;
