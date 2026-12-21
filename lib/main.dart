@@ -2078,8 +2078,12 @@ function bindTour(gallery,pending=[],detail=()=>{}){
  const bars=document.createElement('div');
  bars.className='tour-bars';bars.setAttribute('aria-hidden','true');
  bars.innerHTML='<i></i>'.repeat(total);gallery.append(bars);
- const track=document.createElement('button');
- track.type='button';track.className='journey';bar.append(track);
+ const slider=document.createElement('button'),like=document.createElement('button');
+ for(const control of [slider,like]){
+  control.type='button';control.className='journey';
+ }
+ bar.append(slider);
+ let track=slider;
  let stage=-1,drag=null,sending=false,ignoreClick=false,completed=false;
  function display(n){
   const i=Math.max(0,Math.min(total,n));
@@ -2093,7 +2097,8 @@ function bindTour(gallery,pending=[],detail=()=>{}){
    completed=true;
    drag=null;
    track.classList.remove('scrubbing');
-   setControl(true);
+   like.style.setProperty('--trail-end',slider.style.getPropertyValue('--trail-end'));
+   swapControl(like);
   }
   const ready=completed||i===total,action=matched?'Restart':'Like';
   track.classList.toggle('complete',ready);
@@ -2124,34 +2129,41 @@ function bindTour(gallery,pending=[],detail=()=>{}){
   const next=stage+direction;
   display(completed?(next+total)%total:next);
  }
- let press=null;
- function pressLike(e){
+ let press=null,validTap=false;
+ function swapControl(next){
+  const focused=document.activeElement===track;
+  track.replaceWith(next);
+  track=next;
+  press=null;validTap=false;
+  if(focused)next.focus({preventScroll:true});
+ }
+ like.onpointerdown=e=>{
   if(sending||press||!e.isPrimary||e.button!==0)return;
-  ignoreClick=false;
+  validTap=false;
   press={id:e.pointerId,x:e.clientX,y:e.clientY};
-  track.setPointerCapture(e.pointerId);
-  track.classList.toggle('like-press',!matched);
+  like.setPointerCapture(e.pointerId);
+  like.classList.toggle('like-press',!matched);
+ };
+ function cancelPress(){
+  press=null;validTap=false;
+  like.classList.remove('like-press');
  }
- function checkTap(e){
+ like.onpointermove=e=>{
+  if(press?.id===e.pointerId&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>=6)cancelPress();
+ };
+ like.onpointercancel=cancelPress;
+ like.onlostpointercapture=()=>{if(press)cancelPress()};
+ like.onpointerup=e=>{
   if(press?.id!==e.pointerId)return;
-  if(Math.abs(e.clientX-press.x)>=6||Math.abs(e.clientY-press.y)>=6){
-   ignoreClick=true;
-   track.classList.remove('like-press');
-  }
- }
- function releaseLike(e){
-  if(press?.id!==e.pointerId)return;
-  checkTap(e);
-  if(e.type!=='pointerup')ignoreClick=true;
+  validTap=Math.hypot(e.clientX-press.x,e.clientY-press.y)<6;
   press=null;
-  track.classList.remove('like-press');
- }
- function setControl(locked){
-  track.onpointerdown=locked?pressLike:startSlide;
-  track.onpointermove=locked?checkTap:moveSlide;
-  track.onpointerup=track.onpointercancel=track.onlostpointercapture=locked?releaseLike:finish;
- }
+  like.classList.remove('like-press');
+ };
+ slider.onpointerdown=startSlide;
+ slider.onpointermove=moveSlide;
+ slider.onpointerup=slider.onpointercancel=slider.onlostpointercapture=finish;
  function startSlide(e){
+  if(completed)return;
   if(sending||drag||!e.isPrimary||e.button!==0)return;
   ignoreClick=false;
   const bounds=track.getBoundingClientRect();
@@ -2174,11 +2186,20 @@ function bindTour(gallery,pending=[],detail=()=>{}){
   if(e.type!=='pointerup'){ignoreClick=true;display(drag.stage)}
   drag=null;
  }
- track.onclick=async e=>{
+ slider.onclick=e=>{
+  e.stopPropagation();
+  if(completed||sending||drag)return;
   if(ignoreClick&&e.detail!==0){ignoreClick=false;return}
-  if(sending||drag)return;
-  if(!completed){browse(1);return}
-  if(own||matched||empty){completed=false;setControl(false);stage=-1;display(0);if(own)pulseVisual(gallery);return}
+  browse(1);
+ };
+ like.onclick=async e=>{
+  e.stopPropagation();
+  if(!completed||sending||press||(!validTap&&(e.detail!==0||e.pointerType)))return;
+  validTap=false;
+  if(own||matched||empty){
+   completed=false;ignoreClick=false;swapControl(slider);
+   stage=-1;display(0);if(own)pulseVisual(gallery);return;
+  }
   sending=true;
   try{await swipe('yes')}finally{sending=false}
  };
@@ -2191,8 +2212,7 @@ function bindTour(gallery,pending=[],detail=()=>{}){
   }
   if(typeof next==='number'&&!sending&&!drag){e.preventDefault();display(next)}
  }
- setControl(false);
- track.onkeydown=keysForTour;
+ slider.onkeydown=like.onkeydown=keysForTour;
  gallery.addEventListener('click',e=>{
   if(e.target.closest('button,a,input,.tour')||e.defaultPrevented)return;
   const rect=gallery.getBoundingClientRect();
