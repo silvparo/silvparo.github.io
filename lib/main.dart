@@ -1625,48 +1625,45 @@ body #root .inbox :is(.chat-link,.avatar-link,.date-link):active{
  scale:1;filter:none;transform:none
 }
 
+/* Discrete portrait controls shared by Discover, Profile and matched profiles. */
+body #root>.app.discover-page:is(.has-candidate,.profile-tab),.match-profile{
+ --decision-height:clamp(60px,8dvh,68px)
+}
 body #root>.app.has-candidate .swipe-actions.tour{
- display:block;left:var(--bar-inset);right:var(--bar-inset);bottom:var(--bar-inset);width:auto;
- height:var(--decision-height);padding:0;pointer-events:auto;border-radius:99px;background:white;
- box-shadow:0 2px 10px #0002;isolation:isolate;touch-action:pan-y
+ display:flex;left:var(--bar-inset);right:var(--bar-inset);bottom:var(--bar-inset);
+ width:auto;height:var(--decision-height);padding:0;gap:10px;pointer-events:auto
 }
-.tour .journey{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
-.tour .journey{border-radius:inherit;overflow:hidden}
-.tour .journey:before{content:"";position:absolute;inset:0;background:var(--redlight);transform:scaleX(var(--progress,0));transform-origin:left;transition:transform .22s ease-out}
-.tour .journey span{position:relative;font-size:15px;font-weight:600;color:var(--ink);pointer-events:none}
-.tour:focus-within{outline:2px solid white;outline-offset:3px}
-.tour .knob{
- position:absolute;display:grid;place-items:center;left:calc(5px + (100% - var(--decision-height)) * var(--progress,0));
- width:calc(var(--decision-height) - 10px);aspect-ratio:1;border-radius:50%;color:white;background:var(--red);
- transition:left .22s ease-out;pointer-events:none
+body #root>.app.has-candidate .swipe-actions.tour button.btn{
+ flex:0 0 29%;height:100%;width:auto;min-width:0;font-size:17px;padding:0;border-radius:99px
 }
-.tour .knob svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.tour .journey{touch-action:none;cursor:grab;user-select:none}
-.tour .journey.dragging{cursor:grabbing}
-.tour .journey.dragging::before,.tour .journey.dragging .knob{transition:none}
-.tour .journey .goal{position:absolute;right:0;width:var(--decision-height);display:grid;place-items:center;color:var(--red)}
-.tour .journey .goal svg{width:23px;height:23px}
-.tour .journey.running span{position:absolute;left:14px;font-size:13px}
-.tour .journey.running:not(.late) span{left:auto;right:var(--decision-height)}
-.tour .journey.armed .knob svg{stroke:none}
-.tour .journey.armed::before{background:var(--redlight)}
-.exploring .portrait-note button,.profile-visual.exploring .portrait-page{display:none}
-.profile-visual.exploring .portrait-note dt:first-child{padding-right:0}
+body .tour button.journey{
+ flex:1;position:relative;display:grid;place-items:center;height:100%;min-width:0;
+ color:var(--ink);background:white;box-shadow:0 2px 10px #0002;border:0;border-radius:99px;
+ font:inherit;font-size:17px;font-weight:600;padding:0;overflow:hidden;touch-action:none;
+ cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+ scale:1!important;transition:none
+}
+.journey .progress-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;pointer-events:none}
+.journey .filled{background:var(--red);color:white;clip-path:inset(0 calc(100% - var(--fill)) 0 0)}
+.journey small{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.journey .fooddate-heart{width:25px;height:25px;stroke:none}
+body .tour button.journey:active{filter:brightness(.89)}
+.exploring .portrait-menu,.exploring .portrait-note button,.exploring .portrait-page{display:none}
+.exploring .portrait-note{right:var(--edge-gap)}
+.exploring .portrait-note dt:first-child{padding-right:0}
+.profile-visual.exploring .portrait-tools{top:calc(var(--edge-gap) + 14px)}
+.tour-bars{position:absolute;z-index:4;inset:12px 14px auto;display:flex;gap:4px;pointer-events:none}
+.tour-bars i{height:3px;border-radius:3px;flex:1;background:#ffffff70;box-shadow:0 1px 3px #0003}
+.tour-bars i.done{background:white}
+.vacant .tour-bars i{background:var(--line);box-shadow:none}
+.vacant .tour-bars i.done{background:var(--red)}
+body .match-profile .tour{position:absolute;inset:auto 12px 12px;display:flex;height:var(--decision-height);z-index:6}
+body .match-profile .profile-visual.exploring{--caption:calc(var(--decision-height) + 82px)}
+body .match-profile .profile-visual.exploring .profile-caption{padding-bottom:calc(var(--decision-height) + 24px)}
 @media(prefers-reduced-motion:no-preference){
- .has-candidate .portrait-note:not([hidden]){animation:reveal-up .24s ease-out}
- @keyframes reveal-up{from{opacity:.6;transform:translateY(6px)}to{opacity:1;transform:none}}
+ .exploring .portrait-note:not([hidden]){animation:reveal-up .18s ease-out}
+ @keyframes reveal-up{from{opacity:.6;transform:translateY(5px)}to{opacity:1;transform:none}}
 }
-.profile-visual.exploring .portrait-menu{display:none}
-.profile-visual.exploring .portrait-note{right:var(--edge-gap)}
-body #root>.app.has-candidate .swipe-actions.tour.exploring{
- display:flex;gap:10px;background:none;box-shadow:none;align-items:stretch
-}
-body #root>.app.has-candidate .swipe-actions.tour.exploring button.btn{
- flex:0 0 25%;width:auto;font-size:16px;border-radius:99px
-}
-.tour.exploring .journey{position:relative;inset:auto;flex:1;min-width:0;background:white;box-shadow:0 2px 8px #0002}
-.tour.exploring .journey:not(.running) span{font-size:14px}
-@media(max-width:360px){.tour.exploring .journey:not(.running) span{font-size:12px}}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
 <script>
@@ -2007,113 +2004,91 @@ function showPhoto(index,gallery=overlay.querySelector('[data-gallery]')||root.q
  }
 }
 
-function bindTour(gallery,pending,detail){
- const bar=gallery.closest('section')?.querySelector('.swipe-actions');
- const own=!!gallery.closest('.profile-tab');
- if(!bar||(!own&&page!=='discover')||!gallery.closest('.has-candidate'))return;
- if(bar.classList.contains('tour'))return;
-
+function bindTour(gallery,pending=[],detail=()=>{}){
+ const matched=!!gallery.closest('.match-profile'),own=!!gallery.closest('.profile-tab');
+ const empty=!!gallery.closest('.vacant');
+ const bar=matched?document.createElement('div'):gallery.closest('section')?.querySelector('.swipe-actions');
+ if(!bar||bar.classList.contains('tour'))return false;
  const keys=['Payment','Food','Dating'].filter(key=>gallery.querySelector('[data-detail="'+key+'"]'));
- const photos=+gallery.dataset.count,stops=[];
+ const photos=Number(gallery.dataset.count)||0,stops=[];
  for(let i=0;i<Math.max(photos,keys.length);i++){
   if(i<photos)stops.push({index:i,key:''});
   if(keys[i])stops.push({index:Math.min(i,photos-1),key:keys[i]});
  }
- const total=stops.length;
- if(!total)return;
- const arrow='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
- const pass=bar.querySelector(own?'[data-action=edit]':'[data-value=no]');
+ const total=stops.length||6;
  gallery.classList.add('exploring');
  gallery.querySelectorAll('.portrait-note button').forEach(button=>button.remove());
- bar.classList.add('tour','exploring');
- const heart=icon('heart');
- bar.innerHTML='<div class="journey" tabindex="0" role="slider" aria-label="Explore profile. Drag to the heart and release to like, or press End then Enter." aria-valuemin="0" aria-valuemax="'+total+'"><span></span><i class="goal">'+heart+'</i><i class="knob">'+arrow+'</i></div>';
- const track=bar.firstElementChild,knob=track.querySelector('.knob'),label=track.querySelector('span');
- if(own){
-  track.querySelector('.goal').remove();
-  track.setAttribute('aria-label','Explore your photos and profile details');
-  track.setAttribute('aria-valuemax',total-1);
- }
- bar.prepend(pass);
- const lastStop=.72;
- const position=i=>i===total?1:(own?1:lastStop)*i/Math.max(total-1,1);
- let stage=-1,drag=null,sending=false,frame=-1;
- function display(i,x=position(i)){
-  track.style.setProperty('--progress',x);
+ if(matched)gallery.append(bar);
+ bar.classList.add('tour');
+ bar.querySelector('[data-value=yes]')?.remove();
+ const bars=document.createElement('div');
+ bars.className='tour-bars';bars.setAttribute('aria-hidden','true');
+ bars.innerHTML='<i></i>'.repeat(total);gallery.append(bars);
+ const track=document.createElement('button');
+ track.type='button';track.className='journey';bar.append(track);
+ let stage=-1,drag=null,sending=false,ignoreClick=false;
+ function display(n){
+  const i=Math.max(0,Math.min(total,n));
   if(stage===i)return;
   if(stage!==-1)haptic('threshold');
   stage=i;
-  const armed=!own&&i===total;
-  const j=Math.min(i,total-1),{index,key}=stops[j];
-  track.classList.toggle('armed',armed);
-  track.classList.toggle('running',i>0);
-  track.classList.toggle('late',x>=.5);
-  knob.innerHTML=armed?heart:arrow;
-  label.textContent=armed?(drag?'Release to like':'Enter to like'):i===0?'Slide to explore':(i+1)+' / '+total;
-  track.setAttribute('aria-valuenow',i);
-  track.setAttribute('aria-valuetext',armed?label.textContent:(key||'Photo '+(index+1))+' · '+(i+1)+' of '+total);
-  if(frame===j)return;
-  frame=j;
+  const ready=i===total,action=matched?'Restart':'Like';
+  const text=ready?(matched?'':icon('heart'))+action:'Next <small>'+i+'/'+total+'</small>';
+  track.style.setProperty('--fill',100*i/total+'%');
+  track.setAttribute('aria-label',ready?(own||empty?'Like preview and reset':action):'Next, '+i+' of '+total);
+  track.innerHTML='<span aria-hidden="true" class="progress-label">'+text+'</span><span aria-hidden="true" class="progress-label filled">'+text+'</span>';
+  [...bars.children].forEach((el,j)=>el.classList.toggle('done',j<i));
+  if(!stops.length)return;
+  const {index,key}=stops[ready?0:i];
   const paint=()=>{
-   if(frame!==j||!gallery.isConnected)return;
+   if(stage!==i||!gallery.isConnected)return;
    if(index>=0)showPhoto(index,gallery);
    detail(key);
   };
   if(pending[index])pending[index].then(paint);else paint();
  }
- async function commit(){
-  if(own||sending||stage!==total||!gallery.isConnected)return;
-  sending=true;
-  try{await swipe('yes')}finally{
-   sending=false;
-   if(!own&&gallery.isConnected)display(total-1);
-  }
+ function browse(direction){
+  if(!drag&&!sending)display(stage+direction);
  }
  track.onpointerdown=e=>{
-  if(drag||sending||!e.isPrimary||e.button!==0)return;
-  const bounds=track.getBoundingClientRect(),size=track.offsetHeight;
-  const travel=bounds.width-size,center=bounds.left+size/2+travel*position(stage);
-  if(travel<=0||Math.abs(e.clientX-center)>size/2)return;
+  if(sending||drag||!e.isPrimary||e.button!==0)return;
+  ignoreClick=false;
+  const bounds=track.getBoundingClientRect();
   track.setPointerCapture(e.pointerId);
-  drag={id:e.pointerId,start:e.clientX,from:position(stage),travel};
-  track.classList.add('dragging');
+  drag={id:e.pointerId,start:e.clientX,stage,left:bounds.left,width:bounds.width};
  };
  track.onpointermove=e=>{
-  if(!drag||drag.id!==e.pointerId)return;
-  const dx=e.clientX-drag.start;
-  const x=Math.max(0,Math.min(1,drag.from+dx/drag.travel));
-  if(own)display(Math.round(x*(total-1)),x);
-  else if(x>=.975&&dx>6)display(total);
-  else display(Math.min(total-1,Math.round(x*(total-1)/lastStop)),x);
+  if(drag?.id!==e.pointerId)return;
+  if(!ignoreClick&&Math.abs(e.clientX-drag.start)<6)return;
+  ignoreClick=true;
+  display(Math.round((e.clientX-drag.left)/drag.width*total));
  };
  function finish(e){
-  if(!drag||drag.id!==e.pointerId)return;
-  const like=!own&&e.type==='pointerup'&&stage===total&&e.clientX-drag.start>6&&drag.from+(e.clientX-drag.start)/drag.travel>=.975;
-  drag=null;track.classList.remove('dragging');
-  if(like)void commit();else display(Math.min(stage,total-1));
+  if(drag?.id!==e.pointerId)return;
+  if(e.type!=='pointerup'){ignoreClick=true;display(drag.stage)}
+  drag=null;
  }
  track.onpointerup=track.onpointercancel=track.onlostpointercapture=finish;
- track.onkeydown=e=>{
-  if(drag||sending)return;
-  if(e.key==='Enter'&&stage===total){e.preventDefault();if(!e.repeat)void commit();return}
-  const next={ArrowLeft:stage-1,ArrowDown:stage-1,ArrowRight:stage+1,ArrowUp:stage+1,Home:0,End:total}[e.key];
-  if(typeof next==='number'){e.preventDefault();display(Math.min(own?total-1:total,Math.max(0,next)))}
+ track.onclick=async e=>{
+  if(ignoreClick&&e.detail!==0){ignoreClick=false;return}
+  if(sending||drag)return;
+  if(stage<total){browse(1);return}
+  if(own||matched||empty){display(0);return}
+  sending=true;
+  try{await swipe('yes')}finally{sending=false}
  };
- // Taps browse only. The heart lock requires a deliberate slider action.
- function browse(direction){
-  if(drag||sending||stage===total)return;
-  display(Math.max(0,Math.min(total-1,stage+direction)));
+ function keysForTour(e){
+  if(e.repeat&&(e.key==='Enter'||e.key===' ')){e.preventDefault();return}
+  const next={ArrowLeft:stage-1,ArrowRight:stage+1,Home:0,End:total}[e.key];
+  if(typeof next==='number'&&!sending&&!drag){e.preventDefault();display(next)}
  }
+ track.onkeydown=keysForTour;
  gallery.addEventListener('click',e=>{
-  if(e.target.closest('button,a,input')||e.defaultPrevented)return;
+  if(e.target.closest('button,a,input,.tour')||e.defaultPrevented)return;
   const rect=gallery.getBoundingClientRect();
   browse(e.clientX<rect.left+rect.width/2?-1:1);
  });
- gallery.addEventListener('keydown',e=>{
-  if(e.target!==gallery||!['ArrowLeft','ArrowRight'].includes(e.key))return;
-  e.preventDefault();browse(e.key==='ArrowLeft'?-1:1);
- });
- track.onblur=()=>{if(!drag&&!sending&&stage===total)display(total-1)};
+ gallery.addEventListener('keydown',e=>{if(e.target===gallery)keysForTour(e)});
  display(0);
  return true;
 }
@@ -2453,6 +2428,10 @@ function renderDiscover(keepHeading=false){const likes=page==='likes',count=acti
   main.querySelector('.discover-layout').replaceWith(template.content.querySelector('.discover-layout'));
  }else root.innerHTML=html;
  if(p)bindGallery();
+ else if(!likes&&ready){
+  const vacant=root.querySelector('.vacant .profile-visual');
+  if(vacant)bindTour(vacant);
+ }
  if(!likes&&p)warmProfiles();
 }
 const pinKey=()=> 'fooddate.pin.'+user.id;
