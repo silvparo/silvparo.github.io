@@ -1193,6 +1193,10 @@ body .app.discover-page.has-candidate .decision-slider button.btn[data-action=sw
 body .app.discover-page.has-candidate .decision-slider button.btn[data-value=yes]{color:var(--red)}
 body .swipe-actions .decision-handle{display:grid;place-items:center;flex:0 0 var(--knob);height:var(--knob);border-radius:50%;background:white;color:var(--control-ink);box-shadow:0 1px 5px #19191b25;cursor:grab;touch-action:none;z-index:1;transform:translateX(var(--shift,0px))}
 .decision-handle svg{pointer-events:none;width:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body .app.discover-page.has-candidate .decision-slider button.btn[data-action=swipe]{
+ justify-content:flex-start;padding-inline:20px;min-height:var(--decision-height);height:var(--decision-height)
+}
+body .app.discover-page.has-candidate .decision-slider button.btn[data-value=yes]{justify-content:flex-end}
 .decision-slider[data-side=yes]{--choice:var(--red)}
 .decision-slider[data-side=no]{--choice:var(--control-ink)}
 .decision-slider::after{
@@ -1201,19 +1205,20 @@ body .swipe-actions .decision-handle{display:grid;place-items:center;flex:0 0 va
 }
 .decision-slider[data-side=yes]::after{right:calc(50% - var(--travel))}
 .decision-slider[data-side=no]::after{left:calc(50% - var(--travel))}
+.decision-slider[data-side] button{opacity:.32;pointer-events:none}
+.decision-slider[data-side=yes] button[data-value=yes],.decision-slider[data-side=no] button[data-value=no]{opacity:0}
 .decision-slider[data-side] .decision-handle{color:var(--choice)}
-.decision-slider[data-side] button{opacity:0;pointer-events:none}
-.decision-slider[data-side]::before{position:absolute;text-align:center;color:var(--choice);font-size:17px;font-weight:700;pointer-events:none;width:calc(50% - var(--knob)/2)}
-.decision-slider[data-side=yes]::before{content:"Date";left:0}
-.decision-slider[data-side=no]::before{content:"Pass";right:0}
+.decision-handle .drag-symbol,.decision-slider[data-side] .decision-handle>svg:first-child{display:none}
+.decision-slider[data-side=yes] .decision-handle .drag-yes,
+.decision-slider[data-side=no] .decision-handle .drag-no{display:block;stroke-width:2.3}
+.decision-slider .decision-handle .drag-yes{fill:currentColor;stroke-width:1.2}
 body .swipe-actions .decision-slider.ready .decision-handle{box-shadow:0 0 0 3px var(--choice),0 2px 6px #19191b26}
-.decision-slider.ready .decision-handle svg{display:none}
-.decision-slider.ready .decision-handle::before{content:"";width:9px;height:17px;border:solid currentColor;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
 body .swipe-actions .decision-handle:active{cursor:grabbing}
 @media(prefers-reduced-motion:no-preference){
  .decision-slider:not(.tracking) .decision-handle{transition:transform .16s ease-out}
  .decision-slider.tracking.ready .decision-handle{transition:transform .085s ease-out}
  .decision-slider.tracking.ready::after{transition:left .085s ease-out,right .085s ease-out}
+ .decision-slider.ready .drag-symbol{animation:food-pop 260ms cubic-bezier(.2,.7,.3,1)}
 }
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
@@ -1937,6 +1942,11 @@ function bindDecisionSlider(){
  const track=root.querySelector('.decision-slider');
  if(!track)return;
  const handle=track.querySelector('.decision-handle');
+ for(const button of track.querySelectorAll('button[data-value]')){
+  const symbol=button.querySelector('svg').cloneNode(true);
+  symbol.classList.add('drag-symbol','drag-'+button.dataset.value);
+  handle.append(symbol);
+ }
  let drag=null;
  function reset(){
   drag=null;
@@ -1981,7 +1991,7 @@ function bindDecisionSlider(){
  };
  handle.onpointercancel=handle.onlostpointercapture=reset;
 }
-function renderDiscover(keepHeading=false){const likes=page==='likes',count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${ready&&(!likes||p)?'has-candidate':''}">${likes?`<div class="app-heading likes-heading">${p?'<button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button>':''}<h1>Likes you</h1><span class="likes-count">${incomingTotal}</span></div>`:''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():(p?personCard(p):quietPage('discover',count))+`<div class="swipe-actions"><div class="decision-slider" role="group" aria-label="Pass or Date. Tap a choice or drag the centre handle."><button class="btn secondary" data-action="swipe" data-value="no" aria-label="Pass">${icon('x')} Pass</button><span class="decision-handle" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></svg></span><button class="btn" data-action="swipe" data-value="yes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 3.7 12.3a5.25 5.25 0 0 1 7.43-7.43L12 5.74l.87-.87a5.25 5.25 0 0 1 7.43 7.43Z"/></svg> Date</button></div></div>`}</section></div></main>`;
+function renderDiscover(keepHeading=false){const likes=page==='likes',count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${ready&&(!likes||p)?'has-candidate':''}">${likes?`<div class="app-heading likes-heading">${p?'<button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button>':''}<h1>Likes you</h1><span class="likes-count">${incomingTotal}</span></div>`:''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():(p?personCard(p):quietPage('discover',count))+`<div class="swipe-actions"><div class="decision-slider" role="group" aria-label="Pass or Date. Tap an icon or drag the centre handle."><button class="btn secondary" data-action="swipe" data-value="no" aria-label="Pass">${icon('x')}</button><span class="decision-handle" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></svg></span><button class="btn" data-action="swipe" data-value="yes" aria-label="Date"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 3.7 12.3a5.25 5.25 0 0 1 7.43-7.43L12 5.74l.87-.87a5.25 5.25 0 0 1 7.43 7.43Z"/></svg></button></div></div>`}</section></div></main>`;
  const main=keepHeading&&root.querySelector('.discover-page');
  if(main){
   const template=document.createElement('template');template.innerHTML=html;
