@@ -965,7 +965,7 @@ body .app.discover-page.has-candidate .swipe-actions button.btn[data-action=swip
 body .app.discover-page.has-candidate .swipe-actions button.btn.secondary{background:var(--secondary);color:var(--control-ink)}
 body .app.discover-page.has-candidate .swipe-actions button.btn svg{stroke-width:2.3}
 body .app.discover-page.has-candidate .swipe-actions button.btn[data-value=yes] svg{fill:currentColor;stroke-width:1.2}
-body .app.discover-page.has-candidate .swipe-actions button.btn:is(:hover,:active){filter:none}
+body .app.discover-page.has-candidate .swipe-actions button.btn:hover:not(:active){filter:none}
 .liked-grid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,3vw,16px)}
 .liked-grid .liked-person{position:relative;isolation:isolate;display:flex;align-items:flex-end;width:100%;aspect-ratio:4/5;border:0;border-radius:18px;padding:0;overflow:hidden;background:#465969;color:white;text-align:left;cursor:pointer}
 .liked-initial,.liked-person img,.liked-person:after{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -1033,7 +1033,15 @@ body .app .conversation-list h2,body .app .dates-list h2{font-size:18px;line-hei
 body .single-setup .setup-section h2{font-size:19px;line-height:1.25;letter-spacing:-.45px;margin:0 0 12px}
 body .app .conversation-list .chat-link .meta strong{font-size:17px;letter-spacing:-.25px}
 body .inbox .chat-link .snippet{margin-top:4px;line-height:1.4}
-body .app .liked-grid{gap:12px}
+body .app .liked-grid{gap:var(--space-3)}
+body .app .liked-grid .liked-person{border-radius:16px;overflow:hidden}
+body .app .likes-heading .likes-count{min-width:28px;height:28px;padding:0 8px}
+body .app.inbox .conversation-list .chat-link .meta{min-width:0}
+body .app.inbox .conversation-list .chat-link .snippet{font-size:15px;line-height:1.35;margin-top:4px}
+body .app.settings .settings-group+.settings-group{margin-top:var(--space-6)}
+body .app.settings .settings-group h2{margin-bottom:var(--space-2)}
+body .dialog .dialog-actions{align-items:stretch}
+body .dialog .dialog-actions button.btn{min-height:var(--action-height)}
 body .liked-grid .liked-caption{padding:12px 14px 14px}
 body .liked-grid .liked-caption strong{font-size:clamp(17px,4.6vw,20px);line-height:1.2;letter-spacing:-.4px}
 body .liked-grid .liked-caption small{line-height:1.35;margin-top:4px}
@@ -1090,7 +1098,7 @@ body img[data-await-photo]{opacity:0;transition:none}
 body .app.discover-page .profile-card .profile-summary{width:100%;max-width:none;justify-self:stretch;align-self:stretch;justify-content:stretch;grid-template-columns:minmax(0,1fr);margin-inline:0;padding-inline:0;box-sizing:border-box}
 body .conversation .thread-planner{border:0;padding-block:6px 0}
 body .conversation .thread-planner button[data-action=propose-meetup]{border-radius:14px}
-body #location-form .filters-footer .btn{margin:0;min-height:48px;border-radius:24px}
+body #location-form .filters-footer .btn{margin:0;min-height:var(--action-height);border-radius:var(--action-radius)}
 body #location-form .filters-footer .btn.secondary{color:var(--ink);background:var(--secondary);border:0}
 body #location-form .radius-block{background:var(--surface);padding:16px;border-radius:16px}
 body #location-form .filters-footer{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px}
@@ -1135,6 +1143,13 @@ body .conversation .thread-planner button[data-action=propose-meetup]{
 }
 body .app.discover-page.has-candidate .swipe-actions button.btn[data-action=swipe]{font-size:var(--type-section);border-radius:var(--control-radius);height:var(--decision-height)}
 body .app.discover-page.has-candidate .swipe-actions button.btn.secondary[data-value=no]{background:white;border:1px solid #d8d8df}
+body #root .app.discover-page .swipe-actions button.btn[data-action=swipe]{
+ opacity:1;scale:1;transform:none;transition:filter 120ms ease-out;touch-action:manipulation
+}
+body #root .app.discover-page .swipe-actions button.btn[data-action=swipe]:enabled:is(:active,.press-held){
+ filter:brightness(.84);transition:none
+}
+body #root .app.discover-page .swipe-actions button.btn[data-value=no]:enabled:is(:active,.press-held){filter:brightness(.9)}
 body :is(.auth-box,.single-setup,.dialog,.status-panel,.settings) button.btn.secondary:not(.ghost,.close-icon){
  background:var(--secondary);color:var(--control-ink);border:1px solid transparent
 }
@@ -1210,14 +1225,14 @@ body .app.discover-page.match-profile .profile-visual{height:calc(100dvh - var(-
  body #root>.app.discover-page:is(.has-candidate,.profile-tab){--bar-width:488px;max-width:calc(488px + 2 * var(--gutter));margin-inline:auto}
 }
 body .profile-visual .photo-track{transition:none;will-change:auto}
-.profile-visual[data-gallery]{--rail:60px;--edge-gap:12px;--caption:68px;container-type:size}
+.profile-visual[data-gallery]{--rail:64px;--edge-gap:12px;--caption:68px;container-type:size}
 .profile-visual .photo-bars{position:absolute;inset:12px 14px auto;padding:0;gap:5px;pointer-events:none;z-index:3}
 .profile-visual .photo-bar{height:3px;flex:1;background:#ffffff65;box-shadow:0 1px 3px #0002}
 .profile-visual .photo-bar.active{background:white}
 .profile-visual .portrait-tools{top:22px;right:12px;padding:0;background:none}
 body .app .profile-visual .portrait-tools .profile-options{display:grid;place-items:center;background:white;color:var(--control-ink);width:44px;height:44px;padding:0;border-radius:14px}
 body .app .profile-visual .portrait-tools .profile-options svg{filter:none;transform:none}
-.profile-visual .profile-caption{padding:90px 18px 14px;background:linear-gradient(transparent,#000b)}
+.profile-card .profile-visual .profile-caption{padding:84px 16px 16px;background:linear-gradient(transparent,rgba(0,0,0,.16) 35%,rgba(0,0,0,.68))}
 body .app .profile-card .profile-visual .identity-line{display:block;min-width:0;width:100%}
 .profile-visual .identity-line :is(h2,p){margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .profile-visual .identity-line p{font-size:14px;color:white;line-height:1.4;margin-top:3px}
@@ -1228,8 +1243,8 @@ body .app .profile-card .profile-visual .identity-line{display:block;min-width:0
 body .app .portrait-page .row-arrow{color:white;filter:drop-shadow(0 1px 3px #0008)}
 .portrait-page.prev svg{transform:rotate(180deg)}
 .profile-visual [hidden]{display:none!important}
-.portrait-menu{position:absolute;right:var(--edge-gap);bottom:var(--caption);display:grid;gap:8px;z-index:5}
-.portrait-menu button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:var(--rail);height:56px;border:0;border-radius:14px;background:white;color:var(--control-ink);font-size:11px;line-height:1.2;font-weight:600;padding:0;box-shadow:0 2px 10px #0001}
+.portrait-menu{position:absolute;right:var(--edge-gap);bottom:var(--caption);display:grid;gap:2px;z-index:5;padding:3px;background:white;border-radius:16px;box-shadow:0 2px 12px #0002}
+.portrait-menu button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:calc(var(--rail) - 6px);height:54px;border:0;border-radius:13px;background:white;color:var(--control-ink);font-size:11px;line-height:1.2;font-weight:600;padding:0;box-shadow:none;letter-spacing:0}
 .portrait-menu button[aria-expanded=true]{background:var(--red);color:white}
 .portrait-menu svg,.portrait-note button svg{width:var(--ui-icon);height:var(--ui-icon);fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .portrait-menu .dating-symbol path{stroke:currentColor;stroke-width:10}
@@ -1237,23 +1252,23 @@ body .app .portrait-page .row-arrow{color:white;filter:drop-shadow(0 1px 3px #00
 .portrait-note button{top:2px;right:2px;color:var(--control-ink)}
 .portrait-note button svg{stroke-width:2.3}
 .portrait-note dl{margin:0}
-.portrait-note dt{font-size:13px;font-weight:600;line-height:1.35;color:var(--red)}
+.portrait-note dt{font-size:13px;font-weight:500;line-height:1.35;color:var(--muted)}
 .portrait-note dt:first-child{padding-right:26px}
-.portrait-note dd{margin:6px 0 0;line-height:1.25;font-size:clamp(17px,5cqw,21px);font-weight:600;letter-spacing:-.35px;white-space:pre-line}
+.portrait-note dd{margin:4px 0 0;line-height:1.35;font-size:clamp(16px,4.5cqw,18px);font-weight:600;letter-spacing:-.25px;white-space:pre-line}
 .portrait-note dd+dt{margin-top:16px}
 @container (height < 490px){
  .portrait-page{top:25%!important}
- .portrait-menu{gap:8px}
+ .portrait-menu{gap:1px}
  .portrait-menu button{height:46px;gap:2px}
 }
 @container (height < 310px){
- .portrait-menu{bottom:6px;right:6px;gap:4px}
+ .portrait-menu{bottom:6px;right:6px;gap:1px}
  .portrait-menu button{height:40px}
  .profile-visual .profile-caption{padding:30px 72px 6px 12px}
  .portrait-note{bottom:6px;max-height:calc(100% - 16px)}
  .portrait-page{display:none!important}
 }
-body .dialog .dialog-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+body .dialog .dialog-actions{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-5)}
 body .dialog .dialog-actions button.btn.full{width:auto;flex:2 1 144px;margin:0;min-width:0;padding-inline:10px}
 body .dialog .dialog-actions button.btn.secondary{flex:1 1 88px}
 body .dialog .dialog-actions button.btn.full+button.btn.full{margin:0}
@@ -1262,7 +1277,7 @@ body .top .nav button[aria-current] .nav-content svg,body .dialog button.close-i
 body .top .header-actions button .icon svg{width:var(--ui-icon);height:var(--ui-icon)}
 body .top .nav button[data-value=profile] .nav-content svg{transform:none}
 @media(pointer:coarse){
- body button:enabled:active:not(.photo-slot,.setting-row,.thread-back,.portrait-page){opacity:.82;filter:none}
+ body button:enabled:active:not(.photo-slot,.setting-row,.thread-back,.portrait-page){filter:brightness(.9)}
 }
 @media(pointer:coarse) and (prefers-reduced-motion:no-preference){
  body button:enabled:active:not(.photo-slot,.setting-row,.thread-back,.portrait-page){scale:.97}
@@ -2565,6 +2580,17 @@ document.addEventListener('click',e=>{
   (button.matches('.btn')||button.textContent.trim()?null:button.querySelector('svg'));
  pulseVisual(visual);
 },true);
+// Give touch browsers immediate feedback without triggering a decision on pointerdown.
+document.addEventListener('pointerdown',e=>{
+ const button=e.target.closest('.swipe-actions button[data-action=swipe]:enabled');
+ if(!button||!e.isPrimary||e.button!==0)return;
+ button.classList.add('press-held');
+ const release=()=>{
+  button.classList.remove('press-held');
+  for(const type of ['pointerup','pointercancel','blur'])window.removeEventListener(type,release,true);
+ };
+ for(const type of ['pointerup','pointercancel','blur'])window.addEventListener(type,release,true);
+},{passive:true});
 async function swipe(v){
  if(loading||afterMatch)return;
  const p=candidates[candidateIndex],member=user?.id;
