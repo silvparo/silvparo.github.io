@@ -1666,6 +1666,17 @@ body #root>.app.has-candidate .tour .choice-track button.btn[data-value=yes]{col
  .tour .choice-track,.has-candidate .portrait-note:not([hidden]){animation:reveal-up .24s ease-out}
  @keyframes reveal-up{from{opacity:.6;transform:translateY(6px)}to{opacity:1;transform:none}}
 }
+.profile-visual.exploring .portrait-menu{display:none}
+.profile-visual.exploring .portrait-note{right:var(--edge-gap)}
+body #root>.app.has-candidate .swipe-actions.tour.exploring{
+ display:flex;gap:10px;background:none;box-shadow:none;align-items:stretch
+}
+body #root>.app.has-candidate .swipe-actions.tour.exploring button.btn[data-action=swipe]{
+ flex:0 0 25%;width:auto;font-size:16px;border-radius:99px
+}
+.tour.exploring .journey{position:relative;inset:auto;flex:1;min-width:0;background:white;box-shadow:0 2px 8px #0002}
+.tour.exploring .journey:not(.running) span{padding-left:calc(var(--decision-height) - 6px);font-size:14px}
+@media(max-width:360px){.tour.exploring .journey:not(.running) span{font-size:12px}}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
 <script>
@@ -2021,12 +2032,18 @@ function bindTour(gallery,pending,detail){
  const total=stops.length;
  if(!total)return;
  const arrow='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
- bar.classList.add('tour');
+ const pass=bar.querySelector('[data-value=no]');
+ gallery.classList.add('exploring');
+ bar.classList.add('tour','exploring');
  bar.innerHTML='<div class="journey"><span>Slide to explore</span><i class="knob">'+arrow+'</i><input type="range" aria-label="Explore photos and details" min="0" max="'+total+'" value="0"></div>';
  const track=bar.firstElementChild,range=bar.querySelector('input'),label=bar.querySelector('span');
+ bar.prepend(pass);
  let shown=0,target=0,busy=false,held=false;
  function decide(){
   const focus=document.activeElement===range;
+  detail('');
+  gallery.classList.remove('exploring');
+  bar.classList.remove('exploring');
   bar.innerHTML='<div class="choice-track">'+decisions+'<i class="knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></svg></i></div>';
   if(focus)bar.querySelector('button').focus({preventScroll:true});
   const knob=bar.querySelector('.knob');
