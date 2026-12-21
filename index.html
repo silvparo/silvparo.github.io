@@ -1193,7 +1193,7 @@ body #root>.app.discover-page:is(.has-candidate,.profile-tab){
 }
 body #root>.app.discover-page.profile-tab{padding-bottom:0}
 body #root>.app.discover-page.profile-tab>.profile-card{flex:1 1 0}
-body #root>.app.profile-tab>.btn{width:100%;flex:none;height:var(--decision-height);min-height:var(--decision-height);margin:var(--bar-inset) 0;font-size:var(--type-section);border-radius:var(--control-radius)}
+body #root>.app.profile-tab>.btn{background:white;color:var(--control-ink);border:1px solid #d8d8df;width:100%;flex:none;height:var(--decision-height);min-height:var(--decision-height);margin:var(--bar-inset) 0;font-size:var(--type-section);border-radius:var(--control-radius)}
 body #root>.app.discover-page.has-candidate{padding-bottom:calc(var(--decision-height) + 2 * var(--bar-inset))}
 body #root>.app.discover-page .app-heading{flex:none}
 body #root>.app.discover-page.has-candidate .discover-layout,
@@ -2812,7 +2812,7 @@ function androidSettings(){if(review)return '';
 }
 function renderOwnProfile(){
  photoIndex=0;
- root.innerHTML=`${top()}<main class="app discover-page own-preview profile-tab">${personCard({...profile,id:user.id},true)}<button type="button" class="btn primary" data-action="edit">Edit profile</button></main>`;
+ root.innerHTML=`${top()}<main class="app discover-page own-preview profile-tab">${personCard({...profile,id:user.id},true)}<button type="button" class="btn secondary" data-action="edit">Edit profile</button></main>`;
  bindGallery();window.scrollTo(0,0);
 }
 function membershipStatus(checking){
