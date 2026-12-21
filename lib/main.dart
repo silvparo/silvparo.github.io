@@ -2099,19 +2099,21 @@ function bindTour(gallery,pending=[],detail=()=>{}){
  track.onpointerdown=e=>{
   if(sending||drag||!e.isPrimary||e.button!==0)return;
   ignoreClick=false;
-  track.classList.toggle('like-press',stage===total&&!matched);
+  track.classList.toggle('like-press',completed&&!matched);
   const bounds=track.getBoundingClientRect();
   track.setPointerCapture(e.pointerId);
   const travel=Math.max(1,bounds.width-bounds.height);
   const center=bounds.left+bounds.height/2+travel*stage/total;
   const offset=Math.abs(center-e.clientX)<=bounds.height/2?e.clientX-center:0;
-  drag={id:e.pointerId,start:e.clientX,stage,left:bounds.left+bounds.height/2+offset,width:travel};
+  drag={id:e.pointerId,start:e.clientX,y:e.clientY,locked:completed,stage,left:bounds.left+bounds.height/2+offset,width:travel};
  };
  track.onpointermove=e=>{
   if(drag?.id!==e.pointerId)return;
-  if(!ignoreClick&&Math.abs(e.clientX-drag.start)<6)return;
+  if(!ignoreClick&&Math.abs(e.clientX-drag.start)<6&&!(Math.abs(e.clientY-drag.y)>=6&&drag.locked))return;
   ignoreClick=true;
-  track.classList.remove('like-press');track.classList.add('scrubbing');
+  track.classList.remove('like-press');
+  if(drag.locked||stage===total)return;
+  track.classList.add('scrubbing');
   display(Math.round((e.clientX-drag.left)/drag.width*total));
  };
  function finish(e){
@@ -2134,6 +2136,7 @@ function bindTour(gallery,pending=[],detail=()=>{}){
  function keysForTour(e){
   if(e.repeat&&(e.key==='Enter'||e.key===' ')){e.preventDefault();return}
   const next={ArrowLeft:stage-1,ArrowRight:stage+1,Home:0,End:total}[e.key];
+  if(completed&&e.currentTarget===track)return;
   if(typeof next==='number'&&!sending&&!drag){e.preventDefault();display(next)}
  }
  track.onkeydown=keysForTour;
