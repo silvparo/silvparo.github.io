@@ -1181,6 +1181,15 @@ body .app .likes-count,body .plan-info .plan-status,body .inbox .date-signal{
  border-radius:var(--action-radius);font-weight:600;line-height:1.2
 }
 body .conversation .chat-form input.input{border-radius:var(--action-radius);padding-inline:var(--space-4)}
+/* Keep tap feedback visible across an immediate profile replacement. */
+html[data-decision=no] body .app.discover-page.has-candidate .swipe-actions button.btn[data-value=no]{
+ background:var(--control-ink);color:white;border-color:var(--control-ink)
+}
+html[data-decision=no] body .app.discover-page.has-candidate .swipe-actions button.btn[data-value=no] .icon svg{color:inherit}
+html[data-decision=yes] body .app.discover-page.has-candidate .swipe-actions button.btn[data-value=yes]{
+ background:var(--redlight);color:var(--red);box-shadow:inset 0 0 0 2px var(--red)
+}
+html[data-decision=yes] body .app.discover-page.has-candidate .swipe-actions button.btn[data-value=yes] svg{color:inherit;fill:currentColor}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
 <script>
@@ -2540,7 +2549,11 @@ document.addEventListener('click',e=>{
   (button.matches('.btn')||button.textContent.trim()?null:button.querySelector('svg'));
  pulseVisual(visual);
 },true);
+let decisionTimer;
 function decisionFeedback(yes){
+ clearTimeout(decisionTimer);
+ document.documentElement.dataset.decision=yes?'yes':'no';
+ decisionTimer=setTimeout(()=>{delete document.documentElement.dataset.decision},340);
  haptic(yes?'date':'pass');
 }
 async function swipe(v){
