@@ -1212,9 +1212,14 @@ body #root>.app.discover-page.has-candidate .swipe-actions{gap:var(--bar-inset)}
  body #root>.app.discover-page:is(.has-candidate,.profile-tab){--gutter:var(--bar-inset);padding-inline:var(--gutter)}
 }
 body #root>.app.discover-page.profile-tab>.profile-card{flex:1 1 0}
-body #root>.app.profile-tab>.btn{background:white;color:var(--control-ink);border:1px solid #d8d8df;width:100%;flex:none;height:var(--decision-height);min-height:var(--decision-height);margin:var(--bar-inset) 0;font-size:var(--type-section);border-radius:var(--control-radius)}
+body #root>.app.profile-tab>.btn{
+ position:absolute;inset:auto calc(var(--gutter) + var(--bar-inset)) var(--bar-inset);
+ width:auto;height:var(--decision-height);min-height:0;margin:0;z-index:15;
+ background:white;color:var(--control-ink);border:0;box-shadow:0 2px 8px #0002;
+ font-size:var(--type-section);border-radius:var(--control-radius)
+}
 /* Keep decisions anchored to the portrait, outside its photo tap targets. */
-body #root>.app.discover-page.has-candidate{
+body #root>.app.discover-page:is(.has-candidate,.profile-tab){
  --action-space:calc(var(--decision-height) + 2 * var(--bar-inset));--decision-height:clamp(48px,7dvh,58px);
  padding-block:0;--page-gap:0
 }
@@ -1230,14 +1235,14 @@ body #root>.app.has-candidate .swipe-actions button.btn[data-action=swipe]{
 }
 body #root>.app.has-candidate .swipe-actions button.btn[data-value=yes]{background:var(--red);color:white}
 body #root>.app.has-candidate .swipe-actions button.btn[data-value=no]{background:white;color:var(--ink)}
-body #root>.app.has-candidate .profile-visual[data-gallery]{--caption:calc(var(--action-space) + 36px + var(--edge-gap))}
-body #root>.app.has-candidate .profile-visual .profile-caption{padding-bottom:var(--action-space)}
+body #root>.app:is(.has-candidate,.profile-tab) .profile-visual[data-gallery]{--caption:calc(var(--action-space) + 36px + var(--edge-gap))}
+body #root>.app:is(.has-candidate,.profile-tab) .profile-visual .profile-caption{padding-bottom:var(--action-space)}
 body #root>.app.has-candidate .vacant-copy{bottom:var(--action-space)}
 @container (height < 390px){
- .has-candidate .profile-visual .portrait-menu{bottom:var(--action-space);gap:1px}
- .has-candidate .profile-visual .portrait-menu button{height:40px}
- .has-candidate .profile-visual .portrait-note{bottom:calc(var(--action-space) + 40px);max-height:calc(100% - var(--action-space) - 60px)}
- .has-candidate .profile-visual .profile-caption{padding-right:90px}
+ :is(.has-candidate,.profile-tab) .profile-visual .portrait-menu{bottom:var(--action-space);gap:1px}
+ :is(.has-candidate,.profile-tab) .profile-visual .portrait-menu button{height:40px}
+ :is(.has-candidate,.profile-tab) .profile-visual .portrait-note{bottom:calc(var(--action-space) + 40px);max-height:calc(100% - var(--action-space) - 60px)}
+ :is(.has-candidate,.profile-tab) .profile-visual .profile-caption{padding-right:90px}
 }
 body #root>.app.discover-page .app-heading{flex:none}
 body #root>.app.discover-page.has-candidate .discover-layout,
