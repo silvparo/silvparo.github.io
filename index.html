@@ -998,15 +998,17 @@ body .conversation .starter strong{font-size:23px;letter-spacing:-.7px;margin:14
 body .conversation .starter button{background:white;border:1px solid var(--line);width:fit-content;border-radius:24px;padding:11px 17px;font-weight:500;font-size:15px;line-height:1.35;color:var(--ink);margin:0}
 body .conversation .starter button:focus-visible,body .conversation .starter button:active{border-color:var(--red);color:var(--red)}
 
-body .profile-card .profile-summary{display:grid;gap:20px;padding:10px 0 20px;text-align:left;overflow-wrap:anywhere}
-.profile-summary dl{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:0}
-.profile-summary dt{color:var(--muted);font-size:14px;line-height:1.4;font-weight:500}
-.profile-summary dd{margin:3px 0 0;font-size:16px;line-height:1.4;font-weight:500;color:var(--ink);white-space:pre-line;text-wrap:pretty}
-.profile-summary .favourite-answer dd{font-size:clamp(19px,4.8vw,21px);font-weight:650;letter-spacing:-.4px;line-height:1.3}
+body .profile-card .profile-summary{display:grid;gap:var(--space-4);padding:8px 0 20px;text-align:left;overflow-wrap:anywhere}
 .profile-summary .summary-meta{display:grid;gap:3px}
-.profile-summary dl+.summary-meta{border-top:1px solid var(--line);padding-top:16px}
-body .profile-card .profile-summary p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
-body .profile-card .profile-summary .summary-place{font-size:16px;color:var(--ink);font-weight:500}
+body .profile-card .profile-summary p{margin:0;color:var(--muted);font-size:var(--type-caption);line-height:1.45}
+body .profile-card .profile-summary .summary-place{font-size:var(--type-body);color:var(--ink);font-weight:600}
+.profile-summary dl{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-3);margin:0}
+.profile-summary .food-answer{background:var(--surface);border-radius:var(--panel-radius);padding:var(--space-4) var(--panel-inset)}
+.profile-summary dt{display:flex;align-items:center;gap:var(--space-2);color:var(--muted);font-size:var(--type-caption);line-height:1.4;font-weight:500}
+.profile-summary dt svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--control-ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.profile-summary dd{margin:var(--space-2) 0 0;font-size:clamp(18px,4.8vw,20px);line-height:1.35;font-weight:600;letter-spacing:-.35px;color:var(--ink);white-space:pre-line;text-wrap:pretty}
+.profile-summary .bill-answer{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+.profile-summary .bill-answer span{font-size:var(--type-body);color:var(--ink);font-weight:500}
 @media(max-width:760px){body .top:has(.nav){padding-right:var(--gutter)}}
 @media(min-width:521px) and (max-width:760px){body .top:has(.nav){padding-right:calc((100% - 488px)/2)}}
 body .app.discover-page.has-candidate .swipe-actions{display:flex;align-items:center;justify-content:start;gap:10px}
@@ -1490,14 +1492,18 @@ function profileSummary(p){
  const gender=p.gender&&p.gender!=='all'?genderLabels[p.gender]:'';
  const interest={woman:'women',man:'men',nonbinary:'non-binary people',other:'Other',all:'everyone'}[p.want]||(p.fictional?'everyone':'');
  const about=[gender,interest?'Interested in '+interest:''].filter(Boolean).join(' · ');
- const facts=[['Favourite food & drinks',p.likes],['Not for me',p.dislikes],['Who pays?',[payLabels[p.pay]]]]
- .map(([label,values],index)=>{
-  const value=(values||[]).filter(Boolean).join(', ').trim();
-  if(!value)return '';
-  return `<div${index===0?' class="favourite-answer"':''}><dt>${E(label)}</dt><dd>${E(value)}</dd></div>`;
- }).join('');
  const meta=(place?`<p class="summary-place">${E(place)}</p>`:'')+(about?`<p>${E(about)}</p>`:'');
- return (facts?`<dl>${facts}</dl>`:'')+(meta?`<div class="summary-meta">${meta}</div>`:'');
+ const food=[
+  ['My favourites',p.likes,'<path d="M2 11h20a10 10 0 0 1-20 0ZM7 21h10M7 7c-2-2 2-3 0-5m5 5c-2-2 2-3 0-5m5 5c-2-2 2-3 0-5"/>'],
+  ['Definitely not for me',p.dislikes,'<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>']
+ ].map(([label,values,symbol])=>{
+  const answer=(values||[]).filter(Boolean).join(', ').trim();
+  return answer?`<div class="food-answer"><dt><svg viewBox="0 0 24 24" aria-hidden="true">${symbol}</svg>${label}</dt><dd>${E(answer)}</dd></div>`:'';
+ }).join('');
+ const bill=payLabels[p.pay];
+ return (meta?`<div class="summary-meta">${meta}</div>`:'')+
+  (food?`<dl>${food}</dl>`:'')+
+  (bill?`<p class="bill-answer">Who pays? <span>${E(bill)}</span></p>`:'');
 }
 // Keep unrelated photos out of the compositor during a swipe.
 function visiblePhotos(track,from,to=from){
