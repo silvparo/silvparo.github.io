@@ -1298,33 +1298,10 @@ body .conversation .starter strong{font-size:23px;letter-spacing:-.7px;margin:14
 body .conversation .starter button{background:white;border:1px solid var(--line);width:fit-content;border-radius:24px;padding:11px 17px;font-weight:500;font-size:15px;line-height:1.35;color:var(--ink);margin:0}
 body .conversation .starter button:focus-visible,body .conversation .starter button:active{border-color:var(--red);color:var(--red)}
 
-body .profile-card .profile-summary{display:grid;gap:var(--space-4);padding:8px 0 20px;text-align:left;overflow-wrap:anywhere}
-.profile-summary .summary-meta{display:grid;gap:3px}
-body .profile-card .profile-summary p{margin:0;color:var(--muted);font-size:var(--type-caption);line-height:1.45}
-body .profile-card .profile-summary .summary-place{font-size:var(--type-body);color:var(--ink);font-weight:600}
-.answer-deck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.answer-deck .wide,.answer-deck button:only-of-type{grid-column:1/-1}
-.answer-deck button{display:grid;min-width:0;background:none;border:0;padding:0;text-align:left;perspective:850px;border-radius:var(--panel-radius);color:var(--ink)}
-.answer-face{display:flex;flex-direction:column;justify-content:center;gap:8px;grid-area:1/1;min-width:0;min-height:112px;padding:16px;border-radius:inherit;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow-wrap:anywhere}
-.answer-front{background:var(--redlight);font-size:16px;font-weight:600;line-height:1.25}
-.answer-back{background:var(--surface);transform:rotateY(180deg)}
-.answer-deck [aria-expanded=true] .answer-front{transform:rotateY(-180deg)}
-.answer-deck [aria-expanded=true] .answer-back{transform:rotateY(0)}
-.answer-face svg{width:22px;height:22px;stroke:var(--control-ink);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.answer-face .turn{display:flex;align-items:center;justify-content:space-between}
-.answer-face .turn svg:last-child{width:17px;color:var(--red)}
-.answer-back small{font-size:14px;font-weight:500;color:var(--muted)}
-.answer-back strong{font-size:18px;line-height:1.3;letter-spacing:-.35px;white-space:pre-line}
-.answer-deck .wide .answer-face{min-height:96px}
-.answer-deck .wide strong{font-size:20px}
-.profile-summary .answer-tools{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.profile-summary .answer-tools button{flex:none;background:none;color:var(--red);font-weight:600;font-size:14px;min-height:44px;padding:0}
-@media(prefers-reduced-motion:no-preference){.answer-face{transition:transform .32s cubic-bezier(.2,.65,.35,1)}}
-@media(max-width:340px){.answer-deck{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){body .top:has(.nav){padding-right:var(--gutter)}}
 @media(min-width:521px) and (max-width:760px){body .top:has(.nav){padding-right:calc((100% - 488px)/2)}}
 body .app.discover-page.has-candidate .swipe-actions{display:flex;align-items:center;justify-content:start;gap:10px}
-body .app.discover-page.has-candidate .swipe-actions button.btn[data-action=swipe]{border-radius:40px;flex:1 1 0;width:auto;min-width:0}
+body .app.discover-page.has-candidate .swipe-actions button.btn[data-action=swipe]{border-radius:var(--control-radius);flex:1 1 0;width:auto;min-width:0}
 body .thread-planner{flex-wrap:wrap}
 body .thread-planner .date-summary:not([hidden]){order:3;width:100%;text-align:left}
 
@@ -1341,7 +1318,7 @@ body .app.settings .settings-group .setting-row{height:auto;min-height:56px;padd
 .date-signal.confirmed{--signal:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M4 12l5 5L20 6'/%3E%3C/svg%3E")}
 @media(hover:hover) and (pointer:fine){
  .settings-group .setting-row:hover,.inbox .chat-link:hover strong{color:var(--red)}
- .inbox .avatar-link:hover .avatar{outline:2px solid var(--red);outline-offset:2px}
+
 }
 body :is(button,a,[role=button]):focus-visible{outline:2px solid var(--red);outline-offset:2px}
 /* Shared type and spacing across the main flows. */
@@ -1455,7 +1432,8 @@ body .dialog .match-choices button.btn,body .app .swipe-actions button.btn,
 body .conversation .thread-planner button[data-action=propose-meetup]{
  border-radius:var(--action-radius);font-size:var(--action-font);font-weight:600;letter-spacing:0
 }
-body .app.discover-page.has-candidate .swipe-actions button.btn[data-action=swipe]{font-size:var(--type-section)}
+body .app.discover-page.has-candidate .swipe-actions button.btn[data-action=swipe]{font-size:var(--type-section);border-radius:var(--control-radius);height:var(--decision-height)}
+body .app.discover-page.has-candidate .swipe-actions button.btn.secondary[data-value=no]{background:white;border:1px solid #d8d8df}
 body :is(.auth-box,.single-setup,.dialog,.status-panel,.settings) button.btn.secondary:not(.ghost,.close-icon){
  background:var(--secondary);color:var(--control-ink);border:1px solid transparent
 }
@@ -1505,6 +1483,84 @@ body .app.discover-page.has-candidate .swipe-actions button.btn[data-action=swip
 body .app.discover-page.has-candidate .swipe-actions button.btn[data-value=no] svg{stroke-width:2.6}
 body .app.discover-page.has-candidate .swipe-actions button.btn[data-value=yes] svg.fooddate-heart{width:32px;height:32px;stroke:none}
 body .swipe-actions button:focus-visible{outline-offset:2px}
+
+/* The portrait occupies the space between the fixed bars. */
+body #root>.app.discover-page:is(.has-candidate,.profile-tab){
+ position:fixed;inset:var(--header-height) 0 calc(var(--nav-height) + env(safe-area-inset-bottom));
+ min-height:0;height:auto;display:flex;flex-direction:column;padding-block:var(--page-gap) 12px;
+ margin-block:0;--bar-width:var(--content-width);overflow:hidden
+}
+body #root>.app.discover-page.has-candidate{padding-bottom:calc(var(--decision-height) + 2 * var(--bar-inset))}
+body #root>.app.discover-page .app-heading{flex:none}
+body #root>.app.discover-page.has-candidate .discover-layout,
+body #root>.app.discover-page.has-candidate .discover-layout>section,
+body #root>.app.discover-page .profile-card,
+body #root>.app.discover-page .profile-card .profile-visual,
+body .app.discover-page .profile-visual .profile-photo{
+ display:block;min-height:0;height:100%;max-height:none;width:100%;max-width:none;
+ margin:0;padding:0;aspect-ratio:auto;box-sizing:border-box
+}
+body #root>.app.discover-page.has-candidate .discover-layout{flex:1;min-height:0}
+body .app.discover-page.match-profile .profile-visual{height:calc(100dvh - var(--header-height) - 36px);min-height:320px}
+@media(max-width:760px){
+ body #root>.app.discover-page:is(.has-candidate,.profile-tab){--bar-width:488px;max-width:calc(488px + 2 * var(--gutter));margin-inline:auto}
+}
+body .profile-visual .photo-track{transition:none;will-change:auto}
+.profile-visual[data-gallery]{--rail:60px;--edge-gap:12px;--caption:88px;container-type:size}
+.profile-visual .photo-bars{position:absolute;inset:12px 14px auto;padding:0;gap:5px;pointer-events:none;z-index:3}
+.profile-visual .photo-bar{height:3px;flex:1;background:#ffffff65;box-shadow:0 1px 3px #0002}
+.profile-visual .photo-bar.active{background:white}
+.profile-visual .portrait-tools{top:14px}
+.profile-visual .profile-caption{padding:90px 18px 14px;background:linear-gradient(transparent,#000b)}
+body .app .profile-card .profile-visual .identity-line{display:block;min-width:0;width:100%}
+.profile-visual .identity-line :is(h2,p){margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-visual .identity-line p{font-size:14px;color:white;line-height:1.4;margin-top:3px}
+.profile-visual .portrait-page,.portrait-note button{position:absolute;display:grid;place-items:center;width:44px;height:44px;padding:0;border:none;background:transparent;color:white}
+.profile-visual .portrait-page{top:40%;transform:translateY(-50%);z-index:2}
+.portrait-page.prev{left:0}
+.portrait-page.next{right:0}
+body .app .portrait-page .row-arrow{color:white;filter:drop-shadow(0 1px 3px #0008)}
+.portrait-page.prev svg{transform:rotate(180deg)}
+.profile-visual [hidden]{display:none!important}
+.portrait-menu{position:absolute;right:var(--edge-gap);bottom:var(--caption);display:grid;gap:8px;z-index:5}
+.portrait-menu button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:var(--rail);height:56px;border:0;border-radius:14px;background:white;color:var(--control-ink);font-size:11px;line-height:1.2;font-weight:600;padding:0;box-shadow:0 2px 10px #0001}
+.portrait-menu button[aria-expanded=true]{background:var(--red);color:white}
+.portrait-menu svg,.portrait-note button svg{width:var(--ui-icon);height:var(--ui-icon);fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.portrait-menu .dating-symbol path{stroke:currentColor;stroke-width:10}
+.portrait-note{position:absolute;left:var(--edge-gap);right:calc(var(--rail) + 2 * var(--edge-gap));bottom:var(--caption);max-height:calc(100% - var(--caption) - 60px);overflow:auto;overscroll-behavior:contain;z-index:5;background:white;border-radius:16px;padding:16px;text-align:left;color:var(--ink);overflow-wrap:anywhere}
+.portrait-note button{top:2px;right:2px;color:var(--control-ink)}
+.portrait-note button svg{stroke-width:2.3}
+.portrait-note dl{margin:0}
+.portrait-note dt{font-size:13px;font-weight:600;line-height:1.35;color:var(--red)}
+.portrait-note dt:first-child{padding-right:26px}
+.portrait-note dd{margin:6px 0 0;line-height:1.25;font-size:clamp(17px,5cqw,21px);font-weight:600;letter-spacing:-.35px;white-space:pre-line}
+.portrait-note dd+dt{margin-top:16px}
+@container (height < 490px){
+ .portrait-page{top:25%!important}
+ .portrait-menu{gap:8px}
+ .portrait-menu button{height:46px;gap:2px}
+}
+@container (height < 310px){
+ .portrait-menu{bottom:6px;right:6px;gap:4px}
+ .portrait-menu button{height:40px}
+ .profile-visual .profile-caption{padding:30px 72px 6px 12px}
+ .portrait-note{bottom:6px;max-height:calc(100% - 16px)}
+ .portrait-page{display:none!important}
+}
+body .dialog .dialog-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+body .dialog .dialog-actions button.btn.full{width:auto;flex:2 1 144px;margin:0;min-width:0;padding-inline:10px}
+body .dialog .dialog-actions button.btn.secondary{flex:1 1 88px}
+body .dialog .dialog-actions button.btn.full+button.btn.full{margin:0}
+body :is(.header-actions,.nav,.portrait-menu,.thread-menu,.thread-back,.dialog,.app) button:not(.btn) .icon svg,
+body .top .nav button[aria-current] .nav-content svg,body .dialog button.close-icon .icon svg,
+body .top .header-actions button .icon svg{width:var(--ui-icon);height:var(--ui-icon)}
+body .top .nav button[data-value=profile] .nav-content svg{transform:none}
+@media(pointer:coarse){
+ body button:enabled:active:not(.photo-slot,.setting-row,.thread-back,.portrait-page){opacity:.82;filter:none}
+}
+@media(pointer:coarse) and (prefers-reduced-motion:no-preference){
+ body button:enabled:active:not(.photo-slot,.setting-row,.thread-back,.portrait-page){scale:.97}
+}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
 <script>
@@ -1801,179 +1857,99 @@ function bindPicker(id,model,onChange){
 function renderSetup(){const scroll=root.querySelector('.setup')?window.scrollY:0;root.innerHTML=`${editing?`<header class="conversation-head settings-head edit-head"><button type="button" class="thread-back" data-action="cancel-edit" aria-label="Back to settings">${rowArrow}</button><h1>Edit profile</h1></header><main class="setup single-setup profile-editor">`:`${top(true)}<main class="setup single-setup"><div class="setup-header"><h1>Create your profile</h1><button data-action="exit-setup" class="btn ghost">Cancel</button></div>`}<form id="setup-form" novalidate>${signupOpen&&!user?`<section class="setup-section" aria-labelledby="setup-account"><h2 id="setup-account">Account</h2><div class="field"><label for="signup-email">Email address</label><input id="signup-email" data-credential="email" type="email" autocomplete="email" value="${E(credentials.email)}" placeholder="Email address" required></div><div class="field"><label for="signup-password">Password</label><div class="password-wrap"><input id="signup-password" data-credential="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required><button type="button" data-action="reveal" aria-controls="signup-password" aria-label="Show password" aria-pressed="false">Show</button></div></div></section>`:''}<section class="setup-section" aria-labelledby="${editing?'setup-photos':'setup-about'}">${editing?'<h2 id="setup-photos">Photos</h2>':'<h2 id="setup-about">About you</h2><div class="field-label">Profile photos · 3 required</div>'}<div class="photos">${[0,1,2].map(i=>`<div class="photo-slot" ${draft.photos[i]?'':'data-action="photo"'} data-index="${i}" ${draft.photos[i]?'':'role="button" tabindex="0"'}>${draft.photos[i]?`<img data-await-photo decoding="async" src="${imgURL(draft.photos[i])}" alt="Profile photo ${i+1}">${i===0?'<span class="photo-primary">Main</span>':`<button type="button" class="photo-primary" data-action="make-main" data-index="${i}" aria-label="Use photo ${i+1} as main photo">Set main</button>`}<button type="button" class="replace-photo" data-action="photo" data-index="${i}" aria-label="Replace photo ${i+1}">${editing?'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></svg>':'Replace'}</button>`:'<span class="plus">+</span><span>Add photo</span>'}</div>`).join('')}</div><input id="photo-input" type="file" accept="image/*" hidden>${editing?'</section><section class="setup-section" aria-labelledby="setup-about"><h2 id="setup-about">About you</h2>':''}${setupField('name','First name','text','maxlength="40" autocomplete="given-name"')}<div class="field"><label for="birthdate">Date of birth</label><input id="birthdate" type="date" autocomplete="bday" data-field="birthdate" min="${birthLimit(121,1)}" max="${birthLimit(18)}" value="${E(draft.birthdate||'')}" aria-describedby="age-hint" required><small class="muted" id="age-hint" aria-live="polite">${birthHint(draft.birthdate)}</small></div><div class="field-label">Gender</div>${choice('gender',Object.fromEntries(Object.entries(genderLabels).filter(([k])=>k!=='all')))}</section><section class="setup-section" aria-labelledby="setup-food"><h2 id="setup-food">Food &amp; drink</h2><div class="field"><label for="favorite-food">What is your favourite food?</label><textarea id="favorite-food" data-field="favoriteFood" class="food-textarea" maxlength="1000" placeholder="I love homemade pasta, sushi and a good coffee…" rows="4">${E((draft.likes||[]).join(', '))}</textarea></div><div class="field"><label for="disliked-food">What food do you not like at all?</label><textarea id="disliked-food" data-field="dislikedFood" class="food-textarea" maxlength="1000" placeholder="Seafood, mushrooms, olives…" rows="4">${E((draft.dislikes||[]).join(', '))}</textarea></div></section><section class="setup-section" aria-labelledby="setup-dating"><h2 id="setup-dating">Dating preferences</h2>${locationField('country')}${locationField('city')}<div class="field-label">Who should pay for the date?</div>${choice('pay',payLabels)}<div class="field-label">Who would you like to date?</div>${choice('want',genderLabels)}</section>${signupOpen&&!user?`<div class="consent"><input id="signup-consent" type="checkbox" data-credential="consent" aria-labelledby="signup-consent-text" ${credentials.consent?'checked':''} required><span id="signup-consent-text"><label for="signup-consent">I am 18 or older and agree to the</label> <button type="button" class="safety-link" data-action="legal" data-value="terms">terms</button> <label for="signup-consent">and acknowledge the</label> <button type="button" class="safety-link" data-action="legal" data-value="privacy">privacy policy</button>.</span></div>`:''}<div id="notice" class="notice" role="alert"></div><button type="submit" class="btn full setup-submit">${editing?'Save changes':signupOpen&&!user?'Create account':'Start discovering'}</button></form></main>`;bindLocations();const pass=root.querySelector('#signup-password');if(pass)pass.value=credentials.password;if(scroll)window.scrollTo(0,scroll)}
 function validateSetup(){if(signupOpen&&!user){const email=document.getElementById('signup-email');if(!credentials.email.trim()||!email?.validity.valid)return ['Enter a valid email address.','#signup-email'];if(credentials.password.length<8)return ['Choose a password with at least 8 characters.','#signup-password'];}if(draft.name.trim().length>40)return ['Use up to 40 characters for your name.','#name'];if(!draft.name.trim())return ['Enter your first name.','#name'];if(!validBirthdate(draft.birthdate))return ['Enter a valid birthdate. You must be 18 to 120 years old.','#birthdate'];if(!draft.gender)return ['Choose your gender.','[data-field="gender"]'];if(draft.photos.length!==3)return ['Add all 3 profile photos.','.photo-slot[data-action]'];if(!(draft.likes||[]).some(x=>x.trim()))return ['Tell us what you like to eat or drink.','#favorite-food'];if(!countries.includes(draft.country)||document.getElementById('country').value!==draft.country)return ['Select a country from the list.','#country'];if(draft.city.trim().length>80)return ['Use up to 80 characters for your city.','#city'];if(!draft.city.trim())return ['Select a city from the dropdown.','#city'];if(draft.likes.join(', ').trim()===draft.dislikes.join(', ').trim())return ['Choose different foods for likes and dislikes.','#favorite-food'];if(!draft.pay)return ['Choose your payment preference.','[data-field="pay"]'];if(!draft.want)return ['Choose who you would like to date.','[data-field="want"]'];if(signupOpen&&!user&&!credentials.consent)return ['Confirm your age and acknowledge the terms and privacy policy.','#signup-consent'];return null}
 function setupError(msg,selector){error(msg);toast(msg);const field=document.querySelector(selector);if(field){field.scrollIntoView({block:'center'});field.focus({preventScroll:true})}}
-function personCard(p,own=false){const photos=(p.photos||[]).map(imgURL).filter(Boolean),idx=Math.max(0,Math.min(photoIndex,Math.max(0,photos.length-1)));return `<article class="profile-card" id="swipe-card"><div class="profile-visual" data-gallery data-count="${photos.length}" data-index="${idx}" role="region" aria-label="${E(p.name)}’s photos" ${photos.length>1?'tabindex="0"':''}><div class="profile-photo"><div class="photo-track" style="--position:${-100*idx}%">${(photos.length?photos:['']).map((src,i)=>`<div class="photo-slide" style="left:${100*i}%;width:100%" aria-hidden="${i!==idx}"><span class="avatar-fallback">${icon('profile')}<span>${src?'Photo unavailable':'No photo yet'}</span></span>${src?`<img data-await-photo decoding="async" src="${src}" alt="${E(p.name)} — photo ${i+1}" draggable="false" ${i===idx?'fetchpriority="high"':''} onerror="this.remove()">`:''}</div>`).join('')}</div></div><div class="profile-caption"><div class="identity-line"><h2>${E(p.name)}, ${E(p.birthdate?yearsOld(p.birthdate):p.age)}</h2></div></div><div class="portrait-tools">${own?'':`<button class="profile-options" data-action="safety" aria-label="Report or block profile">${moreIcon}</button>`}</div></div>${photos.length>1?`<div class="photo-bars"><span class="sr-only" aria-live="polite" aria-atomic="true">Photo ${idx+1} of ${photos.length}</span>${photos.map((_,i)=>`<span aria-hidden="true" class="photo-bar${idx===i?' active':''}"></span>`).join('')}</div>`:''}<div class="profile-body profile-summary">${profileSummary(p)}</div></article>`}
+function personCard(p,own=false){const photos=(p.photos||[]).map(imgURL).filter(Boolean),idx=Math.max(0,Math.min(photoIndex,Math.max(0,photos.length-1)));return `<article class="profile-card" id="swipe-card"><div class="profile-visual" data-gallery data-count="${photos.length}" data-index="${idx}" role="region" aria-label="${E(p.name)}’s photos" ${photos.length>1?'tabindex="0"':''}><div class="profile-photo"><div class="photo-track" style="--position:${-100*idx}%">${(photos.length?photos:['']).map((src,i)=>`<div class="photo-slide" style="left:${100*i}%;width:100%" aria-hidden="${i!==idx}"><span class="avatar-fallback">${icon('profile')}<span>${src?'Photo unavailable':'No photo yet'}</span></span>${src?`<img data-await-photo decoding="async" src="${src}" alt="${E(p.name)} — photo ${i+1}" draggable="false" ${i===idx?'fetchpriority="high"':''} onerror="this.remove()">`:''}</div>`).join('')}</div></div><div class="profile-caption"><div class="identity-line"><h2>${E(p.name)}, ${E(p.birthdate?yearsOld(p.birthdate):p.age)}</h2><p>${E([genderLabels[p.gender],p.city].filter(Boolean).join(' · '))}</p></div></div>
+ <div class="portrait-tools">${own?'':`<button class="profile-options" data-action="safety" aria-label="Report or block profile">${moreIcon}</button>`}</div>
+ ${photos.length>1?`<div class="photo-bars"><span class="sr-only" aria-live="polite" aria-atomic="true">Photo ${idx+1} of ${photos.length}</span>${photos.map((_,i)=>`<span aria-hidden="true" class="photo-bar${idx===i?' active':''}"></span>`).join('')}</div>
+ <button class="portrait-page prev" aria-label="Previous photo" ${idx===0?'hidden':''}>${rowArrow}</button>
+ <button class="portrait-page next" aria-label="Next photo" ${idx===photos.length-1?'hidden':''}>${rowArrow}</button>`:''}
+ ${profileSummary(p)}</div></article>`}
 function profileSummary(p){
- const place=[p.city,p.country].filter(Boolean).join(', ');
- const gender=p.gender&&p.gender!=='all'?genderLabels[p.gender]:'';
- const interest={woman:'women',man:'men',nonbinary:'non-binary people',other:'Other',all:'everyone'}[p.want]||(p.fictional?'everyone':'');
- const about=[gender,interest?'Interested in '+interest:''].filter(Boolean).join(' · ');
- const meta=(place?`<p class="summary-place">${E(place)}</p>`:'')+(about?`<p>${E(about)}</p>`:'');
- const food=[
-  ['My favourites',p.likes,'<path d="M2 11h20a10 10 0 0 1-20 0ZM7 21h10M7 7c-2-2 2-3 0-5m5 5c-2-2 2-3 0-5m5 5c-2-2 2-3 0-5"/>'],
-  ['Not for me',p.dislikes,'<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>'],
-  ['Who pays?',[payLabels[p.pay]],'<path d="M5 3h14v18l-3-2-4 2-4-2-3 2ZM9 8h6m-6 5h4"/>']
- ].map(([label,values,symbol],i)=>({label,symbol,i,answer:(values||[]).filter(Boolean).join(', ').trim()})).filter(item=>item.answer);
- const stack=food.length!==3||food.some(item=>item.i&&item.answer.length>38);
- const cards=food.map(({label,answer,symbol,i})=>{
-  const open=i===0;
-  return `<button type="button" class="${stack||open?'wide':''}" aria-expanded="${open}">
-   <span class="answer-face answer-front" aria-hidden="${open}"><span class="turn"><svg viewBox="0 0 24 24" aria-hidden="true">${symbol}</svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></span>${label}</span>
-   <span class="answer-face answer-back" aria-hidden="${!open}"><small>${label}</small><strong>${E(answer)}</strong></span>
-  </button>`;
- }).join('');
- const all=food.length>1?'<button type="button" class="reveal-all">Show all</button>':'';
- return (meta||all?`<div class="answer-tools"><div class="summary-meta">${meta}</div>${all}</div>`:'')+
-  (cards?`<div class="answer-deck">${cards}</div>`:'');
-}
-document.addEventListener('click',e=>{
- const button=e.target.closest('.answer-deck button,.reveal-all');
- if(!button)return;
- const summary=button.closest('.profile-summary');
- const cards=[...summary.querySelectorAll('.answer-deck button')];
- const all=summary.querySelector('.reveal-all');
- const isOpen=card=>card.getAttribute('aria-expanded')==='true';
- const show=button===all?!cards.every(isOpen):!isOpen(button);
- for(const card of cards){
-  if(button!==all&&card!==button)continue;
-  card.setAttribute('aria-expanded',String(show));
-  card.querySelector('.answer-front').setAttribute('aria-hidden',String(show));
-  card.querySelector('.answer-back').setAttribute('aria-hidden',String(!show));
+ const cutlery='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18M19 21V3q-5 2-5 11h5"/></svg>';
+ const card='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>';
+ const groups=[
+  ['Payment',card,[['Who pays?',payLabels[p.pay]]]],
+  ['Food',cutlery,[['My favourites',(p.likes||[]).filter(Boolean).join(', ')],['Not for me',(p.dislikes||[]).filter(Boolean).join(', ')]]],
+  ['Dating',brandHeart('dating-symbol','none'),[['Interested in',genderLabels[p.want]||(p.fictional?'Everyone':'')],['Location',[p.city,p.country].filter(Boolean).join(', ')]]]
+ ];
+ let buttons='',panels='';
+ for(const [key,symbol,rows] of groups){
+  const details=rows.filter(([,answer])=>answer?.trim()).map(([label,answer])=>`<dt>${label}</dt><dd>${E(answer)}</dd>`).join('');
+  if(!details)continue;
+  buttons+=`<button type="button" data-detail="${key}" aria-expanded="false">${symbol}${key}</button>`;
+  panels+=`<aside class="portrait-note" data-panel="${key}" aria-label="${key}" hidden><button type="button" aria-label="Close ${key}">${icon('x')}</button><dl>${details}</dl></aside>`;
  }
- if(all)all.textContent=cards.every(isOpen)?'Hide all':'Show all';
-});
-// Keep unrelated photos out of the compositor during a swipe.
-function visiblePhotos(track,from,to=from){
- const low=Math.floor(Math.min(from,to)),high=Math.ceil(Math.max(from,to));
- for(let i=0;i<track.children.length;i++){
-  const style=track.children[i].style,next=i>=low&&i<=high?'visible':'hidden';
-  if(style.visibility!==next)style.visibility=next;
- }
+ return `<div class="portrait-menu">${buttons}</div>${panels}`;
 }
-function showPhoto(index,gallery=overlay.querySelector('[data-gallery]')||document.querySelector('[data-gallery]')){
+function showPhoto(index,gallery=overlay.querySelector('[data-gallery]')||root.querySelector('[data-gallery]')){
  if(!gallery)return;
- const n=Number(gallery.dataset.count);
+ const n=+gallery.dataset.count;
  if(!n)return;
  const i=Math.max(0,Math.min(index,n-1));
  const track=gallery.querySelector('.photo-track');
- const rect=track.parentElement.getBoundingClientRect();
- const current=rect.width?(rect.left-track.getBoundingClientRect().left)/rect.width:+gallery.dataset.index;
- visiblePhotos(track,reduceMotion()?i:current,i);
- track.classList.remove('dragging');
- track.style.removeProperty('--drag');
  track.style.setProperty('--position',(-100*i)+'%');
  photoIndex=i;gallery.dataset.index=i;
- gallery.querySelectorAll('.photo-slide').forEach((el,j)=>el.setAttribute('aria-hidden',String(j!==i)));
- const bars=gallery.nextElementSibling;
- if(bars?.classList.contains('photo-bars')){
+ gallery.querySelectorAll('.photo-slide').forEach((el,j)=>{
+  el.style.visibility=i===j?'visible':'hidden';
+  el.setAttribute('aria-hidden',String(j!==i));
+ });
+ const bars=gallery.querySelector('.photo-bars');
+ if(bars){
   bars.querySelectorAll('.photo-bar').forEach((bar,j)=>bar.classList.toggle('active',i===j));
   bars.querySelector('.sr-only').textContent=`Photo ${i+1} of ${n}`;
+  gallery.querySelector('.prev').hidden=i===0;
+  gallery.querySelector('.next').hidden=i===n-1;
  }
 }
 function bindGallery(){
  const gallery=overlay.querySelector('[data-gallery]')||root.querySelector('[data-gallery]');
- if(!gallery||+gallery.dataset.count<1)return;
- const track=gallery.querySelector('.photo-track');
+ if(!gallery)return;
  const photo=gallery.querySelector('.profile-photo');
- // Decode adjacent images before revealing them, including on slow connections.
- const slides=[...track.querySelectorAll('.photo-slide')];
- visiblePhotos(track,+gallery.dataset.index);
- track.addEventListener('transitionend',event=>{
-  if(event.target===track&&event.propertyName==='transform'&&!drag){
-   const left=photo.getBoundingClientRect().left-track.getBoundingClientRect().left;
-   if(Math.abs(left-photo.getBoundingClientRect().width*Number(gallery.dataset.index))<.5)
-    visiblePhotos(track,+gallery.dataset.index);
-  }
- });
+ const slides=[...gallery.querySelectorAll('.photo-slide')];
  const pending=slides.map((slide,i)=>{
   const img=slide.querySelector('img');
-  if(!img?.decode)return null;
+  if(!img?.decode||!img.hasAttribute('data-await-photo'))return null;
   img.loading='eager';
-  if(!img.hasAttribute('data-await-photo'))return null;
   return revealPhoto(img).then(()=>{pending[i]=null});
  });
- let intent=0;
- const step=direction=>{
-  const request=++intent;
-  const index=+gallery.dataset.index;
-  const next=Math.max(0,Math.min(index+direction,slides.length-1));
-  if(next===index){showPhoto(index,gallery);return}
+ let intent=0,active='';
+ function detail(key){
+  active=key;
+  for(const button of gallery.querySelectorAll('[data-detail]'))button.setAttribute('aria-expanded',String(button.dataset.detail===key));
+  for(const panel of gallery.querySelectorAll('[data-panel]')){
+   panel.hidden=panel.dataset.panel!==key;
+   if(!panel.hidden)panel.scrollTop=0;
+  }
+ }
+ function step(direction){
+  const request=++intent,index=+gallery.dataset.index;
+  const next=index+direction;
+  if(next<0||next>=slides.length)return;
   const reveal=()=>{
-   if(request!==intent||!gallery.isConnected||+gallery.dataset.index!==index)return;
+   if(request!==intent||!gallery.isConnected)return;
    countClick(direction>0?'photo-next':'photo-prev',overlay.contains(gallery));
    showPhoto(next,gallery);
   };
-  if(pending[next]){if(track.classList.contains('dragging'))showPhoto(index,gallery);pending[next].then(reveal)}
-  else reveal();
- };
+  if(pending[next])pending[next].then(reveal);else reveal();
+ }
  gallery.addEventListener('keydown',e=>{
-  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
-   e.preventDefault();step(e.key==='ArrowRight'?1:-1);
-  }
+  if(e.key==='Escape'&&active){e.stopPropagation();gallery.querySelector('[aria-expanded=true]')?.focus();detail('')}
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
  });
- let drag=null;
- function cancel(){
-  if(!drag)return;
-  const moved=drag.horizontal;drag=null;
-  if(moved)step(0);
- }
- // Lock the gesture early. Let the browser handle vertical movement and momentum.
- const sideways=(x,y)=>Math.abs(x)>Math.abs(y);
- function begin(id,x,y){
-  intent++;
+ let start=null;
+ photo.onpointerdown=e=>{start=[e.clientX,e.clientY]};
+ photo.onpointercancel=()=>{start=null};
+ gallery.addEventListener('click',e=>{
+  const button=e.target.closest('button');
+  if(button?.dataset.detail){detail(active===button.dataset.detail?'':button.dataset.detail);return}
+  if(button?.closest('.portrait-note')){detail('');return}
+  if(button?.classList.contains('portrait-page')){step(button.classList.contains('next')?1:-1);return}
+  if(!photo.contains(e.target))return;
+  if(start&&Math.hypot(e.clientX-start[0],e.clientY-start[1])>9){start=null;return}
+  start=null;
+  if(active){detail('');return}
   const rect=photo.getBoundingClientRect();
-  drag={id,x,y,width:rect.width,mid:rect.left+rect.width/2,horizontal:false};
- }
- function move(id,x,y){
-  if(!drag||drag.id!==id)return;
-  const dx=x-drag.x,dy=y-drag.y;
-  if(!drag.horizontal){
-   if(Math.max(Math.abs(dx),Math.abs(dy))<4)return;
-   if(!sideways(dx,dy)){cancel();return}
-   drag.horizontal=true;
-   // Continue from the visible position if the last slide is still moving.
-   drag.origin=track.getBoundingClientRect().left-photo.getBoundingClientRect().left+drag.width*Number(gallery.dataset.index);
-   track.classList.add('dragging');
-  }
-  const index=Number(gallery.dataset.index);
-  const min=index===slides.length-1||pending[index+1]?0:-drag.width;
-  const max=index===0||pending[index-1]?0:drag.width;
-  const offset=Math.max(min,Math.min(max,drag.origin+dx));
-  if(!reduceMotion()&&drag.width){
-   visiblePhotos(track,index-offset/drag.width);
-   track.style.setProperty('--drag',offset+'px');
-  }
- }
- function end(id,x,y){
-  if(!drag||drag.id!==id)return;
-  const d=drag;drag=null;
-  const dx=x-d.x,dy=y-d.y;
-  if(!d.horizontal&&Math.hypot(dx,dy)<9)step(x<d.mid?-1:1);
-  else if((d.horizontal||sideways(dx,dy))&&Math.abs(dx)>=Math.min(30,Math.max(16,d.width*.055)))step(dx<0?1:-1);
-  else if(d.horizontal)step(0);
- }
- // Ignore multi-touch without letting a lifted finger advance the gallery.
- photo.addEventListener('touchstart',e=>{
-  if(e.touches.length!==1){cancel();intent++;return}
-  const t=e.touches[0];begin('touch'+t.identifier,t.clientX,t.clientY);
- },{passive:true});
- photo.addEventListener('touchmove',e=>{
-  if(e.touches.length!==1){cancel();return}
-  const t=e.touches[0];move('touch'+t.identifier,t.clientX,t.clientY);
- },{passive:true});
- photo.addEventListener('touchend',e=>{
-  for(const t of e.changedTouches)end('touch'+t.identifier,t.clientX,t.clientY);
- },{passive:true});
- photo.addEventListener('touchcancel',cancel);
- photo.addEventListener('pointerdown',e=>{
-  if(e.pointerType==='touch'||!e.isPrimary||e.button!==0||drag)return;
-  begin(e.pointerId,e.clientX,e.clientY);
-  photo.setPointerCapture?.(e.pointerId);
+  step(e.clientX<rect.left+rect.width/2?-1:1);
  });
- photo.addEventListener('pointermove',e=>move(e.pointerId,e.clientX,e.clientY));
- photo.addEventListener('pointerup',e=>end(e.pointerId,e.clientX,e.clientY));
- for(const event of ['pointercancel','lostpointercapture']){
-  photo.addEventListener(event,e=>{if(drag?.id===e.pointerId)cancel()});
- }
 }
 const nativeApp=document.documentElement.classList.contains('native-app');
 let quota=null,checkoutReady=false,checkingOut=false;
@@ -2213,7 +2189,7 @@ function quietPage(kind,filters=0){
  const likes=kind==='likes';
  return `<section class="quiet-hero">
   <h2>${likes?'No new likes yet':'No matches yet'}</h2>
-  <p>${likes?'When someone taps Date on your profile, you’ll see them here.':'When you both tap Date, your chat will appear here.'}</p>
+  <p>${likes?'When someone taps Date on your profile, you’ll see them here.':'When you both tap Like, your chat will appear here.'}</p>
  </section>`;
 }
 function likesPanel(){
@@ -2251,7 +2227,7 @@ function warmProfiles(){
   img.decode?.().catch(()=>{if(warmPhotos.get(url)===img)warmPhotos.delete(url)});
  }
 }
-function renderDiscover(keepHeading=false){const likes=page==='likes',count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${ready&&(!likes||p)?'has-candidate':''}">${likes?`<div class="app-heading likes-heading">${p?'<button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button>':''}<h1>Likes you</h1><span class="likes-count">${incomingTotal}</span></div>`:''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():(p?personCard(p):quietPage('discover',count))+`<div class="swipe-actions"><button class="btn secondary" data-action="swipe" data-value="no" aria-label="Pass">${icon('x')}</button><button class="btn" data-action="swipe" data-value="yes" aria-label="Date">${brandHeart('fooddate-heart','white')}</button></div>`}</section></div></main>`;
+function renderDiscover(keepHeading=false){const likes=page==='likes',count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${ready&&(!likes||p)?'has-candidate':''}">${likes?`<div class="app-heading likes-heading">${p?'<button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button>':''}<h1>Likes you</h1><span class="likes-count">${incomingTotal}</span></div>`:''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():(p?personCard(p):quietPage('discover',count))+`<div class="swipe-actions"><button class="btn secondary" data-action="swipe" data-value="no" aria-label="Pass">Pass</button><button class="btn" data-action="swipe" data-value="yes" aria-label="Like">Like</button></div>`}</section></div></main>`;
  const main=keepHeading&&root.querySelector('.discover-page');
  if(main){
   const template=document.createElement('template');template.innerHTML=html;
@@ -2876,11 +2852,8 @@ function finishPop(event){
 }
 document.addEventListener('click',e=>{
  const button=e.target.closest('button:enabled');
- if(!button||button.closest('.nav'))return;
- if(button.closest('.swipe-actions')){
-  pulseVisual(button.querySelector('svg'));
-  return;
- }
+ if(!button||button.closest('.nav,.portrait-menu,.portrait-page,.portrait-note'))return;
+ if(button.closest('.swipe-actions'))return;
  if(button.matches('.btn,.liked-person,[data-action=choice],[type=submit]'))haptic('threshold');
  const visual=button.matches('.liked-person')?button:button.querySelector('.avatar')||
   (button.matches('.btn')||button.textContent.trim()?null:button.querySelector('svg'));
@@ -2979,8 +2952,7 @@ function forgotPassword(){
  const address=document.getElementById('email')?.value.trim()||'';
  dialog(`<h2>Reset your password</h2><p>Enter your FoodDate email to request a reset link.</p>
  <form id="request-reset"><div class="field"><label for="reset-email">Email address</label><input type="email" id="reset-email" name="email" autocomplete="email" value="${E(address)}" required></div>
- <p role="alert" class="notice"></p><button class="btn full" type="submit">Send reset link</button>
- <button class="btn secondary full" type="button" data-action="close-dialog">Cancel</button></form>`);
+ <p role="alert" class="notice"></p><div class="dialog-actions"><button class="btn secondary full" type="button" data-action="close-dialog">Cancel</button><button class="btn full" type="submit">Send reset link</button></div></form>`);
 }
 async function requestReset(form){
  const email=String(new FormData(form).get('email')).trim().toLowerCase();
@@ -3215,7 +3187,7 @@ case'settings':if(!user||!profile||editing)break;
  if(panel?.isConnected&&page==='settings'&&user){
   const html=membershipStatus(false);
   if(before!==html)panel.outerHTML=html;
- }}break;case'start-signup':startSignup();break;case'exit-setup':if(setupBusy)break;if(signupOpen&&!user){signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();window.scrollTo(0,0)}else if(user&&!profile)await logout();break;case'legal':legal(v);break;case'safety':safetyMenu();break;case'block':dialog(`<h2>Block ${E(safetyTarget.name)}?</h2><p>You will no longer see each other in discovery or be able to chat. Existing matches and messages are removed.</p><button class="btn full" data-action="confirm-block">Block account</button><button class="btn secondary full" data-action="close-dialog">Cancel</button>`);break;case'confirm-block':b.disabled=true;try{await blockPerson()}finally{b.disabled=false}break;case'blocked':await blockedList();break;case'unblock':await rpc('unblock_person',{target_id:v});await blockedList();break;case'report':dialog(`<h2>Report ${E(safetyTarget.name)}</h2><p>Your report is sent to the moderation queue.</p><form id="report-form"><div class="field"><label for="reason">Reason</label><select id="reason" name="reason" required>${reasonOptions.map(x=>`<option>${E(x)}</option>`).join('')}</select></div><div class="field"><label for="details">Details (optional)</label><textarea id="details" name="details" maxlength="2000"></textarea></div><button class="btn full" type="submit">Submit report</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'delete-account':dialog(`<h2>Permanently delete your account?</h2><p>Your profile, photos, matches, messages, meetup proposals and login will be deleted. This cannot be undone. Safety reports may be retained where necessary.</p>${review?'<p class="small muted">Disabled for review account</p>':''}<form id="delete-form"><div class="field"><label for="delete-password">Confirm password</label><input id="delete-password" ${review?'disabled':''} name="password" type="password" required autocomplete="current-password"></div><label class="consent"><input type="checkbox" ${review?'disabled':''} required> I understand this action is permanent.</label><button class="btn full" type="submit" ${review?'disabled':''}>Delete my account</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'password':if(review){toast('The shared reviewer password cannot be changed.');break}dialog(`<h2>Change password</h2><form id="password-form"><div class="field"><label for="old-password">Current password</label><input id="old-password" name="old" type="password" autocomplete="current-password" required></div><div class="field"><label for="new-password">New password</label><input id="new-password" name="new" type="password" autocomplete="new-password" minlength="8" required></div><button class="btn full" type="submit">Update password</button><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button></form>`);break;case'auth-tab':authTab=v;renderAuth();break;case'push-toggle':b.disabled=true;try{await syncDevice(pushDevice()?'disable':'enable');if(page==='settings'&&user)renderSettings()}finally{b.disabled=false}break;case'logout':await logout();break;case'choice':setDraft(b.dataset.field,v);b.closest('.choice').querySelectorAll('button').forEach(el=>{const active=el===b;el.classList.toggle('selected',active);el.setAttribute('aria-pressed',String(active))});break;case'photo':if(setupBusy||photoBusy)break;photoSlot=+b.dataset.index;document.getElementById('photo-input').click();break;case'location':filterDialog();break;case'clear-location':{
+ }}break;case'start-signup':startSignup();break;case'exit-setup':if(setupBusy)break;if(signupOpen&&!user){signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();window.scrollTo(0,0)}else if(user&&!profile)await logout();break;case'legal':legal(v);break;case'safety':safetyMenu();break;case'block':dialog(`<h2>Block ${E(safetyTarget.name)}?</h2><p>You will no longer see each other in discovery or be able to chat. Existing matches and messages are removed.</p><div class="dialog-actions"><button class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" data-action="confirm-block">Block account</button></div>`);break;case'confirm-block':b.disabled=true;try{await blockPerson()}finally{b.disabled=false}break;case'blocked':await blockedList();break;case'unblock':await rpc('unblock_person',{target_id:v});await blockedList();break;case'report':dialog(`<h2>Report ${E(safetyTarget.name)}</h2><p>Your report is sent to the moderation queue.</p><form id="report-form"><div class="field"><label for="reason">Reason</label><select id="reason" name="reason" required>${reasonOptions.map(x=>`<option>${E(x)}</option>`).join('')}</select></div><div class="field"><label for="details">Details (optional)</label><textarea id="details" name="details" maxlength="2000"></textarea></div><div class="dialog-actions"><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" type="submit">Submit report</button></div></form>`);break;case'delete-account':dialog(`<h2>Permanently delete your account?</h2><p>Your profile, photos, matches, messages, meetup proposals and login will be deleted. This cannot be undone. Safety reports may be retained where necessary.</p>${review?'<p class="small muted">Disabled for review account</p>':''}<form id="delete-form"><div class="field"><label for="delete-password">Confirm password</label><input id="delete-password" ${review?'disabled':''} name="password" type="password" required autocomplete="current-password"></div><label class="consent"><input type="checkbox" ${review?'disabled':''} required> I understand this action is permanent.</label><div class="dialog-actions"><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" type="submit" ${review?'disabled':''}>Delete my account</button></div></form>`);break;case'password':if(review){toast('The shared reviewer password cannot be changed.');break}dialog(`<h2>Change password</h2><form id="password-form"><div class="field"><label for="old-password">Current password</label><input id="old-password" name="old" type="password" autocomplete="current-password" required></div><div class="field"><label for="new-password">New password</label><input id="new-password" name="new" type="password" autocomplete="new-password" minlength="8" required></div><div class="dialog-actions"><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" type="submit">Update password</button></div></form>`);break;case'auth-tab':authTab=v;renderAuth();break;case'push-toggle':b.disabled=true;try{await syncDevice(pushDevice()?'disable':'enable');if(page==='settings'&&user)renderSettings()}finally{b.disabled=false}break;case'logout':await logout();break;case'choice':setDraft(b.dataset.field,v);b.closest('.choice').querySelectorAll('button').forEach(el=>{const active=el===b;el.classList.toggle('selected',active);el.setAttribute('aria-pressed',String(active))});break;case'photo':if(setupBusy||photoBusy)break;photoSlot=+b.dataset.index;document.getElementById('photo-input').click();break;case'location':filterDialog();break;case'clear-location':{
  const form=b.closest('#location-form');
  if(!form){await applyFilters();break}
  form.elements.radius.value=radii.length-1;
@@ -3243,7 +3215,7 @@ case'match-profile':viewMatchProfile(v);break;
 case'toggle-pin':togglePin();break;case'open-date':await openMatch(v);
  if(currentMatch===v)document.getElementById('invitation-'+b.dataset.invitation)?.scrollIntoView({block:'center',behavior:'instant'});
  break;case'open-match':await openMatch(v);break;case'close-chat':currentMatch=null;generation++;messages=[];renderMatches();
- await loadMatches().catch(()=>{});if(page==='matches'&&!currentMatch)renderMatches();break;case'unmatch':dialog(`<h2>Remove this match?</h2><p>This permanently deletes the chat for both of you. You may see each other in Discover again.</p><button class="btn full" data-action="confirm-unmatch">Remove match</button><button class="btn secondary full" data-action="close-dialog">Cancel</button>`);break;case'confirm-unmatch':b.disabled=true;try{await removeMatch()}finally{b.disabled=false}break}}catch(err){error(err.message||'Something went wrong.')}});
+ await loadMatches().catch(()=>{});if(page==='matches'&&!currentMatch)renderMatches();break;case'unmatch':dialog(`<h2>Remove this match?</h2><p>This permanently deletes the chat for both of you. You may see each other in Discover again.</p><div class="dialog-actions"><button class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" data-action="confirm-unmatch">Remove match</button></div>`);break;case'confirm-unmatch':b.disabled=true;try{await removeMatch()}finally{b.disabled=false}break}}catch(err){error(err.message||'Something went wrong.')}});
 document.addEventListener('submit',async e=>{e.preventDefault();const form=e.target;const btn=form.querySelector('button[type=submit]');if(btn?.disabled)return;if(btn)btn.disabled=true;try{if(form.id==='request-reset')await requestReset(form);else if(form.id==='finish-reset')await finishReset(form);else if(form.id==='feedback-form'){await sendFeedback(form)}else if(form.id==='location-form'){await applyFilters(form)}else if(form.id==='setup-form'){if(setupBusy||photoBusy){error('Please finish adding your photo first.');return}const invalid=validateSetup();if(invalid){setupError(...invalid);return}error('');setupBusy=true;try{if(editing){
  const save=form.querySelector('.setup-submit');
  form.inert=true;save.textContent='Saving…';
