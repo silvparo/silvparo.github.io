@@ -1193,19 +1193,27 @@ body .app.discover-page.has-candidate .decision-slider button.btn[data-action=sw
 body .app.discover-page.has-candidate .decision-slider button.btn[data-value=yes]{color:var(--red)}
 body .swipe-actions .decision-handle{display:grid;place-items:center;flex:0 0 var(--knob);height:var(--knob);border-radius:50%;background:white;color:var(--control-ink);box-shadow:0 1px 5px #19191b25;cursor:grab;touch-action:none;z-index:1;transform:translateX(var(--shift,0px))}
 .decision-handle svg{pointer-events:none;width:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.decision-slider[data-side=yes]{background:var(--red)}
-.decision-slider[data-side=no]{background:var(--control-ink)}
-.decision-slider[data-side=yes] .decision-handle{color:var(--red)}
-.decision-slider[data-side] button{opacity:0}
-.decision-slider[data-side]::before{position:absolute;left:0;right:0;text-align:center;color:white;font-size:17px;font-weight:700;pointer-events:none}
-.decision-slider[data-side=yes]::before{content:"Date";right:38%}
-.decision-slider[data-side=no]::before{content:"Pass";left:38%}
-.decision-slider[data-side]:not(.ready)::before{opacity:.8}
-.decision-slider.ready .decision-handle{box-shadow:0 0 0 3px #ffffff60}
+.decision-slider[data-side=yes]{--choice:var(--red)}
+.decision-slider[data-side=no]{--choice:var(--control-ink)}
+.decision-slider::after{
+ content:"";position:absolute;inset:4px 50%;margin-inline:calc(var(--knob) / -2);
+ border-radius:999px;background:var(--choice,transparent);pointer-events:none
+}
+.decision-slider[data-side=yes]::after{right:calc(50% - var(--travel))}
+.decision-slider[data-side=no]::after{left:calc(50% - var(--travel))}
+.decision-slider[data-side] .decision-handle{color:var(--choice)}
+.decision-slider[data-side] button{opacity:0;pointer-events:none}
+.decision-slider[data-side]::before{position:absolute;text-align:center;color:var(--choice);font-size:17px;font-weight:700;pointer-events:none;width:calc(50% - var(--knob)/2)}
+.decision-slider[data-side=yes]::before{content:"Date";left:0}
+.decision-slider[data-side=no]::before{content:"Pass";right:0}
+body .swipe-actions .decision-slider.ready .decision-handle{box-shadow:0 0 0 3px var(--choice),0 2px 6px #19191b26}
+.decision-slider.ready .decision-handle svg{display:none}
+.decision-slider.ready .decision-handle::before{content:"";width:9px;height:17px;border:solid currentColor;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
 body .swipe-actions .decision-handle:active{cursor:grabbing}
 @media(prefers-reduced-motion:no-preference){
- .decision-slider{transition:background-color .12s ease}
  .decision-slider:not(.tracking) .decision-handle{transition:transform .16s ease-out}
+ .decision-slider.tracking.ready .decision-handle{transition:transform .085s ease-out}
+ .decision-slider.tracking.ready::after{transition:left .085s ease-out,right .085s ease-out}
 }
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
@@ -1934,6 +1942,7 @@ function bindDecisionSlider(){
   drag=null;
   track.classList.remove('tracking','ready');
   delete track.dataset.side;
+  track.style.removeProperty('--travel');
   handle.style.removeProperty('--shift');
  }
  handle.onpointerdown=e=>{
@@ -1948,10 +1957,17 @@ function bindDecisionSlider(){
   if(!drag||e.pointerId!==drag.id)return;
   if(Math.abs(e.clientY-drag.y)>72){reset();return}
   const x=Math.max(-drag.limit,Math.min(drag.limit,e.clientX-drag.x));
-  handle.style.setProperty('--shift',x+'px');
-  if(Math.abs(x)<6)delete track.dataset.side;
-  else track.dataset.side=x>0?'yes':'no';
-  const ready=Math.abs(x)>=drag.limit*.7;
+  const side=Math.abs(x)<6?null:x>0?'yes':'no';
+  // Release the latch closer to centre so a slight tremor cannot toggle it.
+  const held=side&&drag.locked===side;
+  const ready=!!side&&Math.abs(x)>=drag.limit*(held ? .62 : .78);
+  if(side)track.dataset.side=side;
+  else delete track.dataset.side;
+  const travel=ready?drag.limit:Math.abs(x);
+  handle.style.setProperty('--shift',(Math.sign(x)*travel)+'px');
+  track.style.setProperty('--travel',travel+'px');
+  if(ready&&!held)haptic('threshold');
+  drag.locked=ready?side:null;
   track.classList.toggle('ready',ready);
   return ready?track.dataset.side:null;
  }
