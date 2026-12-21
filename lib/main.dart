@@ -1664,6 +1664,17 @@ body .tour button.journey:not(.complete):active{cursor:grabbing}
  background:var(--red);border:2px solid white;border-radius:50%;pointer-events:none
 }
 .journey .slide-thumb svg{width:24px;height:24px;stroke:white;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.journey .like-caption{display:flex;align-items:center;gap:8px}
+@media(prefers-reduced-motion:no-preference){
+ .journey.complete .filled{clip-path:none;border-radius:99px;animation:finishTrail 155ms cubic-bezier(.2,.75,.25,1) backwards}
+ .journey.complete .like-caption{animation:revealLike 125ms ease-out 80ms backwards}
+}
+@keyframes finishTrail{
+ from{inset:5px var(--trail-end,5px) 5px 5px}
+ 60%{inset:5px}
+ to{inset:0}
+}
+@keyframes revealLike{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:none}}
 .journey .fooddate-heart{width:25px;height:25px;stroke:none}
 body .tour button.journey:is(:hover,:active,:focus){filter:none;opacity:1}
 body .tour button.journey.complete.like-press:active{filter:brightness(.89)}
@@ -2075,7 +2086,10 @@ function bindTour(gallery,pending=[],detail=()=>{}){
   if(stage===i)return;
   if(stage!==-1)haptic('threshold');
   stage=i;
-  if(i===total&&!completed){
+  const unlock=i===total&&!completed;
+  if(unlock){
+   const thumb=track.querySelector('.slide-thumb')?.getBoundingClientRect();
+   if(thumb)track.style.setProperty('--trail-end',Math.max(5,track.getBoundingClientRect().right-thumb.right)+'px');
    completed=true;
    drag=null;
    track.classList.remove('scrubbing');
@@ -2087,9 +2101,9 @@ function bindTour(gallery,pending=[],detail=()=>{}){
   track.style.setProperty('--fill',ready?'100%':100*i/total+'%');
   track.style.setProperty('--fraction',i/total);
   track.setAttribute('aria-label',ready?(own||empty?'Like preview and reset':action):'Next, '+i+' of '+total);
-  if(ready){
-   track.innerHTML='<span aria-hidden="true" class="progress-label filled">'+(matched?'':icon('heart'))+action+'</span>';
-  }else{
+  if(unlock){
+   track.innerHTML='<span aria-hidden="true" class="progress-label filled"><span class="like-caption">'+(matched?'':icon('heart'))+action+'</span></span>';
+  }else if(!ready){
    if(!track.querySelector('.slide-thumb')){
     track.innerHTML='<span class="progress-label filled" aria-hidden="true"></span>'+
      '<span class="slide-thumb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>';
