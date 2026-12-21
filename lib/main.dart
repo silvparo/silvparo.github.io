@@ -1664,8 +1664,6 @@ body .tour button.journey:not(.complete):active{cursor:grabbing}
  background:var(--red);border:2px solid white;border-radius:50%;pointer-events:none
 }
 .journey .slide-thumb svg{width:24px;height:24px;stroke:white;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;fill:none}
-.journey .step-count{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;pointer-events:none}
-.journey .step-count.leading{right:auto;left:18px;color:white}
 .journey .fooddate-heart{width:25px;height:25px;stroke:none}
 body .tour button.journey:active{filter:brightness(.89)}
 .exploring .portrait-menu,.exploring .portrait-note button,.exploring .portrait-page{display:none}
@@ -2064,12 +2062,8 @@ function bindTour(gallery,pending=[],detail=()=>{}){
   }else{
    if(!track.querySelector('.slide-thumb')){
     track.innerHTML='<span class="progress-label filled" aria-hidden="true"></span>'+
-     '<span class="step-count" aria-hidden="true"></span>'+
      '<span class="slide-thumb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>';
    }
-   const count=track.querySelector('.step-count');
-   count.classList.toggle('leading',i*2>=total);
-   count.textContent=i+' / '+total;
   }
   [...bars.children].forEach((el,j)=>el.classList.toggle('done',j<i));
   if(!stops.length)return;
