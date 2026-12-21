@@ -1672,12 +1672,15 @@ body #root>.app.has-candidate .swipe-actions.tour{
 body #root>.app.has-candidate .swipe-actions.tour.exploring{
  display:flex;gap:10px;background:none;box-shadow:none;align-items:stretch
 }
-body #root>.app.has-candidate .swipe-actions.tour.exploring button.btn[data-action=swipe]{
+body #root>.app.has-candidate .swipe-actions.tour.exploring button.btn{
  flex:0 0 25%;width:auto;font-size:16px;border-radius:99px
 }
 .tour.exploring .journey{position:relative;inset:auto;flex:1;min-width:0;background:white;box-shadow:0 2px 8px #0002}
 .tour.exploring .journey:not(.running) span{font-size:14px}
 @media(max-width:360px){.tour.exploring .journey:not(.running) span{font-size:12px}}
+.profile-visual .like-notice{position:absolute;left:var(--edge-gap);bottom:var(--action-space);color:white;font-size:12px;line-height:16px;z-index:3;pointer-events:none;text-shadow:0 1px 3px #0009}
+body #root>.app.has-candidate .profile-visual:has(.like-notice) .profile-caption{padding-bottom:calc(var(--action-space) + 19px)}
+body #root>.app.has-candidate .profile-visual:has(.like-notice){--caption:calc(var(--action-space) + 55px + var(--edge-gap))}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
 <script>
@@ -2030,10 +2033,17 @@ function bindTour(gallery,pending,detail){
   if(i<photos)stops.push({index:i,key:''});
   if(keys[i])stops.push({index:Math.min(i,photos-1),key:keys[i]});
  }
- const total=stops.length;
+ const full=stops.slice();
+ const preview=full.filter(stop=>stop.key?stop.key!=='Dating':stop.index===0||stop.index<photos-1);
+ stops.splice(0,stops.length,...preview);
+ let total=stops.length,unlocked=false;
  if(!total)return;
  const arrow='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
  const pass=bar.querySelector('[data-value=no]');
+ const notice=document.createElement('div');
+ notice.className='like-notice';
+ notice.textContent='Slide fully to like and see the full profile';
+ gallery.append(notice);
  gallery.classList.add('exploring');
  gallery.querySelectorAll('.portrait-note button').forEach(button=>button.remove());
  bar.classList.add('tour','exploring');
@@ -2042,20 +2052,20 @@ function bindTour(gallery,pending,detail){
  const track=bar.firstElementChild,knob=track.querySelector('.knob'),label=track.querySelector('span');
  bar.prepend(pass);
  const lastStop=.72;
- const position=i=>i===total?1:lastStop*i/Math.max(total-1,1);
+ const position=i=>i===total?1:(unlocked?1:lastStop)*i/Math.max(total-1,1);
  let stage=-1,drag=null,sending=false,frame=-1;
  function display(i,x=position(i)){
   track.style.setProperty('--progress',x);
   if(stage===i)return;
   if(stage!==-1)haptic('threshold');
   stage=i;
-  const armed=i===total;
+  const armed=!unlocked&&i===total;
   const j=Math.min(i,total-1),{index,key}=stops[j];
   track.classList.toggle('armed',armed);
   track.classList.toggle('running',i>0);
   track.classList.toggle('late',x>=.5);
   knob.innerHTML=armed?heart:arrow;
-  label.textContent=armed?(drag?'Release to like':'Enter to like'):i===0?'Slide to explore':(i+1)+' / '+total;
+  label.textContent=armed?(drag?'Release to like':'Enter to like'):!unlocked&&i===0?'Slide to explore':!unlocked&&i===total-1?'Like to see all':(i+1)+' / '+total;
   track.setAttribute('aria-valuenow',i);
   track.setAttribute('aria-valuetext',armed?label.textContent:(key||'Photo '+(index+1))+' · '+(i+1)+' of '+total);
   if(frame===j)return;
@@ -2070,9 +2080,29 @@ function bindTour(gallery,pending,detail){
  async function commit(){
   if(sending||stage!==total||!gallery.isConnected)return;
   sending=true;
-  try{await swipe('yes')}finally{
+  try{await swipe('yes',()=>{
+   unlocked=true;notice.remove();
+   tabState.clear();
+   stops.splice(0,stops.length,...full);
+   total=stops.length;
+   track.querySelector('.goal').remove();
+   track.setAttribute('aria-label','Full profile. Slide to review photos and details.');
+   track.setAttribute('aria-valuemax',total-1);
+   const next=pass.cloneNode(false);
+   next.removeAttribute('data-action');next.removeAttribute('data-value');
+   next.setAttribute('aria-label','Next profile');next.textContent='Next';
+   pass.replaceWith(next);
+   next.onclick=async()=>{
+    if(loading||!gallery.isConnected)return;
+    loading=true;
+    try{await advanceProfile(gallery.closest('.profile-card'),user.id)}
+    finally{loading=false}
+   };
+   frame=stage=-1;
+   display(Math.max(0,full.findIndex(item=>item.index===photos-1&&!item.key)));
+  })}finally{
    sending=false;
-   if(gallery.isConnected)display(total-1);
+   if(!unlocked&&gallery.isConnected)display(total-1);
   }
  }
  track.onpointerdown=e=>{
@@ -2088,12 +2118,13 @@ function bindTour(gallery,pending,detail){
   if(!drag||drag.id!==e.pointerId)return;
   const dx=e.clientX-drag.start;
   const x=Math.max(0,Math.min(1,drag.from+dx/drag.travel));
-  if(x>=.975&&dx>6)display(total);
+  if(unlocked)display(Math.round(x*(total-1)),x);
+  else if(x>=.975&&dx>6)display(total);
   else display(Math.min(total-1,Math.round(x*(total-1)/lastStop)),x);
  };
  function finish(e){
   if(!drag||drag.id!==e.pointerId)return;
-  const like=e.type==='pointerup'&&stage===total&&e.clientX-drag.start>6&&drag.from+(e.clientX-drag.start)/drag.travel>=.975;
+  const like=!unlocked&&e.type==='pointerup'&&stage===total&&e.clientX-drag.start>6&&drag.from+(e.clientX-drag.start)/drag.travel>=.975;
   drag=null;track.classList.remove('dragging');
   if(like)void commit();else display(Math.min(stage,total-1));
  }
@@ -2102,7 +2133,7 @@ function bindTour(gallery,pending,detail){
   if(drag||sending)return;
   if(e.key==='Enter'&&stage===total){e.preventDefault();if(!e.repeat)void commit();return}
   const next={ArrowLeft:stage-1,ArrowDown:stage-1,ArrowRight:stage+1,ArrowUp:stage+1,Home:0,End:total}[e.key];
-  if(typeof next==='number'){e.preventDefault();display(Math.min(total,Math.max(0,next)))}
+  if(typeof next==='number'){e.preventDefault();display(Math.min(unlocked?total-1:total,Math.max(0,next)))}
  };
  track.onblur=()=>{if(!drag&&!sending&&stage===total)display(total-1)};
  display(0);
@@ -2968,6 +2999,7 @@ const tabState=new Map();
 let navSequence=0;
 function clearTabs(){tabState.clear();navSequence++}
 function rememberTab(){
+ if(root.querySelector('.tour [aria-label="Next profile"]'))return;
  if(!user||!['discover','likes','matches'].includes(page)||root.querySelector('main[aria-busy=true]')||!root.querySelector('.discover-layout,.inbox'))return;
  const now=Date.now(),stamp=tabState.get(page)?.stamp||now;
  tabState.set(page,{owner:user.id,stamp,people:candidates,index:candidateIndex,total:incomingTotal,expiry:likesExpiry,filters:JSON.stringify(discoverFilters())});
@@ -3090,7 +3122,7 @@ document.addEventListener('pointerdown',e=>{
  };
  for(const type of ['pointerup','pointercancel','blur'])window.addEventListener(type,release,true);
 },{passive:true});
-async function swipe(v){
+async function swipe(v,onLiked){
  if(loading||afterMatch)return;
  const p=candidates[candidateIndex],member=user?.id;
  if(!p&&page==='discover'&&root.querySelector('.vacant')&&member){
@@ -3119,6 +3151,11 @@ async function swipe(v){
    if(yes&&quota&&!hasPlus()){quota.used++;void fetchQuota(true).catch(()=>{})}
   }
   if((card&&!card.isConnected)||user?.id!==member||candidates[candidateIndex]!==p)return;
+  if(yes&&onLiked){
+   onLiked();
+   if(matchId)matchDialog(p,matchId,true);
+   return;
+  }
   if(matchId){
    tabState.clear();
    afterMatch=()=>{
@@ -3148,13 +3185,13 @@ function closeDialog(){
  afterMatch=null;
  overlay.innerHTML='';root.inert=false;document.documentElement.classList.remove('modal-open');document.body.style.top='';window.scrollTo(0,overlayScroll);advance?.();
 }
-function matchDialog(p,id){
+function matchDialog(p,id,viewing=false){
  dialog(`<div class="match-celebration">
  <div class="match-pair" aria-hidden="true">${avatar(profile)}${avatar(p)}<img src="favicon.svg" alt="" width="40" height="40"></div>
  <h2 id="match-title">It’s a FoodDate!</h2>
  <p>You and ${E(p.name)} matched.</p>
  <div class="match-choices">
- <button class="btn secondary" data-action="close-dialog">Discover</button>
+ <button class="btn secondary" data-action="close-dialog">${viewing?"View profile":"Discover"}</button>
  <button class="btn" data-action="match-chat" data-value="${E(id)}">Start chat</button>
  </div>
  </div>`);
