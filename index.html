@@ -1379,9 +1379,9 @@ body .tour button.journey:not(.complete):active{cursor:grabbing}
 .journey .fooddate-heart{width:25px;height:25px;stroke:none}
 body .tour button.journey:is(:hover,:active,:focus){filter:none;opacity:1}
 body .tour button.journey.complete.like-press:active{filter:brightness(.89)}
-.exploring .portrait-menu,.exploring .portrait-note button,.exploring .portrait-page{display:none}
+.exploring .portrait-menu,.exploring .portrait-page{display:none}
 .exploring .portrait-note{right:var(--edge-gap)}
-.exploring .portrait-note dt:first-child{padding-right:0}
+.exploring .portrait-note dt:first-child{padding-right:36px}
 .profile-visual.exploring .portrait-tools{top:calc(var(--edge-gap) + 14px)}
 .tour-bars{position:absolute;z-index:4;inset:12px 14px auto;display:flex;gap:4px;pointer-events:none}
 .tour-bars i{height:3px;border-radius:3px;flex:1;background:#ffffff70;box-shadow:0 1px 3px #0003}
@@ -1764,15 +1764,15 @@ function bindTour(gallery,pending=[],detail=()=>{}){
  const empty=!!gallery.closest('.vacant');
  const bar=matched?document.createElement('div'):gallery.closest('section')?.querySelector('.swipe-actions');
  if(!bar||bar.classList.contains('tour'))return false;
- const keys=['Payment','Food','Dating'].filter(key=>gallery.querySelector('[data-detail="'+key+'"]'));
- const photos=Number(gallery.dataset.count)||0,stops=[];
- for(let i=0;i<Math.max(photos,keys.length);i++){
-  if(i<photos)stops.push({index:i,key:''});
-  if(keys[i])stops.push({index:Math.min(i,photos-1),key:keys[i]});
- }
- const total=stops.length||6;
+ const photos=Number(gallery.dataset.count)||0;
+ const stops=['Payment','Food','Dating'].map((key,i)=>({
+  index:Math.min(i,photos-1),key:gallery.querySelector('[data-panel="'+key+'"]')?key:''
+ }));
+ const total=stops.length;
  gallery.classList.add('exploring');
- gallery.querySelectorAll('.portrait-note button').forEach(button=>button.remove());
+ gallery.querySelectorAll('.portrait-note button').forEach(button=>{
+  button.onclick=e=>{e.stopPropagation();detail('')};
+ });
  if(matched)gallery.append(bar);
  bar.classList.add('tour');
  bar.querySelector('[data-value=yes]')?.remove();
@@ -1816,8 +1816,7 @@ function bindTour(gallery,pending=[],detail=()=>{}){
    }
   }
   [...bars.children].forEach((el,j)=>el.classList.toggle('done',j<i));
-  if(!stops.length)return;
-  const {index,key}=stops[i===total?0:i];
+  const {index,key}=i===0?{index:photos?0:-1,key:''}:stops[i-1];
   const paint=()=>{
    if(stage!==i||!gallery.isConnected)return;
    if(index>=0)showPhoto(index,gallery);
@@ -1828,7 +1827,7 @@ function bindTour(gallery,pending=[],detail=()=>{}){
  function browse(direction){
   if(drag||sending)return;
   const next=stage+direction;
-  display(completed?(next+total)%total:next);
+  display(completed?1+(next-1+total)%total:next);
  }
  let press=null,validTap=false;
  function swapControl(next){
@@ -1911,7 +1910,7 @@ function bindTour(gallery,pending=[],detail=()=>{}){
   if(completed&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){
    e.preventDefault();browse(e.key==='ArrowLeft'?-1:1);return;
   }
-  if(typeof next==='number'&&!sending&&!drag){e.preventDefault();display(next)}
+  if(typeof next==='number'&&!sending&&!drag){e.preventDefault();display(completed?Math.max(1,next):next)}
  }
  slider.onkeydown=like.onkeydown=keysForTour;
  gallery.addEventListener('click',e=>{
