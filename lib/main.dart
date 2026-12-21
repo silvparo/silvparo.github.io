@@ -2075,7 +2075,12 @@ function bindTour(gallery,pending=[],detail=()=>{}){
   if(stage===i)return;
   if(stage!==-1)haptic('threshold');
   stage=i;
-  if(i===total&&!drag)completed=true;
+  if(i===total&&!completed){
+   completed=true;
+   drag=null;
+   track.classList.remove('scrubbing');
+   setControl(true);
+  }
   const ready=completed||i===total,action=matched?'Restart':'Like';
   track.classList.toggle('complete',ready);
   track.classList.toggle('at-start',i===0&&!ready);
@@ -2105,40 +2110,61 @@ function bindTour(gallery,pending=[],detail=()=>{}){
   const next=stage+direction;
   display(completed?(next+total)%total:next);
  }
- track.onpointerdown=e=>{
+ let press=null;
+ function pressLike(e){
+  if(sending||press||!e.isPrimary||e.button!==0)return;
+  ignoreClick=false;
+  press={id:e.pointerId,x:e.clientX,y:e.clientY};
+  track.setPointerCapture(e.pointerId);
+  track.classList.toggle('like-press',!matched);
+ }
+ function checkTap(e){
+  if(press?.id!==e.pointerId)return;
+  if(Math.abs(e.clientX-press.x)>=6||Math.abs(e.clientY-press.y)>=6){
+   ignoreClick=true;
+   track.classList.remove('like-press');
+  }
+ }
+ function releaseLike(e){
+  if(press?.id!==e.pointerId)return;
+  checkTap(e);
+  if(e.type!=='pointerup')ignoreClick=true;
+  press=null;
+  track.classList.remove('like-press');
+ }
+ function setControl(locked){
+  track.onpointerdown=locked?pressLike:startSlide;
+  track.onpointermove=locked?checkTap:moveSlide;
+  track.onpointerup=track.onpointercancel=track.onlostpointercapture=locked?releaseLike:finish;
+ }
+ function startSlide(e){
   if(sending||drag||!e.isPrimary||e.button!==0)return;
   ignoreClick=false;
-  track.classList.toggle('like-press',completed&&!matched);
   const bounds=track.getBoundingClientRect();
   track.setPointerCapture(e.pointerId);
   const travel=Math.max(1,bounds.width-bounds.height);
   const center=bounds.left+bounds.height/2+travel*stage/total;
   const offset=Math.abs(center-e.clientX)<=bounds.height/2?e.clientX-center:0;
-  drag={id:e.pointerId,start:e.clientX,y:e.clientY,locked:completed,stage,left:bounds.left+bounds.height/2+offset,width:travel};
- };
- track.onpointermove=e=>{
+  drag={id:e.pointerId,start:e.clientX,stage,left:bounds.left+bounds.height/2+offset,width:travel};
+ }
+ function moveSlide(e){
   if(drag?.id!==e.pointerId)return;
-  if(!ignoreClick&&Math.abs(e.clientX-drag.start)<6&&!(Math.abs(e.clientY-drag.y)>=6&&drag.locked))return;
+  if(!ignoreClick&&Math.abs(e.clientX-drag.start)<6)return;
   ignoreClick=true;
-  track.classList.remove('like-press');
-  if(drag.locked||stage===total)return;
   track.classList.add('scrubbing');
   display(Math.round((e.clientX-drag.left)/drag.width*total));
- };
+ }
  function finish(e){
   if(drag?.id!==e.pointerId)return;
   track.classList.remove('scrubbing');
-  track.classList.remove('like-press');
   if(e.type!=='pointerup'){ignoreClick=true;display(drag.stage)}
-  else if(stage===total)completed=true;
   drag=null;
  }
- track.onpointerup=track.onpointercancel=track.onlostpointercapture=finish;
  track.onclick=async e=>{
   if(ignoreClick&&e.detail!==0){ignoreClick=false;return}
   if(sending||drag)return;
   if(!completed){browse(1);return}
-  if(own||matched||empty){completed=false;stage=-1;display(0);if(own)pulseVisual(gallery);return}
+  if(own||matched||empty){completed=false;setControl(false);stage=-1;display(0);if(own)pulseVisual(gallery);return}
   sending=true;
   try{await swipe('yes')}finally{sending=false}
  };
@@ -2151,6 +2177,7 @@ function bindTour(gallery,pending=[],detail=()=>{}){
   }
   if(typeof next==='number'&&!sending&&!drag){e.preventDefault();display(next)}
  }
+ setControl(false);
  track.onkeydown=keysForTour;
  gallery.addEventListener('click',e=>{
   if(e.target.closest('button,a,input,.tour')||e.defaultPrevented)return;
