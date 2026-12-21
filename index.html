@@ -988,17 +988,15 @@ body .conversation .starter strong{font-size:23px;letter-spacing:-.7px;margin:14
 body .conversation .starter button{background:white;border:1px solid var(--line);width:fit-content;border-radius:24px;padding:11px 17px;font-weight:500;font-size:15px;line-height:1.35;color:var(--ink);margin:0}
 body .conversation .starter button:focus-visible,body .conversation .starter button:active{border-color:var(--red);color:var(--red)}
 
-body .profile-card .profile-summary{display:grid;gap:14px;padding:10px 0 18px;text-align:left;overflow-wrap:anywhere}
-body .profile-card .profile-summary p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
-body .profile-card .profile-summary .summary-place{display:flex;align-items:center;gap:7px;color:var(--ink);font-size:16px;font-weight:600;letter-spacing:-.2px}
-.summary-place svg{width:18px;height:18px;flex:none;stroke:var(--red);stroke-width:1.9;fill:none}
-.profile-summary dl{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:12px clamp(12px,4vw,22px);margin:0}
-.profile-summary dt{font-size:14px;line-height:1.5;color:var(--muted)}
-.profile-summary dd{margin:0;font-size:16px;line-height:1.4;font-weight:500;white-space:pre-line;text-wrap:pretty}
-.profile-summary dd:first-of-type{font-weight:650;letter-spacing:-.15px}
+body .profile-card .profile-summary{display:grid;gap:20px;padding:10px 0 20px;text-align:left;overflow-wrap:anywhere}
+.profile-summary dl{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:0}
+.profile-summary dt{color:var(--muted);font-size:14px;line-height:1.4;font-weight:500}
+.profile-summary dd{margin:3px 0 0;font-size:16px;line-height:1.4;font-weight:500;color:var(--ink);white-space:pre-line;text-wrap:pretty}
+.profile-summary .favourite-answer dd{font-size:clamp(19px,4.8vw,21px);font-weight:650;letter-spacing:-.4px;line-height:1.3}
 .profile-summary .summary-meta{display:grid;gap:3px}
-.summary-meta .summary-place+p{padding-left:25px}
-@media(max-width:340px){.profile-summary dl{column-gap:10px}.summary-meta .summary-place+p{padding-left:0}}
+.profile-summary dl+.summary-meta{border-top:1px solid var(--line);padding-top:16px}
+body .profile-card .profile-summary p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
+body .profile-card .profile-summary .summary-place{font-size:16px;color:var(--ink);font-weight:500}
 @media(max-width:760px){body .top:has(.nav){padding-right:var(--gutter)}}
 @media(min-width:521px) and (max-width:760px){body .top:has(.nav){padding-right:calc((100% - 488px)/2)}}
 body .app.discover-page.has-candidate .swipe-actions{display:flex;align-items:center;justify-content:start;gap:10px}
@@ -1426,14 +1424,14 @@ function profileSummary(p){
  const gender=p.gender&&p.gender!=='all'?genderLabels[p.gender]:'';
  const interest={woman:'women',man:'men',nonbinary:'non-binary people',other:'Other',all:'everyone'}[p.want]||(p.fictional?'everyone':'');
  const about=[gender,interest?'Interested in '+interest:''].filter(Boolean).join(' · ');
- const facts=[['Favourites',p.likes],['Not for me',p.dislikes],['Who pays?',[payLabels[p.pay]]]]
- .map(([label,values])=>{
+ const facts=[['Favourite food & drinks',p.likes],['Not for me',p.dislikes],['Who pays?',[payLabels[p.pay]]]]
+ .map(([label,values],index)=>{
   const value=(values||[]).filter(Boolean).join(', ').trim();
-  return value?`<dt>${label}</dt><dd>${E(value)}</dd>`:'';
+  if(!value)return '';
+  return `<div${index===0?' class="favourite-answer"':''}><dt>${E(label)}</dt><dd>${E(value)}</dd></div>`;
  }).join('');
- return `${place||about?'<div class="summary-meta">':''}${place?`<p class="summary-place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg>${E(place)}</p>`:''}
- ${about?`<p>${E(about)}</p>`:''}${place||about?'</div>':''}
- ${facts?`<dl>${facts}</dl>`:''}`;
+ const meta=(place?`<p class="summary-place">${E(place)}</p>`:'')+(about?`<p>${E(about)}</p>`:'');
+ return (facts?`<dl>${facts}</dl>`:'')+(meta?`<div class="summary-meta">${meta}</div>`:'');
 }
 // Keep unrelated photos out of the compositor during a swipe.
 function visiblePhotos(track,from,to=from){
