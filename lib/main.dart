@@ -1258,7 +1258,7 @@ body button{-webkit-tap-highlight-color:transparent}
 /* Empty screens */
 .quiet-page{display:grid;gap:var(--panel-gap);width:100%;min-width:0}
 body .top .nav button[aria-current] .nav-content svg{width:26px;height:26px;flex:none;stroke-width:1.9}
-body .top .nav button:is([data-value=profile],[data-value=likes]) .nav-content svg{transform:scale(1.12);stroke-width:1.7}
+body .top .nav button[data-value=profile] .nav-content svg{transform:scale(1.12);stroke-width:1.7}
 body .app.discover-page.has-candidate .swipe-actions button.btn[data-action=swipe]{border-radius:16px;box-shadow:none;font-weight:700;letter-spacing:-.3px;border:0}
 body .app.discover-page.has-candidate .swipe-actions button.btn.secondary{background:var(--secondary);color:var(--control-ink)}
 body .app.discover-page.has-candidate .swipe-actions button.btn svg{stroke-width:2.3}
@@ -1502,7 +1502,7 @@ body .app.settings button.setting-row:is(:hover,:active,:focus){
 /* Equal tap targets, stationary buttons, feedback on the chosen glyph only. */
 body .app.discover-page.has-candidate .swipe-actions button.btn[data-action=swipe] svg{width:30px;height:30px}
 body .app.discover-page.has-candidate .swipe-actions button.btn[data-value=no] svg{stroke-width:2.6}
-body .app.discover-page.has-candidate .swipe-actions button.btn[data-value=yes] svg{width:28px;height:28px}
+body .app.discover-page.has-candidate .swipe-actions button.btn[data-value=yes] svg.fooddate-heart{width:32px;height:32px;stroke:none}
 body .swipe-actions button:focus-visible{outline-offset:2px}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
@@ -1572,8 +1572,11 @@ async function preparePhotos(people){
  }
 }
 
-const ico={settings:'<path d="M10 2.5h4l.55 2.3 1.93 1.12 2.28-.69 2 3.47-1.72 1.61v3.38l1.72 1.61-2 3.47-2.28-.69-1.93 1.12L14 21.5h-4l-.55-2.3-1.93-1.12-2.28.69-2-3.47 1.72-1.61v-3.38L3.24 8.7l2-3.47 2.28.69 1.93-1.12Z"/><circle cx="12" cy="12" r="3.3"/>',pin:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',discover:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5.5 5.5"/>',filters:'<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>',matches:'<path d="M3 6.5A3.5 3.5 0 0 1 6.5 3h7A3.5 3.5 0 0 1 17 6.5v4a3.5 3.5 0 0 1-3.5 3.5H8l-5 3V6.5Z"/><path d="M20 8.5a3.6 3.6 0 0 1 1.5 3v9.7L17 18.5h-5a3.5 3.5 0 0 1-3.2-2"/>',profile:'<circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>',heart:'<path d="M12 21s-8-4.9-8-11a4.8 4.8 0 0 1 8-3.5A4.8 4.8 0 0 1 20 10c0 6.1-8 11-8 11Z"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',send:'<path d="m3 11 18-8-8 18-2-8-8-2Z"/><path d="m11 13 10-10"/>'};
-const icon=n=>`<span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true">${ico[n]||''}</svg></span>`;
+function brandHeart(style='brand-mark',heart='#db1939',tools='white'){
+ return `<svg class="${style}" style="stroke:none" viewBox="0 0 128 128" aria-hidden="true"><path fill="${heart}" d="M64 32C47 4 10 16 10 46C10 70 35 92 60 111Q64 114 68 111C93 92 118 70 118 46C118 16 81 4 64 32Z"/><g transform="translate(64 63)" fill="${tools}"><g transform="rotate(-42)"><path d="M-9-26H9V-23Q9-18 4-16Q2.5-15 2.5-12L4 28A4 4 0 0 1-4 28L-2.5-12Q-2.5-15-4-16Q-9-18-9-23Z"/><path d="M-7-25V-38M0-25V-38M7-25V-38" fill="none" stroke="${tools}" stroke-width="4" stroke-linecap="round"/></g><path transform="rotate(42)" d="M0-40C-5.6-40-10-32-10-25C-10-20-7-17-4-16Q-2.5-15-2.5-12L-4 28A4 4 0 0 0 4 28L2.5-12Q2.5-15 4-16C7-17 10-20 10-25C10-32 5.6-40 0-40Z"/></g></svg>`;
+}
+const ico={settings:'<path d="M10 2.5h4l.55 2.3 1.93 1.12 2.28-.69 2 3.47-1.72 1.61v3.38l1.72 1.61-2 3.47-2.28-.69-1.93 1.12L14 21.5h-4l-.55-2.3-1.93-1.12-2.28.69-2-3.47 1.72-1.61v-3.38L3.24 8.7l2-3.47 2.28.69 1.93-1.12Z"/><circle cx="12" cy="12" r="3.3"/>',pin:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',discover:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5.5 5.5"/>',filters:'<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>',matches:'<path d="M3 6.5A3.5 3.5 0 0 1 6.5 3h7A3.5 3.5 0 0 1 17 6.5v4a3.5 3.5 0 0 1-3.5 3.5H8l-5 3V6.5Z"/><path d="M20 8.5a3.6 3.6 0 0 1 1.5 3v9.7L17 18.5h-5a3.5 3.5 0 0 1-3.2-2"/>',profile:'<circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',send:'<path d="m3 11 18-8-8 18-2-8-8-2Z"/><path d="m11 13 10-10"/>'};
+const icon=n=>n==='heart'?brandHeart('fooddate-heart','currentColor'):`<span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true">${ico[n]||''}</svg></span>`;
 const payLabels={pay:'I like to pay',notpay:'I prefer my date to pay',any:'Doesn’t matter'};
 const genderLabels={woman:'Woman',man:'Man',nonbinary:'Non-binary',other:'Other',all:'Everyone'};
 
@@ -1600,7 +1603,7 @@ document.addEventListener('load',e=>{
 },true);
 function avatar(p){
  return `<div class="avatar">${E(p?.name?.[0]||'?')}${p?.photos?.[0]&&imgURL(p.photos[0])?`<img data-await-photo decoding="async" src="${imgURL(p.photos[0])}" alt="" onerror="this.remove()">`:''}</div>`}
-function logo(label='FoodDate'){return '<span class="logo"><svg class="brand-mark" viewBox="0 0 128 128" aria-hidden="true"><path fill="#db1939" d="M64 32C47 4 10 16 10 46C10 70 35 92 60 111Q64 114 68 111C93 92 118 70 118 46C118 16 81 4 64 32Z"/><g transform="translate(64 63)" fill="white"><g transform="rotate(-42)"><path d="M-9-26H9V-23Q9-18 4-16Q2.5-15 2.5-12L4 28A4 4 0 0 1-4 28L-2.5-12Q-2.5-15-4-16Q-9-18-9-23Z"/><path d="M-7-25V-38M0-25V-38M7-25V-38" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/></g><path transform="rotate(42)" d="M0-40C-5.6-40-10-32-10-25C-10-20-7-17-4-16Q-2.5-15-2.5-12L-4 28A4 4 0 0 0 4 28L2.5-12Q2.5-15 4-16C7-17 10-20 10-25C10-32 5.6-40 0-40Z"/></g></svg><span class="brand-name">'+E(label)+'</span></span>'}
+function logo(label='FoodDate'){return '<span class="logo">'+brandHeart()+'<span class="brand-name">'+E(label)+'</span></span>'}
 let alertOwner='',alerts=[],alertRead=new Set(),alertRequest=0,alertLoaded=false;
 const alertKey=a=>[a.kind,a.chat,a.event_time].join('/');
 function alertText(a){
@@ -2247,7 +2250,7 @@ function warmProfiles(){
   img.decode?.().catch(()=>{if(warmPhotos.get(url)===img)warmPhotos.delete(url)});
  }
 }
-function renderDiscover(keepHeading=false){const likes=page==='likes',count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${ready&&(!likes||p)?'has-candidate':''}">${likes?`<div class="app-heading likes-heading">${p?'<button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button>':''}<h1>Likes you</h1><span class="likes-count">${incomingTotal}</span></div>`:''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():(p?personCard(p):quietPage('discover',count))+`<div class="swipe-actions"><button class="btn secondary" data-action="swipe" data-value="no" aria-label="Pass">${icon('x')}</button><button class="btn" data-action="swipe" data-value="yes" aria-label="Date"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 3.7 12.3a5.25 5.25 0 0 1 7.43-7.43L12 5.74l.87-.87a5.25 5.25 0 0 1 7.43 7.43Z"/></svg></button></div>`}</section></div></main>`;
+function renderDiscover(keepHeading=false){const likes=page==='likes',count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${ready&&(!likes||p)?'has-candidate':''}">${likes?`<div class="app-heading likes-heading">${p?'<button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button>':''}<h1>Likes you</h1><span class="likes-count">${incomingTotal}</span></div>`:''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():(p?personCard(p):quietPage('discover',count))+`<div class="swipe-actions"><button class="btn secondary" data-action="swipe" data-value="no" aria-label="Pass">${icon('x')}</button><button class="btn" data-action="swipe" data-value="yes" aria-label="Date">${brandHeart('fooddate-heart','white','var(--red)')}</button></div>`}</section></div></main>`;
  const main=keepHeading&&root.querySelector('.discover-page');
  if(main){
   const template=document.createElement('template');template.innerHTML=html;
