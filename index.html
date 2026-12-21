@@ -1342,11 +1342,10 @@ body #root>.app.has-candidate .swipe-actions.tour{
  height:var(--decision-height);padding:0;pointer-events:auto;border-radius:99px;background:white;
  box-shadow:0 2px 10px #0002;isolation:isolate;touch-action:pan-y
 }
-.tour .journey,.tour .choice-track{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.tour .journey{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .tour .journey{border-radius:inherit;overflow:hidden}
 .tour .journey:before{content:"";position:absolute;inset:0;background:var(--redlight);transform:scaleX(var(--progress,0));transform-origin:left;transition:transform .22s ease-out}
 .tour .journey span{position:relative;font-size:15px;font-weight:600;color:var(--ink);pointer-events:none}
-.tour .journey input{appearance:none;-webkit-appearance:none;position:absolute;inset:0;margin:0;padding:0;width:100%;height:100%;opacity:0;cursor:grab;touch-action:pan-y}
 .tour:focus-within{outline:2px solid white;outline-offset:3px}
 .tour .knob{
  position:absolute;display:grid;place-items:center;left:calc(5px + (100% - var(--decision-height)) * var(--progress,0));
@@ -1354,17 +1353,19 @@ body #root>.app.has-candidate .swipe-actions.tour{
  transition:left .22s ease-out;pointer-events:none
 }
 .tour .knob svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.tour .journey.running span{position:absolute;left:12px;right:12px;text-align:right;font-size:13px}
-.tour .journey.late span{text-align:left}
-.tour .choice-track{justify-content:space-between}
-body #root>.app.has-candidate .tour .choice-track button.btn[data-action=swipe]{
- width:36%;background:none;color:var(--ink);box-shadow:none;border-radius:99px;height:100%;font-size:16px
-}
-body #root>.app.has-candidate .tour .choice-track button.btn[data-value=yes]{color:var(--red)}
-.tour .choice-track .knob{--progress:.5;pointer-events:auto;touch-action:none;cursor:grab;transition:transform .16s ease-out}
-.tour .choice-track .knob.dragging{transition:none}
+.tour .journey{touch-action:none;cursor:grab;user-select:none}
+.tour .journey.dragging{cursor:grabbing}
+.tour .journey.dragging::before,.tour .journey.dragging .knob{transition:none}
+.tour .journey .goal{position:absolute;right:0;width:var(--decision-height);display:grid;place-items:center;color:var(--red)}
+.tour .journey .goal svg{width:23px;height:23px}
+.tour .journey.running span{position:absolute;left:14px;font-size:13px}
+.tour .journey.running:not(.late) span{left:auto;right:var(--decision-height)}
+.tour .journey.armed .knob svg{stroke:none}
+.tour .journey.armed::before{background:var(--redlight)}
+.exploring .portrait-note button,.profile-visual.exploring .portrait-page{display:none}
+.profile-visual.exploring .portrait-note dt:first-child{padding-right:0}
 @media(prefers-reduced-motion:no-preference){
- .tour .choice-track,.has-candidate .portrait-note:not([hidden]){animation:reveal-up .24s ease-out}
+ .has-candidate .portrait-note:not([hidden]){animation:reveal-up .24s ease-out}
  @keyframes reveal-up{from{opacity:.6;transform:translateY(6px)}to{opacity:1;transform:none}}
 }
 .profile-visual.exploring .portrait-menu{display:none}
@@ -1376,7 +1377,7 @@ body #root>.app.has-candidate .swipe-actions.tour.exploring button.btn[data-acti
  flex:0 0 25%;width:auto;font-size:16px;border-radius:99px
 }
 .tour.exploring .journey{position:relative;inset:auto;flex:1;min-width:0;background:white;box-shadow:0 2px 8px #0002}
-.tour.exploring .journey:not(.running) span{padding-left:calc(var(--decision-height) - 6px);font-size:14px}
+.tour.exploring .journey:not(.running) span{font-size:14px}
 @media(max-width:360px){.tour.exploring .journey:not(.running) span{font-size:12px}}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
@@ -1723,7 +1724,7 @@ function bindTour(gallery,pending,detail){
  const bar=gallery.closest('section')?.querySelector('.swipe-actions');
  if(!bar||page!=='discover'||!gallery.closest('.has-candidate'))return;
  if(bar.classList.contains('tour'))return;
- const decisions=bar.innerHTML;
+
  const keys=['Payment','Food','Dating'].filter(key=>gallery.querySelector('[data-detail="'+key+'"]'));
  const photos=+gallery.dataset.count,stops=[];
  for(let i=0;i<Math.max(photos,keys.length);i++){
@@ -1735,75 +1736,78 @@ function bindTour(gallery,pending,detail){
  const arrow='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
  const pass=bar.querySelector('[data-value=no]');
  gallery.classList.add('exploring');
+ gallery.querySelectorAll('.portrait-note button').forEach(button=>button.remove());
  bar.classList.add('tour','exploring');
- bar.innerHTML='<div class="journey"><span>Slide to explore</span><i class="knob">'+arrow+'</i><input type="range" aria-label="Explore photos and details" min="0" max="'+total+'" value="0"></div>';
- const track=bar.firstElementChild,range=bar.querySelector('input'),label=bar.querySelector('span');
+ const heart=icon('heart');
+ bar.innerHTML='<div class="journey" tabindex="0" role="slider" aria-label="Explore profile. Drag to the heart and release to like, or press End then Enter." aria-valuemin="0" aria-valuemax="'+total+'"><span></span><i class="goal">'+heart+'</i><i class="knob">'+arrow+'</i></div>';
+ const track=bar.firstElementChild,knob=track.querySelector('.knob'),label=track.querySelector('span');
  bar.prepend(pass);
- let shown=0,target=0,busy=false,held=false;
- function decide(){
-  const focus=document.activeElement===range;
-  detail('');
-  gallery.classList.remove('exploring');
-  bar.classList.remove('exploring');
-  bar.innerHTML='<div class="choice-track">'+decisions+'<i class="knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></svg></i></div>';
-  if(focus)bar.querySelector('button').focus({preventScroll:true});
-  const knob=bar.querySelector('.knob');
-  let origin=0,dx=0,limit=0;
-  knob.onpointerdown=e=>{
-   if(!e.isPrimary||e.button!==0)return;
-   knob.setPointerCapture(e.pointerId);origin=e.clientX;dx=0;
-   limit=(bar.clientWidth-knob.offsetWidth)/2-5;
-   knob.classList.add('dragging');
-  };
-  knob.onpointermove=e=>{
-   if(!knob.hasPointerCapture(e.pointerId))return;
-   dx=Math.max(-limit,Math.min(limit,e.clientX-origin));
-   knob.style.transform='translateX('+dx+'px)';
-  };
-  knob.onlostpointercapture=()=>{knob.classList.remove('dragging');knob.style.transform=''};
-  knob.onpointerup=e=>{
-   if(knob.hasPointerCapture(e.pointerId)&&limit>0&&Math.abs(dx)>=limit*.7){
-    bar.querySelector(dx>0?'[data-value=yes]':'[data-value=no]').click();
-   }
-  };
- }
- async function play(){
-  if(busy)return;
-  busy=true;
-  while(shown<target){
-   const {index,key}=stops[shown];
-   if(pending[index])await pending[index];
-   if(!gallery.isConnected||page!=='discover')return;
+ const lastStop=.72;
+ const position=i=>i===total?1:lastStop*i/Math.max(total-1,1);
+ let stage=-1,drag=null,sending=false,frame=-1;
+ function display(i,x=position(i)){
+  track.style.setProperty('--progress',x);
+  if(stage===i)return;
+  if(stage!==-1)haptic('threshold');
+  stage=i;
+  const armed=i===total;
+  const j=Math.min(i,total-1),{index,key}=stops[j];
+  track.classList.toggle('armed',armed);
+  track.classList.toggle('running',i>0);
+  track.classList.toggle('late',x>=.5);
+  knob.innerHTML=armed?heart:arrow;
+  label.textContent=armed?(drag?'Release to like':'Enter to like'):i===0?'Slide to explore':(i+1)+' / '+total;
+  track.setAttribute('aria-valuenow',i);
+  track.setAttribute('aria-valuetext',armed?label.textContent:(key||'Photo '+(index+1))+' · '+(i+1)+' of '+total);
+  if(frame===j)return;
+  frame=j;
+  const paint=()=>{
+   if(frame!==j||!gallery.isConnected)return;
    if(index>=0)showPhoto(index,gallery);
-   detail(key);shown++;
-   track.classList.add('running');
-   track.classList.toggle('late',shown/total>=.5);
-   track.style.setProperty('--progress',shown/total);
-   label.textContent=shown+' / '+total;
-   range.setAttribute('aria-valuetext',(key||'Photo')+' '+shown+' of '+total);
-   haptic('threshold');
-   await new Promise(resolve=>setTimeout(resolve,window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?250:950));
-  }
-  busy=false;
-  if(shown===total&&!held&&bar.isConnected&&track.isConnected)decide();
+   detail(key);
+  };
+  if(pending[index])pending[index].then(paint);else paint();
  }
- range.onpointerdown=()=>{held=true};
- // While parked at a stop, a tap on the thumb also advances one frame.
- range.onclick=()=>{
-  if(!busy&&track.isConnected&&target===shown&&shown<total){
-   range.value=++target;play();
+ async function commit(){
+  if(sending||stage!==total||!gallery.isConnected)return;
+  sending=true;
+  try{await swipe('yes')}finally{
+   sending=false;
+   if(gallery.isConnected)display(total-1);
   }
+ }
+ track.onpointerdown=e=>{
+  if(drag||sending||!e.isPrimary||e.button!==0)return;
+  const bounds=track.getBoundingClientRect(),size=track.offsetHeight;
+  const travel=bounds.width-size,center=bounds.left+size/2+travel*position(stage);
+  if(travel<=0||Math.abs(e.clientX-center)>size/2)return;
+  track.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,start:e.clientX,from:position(stage),travel};
+  track.classList.add('dragging');
  };
- range.onpointerup=range.onpointercancel=range.onlostpointercapture=()=>{
-  held=false;
-  if(shown===total&&!busy&&track.isConnected)requestAnimationFrame(()=>{if(track.isConnected&&!held)decide()});
+ track.onpointermove=e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const dx=e.clientX-drag.start;
+  const x=Math.max(0,Math.min(1,drag.from+dx/drag.travel));
+  if(x>=.975&&dx>6)display(total);
+  else display(Math.min(total-1,Math.round(x*(total-1)/lastStop)),x);
  };
- range.oninput=()=>{
-  target=Math.max(shown,+range.value);range.value=target;play();
+ function finish(e){
+  if(!drag||drag.id!==e.pointerId)return;
+  const like=e.type==='pointerup'&&stage===total&&e.clientX-drag.start>6&&drag.from+(e.clientX-drag.start)/drag.travel>=.975;
+  drag=null;track.classList.remove('dragging');
+  if(like)void commit();else display(Math.min(stage,total-1));
+ }
+ track.onpointerup=track.onpointercancel=track.onlostpointercapture=finish;
+ track.onkeydown=e=>{
+  if(drag||sending)return;
+  if(e.key==='Enter'&&stage===total){e.preventDefault();if(!e.repeat)void commit();return}
+  const next={ArrowLeft:stage-1,ArrowDown:stage-1,ArrowRight:stage+1,ArrowUp:stage+1,Home:0,End:total}[e.key];
+  if(typeof next==='number'){e.preventDefault();display(Math.min(total,Math.max(0,next)))}
  };
- range.onkeydown=e=>{
-  if(e.key==='Enter'||e.key===' '){e.preventDefault();target=total;range.value=total;play()}
- };
+ track.onblur=()=>{if(!drag&&!sending&&stage===total)display(total-1)};
+ display(0);
+ return true;
 }
 function bindGallery(){
  const gallery=overlay.querySelector('[data-gallery]')||root.querySelector('[data-gallery]');
@@ -1825,7 +1829,7 @@ function bindGallery(){
    if(!panel.hidden)panel.scrollTop=0;
   }
  }
- bindTour(gallery,pending,detail);
+ if(bindTour(gallery,pending,detail))return;
  function step(direction){
   const request=++intent,index=+gallery.dataset.index;
   const next=index+direction;
