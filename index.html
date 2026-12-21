@@ -901,7 +901,7 @@ body .status-panel h2{letter-spacing:-.7px}
   animation:food-pop 260ms cubic-bezier(.2,.7,.3,1)
  }
  .launch-icon img{animation-delay:80ms;animation-fill-mode:backwards}
- .decision-in,.tap-pop.liked-person{--pop-down:.975;--pop-up:1.008;transform-origin:50% 30%}
+ .decision-in,.profile-tab .profile-visual.tap-pop,.tap-pop.liked-person{--pop-down:.975;--pop-up:1.008;transform-origin:50% 30%}
  @keyframes food-pop{
   0%{scale:var(--pop-down,.9)}
   48%{scale:var(--pop-up,1.07)}
@@ -1793,7 +1793,7 @@ function bindTour(gallery,pending=[],detail=()=>{}){
   if(ignoreClick&&e.detail!==0){ignoreClick=false;return}
   if(sending||drag)return;
   if(stage<total){browse(1);return}
-  if(own||matched||empty){display(0);return}
+  if(own||matched||empty){display(0);if(own)pulseVisual(gallery);return}
   sending=true;
   try{await swipe('yes')}finally{sending=false}
  };
