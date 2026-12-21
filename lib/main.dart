@@ -1617,7 +1617,24 @@ body .top .nav button[data-value=profile] .nav-content svg{transform:none}
  body button:enabled:active:not(.photo-slot,.setting-row,.thread-back,.portrait-page){scale:.97}
 }
 body .top,body .conversation-head,body .match-profile-top{border-bottom:0}
+/* Keep scrolling rows and fixed portraits clear of the bottom tabs. */
+:root{--footer-gap:clamp(8px,1.5dvh,12px)}
 body .top .nav{border-top:0}
+body .top .nav::before{
+ content:"";position:absolute;inset:auto 0 100%;height:var(--footer-gap);background:white;pointer-events:none
+}
+body #root>.app.discover-page:is(.has-candidate,.profile-tab){
+ bottom:calc(var(--nav-height) + env(safe-area-inset-bottom) + var(--footer-gap))
+}
+body #root>.top:has(.nav)+.app:not(.has-candidate,.profile-tab){
+ padding-bottom:calc(var(--nav-height) + env(safe-area-inset-bottom) + var(--footer-gap) + var(--space-3))
+}
+body #root .inbox :is(.chat-link,.avatar-link,.date-link){
+ touch-action:pan-y pinch-zoom;transition:none
+}
+body #root .inbox :is(.chat-link,.avatar-link,.date-link):active{
+ scale:1;filter:none;transform:none
+}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
 <script>
@@ -1734,9 +1751,10 @@ function invitationBadge(){
 }
 function signalInvites(dates){
  if(!dates||!user)return;
+ const previousCount=invitationCount;
  invitationCount=dates.filter(d=>d.status==='pending'&&d.proposer!==user.id&&Date.parse(d.meeting_at)>Date.now()).length;
  const tab=root.querySelector('.nav [data-value="matches"]');
- if(tab){tab.querySelector('.invitation-badge')?.remove();tab.insertAdjacentHTML('beforeend',invitationBadge())}
+ if(tab&&previousCount!==invitationCount){tab.querySelector('.invitation-badge')?.remove();tab.insertAdjacentHTML('beforeend',invitationBadge())}
 }
 async function refreshInvites(){
  if(page==='matches')return;
@@ -2799,8 +2817,19 @@ async function loadMessages(id){
  }
  const g=++generation;
  let result,plans;{const [chat,meet]=await Promise.all([db.from('messages').select('id,sender,body,created_at').eq('match_id',id).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(300),db.from('meetups').select('*').eq('match_id',id).order('created_at',{ascending:false}).limit(100)]);if(chat.error)throw chat.error;if(meet.error)throw meet.error;result=(chat.data||[]).reverse();plans=meet.data||[]}if(g===generation&&currentMatch===id){messages=result;meetups=plans;renderMessages()}}
-function stopPoll(){clearInterval(poll);poll=null;generation++}
-function startPoll(){stopPoll();poll=setInterval(async()=>{if(page!=='matches'||!user)return;try{const before=JSON.stringify([matches,plannedDates]);await loadMatches();if(page!=='matches'||!user)return;if(currentMatch&&!matches.some(m=>m.id===currentMatch)){closeDialog();currentMatch=null;messages=[];renderMatches();toast('This match is no longer available.');return}if(!currentMatch&&before!==JSON.stringify([matches,plannedDates]))renderMatches();if(currentMatch)await loadMessages(currentMatch)}catch(e){console.warn(e.message)}},3500)}
+let inboxLastScroll=-Infinity,inboxRefreshTimer;
+window.addEventListener('scroll',()=>{
+ if(page==='matches'&&!currentMatch)inboxLastScroll=performance.now();
+},{passive:true});
+function refreshInboxWhenIdle(){
+ clearTimeout(inboxRefreshTimer);
+ if(page!=='matches'||currentMatch||!user)return;
+ const wait=180-(performance.now()-inboxLastScroll);
+ if(wait>0){inboxRefreshTimer=setTimeout(refreshInboxWhenIdle,Math.ceil(wait));return}
+ renderMatches();
+}
+function stopPoll(){clearTimeout(inboxRefreshTimer);clearInterval(poll);poll=null;generation++}
+function startPoll(){stopPoll();poll=setInterval(async()=>{if(page!=='matches'||!user)return;try{const before=JSON.stringify([matches,plannedDates]);await loadMatches();if(page!=='matches'||!user)return;if(currentMatch&&!matches.some(m=>m.id===currentMatch)){closeDialog();currentMatch=null;messages=[];renderMatches();toast('This match is no longer available.');return}if(!currentMatch&&before!==JSON.stringify([matches,plannedDates]))refreshInboxWhenIdle();if(currentMatch)await loadMessages(currentMatch)}catch(e){console.warn(e.message)}},3500)}
 const tabState=new Map();
 let navSequence=0;
 function clearTabs(){tabState.clear();navSequence++}
@@ -2867,7 +2896,7 @@ async function navigate(p){
  }
  if(!current()||currentMatch)return;
  tabState.delete(p);
- if(reuse&&prior===JSON.stringify([matches,plannedDates]))return;
+ if(reuse){if(prior!==JSON.stringify([matches,plannedDates]))refreshInboxWhenIdle();return}
  showScreen(render);window.scrollTo(0,0);
 }
 function haptic(kind){
