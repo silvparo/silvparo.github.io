@@ -1191,6 +1191,9 @@ body #root>.app.discover-page:is(.has-candidate,.profile-tab){
  min-height:0;height:auto;display:flex;flex-direction:column;padding-block:var(--page-gap) 12px;
  margin-block:0;--bar-width:var(--content-width);overflow:hidden
 }
+body #root>.app.discover-page.profile-tab{padding-bottom:0}
+body #root>.app.discover-page.profile-tab>.profile-card{flex:1 1 0}
+body #root>.app.profile-tab>.btn{width:100%;flex:none;height:var(--decision-height);min-height:var(--decision-height);margin:var(--bar-inset) 0;font-size:var(--type-section);border-radius:var(--control-radius)}
 body #root>.app.discover-page.has-candidate{padding-bottom:calc(var(--decision-height) + 2 * var(--bar-inset))}
 body #root>.app.discover-page .app-heading{flex:none}
 body #root>.app.discover-page.has-candidate .discover-layout,
@@ -1444,7 +1447,7 @@ function headerAction(){
  const count=activeFilters(discoverFilters());
  return `<button class="location-filter" aria-label="Discover filters${count?', '+count+' active':''}" data-active="${!!count}" data-action="location">${icon('filters')}</button>`;
 }
-let settingsOrigin='profile';
+let settingsOrigin='profile',editOrigin='settings';
 function top(setup=false){const active=page==='settings'?settingsOrigin:page;return `<header class="top">${logo()}${setup?'':`<nav class="nav" aria-label="Main navigation">${['discover','likes','matches','profile'].map(n=>`<button aria-current="${active===n?'page':'false'}" class="${active===n?'active':''}" data-action="nav" data-value="${n}"><span class="nav-content">${icon(n==="likes"?"heart":n)}${n[0].toUpperCase()+n.slice(1)}</span>${n==='matches'?invitationBadge():''}</button>`).join('')}</nav><div class="header-actions">${headerAction()}</div>`}</header>`}
 function renderAuth(){root.innerHTML=`<main class="auth"><section class="auth-main"><div class="auth-box"><div class="auth-brand">${logo()}<p>Find your next date over a meal.</p></div><form id="auth-form"><div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></div><div class="field"><label for="password">Password</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" data-action="reveal" aria-controls="password" aria-label="Show password" aria-pressed="false">Show</button></div></div><div id="notice" class="notice" role="alert"></div><button class="btn full" type="submit">Log in</button></form><button class="btn secondary full" data-action="start-signup">Create account</button><button type="button" class="auth-help" data-action="forgot-password">Forgot password?</button><!--mobile-notice--></div></section><footer class="auth-footer">${legalLinks()}</footer></main>`}
 function yearsOld(value,today=new Date().toISOString().slice(0,10)){
@@ -2809,7 +2812,7 @@ function androidSettings(){if(review)return '';
 }
 function renderOwnProfile(){
  photoIndex=0;
- root.innerHTML=`${top()}<main class="app discover-page own-preview profile-tab">${personCard({...profile,id:user.id},true)}</main>`;
+ root.innerHTML=`${top()}<main class="app discover-page own-preview profile-tab">${personCard({...profile,id:user.id},true)}<button type="button" class="btn primary" data-action="edit">Edit profile</button></main>`;
  bindGallery();window.scrollTo(0,0);
 }
 function membershipStatus(checking){
@@ -2899,7 +2902,7 @@ case'settings':if(!user||!profile||editing)break;
  }
  if(!loading)await navigate(v);break;
 
-case'edit':closeDialog();page='edit';editing=true;draft=structuredClone(profile);step=0;renderSetup();window.scrollTo(0,0);break;case'cancel-edit':if(setupBusy)break;editing=false;draft=structuredClone(profile);page='settings';renderSettings();window.scrollTo(0,0);break;case'photo-index':showPhoto(+b.dataset.index);break;case'swipe':await swipe(v);break;case'refresh-passes':case'refresh':{
+case'edit':editOrigin=page;closeDialog();page='edit';editing=true;draft=structuredClone(profile);step=0;renderSetup();window.scrollTo(0,0);break;case'cancel-edit':if(setupBusy)break;editing=false;draft=structuredClone(profile);if(editOrigin==='profile'){await navigate('profile');break}page='settings';renderSettings();window.scrollTo(0,0);break;case'photo-index':showPhoto(+b.dataset.index);break;case'swipe':await swipe(v);break;case'refresh-passes':case'refresh':{
  const owner=user?.id;
  b.disabled=true;const label=b.textContent;b.textContent='Checking…';
  try{
