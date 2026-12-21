@@ -2013,7 +2013,13 @@ function bindTour(gallery,pending,detail){
  if(bar.classList.contains('tour'))return;
  const decisions=bar.innerHTML;
  const keys=['Payment','Food','Dating'].filter(key=>gallery.querySelector('[data-detail="'+key+'"]'));
- const photos=+gallery.dataset.count,total=Math.max(1,photos,keys.length);
+ const photos=+gallery.dataset.count,stops=[];
+ for(let i=0;i<Math.max(photos,keys.length);i++){
+  if(i<photos)stops.push({index:i,key:''});
+  if(keys[i])stops.push({index:Math.min(i,photos-1),key:keys[i]});
+ }
+ const total=stops.length;
+ if(!total)return;
  const arrow='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
  bar.classList.add('tour');
  bar.innerHTML='<div class="journey"><span>Slide to explore</span><i class="knob">'+arrow+'</i><input type="range" aria-label="Explore photos and details" min="0" max="'+total+'" value="0"></div>';
@@ -2047,16 +2053,16 @@ function bindTour(gallery,pending,detail){
   if(busy)return;
   busy=true;
   while(shown<target){
-   const i=shown,index=Math.min(i,photos-1);
+   const {index,key}=stops[shown];
    if(pending[index])await pending[index];
    if(!gallery.isConnected||page!=='discover')return;
    if(index>=0)showPhoto(index,gallery);
-   detail(keys[i]||'');shown++;
+   detail(key);shown++;
    track.classList.add('running');
    track.classList.toggle('late',shown/total>=.5);
    track.style.setProperty('--progress',shown/total);
    label.textContent=shown+' / '+total;
-   range.setAttribute('aria-valuetext',(keys[i]||'Photo')+' '+shown+' of '+total);
+   range.setAttribute('aria-valuetext',(key||'Photo')+' '+shown+' of '+total);
    haptic('threshold');
    await new Promise(resolve=>setTimeout(resolve,window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?250:950));
   }
