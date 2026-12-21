@@ -1195,7 +1195,6 @@ body .status-panel h2{letter-spacing:-.7px}
  }
  .launch-icon img{animation-delay:80ms;animation-fill-mode:backwards}
  .decision-in,.tap-pop.liked-person{--pop-down:.975;--pop-up:1.008;transform-origin:50% 30%}
- .tap-pop:not(.avatar):not(.liked-person):not(.close-icon):not(.thread-menu):not(.profile-options){--pop-down:.95;--pop-up:1.018}
  @keyframes food-pop{
   0%{scale:var(--pop-down,.9)}
   48%{scale:var(--pop-up,1.07)}
@@ -1416,8 +1415,7 @@ body #location-form .radius-label{align-items:baseline;flex-wrap:wrap;gap:4px 10
 #meetup-form summary{cursor:pointer;color:var(--red);font-size:15px;font-weight:600;padding:6px 0}
 #meetup-form .meetup-form-note{margin:16px 0;font-size:14px;text-align:center;color:var(--muted);line-height:1.4;text-wrap:balance}
 body .swipe-actions,body .swipe-actions *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
-body .app.discover-page.has-candidate .swipe-actions button.btn.pressed{filter:brightness(.89);scale:.95}
-@media(prefers-reduced-motion:reduce){body .swipe-actions button.btn.pressed{scale:1!important}}
+body .app.discover-page.has-candidate .swipe-actions button.btn.pressed{filter:brightness(.89)}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
 <script>
@@ -2754,7 +2752,7 @@ async function advanceProfile(card,member){
   window.scrollTo({top:0,left:0,behavior:'instant'});
 }
 // Animate the tap independently of navigation, image loading and the decision request.
-function pulseButton(button){
+function pulseVisual(button){
  if(!button||reduceMotion())return;
  if(button.classList.contains('tap-pop')){
   button.classList.remove('tap-pop');
@@ -2773,13 +2771,12 @@ document.addEventListener('click',e=>{
  const button=e.target.closest('button:enabled');
  if(!button||button.closest('.nav,.swipe-actions'))return;
  if(button.matches('.btn,.liked-person,[data-action=choice],[type=submit]'))haptic('threshold');
- pulseButton(button.matches('.liked-person')?button:button.querySelector('.avatar')||button);
+ const visual=button.matches('.liked-person')?button:button.querySelector('.avatar')||
+  (button.matches('.btn')||button.textContent.trim()?null:button.querySelector('svg'));
+ pulseVisual(visual);
 },true);
 function decisionFeedback(yes){
- const button=root.querySelector('.swipe-actions [data-value="'+(yes?'yes':'no')+'"]');
  haptic(yes?'date':'pass');
- if(!button||reduceMotion())return;
- pulseButton(button);
 }
 async function swipe(v){
  if(loading||afterMatch)return;
