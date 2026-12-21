@@ -1689,6 +1689,13 @@ body :is(input,textarea,[contenteditable=true],[contenteditable=true] *){
  -webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default
 }
 body :is(img,svg,a){-webkit-user-drag:none}
+.inbox .conversation-list .match-row:is(.incoming,.sent){flex-wrap:wrap;margin:10px 0;border:0;border-radius:18px;background:var(--redlight);padding:0 14px}
+.inbox .conversation-list .match-row.sent{background:#f6f6f8}
+.inbox .invite-action{display:flex;flex:0 0 100%;align-items:center;justify-content:space-between;gap:8px;border:0;border-top:1px solid #19192114;background:none;padding:12px 0;text-align:left;color:var(--ink);font-size:14px;line-height:1.35}
+.invite-action small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+.invite-action b{padding:0 14px;border-radius:24px;line-height:44px;background:var(--red);color:white}
+.sent .invite-action b{background:white;color:var(--ink)}
+.invite-action:active b{filter:brightness(.92)}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
 <script>
@@ -2514,13 +2521,13 @@ function togglePin(){
  catch{toast('This browser can’t save pins.');return}
  closeDialog();toast(unpin?'Chat unpinned.':'Chat pinned to the top.');
 }
-function matchSignals(id){
+function matchSignal(id){
  const upcoming=plannedDates?.filter(d=>d.match_id===id&&Date.parse(d.meeting_at)>Date.now())||[];
- const confirmed=upcoming.some(d=>d.status==='accepted');
  const invite=upcoming.find(d=>d.status==='pending');
- if(!confirmed&&!invite)return '';
- const [kind,label]=confirmed?['confirmed','Date confirmed']:invite.proposer===user.id?['sent','Invite sent']:['incoming','Invite received'];
- return '<span class="date-signal '+kind+'">'+label+'</span>';
+ if(!invite)return {kind:'',badge:upcoming.some(d=>d.status==='accepted')?'<span class="date-signal confirmed">Date confirmed</span>':'',action:''};
+ const mine=invite.proposer===user.id;
+ const when=new Date(invite.meeting_at).toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+ return {kind:mine?'sent':'incoming',badge:'',action:`<button class="invite-action" data-action="open-match" data-invitation data-value="${E(id)}"><span><strong>${mine?'Invite sent · Awaiting reply':'New date invitation'}</strong><small>${E(when)}</small></span><b>${mine?'View':'Respond'}</b></button>`};
 }
 function renderMatches(){
  const m=matches.find(x=>x.id===currentMatch);
@@ -2531,8 +2538,8 @@ function renderMatches(){
  const ordered=[...matches].sort((a,b)=>Number(pins.has(b.id))-Number(pins.has(a.id)));
  root.innerHTML=`${top()}<main class="app inbox"><div class="app-heading likes-heading"><h1>Matches</h1><span class="likes-count">${realCount}</span></div>
  ${datesList()}${matches.length?`<section class="conversation-list" aria-label="Conversations">${plannedDates?.some(d=>d.status==='accepted'&&Date.parse(d.meeting_at)>Date.now()&&matches.some(m=>m.id===d.match_id))?'<h2>Conversations</h2>':''}
- ${ordered.map(x=>`<div class="match-row"><button class="avatar-link" aria-label="View ${E(x.person.name)}’s profile" data-action="match-profile" data-value="${E(x.id)}"><span class="match-portrait">${avatar(x.person)}${pins.has(x.id)?'<span class="chat-pin" role="img" aria-label="Pinned"><svg viewBox="0 0 24 24"><path d="M6 3h12M8 3v7l-4 5h16l-4-5V3M12 15v7"/></svg></span>':''}</span></button><button class="chat-link" data-action="open-match" data-value="${E(x.id)}">
- <span class="meta"><strong>${E(x.person.name)}</strong><span class="snippet">${E(x.last||'Say hello to '+x.person.name)}</span>${matchSignals(x.id)}</span>${rowArrow}</button></div>`).join('')}</section>`:
+ ${ordered.map(x=>{const signal=matchSignal(x.id);return `<div class="match-row ${signal.kind}"><button class="avatar-link" aria-label="View ${E(x.person.name)}’s profile" data-action="match-profile" data-value="${E(x.id)}"><span class="match-portrait">${avatar(x.person)}${pins.has(x.id)?'<span class="chat-pin" role="img" aria-label="Pinned"><svg viewBox="0 0 24 24"><path d="M6 3h12M8 3v7l-4 5h16l-4-5V3M12 15v7"/></svg></span>':''}</span></button><button class="chat-link" data-action="open-match" data-value="${E(x.id)}">
+ <span class="meta"><strong>${E(x.person.name)}</strong><span class="snippet">${E(x.last||'Say hello to '+x.person.name)}</span>${signal.badge}</span>${rowArrow}</button>${signal.action}</div>`}).join('')}</section>`:
  quietPage('matches')}</main>`;
 }
 function renderConversation(m,pending=false){
@@ -3514,7 +3521,9 @@ case'back-likes':if(!loading){candidateIndex=-1;renderDiscover();window.scrollTo
 case'match-profile':viewMatchProfile(v);break;
 case'toggle-pin':togglePin();break;case'open-date':await openMatch(v);
  if(currentMatch===v)document.getElementById('invitation-'+b.dataset.invitation)?.scrollIntoView({block:'center',behavior:'instant'});
- break;case'open-match':await openMatch(v);break;case'close-chat':currentMatch=null;generation++;messages=[];renderMatches();
+ break;case'open-match':await openMatch(v);
+ if(b.hasAttribute('data-invitation'))requestAnimationFrame(()=>{if(currentMatch===v)jumpToDate()});
+ break;case'close-chat':currentMatch=null;generation++;messages=[];renderMatches();
  await loadMatches().catch(()=>{});if(page==='matches'&&!currentMatch)renderMatches();break;case'unmatch':dialog(`<h2>Remove this match?</h2><p>This permanently deletes the chat for both of you. You may see each other in Discover again.</p><div class="dialog-actions"><button class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" data-action="confirm-unmatch">Remove match</button></div>`);break;case'confirm-unmatch':b.disabled=true;try{await removeMatch()}finally{b.disabled=false}break}}catch(err){error(err.message||'Something went wrong.')}});
 document.addEventListener('submit',async e=>{e.preventDefault();const form=e.target;const btn=form.querySelector('button[type=submit]');if(btn?.disabled)return;if(btn)btn.disabled=true;try{if(form.id==='request-reset')await requestReset(form);else if(form.id==='finish-reset')await finishReset(form);else if(form.id==='feedback-form'){await sendFeedback(form)}else if(form.id==='location-form'){await applyFilters(form)}else if(form.id==='setup-form'){if(setupBusy||photoBusy){error('Please finish adding your photo first.');return}const invalid=validateSetup();if(invalid){setupError(...invalid);return}error('');setupBusy=true;try{if(editing){
  const save=form.querySelector('.setup-submit');
