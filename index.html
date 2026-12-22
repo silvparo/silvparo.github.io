@@ -1418,6 +1418,19 @@ body :is(img,svg,a){-webkit-user-drag:none}
  .inbox .match-row:is(.incoming,.sent) .avatar{width:44px;height:44px}
  .inbox .invite-action{padding:0 9px}
 }
+body .conversation{grid-template-rows:auto minmax(0,1fr) auto}
+body .conversation .chat-form{gap:8px}
+.conversation .chat-form .input{flex:1;min-width:0}
+.conversation .chat-calendar{position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;background:transparent;color:var(--ink);border:0;padding:0}
+.conversation .chat-calendar svg{width:24px;height:24px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;fill:none}
+.chat-calendar.has-date:after{content:'';position:absolute;right:5px;top:5px;background:var(--red);width:8px;height:8px;border-radius:50%;border:2px solid white}
+.chat-greeting{margin:auto;text-align:center;color:var(--muted);font-size:16px;overflow-wrap:anywhere}
+body .conversation .bubble.mine{background:#fff0f2;color:var(--ink)}
+body .conversation .bubble time{color:var(--muted);font-size:11px;opacity:1}
+body .conversation .bubble.grouped{margin-bottom:-6px}
+body .conversation .meetup-details{gap:6px}
+body .conversation .meetup-details strong{font-size:15px;font-weight:400}
+body .conversation .meetup-details div:first-child strong{font-size:17px;font-weight:600}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
 <script>
@@ -2296,12 +2309,8 @@ function renderConversation(m,pending=false){
  <button type="button" class="thread-menu" data-action="safety" aria-label="Conversation options" aria-haspopup="dialog">${moreIcon}</button>
  </header>
  <section class="chat-body" id="chat-body" role="log" aria-label="Messages"></section>
- <div class="thread-planner">
- <button type="button" data-action="propose-meetup"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg><span>Plan a date</span></button>
- <button type="button" class="date-summary" data-action="jump-date" hidden></button>
- ${presence(p)}
- </div>
  <form class="chat-form" id="chat-form" data-chat="${E(m.id)}">
+ <button class="chat-calendar" type="button" data-action="propose-meetup" aria-label="Plan a date" title="Plan a date"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg></button>
  <input class="input" name="message" placeholder="Write a message…" maxlength="2000" required autocomplete="off" aria-label="Message">
  <button class="btn" type="submit" aria-label="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>
  </form></main>`;
@@ -2309,7 +2318,7 @@ function renderConversation(m,pending=false){
   const body=root.querySelector('.chat-body');
   body.setAttribute('aria-busy','true');
   body.innerHTML='<div class="thread-wait" role="status">Loading conversation…</div>';
-  root.querySelector('.thread-planner').inert=true;
+
   root.querySelector('.chat-form').inert=true;
  }else renderMessages(true);
 }
@@ -2327,9 +2336,9 @@ function meetupStatus(m){return m.status==='pending'&&new Date(m.meeting_at).get
 function invitationBill(m,mine){
  if(typeof m.inviter_pays!=='boolean')return '';
  const label=m.inviter_pays?(mine?'You offered to pay':'Your date offered to pay'):(mine?'You asked your date to pay':'Your date asks you to pay');
- return `<div><small>Who pays?</small><strong>${label}</strong></div>`;
+ return `<div><strong>${label}</strong></div>`;
 }
-function meetupCard(m){const mine=m.proposer===user.id, status=meetupStatus(m), labels={pending:'Awaiting acceptance',accepted:'Accepted',declined:'Declined',cancelled:'Cancelled',expired:'Expired'}, date=new Date(m.meeting_at).toLocaleString([], {weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZoneName:'short'});let actions='';const action=(label,v,primary=false)=>`<button class="btn ${primary?'':'secondary'}" data-action="meetup-response" data-value="${E(v)}" data-id="${E(m.id)}">${label}</button>`;if(status==='pending'){actions=mine?action('Withdraw invitation','cancelled'):action('Decline','declined')+action('Accept date','accepted',true);}else if(status==='accepted'&&new Date(m.meeting_at).getTime()>Date.now())actions=action('Cancel date','cancelled');return `<article id="invitation-${E(m.id)}" class="meetup-card ${mine?'mine':''}"><div class="meetup-card-head"><span>${icon('pin')} Date invitation</span><span class="meetup-state ${E(status)}">${labels[status]||'Unknown'}</span></div><div class="meetup-details"><div><small>Meetup place</small><strong>${E(m.meeting_place)}</strong></div><div><small>Date & time · your local time</small><strong>${E(date)}</strong></div>${invitationBill(m,mine)}${m.restaurant?`<div><small>Restaurant afterwards</small><strong>${E(m.restaurant)}</strong></div>`:''}<p>${status==='pending'?(mine?'Waiting for your date to accept.':'Accept to confirm your meetup together.'):status==='accepted'?'You both agreed to meet.':status==='expired'?'The proposed time has passed.':'This meetup is no longer planned.'}</p></div>${''}${actions?`<div class="meetup-actions">${actions}</div>`:''}<time>${E(new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}</time></article>`}
+function meetupCard(m){const mine=m.proposer===user.id, status=meetupStatus(m), labels={pending:'Awaiting acceptance',accepted:'Accepted',declined:'Declined',cancelled:'Cancelled',expired:'Expired'}, date=new Date(m.meeting_at).toLocaleString([], {weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZoneName:'short'});let actions='';const action=(label,v,primary=false)=>`<button class="btn ${primary?'':'secondary'}" data-action="meetup-response" data-value="${E(v)}" data-id="${E(m.id)}">${label}</button>`;if(status==='pending'){actions=mine?action('Withdraw invitation','cancelled'):action('Decline','declined')+action('Accept date','accepted',true);}else if(status==='accepted'&&new Date(m.meeting_at).getTime()>Date.now())actions=action('Cancel date','cancelled');return `<article id="invitation-${E(m.id)}" class="meetup-card ${mine?'mine':''}"><div class="meetup-card-head"><span>${icon('pin')} Date invitation</span><span class="meetup-state ${E(status)}">${labels[status]||'Unknown'}</span></div><div class="meetup-details"><div><strong>${E(m.meeting_place)}</strong></div><div><strong>${E(date)}</strong></div>${invitationBill(m,mine)}${m.restaurant?`<div><small>Restaurant afterwards</small><strong>${E(m.restaurant)}</strong></div>`:''}</div>${actions?`<div class="meetup-actions">${actions}</div>`:''}<time>${E(new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}</time></article>`}
 function pinnedDate(){
  return meetups.find(m=>m.match_id===currentMatch&&['pending','accepted'].includes(m.status)&&Date.parse(m.meeting_at)>Date.now());
 }
@@ -2339,27 +2348,30 @@ function jumpToDate(){
  else updateDateSummary();
 }
 function updateDateSummary(){
- const summary=root.querySelector('.thread-planner .date-summary');
- if(!summary)return;
- const m=pinnedDate(),label=root.querySelector('.thread-planner [data-action=propose-meetup] span');
- const key=m?JSON.stringify(m):'none';
- if(summary.dataset.key===key)return;
- summary.dataset.key=key;
- summary.hidden=!m;
- label.textContent=m?'View date':'Plan a date';
- if(!m){summary.textContent='';return}
- const status=m.status==='accepted'?'Date confirmed':m.proposer===user.id?'Awaiting reply':'New invitation';
- const when=new Date(m.meeting_at).toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
- summary.innerHTML=`<strong>${status} · ${E(when)}</strong><small>${E(m.meeting_place)}</small>`;
+ const calendar=root.querySelector('.chat-calendar');
+ if(!calendar)return;
+ const date=pinnedDate();
+ const label=!date?'Plan a date':date.status==='accepted'?'View confirmed date':'View invitation';
+ calendar.title=label;
+ calendar.setAttribute('aria-label',label);
+ calendar.classList.toggle('has-date',!!date);
 }
 function chatWelcome(){
  const person=matches.find(m=>m.id===currentMatch)?.person;
- if(!person)return '';
- return `<div class="starter"><div class="intro-pair" aria-hidden="true">${avatar(profile)}${avatar(person)}</div>
- <strong>Say hi to ${E(person.name)}</strong>
- <div class="prompts">${['What’s your go-to dinner spot?', 'Coffee or a late-night pizza?'].map(t=>`<button type="button" data-action="starter">${t}</button>`).join('')}</div></div>`;
+ return person?`<p class="chat-greeting">Say hi to ${E(person.name)}</p>`:'';
 }
-function renderMessages(force=false){const el=document.getElementById('chat-body');if(!el)return;updateDateSummary();const previous=el.scrollTop,bottom=el.scrollHeight-previous-el.clientHeight<=2;const items=[...messages.map(x=>({...x,kind:'message'})),...meetups.filter(m=>m.match_id===currentMatch).map(x=>({...x,kind:'meetup'}))].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));const html=items.length?items.map(x=>x.kind==='meetup'?meetupCard(x):`<div class="bubble ${x.sender===user.id?'mine':''}">${E(x.body)}<time>${E(new Date(x.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}</time></div>`).join(''):chatWelcome();const changed=el.renderedMessages!==html;
+function chatItem(message,index,items){
+ if(message.kind==='meetup')return meetupCard(message);
+ const next=items[index+1];
+ const grouped=next?.kind==='message'&&next.sender===message.sender&&
+  Date.parse(next.created_at)-Date.parse(message.created_at)<300000;
+ const time=new Date(message.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+ const classes=['bubble'];
+ if(message.sender===user.id)classes.push('mine');
+ if(grouped)classes.push('grouped');
+ return `<div class="${classes.join(' ')}">${E(message.body)}${grouped?'':'<time>'+E(time)+'</time>'}</div>`;
+}
+function renderMessages(force=false){const el=document.getElementById('chat-body');if(!el)return;updateDateSummary();const previous=el.scrollTop,bottom=el.scrollHeight-previous-el.clientHeight<=2;const items=[...messages.map(x=>({...x,kind:'message'})),...meetups.filter(m=>m.match_id===currentMatch).map(x=>({...x,kind:'meetup'}))].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));const html=items.length?items.map(chatItem).join(''):chatWelcome();const changed=el.renderedMessages!==html;
  if(changed){el.renderedMessages=html;el.innerHTML=html}
  if(force||(changed&&bottom))el.scrollTop=items.length?el.scrollHeight:0;
  else if(changed)el.scrollTop=Math.max(0,previous)}
@@ -2986,7 +2998,7 @@ async function openMatch(id){if(page!=='matches'||!matches.some(m=>m.id===id))re
  }
  if(!thread.isConnected||page!=='matches'||currentMatch!==id)return;
  thread.querySelector('.chat-body').removeAttribute('aria-busy');
- thread.querySelector('.thread-planner').inert=false;
+
  thread.querySelector('.chat-form').inert=false;
  renderMessages(true);
 }
