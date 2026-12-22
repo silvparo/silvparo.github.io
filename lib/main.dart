@@ -2097,20 +2097,25 @@ function bindTour(gallery,pending=[],detail=()=>{}){
   '<span class="progress-label filled" aria-hidden="true"></span>'+
   '<span class="slide-thumb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>';
  bar.append(slider);
+ let visibleStep=-1;
  let stage=-1,drag=null,sending=false,ignoreClick=false;
  function display(n){
   const i=Math.max(0,Math.min(total,n));
-  if(stage===i)return;
-  if(stage!==-1)haptic('threshold');
+  if(stage===i&&visibleStep===i)return;
   stage=i;
   slider.classList.toggle('at-start',i===0);
   slider.style.setProperty('--fill',100*i/steps+'%');
   slider.style.setProperty('--fraction',i/steps);
   slider.setAttribute('aria-label',i===total?(autoLike?'Like':'Restart preview'):'Next, '+i+' of '+total);
+  showStep(i);
+ }
+ function showStep(i){
+  if(visibleStep!==-1&&visibleStep!==i)haptic('threshold');
+  visibleStep=i;
   [...bars.children].forEach((el,j)=>el.classList.toggle('done',j<i));
   const {index,key}=i===0?{index:photos?0:-1,key:''}:stops[i-1];
   const paint=()=>{
-   if(stage!==i||!gallery.isConnected)return;
+   if(visibleStep!==i||!gallery.isConnected)return;
    if(index>=0)showPhoto(index,gallery);
    detail(key);
   };
@@ -2118,6 +2123,10 @@ function bindTour(gallery,pending=[],detail=()=>{}){
  }
  function browse(direction){
   if(drag||sending)return;
+  if(stage===total){
+   showStep(1+(visibleStep-1+direction+total)%total);
+   return;
+  }
   const next=stage+direction;
   display(next>total?1:next<0?total:next);
  }
