@@ -1667,14 +1667,14 @@ body .tour button.journey:not(.complete):active{cursor:grabbing}
 .journey.armed .slide-thumb svg{visibility:hidden}
 .journey .like-caption{display:flex;align-items:center;gap:8px}
 @media(prefers-reduced-motion:no-preference){
- .journey.complete .like-caption{animation:revealLike 125ms ease-out backwards}
+ .journey.complete .filled{clip-path:none;border-radius:99px;animation:finishTrail 155ms cubic-bezier(.2,.75,.25,1) backwards}
+ .journey.complete .like-caption{animation:revealLike 125ms ease-out 80ms backwards}
 }
-.journey.complete .filled{
- inset:5px 25% 5px 5px;clip-path:none;border-radius:99px
+@keyframes finishTrail{
+ from{inset:5px var(--trail-end,5px) 5px 5px}
+ 60%{inset:5px}
+ to{inset:0}
 }
-.journey.complete .like-goal{width:25%}
-.journey.complete:active .filled,.match-profile .journey.complete .filled{right:5px}
-.journey.complete:active .like-goal{color:white}
 @keyframes revealLike{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:none}}
 .journey .fooddate-heart{width:25px;height:25px;stroke:none}
 body .tour button.journey:is(:hover,:active,:focus){filter:none;opacity:1}
@@ -2079,7 +2079,7 @@ function bindTour(gallery,pending=[],detail=()=>{}){
  }));
  const total=stops.length;
  const autoLike=!matched&&!own&&!empty;
- const steps=total+1;
+ const steps=autoLike?total+1:total;
  gallery.classList.add('exploring');
  gallery.querySelectorAll('.portrait-note button').forEach(button=>{
   button.onclick=e=>{e.stopPropagation();detail('')};
@@ -2108,19 +2108,22 @@ function bindTour(gallery,pending=[],detail=()=>{}){
   stage=i;
   const unlock=i===total&&!completed&&(!autoLike||!drag);
   if(unlock){
+   const thumb=track.querySelector('.slide-thumb')?.getBoundingClientRect();
+   if(thumb)track.style.setProperty('--trail-end',Math.max(5,track.getBoundingClientRect().right-thumb.right)+'px');
    completed=true;
    drag=null;
    track.classList.remove('scrubbing');
+   like.style.setProperty('--trail-end',slider.style.getPropertyValue('--trail-end'));
    swapControl(like);
   }
   const ready=completed,action=matched?'Restart':'Like';
   track.classList.toggle('complete',ready);
   track.classList.toggle('at-start',i===0&&!ready);
-  track.style.setProperty('--fill',100*(ready?total:i)/steps+'%');
-  track.style.setProperty('--fraction',(ready?total:i)/steps);
+  track.style.setProperty('--fill',ready?'100%':100*i/steps+'%');
+  track.style.setProperty('--fraction',i/steps);
   track.setAttribute('aria-label',ready?(own||empty?'Like preview and reset':action):'Next, '+i+' of '+total);
   if(unlock){
-   track.innerHTML='<span aria-hidden="true" class="progress-label filled"><span class="like-caption">'+action+'</span></span><span class="like-goal" aria-hidden="true">'+(matched?'':icon('heart'))+'</span>';
+   track.innerHTML='<span aria-hidden="true" class="progress-label filled"><span class="like-caption">'+(matched?'':icon('heart'))+action+'</span></span>';
   }else if(!ready){
    if(!track.querySelector('.slide-thumb')){
     track.innerHTML+='<span class="progress-label filled" aria-hidden="true"></span>'+
@@ -2206,7 +2209,6 @@ function bindTour(gallery,pending=[],detail=()=>{}){
   const gesture=drag;
   drag=null;
   slider.classList.remove('scrubbing','armed');
-  slider.style.setProperty('--fraction',stage/steps);
   if(e.type!=='pointerup'){
    ignoreClick=true;display(gesture.stage);return;
   }
