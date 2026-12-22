@@ -1791,46 +1791,23 @@ function bindTour(gallery,pending=[],detail=()=>{}){
  const bars=document.createElement('div');
  bars.className='tour-bars';bars.setAttribute('aria-hidden','true');
  bars.innerHTML='<i></i>'.repeat(total);gallery.append(bars);
- const slider=document.createElement('button'),like=document.createElement('button');
- for(const control of [slider,like]){
-  control.type='button';control.className='journey';
- }
- if(autoLike){
-  slider.classList.add('has-goal');
-  slider.insertAdjacentHTML('beforeend','<span aria-hidden="true" class="like-goal">'+icon('heart')+'</span>');
- }
+ const slider=document.createElement('button');
+ slider.type='button';
+ slider.className='journey has-goal';
+ slider.innerHTML='<span aria-hidden="true" class="like-goal">'+icon('heart')+'</span>'+
+  '<span class="progress-label filled" aria-hidden="true"></span>'+
+  '<span class="slide-thumb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>';
  bar.append(slider);
- let track=slider;
- let stage=-1,drag=null,sending=false,ignoreClick=false,completed=false;
+ let stage=-1,drag=null,sending=false,ignoreClick=false;
  function display(n){
   const i=Math.max(0,Math.min(total,n));
-  if(stage===i&&!(i===total&&!completed&&!drag))return;
+  if(stage===i)return;
   if(stage!==-1)haptic('threshold');
   stage=i;
-  const unlock=i===total&&!completed&&(!autoLike||!drag);
-  if(unlock){
-   const thumb=track.querySelector('.slide-thumb')?.getBoundingClientRect();
-   if(thumb)track.style.setProperty('--trail-end',Math.max(5,track.getBoundingClientRect().right-thumb.right)+'px');
-   completed=true;
-   drag=null;
-   track.classList.remove('scrubbing');
-   like.style.setProperty('--trail-end',slider.style.getPropertyValue('--trail-end'));
-   swapControl(like);
-  }
-  const ready=completed,action=matched?'Restart':'Like';
-  track.classList.toggle('complete',ready);
-  track.classList.toggle('at-start',i===0&&!ready);
-  track.style.setProperty('--fill',ready?'100%':100*i/steps+'%');
-  track.style.setProperty('--fraction',i/steps);
-  track.setAttribute('aria-label',ready?(own||empty?'Like preview and reset':action):'Next, '+i+' of '+total);
-  if(unlock){
-   track.innerHTML='<span aria-hidden="true" class="progress-label filled"><span class="like-caption">'+(matched?'':icon('heart'))+action+'</span></span>';
-  }else if(!ready){
-   if(!track.querySelector('.slide-thumb')){
-    track.innerHTML+='<span class="progress-label filled" aria-hidden="true"></span>'+
-     '<span class="slide-thumb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>';
-   }
-  }
+  slider.classList.toggle('at-start',i===0);
+  slider.style.setProperty('--fill',100*i/steps+'%');
+  slider.style.setProperty('--fraction',i/steps);
+  slider.setAttribute('aria-label',i===total?(autoLike?'Like':'Restart preview'):'Next, '+i+' of '+total);
   [...bars.children].forEach((el,j)=>el.classList.toggle('done',j<i));
   const {index,key}=i===0?{index:photos?0:-1,key:''}:stops[i-1];
   const paint=()=>{
@@ -1843,47 +1820,16 @@ function bindTour(gallery,pending=[],detail=()=>{}){
  function browse(direction){
   if(drag||sending)return;
   const next=stage+direction;
-  display(completed?1+(next-1+total)%total:next);
+  display(next>total?1:next<0?total:next);
  }
- let press=null,validTap=false;
- function swapControl(next){
-  const focused=document.activeElement===track;
-  track.replaceWith(next);
-  track=next;
-  press=null;validTap=false;
-  if(focused)next.focus({preventScroll:true});
- }
- like.onpointerdown=e=>{
-  if(sending||press||!e.isPrimary||e.button!==0)return;
-  validTap=false;
-  press={id:e.pointerId,x:e.clientX,y:e.clientY};
-  like.setPointerCapture(e.pointerId);
-  like.classList.toggle('like-press',!matched);
- };
- function cancelPress(){
-  press=null;validTap=false;
-  like.classList.remove('like-press');
- }
- like.onpointermove=e=>{
-  if(press?.id===e.pointerId&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>=6)cancelPress();
- };
- like.onpointercancel=cancelPress;
- like.onlostpointercapture=()=>{if(press)cancelPress()};
- like.onpointerup=e=>{
-  if(press?.id!==e.pointerId)return;
-  validTap=Math.hypot(e.clientX-press.x,e.clientY-press.y)<6;
-  press=null;
-  like.classList.remove('like-press');
- };
  slider.onpointerdown=startSlide;
  slider.onpointermove=moveSlide;
  slider.onpointerup=slider.onpointercancel=slider.onlostpointercapture=finish;
  function startSlide(e){
-  if(completed)return;
   if(sending||drag||!e.isPrimary||e.button!==0)return;
   ignoreClick=false;
-  const bounds=track.getBoundingClientRect();
-  track.setPointerCapture(e.pointerId);
+  const bounds=slider.getBoundingClientRect();
+  slider.setPointerCapture(e.pointerId);
   const travel=Math.max(1,bounds.width-bounds.height);
   const center=bounds.left+bounds.height/2+travel*stage/steps;
   const offset=Math.abs(center-e.clientX)<=bounds.height/2?e.clientX-center:0;
@@ -1893,10 +1839,10 @@ function bindTour(gallery,pending=[],detail=()=>{}){
   if(drag?.id!==e.pointerId)return;
   if(!ignoreClick&&Math.abs(e.clientX-drag.start)<6)return;
   ignoreClick=true;
-  track.classList.add('scrubbing');
+  slider.classList.add('scrubbing');
   const fraction=(e.clientX-drag.left)/drag.width;
   display(Math.round(fraction*steps));
-  if(autoLike){
+  {
    const armed=fraction>=.96&&e.clientX-drag.start>=12;
    if(armed&&!drag.armed)haptic('threshold');
    drag.armed=armed;
@@ -1910,45 +1856,38 @@ function bindTour(gallery,pending=[],detail=()=>{}){
   const gesture=drag;
   drag=null;
   slider.classList.remove('scrubbing','armed');
+  slider.style.setProperty('--fraction',stage/steps);
   if(e.type!=='pointerup'){
    ignoreClick=true;display(gesture.stage);return;
   }
-  if(autoLike&&stage===total){
-   display(total);
-   if(gesture.armed&&e.clientX>=gesture.left+.96*gesture.width)void sendLike();
-  }
+  if(gesture.armed&&e.clientX>=gesture.left+.96*gesture.width)void activate();
  }
  slider.onclick=e=>{
   e.stopPropagation();
-  if(completed||sending||drag)return;
+  if(sending||drag)return;
   if(ignoreClick&&e.detail!==0){ignoreClick=false;return}
-  browse(1);
+  if(stage===total)void activate();
+  else browse(1);
  };
- like.onclick=async e=>{
-  e.stopPropagation();
-  if(!completed||sending||press||(!validTap&&(e.detail!==0||e.pointerType)))return;
-  validTap=false;
-  if(own||matched||empty){
-   completed=false;ignoreClick=false;swapControl(slider);
-   stage=-1;display(0);if(own)pulseVisual(gallery);return;
+ async function activate(){
+  if(sending||stage!==total||!slider.isConnected)return;
+  if(!autoLike){
+   display(0);
+   if(own)pulseVisual(gallery);
+   return;
   }
-  await sendLike();
- };
- async function sendLike(){
-  if(sending||!completed||!like.isConnected)return;
   sending=true;
   try{await swipe('yes')}finally{sending=false}
  }
  function keysForTour(e){
   if(e.repeat&&(e.key==='Enter'||e.key===' ')){e.preventDefault();return}
-  const next={ArrowLeft:stage-1,ArrowRight:stage+1,Home:0,End:total}[e.key];
-  if(completed&&e.currentTarget===track)return;
-  if(completed&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){
-   e.preventDefault();browse(e.key==='ArrowLeft'?-1:1);return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+   e.preventDefault();browse(e.key==='ArrowLeft'?-1:1);
+  }else if(!sending&&!drag&&(e.key==='Home'||e.key==='End')){
+   e.preventDefault();display(e.key==='Home'?0:total);
   }
-  if(typeof next==='number'&&!sending&&!drag){e.preventDefault();display(completed?Math.max(1,next):next)}
  }
- slider.onkeydown=like.onkeydown=keysForTour;
+ slider.onkeydown=keysForTour;
  gallery.addEventListener('click',e=>{
   if(e.target.closest('button,a,input,.tour')||e.defaultPrevented)return;
   const rect=gallery.getBoundingClientRect();
