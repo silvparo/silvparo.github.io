@@ -1552,8 +1552,8 @@ body .app.discover-page.match-profile .profile-visual{height:calc(100dvh - var(-
 body .profile-visual .photo-track{transition:none;will-change:auto}
 .profile-visual[data-gallery]{--rail:64px;--edge-gap:clamp(12px,2dvh,16px);--caption:calc(36px + 2 * var(--edge-gap));container-type:size}
 .profile-visual .portrait-tools{top:var(--edge-gap);right:var(--edge-gap);padding:0;background:none}
-body .app .profile-visual .portrait-tools .profile-options{display:grid;place-items:center;background:white;color:var(--control-ink);width:44px;height:44px;padding:0;border-radius:14px}
-body .app .profile-visual .portrait-tools .profile-options svg{filter:none;transform:none}
+body .app .profile-visual .portrait-tools .profile-options{display:grid;place-items:center;background:transparent;color:rgb(255 255 255 / 90%);width:44px;height:44px;padding:0;box-shadow:none;border:0}
+body .app .profile-visual .portrait-tools .profile-options svg{filter:drop-shadow(0 1px 2px #0009);transform:none}
 .profile-card .profile-visual .profile-caption{padding:84px var(--edge-gap) var(--edge-gap);background:linear-gradient(transparent,rgba(0,0,0,.16) 35%,rgba(0,0,0,.68))}
 body .app .profile-card .profile-visual .identity-line{display:block;min-width:0;width:100%}
 .profile-visual .identity-line :is(h2,p){margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1653,10 +1653,7 @@ body .tour button.journey:not(.complete){
  border-radius:99px 0 0 99px;clip-path:none
 }
 .journey.at-start .filled{visibility:hidden}
-@media(prefers-reduced-motion:no-preference){
- .journey:not(.scrubbing) .slide-thumb{transition:left 125ms ease-out}
- .journey:not(.scrubbing,.complete) .filled{transition:width 125ms ease-out}
-}
+.profile-visual.exploring{touch-action:manipulation}
 body .tour button.journey:not(.complete):active{cursor:grabbing}
 .journey .slide-thumb{
  position:absolute;left:var(--thumb-center);transform:translateX(-50%);
