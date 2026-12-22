@@ -1661,6 +1661,10 @@ body .tour button.journey:not(.complete):active{cursor:grabbing}
  background:var(--red);border:2px solid white;border-radius:50%;pointer-events:none
 }
 .journey .slide-thumb svg{width:24px;height:24px;stroke:white;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.journey .like-goal{position:absolute;right:0;width:var(--decision-height);height:100%;display:grid;place-items:center;color:var(--red);pointer-events:none}
+.journey .like-goal svg{fill:currentColor}
+.journey.armed .like-goal{z-index:2;color:white}
+.journey.armed .slide-thumb svg{visibility:hidden}
 .journey .like-caption{display:flex;align-items:center;gap:8px}
 @media(prefers-reduced-motion:no-preference){
  .journey.complete .filled{clip-path:none;border-radius:99px;animation:finishTrail 155ms cubic-bezier(.2,.75,.25,1) backwards}
@@ -2074,7 +2078,8 @@ function bindTour(gallery,pending=[],detail=()=>{}){
   index:Math.min(i,photos-1),key:gallery.querySelector('[data-panel="'+key+'"]')?key:''
  }));
  const total=stops.length;
- const steps=total;
+ const autoLike=!matched&&!own&&!empty;
+ const steps=autoLike?total+1:total;
  gallery.classList.add('exploring');
  gallery.querySelectorAll('.portrait-note button').forEach(button=>{
   button.onclick=e=>{e.stopPropagation();detail('')};
@@ -2089,6 +2094,10 @@ function bindTour(gallery,pending=[],detail=()=>{}){
  for(const control of [slider,like]){
   control.type='button';control.className='journey';
  }
+ if(autoLike){
+  slider.classList.add('has-goal');
+  slider.insertAdjacentHTML('beforeend','<span aria-hidden="true" class="like-goal">'+icon('heart')+'</span>');
+ }
  bar.append(slider);
  let track=slider;
  let stage=-1,drag=null,sending=false,ignoreClick=false,completed=false;
@@ -2097,7 +2106,7 @@ function bindTour(gallery,pending=[],detail=()=>{}){
   if(stage===i&&!(i===total&&!completed&&!drag))return;
   if(stage!==-1)haptic('threshold');
   stage=i;
-  const unlock=i===total&&!completed;
+  const unlock=i===total&&!completed&&(!autoLike||!drag);
   if(unlock){
    const thumb=track.querySelector('.slide-thumb')?.getBoundingClientRect();
    if(thumb)track.style.setProperty('--trail-end',Math.max(5,track.getBoundingClientRect().right-thumb.right)+'px');
@@ -2186,17 +2195,27 @@ function bindTour(gallery,pending=[],detail=()=>{}){
   track.classList.add('scrubbing');
   const fraction=(e.clientX-drag.left)/drag.width;
   display(Math.round(fraction*steps));
-
+  if(autoLike){
+   const armed=fraction>=.96&&e.clientX-drag.start>=12;
+   if(armed&&!drag.armed)haptic('threshold');
+   drag.armed=armed;
+   slider.classList.toggle('armed',armed);
+   if(armed)slider.style.setProperty('--fraction',1);
+   else slider.style.setProperty('--fraction',stage/steps);
+  }
  }
  function finish(e){
   if(drag?.id!==e.pointerId)return;
   const gesture=drag;
   drag=null;
-  slider.classList.remove('scrubbing');
+  slider.classList.remove('scrubbing','armed');
   if(e.type!=='pointerup'){
    ignoreClick=true;display(gesture.stage);return;
   }
-
+  if(autoLike&&stage===total){
+   display(total);
+   if(gesture.armed&&e.clientX>=gesture.left+.96*gesture.width)void sendLike();
+  }
  }
  slider.onclick=e=>{
   e.stopPropagation();
