@@ -145,6 +145,21 @@ class _AppViewState extends State<_AppView> {
                 ),
                 onWebViewCreated: (controller) {
                   controller.addJavaScriptHandler(
+                    handlerName: 'fooddateStore',
+                    callback: (JavaScriptHandlerFunctionData call) async {
+                      if (defaultTargetPlatform != TargetPlatform.iOS ||
+                          !call.isMainFrame ||
+                          call.origin.scheme != 'https' ||
+                          call.origin.host != 'appassets.androidplatform.net' ||
+                          call.args.length != 2 ||
+                          !const ['buy', 'finish', 'recover'].contains(call.args.first)) {
+                        return null;
+                      }
+                      return const MethodChannel('fooddate/store')
+                          .invokeMethod<Object?>(call.args.first as String, call.args.last);
+                    },
+                  );
+                  controller.addJavaScriptHandler(
                     handlerName: 'fooddateCatalog',
                     callback: (JavaScriptHandlerFunctionData call) async {
                       if (!call.isMainFrame ||
@@ -1106,9 +1121,9 @@ body .settings .plan-info .plan-details{display:grid;gap:var(--space-2);padding:
 }
 .top .nav button[aria-current]{
  width:100%;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
- gap:4px;padding:5px 2px 1px;border:0;border-top:2px solid transparent;font-size:12px;line-height:1.2;font-weight:600
+ gap:0;padding:0 2px;border:0;font-size:12px;line-height:1.2;font-weight:600
 }
-.top .nav button[aria-current=page]{border-top-color:var(--red)}
+body .top .nav button[aria-current]{border:0;box-shadow:none;padding-block:0}
 @media(max-width:760px){.top .nav button[aria-current]{font-size:11px}}
 @media(min-width:761px){
  .top:has(.nav){padding-inline:calc((100% - 520px)/2);gap:12px}
@@ -1195,7 +1210,7 @@ body .app.match-profile>.profile-card{width:calc(100% - 2 * var(--gutter));paddi
 .chat-link .meta .date-signal.incoming{background:var(--redlight);color:var(--red)}
 .inbox .dates-list{gap:10px;margin:24px 0}
 .inbox :is(.dates-list,.conversation-list) h2{font-size:17px;line-height:1.3;letter-spacing:-.35px;margin:0}
-.inbox .date-link{background:#fff2f4;border:none;border-radius:18px;padding:14px;gap:14px;color:var(--ink)}
+.inbox .date-link{background:#fff2f4;border:none;border-radius:20px;padding:14px;gap:14px;color:var(--ink)}
 .inbox .date-link time{display:grid;place-content:center;border-radius:12px;background:white;width:52px;height:56px;font-size:11px;letter-spacing:.6px;text-transform:uppercase}
 .inbox .date-link time strong{font-size:22px;line-height:1.1;letter-spacing:-.6px}
 .inbox .date-link .details strong{font-size:17px}
@@ -1729,7 +1744,7 @@ body :is(input,textarea,[contenteditable=true],[contenteditable=true] *){
 body :is(img,svg,a){-webkit-user-drag:none}
 .inbox .conversation-list .match-row:is(.incoming,.sent){align-items:center;margin:8px 0;border:0;border-radius:16px;background:var(--redlight);padding:0 12px}
 .inbox .conversation-list .match-row.sent{background:#f6f6f8}
-.inbox .invite-action{flex:none;min-height:44px;padding:0 12px;border:0;border-radius:24px;background:var(--red);color:white;font:inherit;font-size:14px;font-weight:600}
+.inbox .invite-action{flex:none;min-height:44px;padding:0 12px;border:0;border-radius:20px;background:var(--red);color:white;font:inherit;font-size:14px;font-weight:600}
 .inbox .sent .invite-action{background:white;color:var(--ink)}
 .inbox .invite-action:active{filter:brightness(.92)}
 .inbox .chat-link .snippet,.inbox .date-link small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -1757,16 +1772,15 @@ body .conversation .meetup-details div:first-child strong{font-size:17px;font-we
 #root .deck,#root .deck *,#root .deck *::before,#root .deck *::after,
 body:has(.deck) #overlay *{animation:none!important;transition:none!important}
 #root .deck{
- position:fixed;inset:0;height:100dvh;grid-template-columns:minmax(0,1fr);overflow:hidden;
- display:grid;grid-template-rows:44px minmax(0,1fr) 60px 54px;gap:8px;
+ position:fixed;inset:var(--header-height) 0 calc(var(--nav-height) + env(safe-area-inset-bottom));grid-template-columns:minmax(0,1fr);overflow:hidden;
+ display:grid;grid-template-rows:minmax(0,1fr) 60px;gap:8px;
  --deck-width:var(--content-width);
  margin-inline:auto;max-width:calc(var(--deck-width) + 2 * var(--gutter) + env(safe-area-inset-left) + env(safe-area-inset-right));
- padding:env(safe-area-inset-top) calc(var(--gutter) + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(var(--gutter) + env(safe-area-inset-left));
+ padding:8px calc(var(--gutter) + env(safe-area-inset-right)) 12px calc(var(--gutter) + env(safe-area-inset-left));
  background:#fff;color:#000;font:400 14px system-ui,sans-serif;--red:#dc143c
 }
 @media(max-width:760px){#root .deck{--deck-width:488px}}
 @media(max-width:520px) and (max-height:799px){#root .deck{--gutter:clamp(12px,2dvh,16px)}}
-.deck header{display:flex;align-items:center;font-size:24px;font-weight:700}
 #root .deck button{
  appearance:none;border:0;margin:0;padding:0;display:grid;place-items:center;
  background:transparent;box-shadow:none;font:inherit;color:inherit;
@@ -1795,10 +1809,8 @@ body:has(.deck) #overlay *{animation:none!important;transition:none!important}
 #root .deck-actions .charge{color:white;background:linear-gradient(90deg,#dc143c var(--level),#f3b8c4 var(--level))}
 #root .deck-actions .charge.full{background:#dc143c}
 #root .deck-actions .charge.full.held{background:#b31031}
-.deck nav{display:grid;grid-template-columns:repeat(4,1fr);color:#888}
-#root .deck nav button{align-content:center;gap:5px;line-height:1.2}
-#root .deck nav [aria-current=page]{color:#dc143c}
-.deck-empty{display:grid;align-content:center;justify-items:center;gap:16px;grid-row:2/4}
+#root .deck-actions .deck-edit{grid-column:1/-1;font-weight:700;font-size:16px}
+.deck-empty{display:grid;align-content:center;justify-items:center;gap:16px;grid-row:1/-1}
 .deck-empty strong{font-size:24px}
 #root .deck-empty button{color:#dc143c;min-height:44px}
 body:has(.deck) #overlay{--red:#dc143c}
@@ -1997,7 +2009,7 @@ function headerAction(){
  return `<button class="location-filter" aria-label="Discover filters${count?', '+count+' active':''}" data-active="${!!count}" data-action="location">${icon('filters')}</button>`;
 }
 let settingsOrigin='profile',editOrigin='settings';
-function top(setup=false){const active=page==='settings'?settingsOrigin:page;return `<header class="top">${logo()}${setup?'':`<nav class="nav" aria-label="Main navigation">${['discover','likes','matches','profile'].map(n=>`<button aria-current="${active===n?'page':'false'}" class="${active===n?'active':''}" data-action="nav" data-value="${n}"><span class="nav-content">${icon(n==="likes"?"heart":n)}${n[0].toUpperCase()+n.slice(1)}</span>${n==='matches'?invitationBadge():''}</button>`).join('')}</nav><div class="header-actions">${headerAction()}</div>`}</header>`}
+function top(setup=false){const active=page==='settings'?settingsOrigin:page;return `<header class="top">${logo()}${setup?'':`<nav class="nav" aria-label="Main navigation">${['discover','likes','matches','profile'].map(n=>`<button aria-current="${active===n?'page':'false'}" class="${active===n?'active':''}" data-action="nav" data-value="${n}" aria-label="${n[0].toUpperCase()+n.slice(1)}"><span class="nav-content">${icon(n==="likes"?"heart":n)}</span>${n==='matches'?invitationBadge():''}</button>`).join('')}</nav><div class="header-actions">${headerAction()}</div>`}</header>`}
 function renderAuth(){root.innerHTML=`<main class="auth"><section class="auth-main"><div class="auth-box"><div class="auth-brand">${logo()}<p>Find your next date over a meal.</p></div><form id="auth-form"><div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></div><div class="field"><label for="password">Password</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" data-action="reveal" aria-controls="password" aria-label="Show password" aria-pressed="false">Show</button></div></div><div id="notice" class="notice" role="alert"></div><button class="btn full" type="submit">Log in</button></form><button class="btn secondary full" data-action="start-signup">Create account</button><button type="button" class="auth-help" data-action="forgot-password">Forgot password?</button><!--mobile-notice--></div></section><footer class="auth-footer">${legalLinks()}</footer></main>`}
 function yearsOld(value,today=new Date().toISOString().slice(0,10)){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(value||''))return null;
@@ -2360,13 +2372,46 @@ async function fetchQuota(keepOnFailure=false){
 const hasPlus=()=>!!quota?.expires&&Date.parse(quota.expires)>Date.now();
 const leftToday=()=>hasPlus()?Infinity:quota?Math.max(0,(quota.daily??quota.free)-quota.used):0;
 const previewPlans=[['Week','1.90'],['Month','4.90'],['Year','39.90']];
-let chosenPlan=1,storePrices={};
+let chosenPlan=1,storePrices={},storeBusy=false;
+const appleClient=nativeApp&&!/Android/i.test(navigator.userAgent);
+const storeSKU=i=>'fooddate_plus_'+previewPlans[i][0].toLowerCase();
+async function applePass(action,button){
+ if(!appleClient||!user||storeBusy||!profile)return;
+ const owner=user.id,sku=storeSKU(chosenPlan);
+ if(action==='buy'&&(!storePrices[sku]||hasPlus()))return;
+ const args={owner:review?owner.replace(/^review-/, ''):owner,review:review?'yes':'no',sku};
+ const call=(method,data)=>window.flutter_inappwebview.callHandler('fooddateStore',method,data);
+ storeBusy=true;
+ if(button)button.disabled=true;
+ try{
+  const result=await call(action,args);
+  if(owner!==user?.id||!result||result==='cancelled')return;
+  if(result==='sandbox')return toast('Use TestFlight or the Apple review sandbox for this account.');
+  if(result==='pending')return toast('Waiting for Apple approval.');
+  if(!result.jws)return toast('Purchase unavailable. Please try again.');
+  if(review){review.plus=true;saveReviewTab()}
+  else{
+   const {data,error}=await db.functions.invoke('apple-pass',{body:{jws:result.jws}});
+   if(error||!data?.ok)throw Error();
+  }
+  await call('finish',{...args,id:result.id});
+  if(owner!==user?.id)return;
+  await fetchQuota();
+  if(owner!==user?.id)return;
+  tabState.delete('likes');
+  if(overlay.querySelector('.plus-content'))closeDialog();
+  if(page==='likes')await navigate('likes');
+  if(page==='settings')renderSettings();
+  if(hasPlus())toast('FoodDate+ is active.');
+ }catch{if(action==='buy')toast('Couldn’t confirm this purchase. Reopen FoodDate+ to retry verification.')}
+ finally{storeBusy=false;if(button)button.disabled=!storePrices[storeSKU(chosenPlan)]}
+}
 function priceLabel(i){
  const [term,amount]=previewPlans[i];
- return nativeApp&&!review?storePrices['fooddate_plus_'+term.toLowerCase()]||'Unavailable':'CHF '+amount;
+ return nativeApp?storePrices['fooddate_plus_'+term.toLowerCase()]||'Unavailable':'CHF '+amount;
 }
 async function loadStorePrices(){
- if(!nativeApp||review)return;
+ if(!nativeApp)return;
  try{
   storePrices=await Promise.race([
    window.flutter_inappwebview.callHandler('fooddateCatalog'),
@@ -2379,6 +2424,8 @@ function selectPlan(i){
  chosenPlan=i;
  const panel=overlay.querySelector('.plus-content');
  if(panel){
+  const buy=panel.querySelector('[data-action=apple-pass]');
+  if(buy)buy.disabled=storeBusy||!storePrices[storeSKU(i)];
   const buttons=panel.querySelectorAll('[data-action="plan-term"]');
   buttons.forEach(button=>button.setAttribute('aria-pressed',String(+button.dataset.value===i)));
 
@@ -2388,7 +2435,7 @@ function planCard(limitReached=false){
  if(!quota||!profile)return '';
  const options=previewPlans.map(([duration],i)=>`<button type="button" data-action="plan-term" data-value="${i}" aria-pressed="${chosenPlan===i}"><span>1 ${duration.toLowerCase()}</span><strong>${E(priceLabel(i))}</strong></button>`).join('');
  const offer=(nativeApp||review)?`<div class="plan-options" role="group" aria-label="Duration">${options}</div>
- ${review?'<button class="btn full" data-action="review-plan">Try FoodDate+ · No charge</button>':`<button class="btn full" disabled>Coming soon</button>`}`:
+ ${appleClient?`<p class="plan-summary">One payment · No automatic renewal</p><button class="btn full" data-action="apple-pass" ${storePrices[storeSKU(chosenPlan)]?'':'disabled'}>Continue with App Store</button>`:nativeApp?'<button class="btn full" disabled>Google Play purchases unavailable</button>':'<button class="btn full" data-action="review-plan">Try FoodDate+ · No charge</button>'}`:
  checkoutReady?`<p class="plan-summary">${quota.days} days · One payment · No automatic renewal</p>
  <button class="btn full" data-action="buy-premium">Continue to Stripe · CHF ${(quota.cents/100).toFixed(2)}</button>`:
  '<p>Checkout is unavailable right now.</p>';
@@ -2409,10 +2456,16 @@ async function openPremium(limitReached=false){
  if(!user||!profile)return;
  const owner=user.id,origin=page,request=++premiumRequest,screen=root.firstElementChild;
  const current=()=>owner===user?.id&&origin===page&&request===premiumRequest&&root.firstElementChild===screen;
+ if(nativeApp&&!hasPlus()){
+  if(appleClient)await applePass('recover');
+  if(!current())return;
+  await loadStorePrices();
+  if(!current())return;
+ }
  if(!review){
   if(!quota||quota.expires&&!hasPlus())await fetchQuota();
   if(!current())return;
-  if(nativeApp&&!hasPlus())await loadStorePrices();
+
   if(quota&&!nativeApp&&!hasPlus()&&!checkoutReady)await checkCheckout().catch(()=>{});
  }
  if(!current())return;
@@ -2555,7 +2608,7 @@ async function applyFilters(form){
  try{if(form)localStorage.setItem(key,JSON.stringify(next));else localStorage.removeItem(key)}catch{}
  closeDialog();
  const main=root.querySelector('.discover-page'),layout=main?.querySelector('.discover-layout');
- if(!layout){await navigate('discover');return}
+ if(!layout){root.querySelector('.deck')?.setAttribute('aria-busy','true');await navigate('discover');return}
  const count=activeFilters(next),filter=root.querySelector('.location-filter');
  filter.dataset.active=String(!!count);filter.setAttribute('aria-label','Discover filters'+(count?', '+count+' active':''));
  layout.innerHTML='<div class="loading-profile" role="status" aria-label="Loading profiles"></div>';
@@ -2640,14 +2693,15 @@ const featherPaths={
  more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'
 };
 function deckIcon(key,size=24,solid=false){
+ if(key==='likes')return brandHeart('fooddate-heart','currentColor').replace('<svg ',`<svg width="${size}" height="${size}" `);
+ if(key==='pass')return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-width="2.4" aria-hidden="true">${ico.x}</svg>`;
  return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="${key==='pass'?1.5:2}" stroke-linecap="round" stroke-linejoin="round" fill="${solid?'currentColor':'none'}">${featherPaths[key]}</svg>`;
 }
-function deckShell(){
- const tabs=['profile','likes','discover','matches'].map(key=>
-  `<button data-action="nav" data-value="${key}" aria-current="${key==='discover'?'page':'false'}">${deckIcon(key)}${key[0].toUpperCase()+key.slice(1)}</button>`);
- return `<main class="deck"><header>Discover</header><section class="deck-card"></section>
- <div class="deck-actions"><button aria-label="Pass">${deckIcon('pass',32)}</button><button aria-label="Like" class="charge">${deckIcon('likes',26,true)}</button></div>
- <nav aria-label="Main navigation">${tabs.join('')}</nav></main>`;
+function deckShell(own=false){
+ const actions=own?'<button class="deck-edit" data-action="edit">Edit profile</button>':
+  `<button aria-label="Pass">${deckIcon('pass',32)}</button><button aria-label="Like" class="charge">${deckIcon('likes',32,true)}</button>`;
+ return `${top()}<main class="deck" data-view="${page}"><section class="deck-card"></section>
+ <div class="deck-actions">${actions}</div></main>`;
 }
 function deckPress(button){
  const clear=()=>button.classList.remove('held');
@@ -2662,7 +2716,7 @@ function deckPress(button){
  };
  button.onkeyup=clear;
 }
-function renderDeck(person,ready){
+function renderDeck(person,ready,own=false){
  if(!person){
   root.innerHTML=deckShell();
   root.querySelector('.deck-actions').remove();
@@ -2671,7 +2725,7 @@ function renderDeck(person,ready){
   empty.innerHTML=ready?' <strong>You’re all caught up</strong><button data-action="refresh-passes">See passed profiles</button>':'<strong>Account suspended</strong>';
   return;
  }
- if(!root.querySelector('.deck-card'))root.innerHTML=deckShell();
+ if(root.querySelector('.deck')?.dataset.view!==page||!root.querySelector('.deck-card'))root.innerHTML=deckShell(own);
  root.querySelector('.deck').removeAttribute('aria-busy');
  const card=root.querySelector('.deck-card');
  const [pass,like]=root.querySelectorAll('.deck-actions button');
@@ -2686,6 +2740,7 @@ function renderDeck(person,ready){
  <div class="deck-name">${E(person.name)}, ${E(person.birthdate?yearsOld(person.birthdate):person.age)}</div>
  <button class="deck-menu" aria-label="Profile options">${deckIcon('more')}</button>
  <dl class="deck-info" hidden></dl>`;
+ if(own)card.querySelector('.deck-menu').remove();
  const images=person.photos.slice(0,3).map((path,i)=>{
   const src=photoLinks.get(path)?.url||imgURL(path);
   const img=warmPhotos.get(src)||new Image();
@@ -2707,6 +2762,7 @@ function renderDeck(person,ready){
   bars.forEach((bar,i)=>bar.classList.toggle('viewed',i<=index));
   info.hidden=index%2===0;
   if(!info.hidden){info.innerHTML=details[photo];info.scrollTop=0}
+  if(own)return;
   charge=Math.max(charge,index+1);
   like.style.setProperty('--level',100*charge/6+'%');
   like.classList.toggle('full',charge===6);
@@ -2718,6 +2774,7 @@ function renderDeck(person,ready){
   const rect=card.getBoundingClientRect();
   show(section+(e.clientX<rect.left+rect.width/2?-1:1));
  };
+ if(own){deckPress(pass);return}
  card.querySelector('button').onclick=()=>{
   if(busy)return;
   safetyTarget=person;
@@ -2957,7 +3014,7 @@ function rememberPending(email){try{sessionStorage.setItem('fooddate.pending-sig
 function pendingFor(email){try{const p=JSON.parse(sessionStorage.getItem('fooddate.pending-signup')||'null');if(p&&Date.now()-p.createdAt>86400000){clearPending();return null}return p&&p.email===String(email||'').toLowerCase()?p.draft:null}catch{return null}}
 function clearPending(){try{sessionStorage.removeItem('fooddate.pending-signup')}catch{}}
 function startSignup(){signupOpen=true;credentials={email:'',password:'',consent:false};draft=blank();editing=false;renderSetup();window.scrollTo(0,0)}
-async function loadProfile(){clearTabs();{const {data,error:e}=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();if(e)throw e;profile=data||null}draft=profile?structuredClone(profile):pendingFor(user.email)||blank();step=0;editing=false;signupOpen=false;page='discover';if(profile){syncDevice("refresh").catch(()=>{});if(pendingFor(user.email))clearPending();await loadCandidates()}else if(pendingFor(user.email)){try{await saveProfile();return}catch(e){renderSetup();error('Account verified. Finish saving your profile: '+e.message);return}}render()}
+async function loadProfile(){clearTabs();{const {data,error:e}=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();if(e)throw e;profile=data||null}draft=profile?structuredClone(profile):pendingFor(user.email)||blank();step=0;editing=false;signupOpen=false;page='discover';if(profile){if(appleClient)void applePass("recover");syncDevice("refresh").catch(()=>{});if(pendingFor(user.email))clearPending();await loadCandidates()}else if(pendingFor(user.email)){try{await saveProfile();return}catch(e){renderSetup();error('Account verified. Finish saving your profile: '+e.message);return}}render()}
 // A local, disposable store-review session. No Supabase identity, mail, messages or purchases.
 const reviewerEmail='review@fooddate.example';
 let review=null;
@@ -3716,11 +3773,8 @@ function androidSettings(){if(review)return '';
 }
 function renderOwnProfile(){
  photoIndex=0;
- root.innerHTML=`${top()}<main class="app discover-page own-preview profile-tab has-candidate"><div class="discover-layout"><section>
- ${personCard({...profile,id:user.id},true)}
- <div class="swipe-actions"><button type="button" class="btn secondary" data-action="edit" aria-label="Edit profile">Edit</button></div>
- </section></div></main>`;
- bindGallery();window.scrollTo(0,0);
+ renderDeck({...profile,id:user.id},true,true);
+ window.scrollTo(0,0);
 }
 function membershipStatus(checking){
  const active=hasPlus(),ready=!checking&&!!quota;
@@ -3750,7 +3804,7 @@ async function sendFeedback(form){
  }catch{toast('Couldn’t send feedback. Please try again.')}
  finally{field.readOnly=false}
 }
-function renderSettings(checking=false){root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="nav" data-value="${settingsOrigin}" aria-label="Back">${rowArrow}</button><h1>Settings</h1></header><main class="app settings"><!--mobile-notice-->${membershipStatus(checking)}${review?`<section class="settings-group"><h2>Test account</h2><p>Profiles, chats and dates are fictional. Nothing is sent to real members and payments are disabled. Signing in again starts fresh.</p>${settingsRow(hasPlus()?'Switch to Free':'Try FoodDate+','review-plan')}</section>`:''}${androidSettings()}<div class="settings-group"><h2>Account</h2><p class="muted small">${E(user.email||'')}</p>${settingsRow('Edit profile','edit')}${review?'':settingsRow('Change password','password')}</div><div class="settings-group"><h2>Privacy & safety</h2>${settingsRow('Blocked accounts','blocked')}${settingsRow('Privacy policy','legal','privacy')}${settingsRow('Terms & community guidelines','legal','terms')}${settingsRow('Help & support','legal','support')}</div><div class="settings-group">${settingsRow('Help improve FoodDate','feedback')}</div><div class="settings-group"><h2>Account management</h2>${settingsRow('Sign out','logout')}${settingsRow('Delete account permanently','delete-account','',true)}</div></main>`}
+function renderSettings(checking=false){root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="nav" data-value="${settingsOrigin}" aria-label="Back">${rowArrow}</button><h1>Settings</h1></header><main class="app settings"><!--mobile-notice-->${membershipStatus(checking)}${review?`<section class="settings-group"><h2>Test account</h2><p>Profiles, chats and dates are fictional. Nothing is sent to real members and no real charges are made. Signing in again starts fresh.</p>${nativeApp?'':settingsRow(hasPlus()?'Switch to Free':'Try FoodDate+','review-plan')}</section>`:''}${androidSettings()}<div class="settings-group"><h2>Account</h2><p class="muted small">${E(user.email||'')}</p>${settingsRow('Edit profile','edit')}${review?'':settingsRow('Change password','password')}</div><div class="settings-group"><h2>Privacy & safety</h2>${settingsRow('Blocked accounts','blocked')}${settingsRow('Privacy policy','legal','privacy')}${settingsRow('Terms & community guidelines','legal','terms')}${settingsRow('Help & support','legal','support')}</div><div class="settings-group">${settingsRow('Help improve FoodDate','feedback')}</div><div class="settings-group"><h2>Account management</h2>${settingsRow('Sign out','logout')}${settingsRow('Delete account permanently','delete-account','',true)}</div></main>`}
 async function rpc(name,args={}){
  if(review&&name!=='city_options')return review.action(name,args);
  const {data,error:e}=await db.rpc(name,args);if(e)throw e;return data}
@@ -3781,7 +3835,8 @@ case'starter':{
  if(field){if(!field.value.trim()||field.value===field.dataset.starter){field.value=b.textContent;field.dataset.starter=field.value}field.focus()}
  break}
 case'retry-init':b.disabled=true;if(nativeApp)await init();else location.reload();break;
-case'review-plan':if(review){review.plus=!review.plus;closeDialog();await fetchQuota();if(page==='likes')await navigate('likes');else if(page==='settings')renderSettings();toast(review.plus?'FoodDate+ activated':'Free plan activated')}break;
+case'apple-pass':await applePass('buy',b);break;
+case'review-plan':if(review&&!nativeApp){review.plus=!review.plus;closeDialog();await fetchQuota();if(page==='likes')await navigate('likes');else if(page==='settings')renderSettings();toast(review.plus?'FoodDate+ activated':'Free plan activated')}break;
 case'premium':await openPremium();break;case'plan-term':selectPlan(Number(v));break;case'buy-premium':await buyPremium(b);break;case'jump-date':jumpToDate();break;case'propose-meetup':if(pinnedDate())jumpToDate();else proposeMeetup();break;case'meetup-response':b.disabled=true;try{await respondMeetup(b.dataset.id,v)}finally{b.disabled=false}break;
 case'feedback':page='feedback';renderFeedback();window.scrollTo(0,0);break;
 case'feedback-back':page='settings';renderSettings();window.scrollTo(0,0);break;
