@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:in_app_purchase/in_app_purchase.dart';
 
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -143,6 +144,28 @@ class _AppViewState extends State<_AppView> {
                   maximumZoomScale: 1,
                 ),
                 onWebViewCreated: (controller) {
+                  controller.addJavaScriptHandler(
+                    handlerName: 'fooddateCatalog',
+                    callback: (JavaScriptHandlerFunctionData call) async {
+                      if (!call.isMainFrame ||
+                          call.origin.scheme != 'https' ||
+                          call.origin.host != 'appassets.androidplatform.net' ||
+                          call.args.isNotEmpty) {
+                        return <String, String>{};
+                      }
+                      final store = InAppPurchase.instance;
+                      if (!await store.isAvailable()) return <String, String>{};
+                      final catalog = await store.queryProductDetails(const {
+                        'fooddate_plus_week',
+                        'fooddate_plus_month',
+                        'fooddate_plus_year',
+                      });
+                      return {
+                        for (final item in catalog.productDetails)
+                          item.id: item.price,
+                      };
+                    },
+                  );
                   controller.addJavaScriptHandler(
                     handlerName: 'fooddateAnalytics',
                     callback: _usageEvent,
@@ -2333,7 +2356,20 @@ async function fetchQuota(keepOnFailure=false){
 const hasPlus=()=>!!quota?.expires&&Date.parse(quota.expires)>Date.now();
 const leftToday=()=>hasPlus()?Infinity:quota?Math.max(0,(quota.daily??quota.free)-quota.used):0;
 const previewPlans=[['Week','1.90'],['Month','4.90'],['Year','39.90']];
-let chosenPlan=1;
+let chosenPlan=1,storePrices={};
+function priceLabel(i){
+ const [term,amount]=previewPlans[i];
+ return nativeApp&&!review?storePrices['fooddate_plus_'+term.toLowerCase()]||'Unavailable':'CHF '+amount;
+}
+async function loadStorePrices(){
+ if(!nativeApp||review)return;
+ try{
+  storePrices=await Promise.race([
+   window.flutter_inappwebview.callHandler('fooddateCatalog'),
+   new Promise(resolve=>setTimeout(()=>resolve({}),2500))
+  ])||{};
+ }catch{storePrices={}}
+}
 function selectPlan(i){
  if((!nativeApp&&!review)||!previewPlans[i])return;
  chosenPlan=i;
@@ -2341,17 +2377,14 @@ function selectPlan(i){
  if(panel){
   const buttons=panel.querySelectorAll('[data-action="plan-term"]');
   buttons.forEach(button=>button.setAttribute('aria-pressed',String(+button.dataset.value===i)));
-  const [,amount]=previewPlans[i];
-  const unavailable=panel.querySelector('.btn:disabled');
-  if(unavailable)unavailable.textContent='CHF '+amount+' · Coming soon';
+
  }
 }
 function planCard(limitReached=false){
  if(!quota||!profile)return '';
- const [,price]=previewPlans[chosenPlan];
- const options=previewPlans.map(([duration,amount],i)=>`<button type="button" data-action="plan-term" data-value="${i}" aria-pressed="${chosenPlan===i}"><span>1 ${duration.toLowerCase()}</span><strong><small>CHF</small> ${amount}</strong></button>`).join('');
+ const options=previewPlans.map(([duration],i)=>`<button type="button" data-action="plan-term" data-value="${i}" aria-pressed="${chosenPlan===i}"><span>1 ${duration.toLowerCase()}</span><strong>${E(priceLabel(i))}</strong></button>`).join('');
  const offer=(nativeApp||review)?`<div class="plan-options" role="group" aria-label="Duration">${options}</div>
- ${review?'<button class="btn full" data-action="review-plan">Try FoodDate+ · No charge</button>':`<button class="btn full" disabled>CHF ${price} · Coming soon</button>`}`:
+ ${review?'<button class="btn full" data-action="review-plan">Try FoodDate+ · No charge</button>':`<button class="btn full" disabled>Coming soon</button>`}`:
  checkoutReady?`<p class="plan-summary">${quota.days} days · One payment · No automatic renewal</p>
  <button class="btn full" data-action="buy-premium">Continue to Stripe · CHF ${(quota.cents/100).toFixed(2)}</button>`:
  '<p>Checkout is unavailable right now.</p>';
@@ -2375,6 +2408,7 @@ async function openPremium(limitReached=false){
  if(!review){
   if(!quota||quota.expires&&!hasPlus())await fetchQuota();
   if(!current())return;
+  if(nativeApp&&!hasPlus())await loadStorePrices();
   if(quota&&!nativeApp&&!hasPlus()&&!checkoutReady)await checkCheckout().catch(()=>{});
  }
  if(!current())return;
