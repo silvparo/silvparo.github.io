@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
@@ -54,6 +55,56 @@ class _AppView extends StatefulWidget {
 }
 
 class _AppViewState extends State<_AppView> {
+  StreamSubscription<List<PurchaseDetails>>? playUpdates;
+
+  @override
+  void dispose() {
+    playUpdates?.cancel();
+    super.dispose();
+  }
+
+  void connectPlay(InAppWebViewController controller) {
+    if (defaultTargetPlatform != TargetPlatform.android) return;
+    final store = InAppPurchase.instance;
+    playUpdates?.cancel();
+    playUpdates = store.purchaseStream.listen((items) async {
+      for (final item in items) {
+        if (!mounted) return;
+        final url = await controller.getUrl();
+        if (url?.scheme != 'https' || url?.host != 'appassets.androidplatform.net') return;
+        await controller.callAsyncJavaScript(
+          functionBody: 'await window.playResult(status,sku,purchase);',
+          arguments: {
+            'status': item.status.name,
+            'sku': item.productID,
+            'purchase': item.verificationData.serverVerificationData,
+          },
+        );
+      }
+    });
+    controller.addJavaScriptHandler(
+      handlerName: 'fooddatePlay',
+      callback: (JavaScriptHandlerFunctionData call) async {
+        if (!call.isMainFrame || call.origin.scheme != 'https' ||
+            call.origin.host != 'appassets.androidplatform.net' ||
+            call.args.length != 2) { return false; }
+        final sku = call.args.first.toString();
+        final owner = call.args.last.toString();
+        if (!RegExp(r'^[a-f0-9]{64}$').hasMatch(owner) || !await store.isAvailable()) return false;
+        if (sku == 'recover') {
+          await store.restorePurchases(applicationUserName: owner);
+          return true;
+        }
+        if (!const {'fooddate_plus_week','fooddate_plus_month','fooddate_plus_year'}.contains(sku)) return false;
+        final products = await store.queryProductDetails({sku});
+        if (products.productDetails.isEmpty) return false;
+        // The server consumes after the durable, idempotent grant.
+        return store.buyConsumable(autoConsume: false, purchaseParam: PurchaseParam(
+          productDetails: products.productDetails.first, applicationUserName: owner,
+        ));
+      },
+    );
+  }
   late final Future<String> page = mobilePage();
   static const splash = AssetImage('web/android-chrome-512x512.png');
   bool loading = true;
@@ -144,6 +195,7 @@ class _AppViewState extends State<_AppView> {
                   maximumZoomScale: 1,
                 ),
                 onWebViewCreated: (controller) {
+                  connectPlay(controller);
                   controller.addJavaScriptHandler(
                     handlerName: 'fooddateStore',
                     callback: (JavaScriptHandlerFunctionData call) async {
@@ -2375,6 +2427,42 @@ const previewPlans=[['Week','1.90'],['Month','4.90'],['Year','39.90']];
 let chosenPlan=1,storePrices={},storeBusy=false;
 const appleClient=nativeApp&&!/Android/i.test(navigator.userAgent);
 const storeSKU=i=>'fooddate_plus_'+previewPlans[i][0].toLowerCase();
+let playReady=false;
+async function playCall(sku){
+ if(!androidClient||!user||review)return false;
+ const owner=user.id;
+ const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(owner));
+ const account=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
+ if(owner!==user?.id)return false;
+ return window.flutter_inappwebview.callHandler('fooddatePlay',sku,account);
+}
+async function startPlay(button){
+ const sku=storeSKU(chosenPlan);
+ if(storeBusy||!playReady||!storePrices[sku]||hasPlus()||review)return;
+ storeBusy=true;button.disabled=true;
+ try{if(!await playCall(sku))throw Error()}
+ catch{storeBusy=false;button.disabled=false;toast('Google Play is unavailable. Please try again.')}
+}
+window.playResult=async(status,sku,purchase)=>{
+ if(!androidClient||!user||review)return;
+ const owner=user.id;
+ try{
+  if(status==='pending')return toast('Waiting for Google Play approval.');
+  if(status==='canceled')return;
+  if(!['purchased','restored'].includes(status))return toast('Purchase interrupted.');
+  const {data,error}=await db.functions.invoke('google-pass',{body:{sku,purchase}});
+  if(error||!data?.ok)throw Error();
+  if(owner!==user?.id)return;
+  await fetchQuota();
+  if(owner!==user?.id)return;
+  tabState.delete('likes');
+  if(overlay.querySelector('.plus-content'))closeDialog();
+  if(page==='likes')await navigate('likes');
+  if(page==='settings')renderSettings();
+  if(hasPlus())toast('FoodDate+ is active.');
+ }catch{if(owner===user?.id)toast('Couldn’t verify your purchase. Reopen FoodDate+ to retry.')}
+ finally{storeBusy=false;const b=overlay.querySelector('[data-action=google-pass]');if(b)b.disabled=!playReady||!storePrices[storeSKU(chosenPlan)]}
+};
 async function applePass(action,button){
  if(!appleClient||!user||storeBusy||!profile)return;
  const owner=user.id,sku=storeSKU(chosenPlan);
@@ -2424,8 +2512,8 @@ function selectPlan(i){
  chosenPlan=i;
  const panel=overlay.querySelector('.plus-content');
  if(panel){
-  const buy=panel.querySelector('[data-action=apple-pass]');
-  if(buy)buy.disabled=storeBusy||!storePrices[storeSKU(i)];
+  const buy=panel.querySelector('[data-action=apple-pass],[data-action=google-pass]');
+  if(buy)buy.disabled=storeBusy||(androidClient&&!playReady)||!storePrices[storeSKU(i)];
   const buttons=panel.querySelectorAll('[data-action="plan-term"]');
   buttons.forEach(button=>button.setAttribute('aria-pressed',String(+button.dataset.value===i)));
 
@@ -2435,7 +2523,7 @@ function planCard(limitReached=false){
  if(!quota||!profile)return '';
  const options=previewPlans.map(([duration],i)=>`<button type="button" data-action="plan-term" data-value="${i}" aria-pressed="${chosenPlan===i}"><span>1 ${duration.toLowerCase()}</span><strong>${E(priceLabel(i))}</strong></button>`).join('');
  const offer=(nativeApp||review)?`<div class="plan-options" role="group" aria-label="Duration">${options}</div>
- ${appleClient?`<p class="plan-summary">One payment · No automatic renewal</p><button class="btn full" data-action="apple-pass" ${storePrices[storeSKU(chosenPlan)]?'':'disabled'}>Continue with App Store</button>`:nativeApp?'<button class="btn full" disabled>Google Play purchases unavailable</button>':'<button class="btn full" data-action="review-plan">Try FoodDate+ · No charge</button>'}`:
+ ${appleClient?`<p class="plan-summary">One payment · No automatic renewal</p><button class="btn full" data-action="apple-pass" ${storePrices[storeSKU(chosenPlan)]?'':'disabled'}>Continue with App Store</button>`:nativeApp?`<p class="plan-summary">One payment · No automatic renewal</p><button class="btn full" data-action="google-pass" ${playReady&&storePrices[storeSKU(chosenPlan)]?'':'disabled'}>${playReady?'Continue with Google Play':'Google Play purchases unavailable'}</button>`:'<button class="btn full" data-action="review-plan">Try FoodDate+ · No charge</button>'}`:
  checkoutReady?`<p class="plan-summary">${quota.days} days · One payment · No automatic renewal</p>
  <button class="btn full" data-action="buy-premium">Continue to Stripe · CHF ${(quota.cents/100).toFixed(2)}</button>`:
  '<p>Checkout is unavailable right now.</p>';
@@ -2458,6 +2546,14 @@ async function openPremium(limitReached=false){
  const current=()=>owner===user?.id&&origin===page&&request===premiumRequest&&root.firstElementChild===screen;
  if(nativeApp&&!hasPlus()){
   if(appleClient)await applePass('recover');
+  if(androidClient){
+   playReady=false;
+   if(!review)try{
+    const result=await db.functions.invoke('google-pass',{body:{action:'availability'}});
+    playReady=!!result.data?.ok;
+    if(playReady)void playCall('recover').catch(()=>{});
+   }catch{}
+  }
   if(!current())return;
   await loadStorePrices();
   if(!current())return;
@@ -3014,7 +3110,7 @@ function rememberPending(email){try{sessionStorage.setItem('fooddate.pending-sig
 function pendingFor(email){try{const p=JSON.parse(sessionStorage.getItem('fooddate.pending-signup')||'null');if(p&&Date.now()-p.createdAt>86400000){clearPending();return null}return p&&p.email===String(email||'').toLowerCase()?p.draft:null}catch{return null}}
 function clearPending(){try{sessionStorage.removeItem('fooddate.pending-signup')}catch{}}
 function startSignup(){signupOpen=true;credentials={email:'',password:'',consent:false};draft=blank();editing=false;renderSetup();window.scrollTo(0,0)}
-async function loadProfile(){clearTabs();{const {data,error:e}=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();if(e)throw e;profile=data||null}draft=profile?structuredClone(profile):pendingFor(user.email)||blank();step=0;editing=false;signupOpen=false;page='discover';if(profile){if(appleClient)void applePass("recover");syncDevice("refresh").catch(()=>{});if(pendingFor(user.email))clearPending();await loadCandidates()}else if(pendingFor(user.email)){try{await saveProfile();return}catch(e){renderSetup();error('Account verified. Finish saving your profile: '+e.message);return}}render()}
+async function loadProfile(){clearTabs();{const {data,error:e}=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();if(e)throw e;profile=data||null}draft=profile?structuredClone(profile):pendingFor(user.email)||blank();step=0;editing=false;signupOpen=false;page='discover';if(profile){if(appleClient)void applePass("recover");if(androidClient)void playCall('recover').catch(()=>{});syncDevice("refresh").catch(()=>{});if(pendingFor(user.email))clearPending();await loadCandidates()}else if(pendingFor(user.email)){try{await saveProfile();return}catch(e){renderSetup();error('Account verified. Finish saving your profile: '+e.message);return}}render()}
 // A local, disposable store-review session. No Supabase identity, mail, messages or purchases.
 const reviewerEmail='review@fooddate.example';
 let review=null;
@@ -3835,6 +3931,7 @@ case'starter':{
  if(field){if(!field.value.trim()||field.value===field.dataset.starter){field.value=b.textContent;field.dataset.starter=field.value}field.focus()}
  break}
 case'retry-init':b.disabled=true;if(nativeApp)await init();else location.reload();break;
+case'google-pass':await startPlay(b);break;
 case'apple-pass':await applePass('buy',b);break;
 case'reset-preview':
  if(review&&!storeBusy)dialog(`<h2>Reset preview?</h2><p>Restore the original profiles, likes, matches and chats. Your preview changes will be cleared.</p><button class="btn full" data-action="confirm-reset-preview">Reset preview</button><button class="btn full secondary" data-action="close-dialog">Cancel</button>`);
