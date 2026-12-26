@@ -1200,7 +1200,7 @@ body .status-panel h2{letter-spacing:-.7px}
   animation:food-pop 260ms cubic-bezier(.2,.7,.3,1)
  }
  .launch-icon img{animation-delay:80ms;animation-fill-mode:backwards}
- .decision-in,.profile-tab .profile-visual.tap-pop,.tap-pop.liked-person{--pop-down:.975;--pop-up:1.008;transform-origin:50% 30%}
+ .decision-in,.profile-tab .profile-visual.tap-pop,.tap-pop.liked-person{--pop-down:.975;--pop-up:1;transform-origin:50% 30%}
  @keyframes food-pop{
   0%{scale:var(--pop-down,.9)}
   48%{scale:var(--pop-up,1.07)}
@@ -1730,6 +1730,53 @@ body .conversation .bubble.grouped{margin-bottom:-6px}
 body .conversation .meetup-details{gap:6px}
 body .conversation .meetup-details strong{font-size:15px;font-weight:400}
 body .conversation .meetup-details div:first-child strong{font-size:17px;font-weight:600}
+/* Discover */
+#root .deck,#root .deck *,#root .deck *::before,#root .deck *::after,
+body:has(.deck) #overlay *{animation:none!important;transition:none!important}
+#root .deck{
+ position:fixed;inset:0;height:100dvh;grid-template-columns:minmax(0,1fr);overflow:hidden;
+ display:grid;grid-template-rows:44px minmax(0,1fr) 60px 54px;gap:8px;
+ padding:env(safe-area-inset-top) calc(12px + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(12px + env(safe-area-inset-left));
+ background:#fff;color:#000;font:400 14px system-ui,sans-serif;--red:#dc143c
+}
+.deck header{display:flex;align-items:center;font-size:24px;font-weight:700}
+#root .deck button{
+ appearance:none;border:0;margin:0;padding:0;display:grid;place-items:center;
+ background:transparent;box-shadow:none;font:inherit;color:inherit;
+ opacity:1!important;filter:none!important;transform:none!important;scale:1!important;
+ touch-action:manipulation;-webkit-tap-highlight-color:transparent
+}
+.deck button::before,.deck button::after{content:none!important}
+.deck svg{display:block;pointer-events:none}
+.deck-card{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;background:#a0a0a0;color:white;touch-action:manipulation;min-width:0}
+.deck-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.deck-card [hidden]{display:none!important}
+.deck-card::after{content:"";position:absolute;inset:0 0 auto;height:140px;background:linear-gradient(to bottom,rgba(0,0,0,.6),transparent);pointer-events:none}
+.deck-bars{position:absolute;z-index:1;inset:12px 14px auto;display:flex;gap:4px}
+.deck-bars i{flex:1;height:3px;background:#fff6}
+.deck-bars i.viewed{background:white}
+.deck-name{position:absolute;z-index:1;inset:32px 56px auto 16px;font-size:24px;font-weight:700;line-height:1.2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.deck-menu{position:absolute;z-index:2;top:22px;right:6px;width:44px;height:44px}
+.deck-info{margin:0;position:absolute;inset:auto 0 0;max-height:100%;padding:80px 16px 20px;overflow:auto;background:linear-gradient(to bottom,transparent,rgba(0,0,0,.62));line-height:1.4;overflow-wrap:anywhere}
+.deck-info dt{font-size:14px;font-weight:400;color:#fffc}
+.deck-info dd{margin:4px 0 0;font-size:24px;font-weight:600}
+.deck-info dd+dt{margin-top:16px}
+.deck-confirm{position:absolute;inset:0;z-index:3;display:grid;place-items:center}
+.deck-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#root .deck-actions button{border-radius:20px;color:black;background:#eee}
+#root .deck-actions .held{background:#ccc}
+#root .deck-actions .charge{color:white;background:linear-gradient(90deg,#dc143c var(--level),#f3b8c4 var(--level))}
+#root .deck-actions .charge.full{background:#dc143c}
+#root .deck-actions .charge.full.held{background:#b31031}
+.deck nav{display:grid;grid-template-columns:repeat(4,1fr);color:#888}
+#root .deck nav button{align-content:center;gap:5px;line-height:1.2}
+#root .deck nav [aria-current=page]{color:#dc143c}
+.deck-empty{display:grid;align-content:center;justify-items:center;gap:16px;grid-row:2/4}
+.deck-empty strong{font-size:24px}
+#root .deck-empty button{color:#dc143c;min-height:44px}
+body:has(.deck) #overlay{--red:#dc143c}
+body:has(.deck) .dialog:has(.deck-options){box-shadow:none}
+.deck-options button{width:100%;height:48px;background:white;border:0;color:black;font:400 14px system-ui}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
 <script>
@@ -2508,7 +2555,7 @@ function quietPage(kind,filters=0){
  const likes=kind==='likes';
  return `<section class="quiet-hero">
   <h2>${likes?'No new likes yet':'No matches yet'}</h2>
-  <p>${likes?'When someone taps Date on your profile, you’ll see them here.':'When you both tap Like, your chat will appear here.'}</p>
+  <p>${likes?'When someone taps Like on your profile, you’ll see them here.':'When you both tap Like, your chat will appear here.'}</p>
  </section>`;
 }
 function likesPanel(){
@@ -2546,7 +2593,162 @@ function warmProfiles(){
   img.decode?.().catch(()=>{if(warmPhotos.get(url)===img)warmPhotos.delete(url)});
  }
 }
-function renderDiscover(keepHeading=false){const likes=page==='likes',count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${ready&&(!likes||p)?'has-candidate':''}">${likes?`<div class="app-heading likes-heading">${p?'<button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button>':''}<h1>Likes you</h1><span class="likes-count">${incomingTotal}</span></div>`:''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():(p?personCard(p):quietPage('discover',count))+`<div class="swipe-actions"><button class="btn secondary" data-action="swipe" data-value="no" aria-label="Pass">Pass</button><button class="btn" data-action="swipe" data-value="yes" aria-label="Like">Like</button></div>`}</section></div></main>`;
+const featherPaths={
+ profile:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+ likes:'<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
+ discover:'<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z"/>',
+ matches:'<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 4a8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/>',
+ pass:'<path d="M18 6 6 18M6 6l12 12"/>',
+ more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'
+};
+function deckIcon(key,size=24,solid=false){
+ return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="${key==='pass'?1.5:2}" stroke-linecap="round" stroke-linejoin="round" fill="${solid?'currentColor':'none'}">${featherPaths[key]}</svg>`;
+}
+function deckShell(){
+ const tabs=['profile','likes','discover','matches'].map(key=>
+  `<button data-action="nav" data-value="${key}" aria-current="${key==='discover'?'page':'false'}">${deckIcon(key)}${key[0].toUpperCase()+key.slice(1)}</button>`);
+ return `<main class="deck"><header>Discover</header><section class="deck-card"></section>
+ <div class="deck-actions"><button aria-label="Pass">${deckIcon('pass',32)}</button><button aria-label="Like" class="charge">${deckIcon('likes',26,true)}</button></div>
+ <nav aria-label="Main navigation">${tabs.join('')}</nav></main>`;
+}
+function deckPress(button){
+ const clear=()=>button.classList.remove('held');
+ button.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  if(button.hasPointerCapture(e.pointerId))button.releasePointerCapture(e.pointerId);
+  if(!button.matches('.charge:not(.full)'))button.classList.add('held');
+ };
+ button.onpointerleave=button.onpointercancel=button.onpointerup=button.onblur=clear;
+ button.onkeydown=e=>{
+  if(['Enter',' '].includes(e.key)&&!button.matches('.charge:not(.full)'))button.classList.add('held');
+ };
+ button.onkeyup=clear;
+}
+function renderDeck(person,ready){
+ if(!person){
+  root.innerHTML=deckShell();
+  root.querySelector('.deck-actions').remove();
+  const empty=root.querySelector('.deck-card');
+  empty.className='deck-empty';
+  empty.innerHTML=ready?' <strong>You’re all caught up</strong><button data-action="refresh-passes">See passed profiles</button>':'<strong>Account suspended</strong>';
+  return;
+ }
+ if(!root.querySelector('.deck-card'))root.innerHTML=deckShell();
+ root.querySelector('.deck').removeAttribute('aria-busy');
+ const card=root.querySelector('.deck-card');
+ const [pass,like]=root.querySelectorAll('.deck-actions button');
+ const fields=rows=>rows.map(([label,value])=>`<dt>${label}</dt><dd>${E(value||'—')}</dd>`).join('');
+ const details=[
+  fields([['Who pays?',payLabels[person.pay]]]),
+  fields([['Favourite food',person.likes?.join(', ')],['Food I dislike',person.dislikes?.join(', ')]]),
+  fields([['Gender',genderLabels[person.gender]],['Interested in',genderLabels[person.want]||(person.fictional?'Everyone':'')]])
+ ];
+ warmProfiles();
+ card.innerHTML=`<div class="deck-bars">${'<i></i>'.repeat(6)}</div>
+ <div class="deck-name">${E(person.name)}, ${E(person.birthdate?yearsOld(person.birthdate):person.age)}</div>
+ <button class="deck-menu" aria-label="Profile options">${deckIcon('more')}</button>
+ <dl class="deck-info" hidden></dl>`;
+ const images=person.photos.slice(0,3).map((path,i)=>{
+  const src=photoLinks.get(path)?.url||imgURL(path);
+  const img=warmPhotos.get(src)||new Image();
+  img.alt=person.name+' · '+(i+1);
+  img.draggable=false;
+  img.hidden=i!==0;
+  if(src&&!img.src)img.src=src;
+  if(src)card.prepend(img);
+  img.onerror=()=>img.remove();
+  return img;
+ });
+ const info=card.querySelector('dl'),bars=card.querySelectorAll('i');
+ let section=-1,charge=0,busy=false;
+ function show(index){
+  if(busy||index<0||index>5||section===index)return;
+  const photo=Math.floor(index/2);
+  if(Math.floor(section/2)!==photo)images.forEach((img,i)=>img.hidden=i!==photo);
+  section=index;
+  bars.forEach((bar,i)=>bar.classList.toggle('viewed',i<=index));
+  info.hidden=index%2===0;
+  if(!info.hidden){info.innerHTML=details[photo];info.scrollTop=0}
+  charge=Math.max(charge,index+1);
+  like.style.setProperty('--level',100*charge/6+'%');
+  like.classList.toggle('full',charge===6);
+  like.setAttribute('aria-label',charge===6?'Like':'Next section');
+ }
+ show(0);
+ card.onclick=e=>{
+  if(busy||e.target.closest('button'))return;
+  const rect=card.getBoundingClientRect();
+  show(section+(e.clientX<rect.left+rect.width/2?-1:1));
+ };
+ card.querySelector('button').onclick=()=>{
+  if(busy)return;
+  safetyTarget=person;
+  dialog('<div class="deck-options"><button data-action="block">Hide profile</button><button data-action="report">Report profile</button><button data-action="close-dialog">Cancel</button></div>');
+ };
+ for(const button of [pass,like]){
+  button.classList.remove('held');
+  deckPress(button);
+ }
+ pass.onclick=()=>decide(false);
+ like.onclick=()=>charge===6?decide(true):show(section+1);
+ function decide(yes){
+  if(busy||loading||afterMatch||pendingDecisions.has(person.id)||person!==candidates[candidateIndex])return;
+  if(yes&&quota&&!hasPlus()&&!leftToday()&&Date.parse(quota.reset)>Date.now()){
+   void openPremium(true);return;
+  }
+  busy=true;
+  const marker=document.createElement('div');
+  marker.className='deck-confirm';
+  marker.style.color=yes?'#dc143c':'white';
+  marker.innerHTML=yes?deckIcon('likes',65,true):deckIcon('pass',80);
+  card.append(marker);
+  haptic('threshold');
+  submitDecision(person,yes,marker);
+ }
+}
+const pendingDecisions=new Set();
+async function submitDecision(person,yes,marker){
+ const owner=user.id,people=candidates;
+ pendingDecisions.add(person.id);
+ const hold=new Promise(resolve=>setTimeout(resolve,300));
+ const result=rpc('web_swipe',{target:person.id,decision:yes}).then(match=>({match}),error=>({error}));
+ await hold;
+ const active=()=>user?.id===owner&&page==='discover'&&candidates===people;
+ if(active()&&marker.isConnected){
+  candidateIndex++;
+  tabState.delete('likes');
+  tabState.delete('matches');
+  renderDiscover();
+  if(candidateIndex>=100&&!people[candidateIndex]){
+   void loadCandidates().then(()=>{if(page==='discover'&&user?.id===owner)renderDiscover()}).catch(()=>toast('Could not load profiles.'));
+  }
+ }
+ const {match,error}=await result;
+ pendingDecisions.delete(person.id);
+ if(user?.id!==owner)return;
+ if(error){
+  if(active()){
+   people.splice(candidateIndex,0,person);
+   renderDiscover();
+  }else tabState.delete('discover');
+  if(error.message==='Daily like limit reached'){
+   if(quota)quota.used=quota.daily??quota.free;
+   void openPremium(true);
+  }else toast(error.message||'Could not save decision.');
+  return;
+ }
+ tabState.delete('matches');
+ tabState.delete('likes');
+ if(yes)void fetchQuota(true).catch(()=>{});
+ if(match&&page==='discover'&&!overlay.firstElementChild)matchDialog(person,match);
+}
+function renderDiscover(keepHeading=false){
+ if(page==='discover'){
+  const approved=profile?.moderation_status==='approved';
+  renderDeck(approved?candidates[candidateIndex]:null,approved);
+  return;
+ }
+ const likes=page==='likes',count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${ready&&(!likes||p)?'has-candidate':''}">${likes?`<div class="app-heading likes-heading">${p?'<button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button>':''}<h1>Likes you</h1><span class="likes-count">${incomingTotal}</span></div>`:''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():(p?personCard(p):quietPage('discover',count))+`<div class="swipe-actions"><button class="btn secondary" data-action="swipe" data-value="no" aria-label="Pass">Pass</button><button class="btn" data-action="swipe" data-value="yes" aria-label="Like">Like</button></div>`}</section></div></main>`;
  const main=keepHeading&&root.querySelector('.discover-page');
  if(main){
   const template=document.createElement('template');template.innerHTML=html;
@@ -3097,11 +3299,16 @@ const tabState=new Map();
 let navSequence=0;
 function clearTabs(){tabState.clear();navSequence++}
 function rememberTab(){
- if(!user||!['discover','likes','matches'].includes(page)||root.querySelector('main[aria-busy=true]')||!root.querySelector('.discover-layout,.inbox'))return;
+ if(!user||!['discover','likes','matches'].includes(page)||root.querySelector('main[aria-busy=true]')||!root.querySelector('.discover-layout,.inbox,.deck'))return;
  const now=Date.now(),stamp=tabState.get(page)?.stamp||now;
- tabState.set(page,{owner:user.id,stamp,people:candidates,index:candidateIndex,total:incomingTotal,expiry:likesExpiry,filters:JSON.stringify(discoverFilters())});
+ tabState.set(page,{owner:user.id,stamp,empty:!!root.querySelector(".quiet-hero"),people:candidates,index:candidateIndex,total:incomingTotal,expiry:likesExpiry,filters:JSON.stringify(discoverFilters())});
 }
 function pendingTab(tab){
+ if(tab==='discover'){
+  root.innerHTML=deckShell();
+  root.querySelector('main').setAttribute('aria-busy','true');
+  return;
+ }
  const title=tab==='matches'?'Matches':tab==='likes'?'Likes you':'';
  const content=tab==='matches'?'<div class="tab-pending"><i></i><i></i><i></i></div>':
   tab==='likes'?'<ul class="liked-grid"><li></li><li></li><li></li><li></li></ul>':'<div class="loading-profile"></div>';
@@ -3132,7 +3339,7 @@ async function navigate(p){
  const recent=cached&&cached.owner===owner&&Date.now()-cached.stamp<30000&&cached.filters===JSON.stringify(discoverFilters());
  const current=()=>seq===navSequence&&page===p&&user?.id===owner;
 
- if(recent&&(p==='discover'||(p==='likes'&&(!cached.expiry||cached.expiry>Date.now())&&hasPlus()===!!cached.expiry))){
+ if(recent&&!cached.empty&&(p==='discover'||(p==='likes'&&(!cached.expiry||cached.expiry>Date.now())&&hasPlus()===!!cached.expiry))){
   candidates=cached.people;candidateIndex=p==='likes'?-1:cached.index;incomingTotal=cached.total;likesExpiry=cached.expiry;
   showScreen(renderDiscover);window.scrollTo(0,0);return;
  }
@@ -3145,10 +3352,14 @@ async function navigate(p){
   if(current())showScreen(renderOwnProfile);
   return;
  }
- const reuse=p==='matches'&&recent;
+ const empty=cached?.owner===owner&&cached.empty;
+ const reuse=p==='matches'&&(recent||(empty&&!matches.length));
  const prior=reuse?JSON.stringify([matches,plannedDates]):null;
  if(reuse){showScreen(renderMatches);window.scrollTo(0,0)}
- else showScreen(()=>pendingTab(p));
+ else if(empty&&p==='likes'){
+  candidateIndex=-1;
+  showScreen(renderDiscover);window.scrollTo(0,0);
+ }else showScreen(()=>pendingTab(p));
  try{
   if(p==='matches'){await loadMatches();if(current())startPoll()}
   else if(p==='discover')await loadCandidates();
