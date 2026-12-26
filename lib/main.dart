@@ -1863,7 +1863,14 @@ body:has(.deck) #overlay *{animation:none!important;transition:none!important}
 #root .deck-actions .charge.full.held{background:#b31031}
 #root .deck-actions .deck-edit{grid-column:1/-1;font-weight:700;font-size:16px}
 .deck-empty{display:grid;align-content:center;justify-items:center;gap:16px;grid-row:1/-1}
-.deck-empty strong{font-size:24px}
+.deck-empty strong{font-size:clamp(20px,5vw,24px);letter-spacing:-.04em}
+.deck-empty.caught{position:relative;grid-row:1;gap:8px;border-radius:20px;background:linear-gradient(#f6f6f8,#fff 50%,#f6f6f8);box-shadow:inset 0 0 0 1px #ececf0,0 4px 14px #1717280a;overflow:hidden}
+.caught .ghost{position:absolute;inset:20px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;pointer-events:none}
+.ghost:before,.ghost:after{content:"";height:12px;border-radius:6px;background:#e7e7eb;width:42%}
+.ghost:after{width:26%;height:8px}
+.ghost span{position:absolute;inset:0 0 auto;display:flex;gap:5px}
+.ghost i{flex:1;height:4px;background:#e5e5e9;border-radius:4px}
+@media(max-height:520px){.caught .ghost{display:none}}
 #root .deck-empty button{color:#dc143c;min-height:44px}
 body:has(.deck) #overlay{--red:#dc143c}
 body:has(.deck) .dialog:has(.deck-options){box-shadow:none}
@@ -2815,10 +2822,24 @@ function deckPress(button){
 function renderDeck(person,ready,own=false){
  if(!person){
   root.innerHTML=deckShell();
-  root.querySelector('.deck-actions').remove();
   const empty=root.querySelector('.deck-card');
   empty.className='deck-empty';
-  empty.innerHTML=ready?' <strong>You’re all caught up</strong><button data-action="refresh-passes">See passed profiles</button>':'<strong>Account suspended</strong>';
+  if(!ready){
+   root.querySelector('.deck-actions').remove();
+   empty.innerHTML='<strong>Account suspended</strong>';
+   return;
+  }
+  empty.classList.add('caught');
+  empty.innerHTML=`<div class="ghost" aria-hidden="true"><span>${'<i></i>'.repeat(6)}</span></div>
+   <strong>You’re all caught up</strong><button data-action="refresh-passes">See passed profiles</button>`;
+  root.querySelector('.charge').classList.add('full');
+  root.querySelectorAll('.deck-actions button').forEach(button=>{
+   deckPress(button);
+   button.onclick=()=>{
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+     empty.animate([{transform:'scale(.975)'},{transform:'scale(1)'}],{duration:180,easing:'ease-out'});
+   };
+  });
   return;
  }
  if(root.querySelector('.deck')?.dataset.view!==page||!root.querySelector('.deck-card'))root.innerHTML=deckShell(own);
