@@ -1484,7 +1484,13 @@ body:has(.deck) #overlay *{animation:none!important;transition:none!important}
 .deck-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #root .deck-actions button{border-radius:20px;color:var(--ink);background:#eff0f3}
 #root .deck-actions .held{background:#ccc}
-#root .deck-actions .charge{color:white;background:linear-gradient(90deg,var(--red) var(--level),#f3b8c4 var(--level))}
+#root .deck-actions .charge{
+ --level:0%;color:white;background:linear-gradient(90deg,#a50e29 var(--level),var(--red) var(--level));
+ display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:15px;
+ touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none
+}
+#root .deck-actions .charge svg{flex:none}
+@media(max-width:360px){#root .deck-actions .charge{gap:5px;font-size:14px}}
 #root .deck-actions .charge.full{background:var(--red)}
 #root .deck-actions .charge.full.held{background:#b31031}
 #root .deck-actions .deck-edit{grid-column:1/-1;font-weight:700;font-size:16px}
@@ -2476,15 +2482,65 @@ function deckPress(button){
  button.onpointerdown=e=>{
   if(!e.isPrimary||e.button!==0)return;
   if(button.hasPointerCapture(e.pointerId))button.releasePointerCapture(e.pointerId);
-  if(!button.matches('.charge:not(.full)'))button.classList.add('held');
+  button.classList.add('held');
  };
  button.onpointerleave=button.onpointercancel=button.onpointerup=button.onblur=clear;
  button.onkeydown=e=>{
-  if(['Enter',' '].includes(e.key)&&!button.matches('.charge:not(.full)'))button.classList.add('held');
+  if(['Enter',' '].includes(e.key))button.classList.add('held');
  };
  button.onkeyup=clear;
 }
+let cancelLikeHold=null;
+function bindLikeHold(button,commit){
+ const duration=650;
+ let input=null,frame;
+ function cancel(){
+  cancelAnimationFrame(frame);
+  input=null;
+  button.style.setProperty('--level','0%');
+  if(cancelLikeHold===cancel)cancelLikeHold=null;
+ }
+ function start(source){
+  if(input!==null||document.hidden||button.disabled)return;
+  input=source;
+  cancelLikeHold=cancel;
+  const began=performance.now();
+  function tick(){
+   if(!button.isConnected||document.hidden||root.inert||page!=='discover')return cancel();
+   const progress=Math.min(1,(performance.now()-began)/duration);
+   button.style.setProperty('--level',progress*100+'%');
+   if(progress<1){frame=requestAnimationFrame(tick);return}
+   cancel();
+   commit();
+  }
+  tick();
+ }
+ button.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0||input!==null)return;
+  button.setPointerCapture(e.pointerId);
+  start(e.pointerId);
+ };
+ button.onpointermove=e=>{
+  if(input!==e.pointerId)return;
+  const r=button.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)cancel();
+ };
+ button.onpointerup=button.onpointercancel=button.onlostpointercapture=e=>{
+  if(input===e.pointerId)cancel();
+ };
+ button.onkeydown=e=>{
+  if(e.key!==' '&&e.key!=='Enter')return;
+  e.preventDefault();
+  if(!e.repeat)start(e.key);
+ };
+ button.onkeyup=e=>{if(input===e.key)cancel()};
+ button.onblur=cancel;
+ button.oncontextmenu=e=>e.preventDefault();
+}
+window.addEventListener('blur',()=>cancelLikeHold?.());
+document.addEventListener('visibilitychange',()=>cancelLikeHold?.());
 function renderDeck(person,ready,own=false){
+ cancelLikeHold?.();
  if(!person){
   root.innerHTML=deckShell();
   const empty=root.querySelector('.deck-card');
@@ -2538,7 +2594,7 @@ function renderDeck(person,ready,own=false){
   return img;
  });
  const info=card.querySelector('dl'),bars=card.querySelectorAll('i');
- let section=-1,charge=0,busy=false;
+ let section=-1,busy=false;
  function show(index){
   if(busy||index<0||index>5||section===index)return;
   const photo=Math.floor(index/2);
@@ -2547,11 +2603,6 @@ function renderDeck(person,ready,own=false){
   bars.forEach((bar,i)=>bar.classList.toggle('viewed',i<=index));
   info.hidden=index%2===0;
   if(!info.hidden){info.innerHTML=details[photo];info.scrollTop=0}
-  if(own)return;
-  charge=Math.max(charge,index+1);
-  like.style.setProperty('--level',100*charge/6+'%');
-  like.classList.toggle('full',charge===6);
-  like.setAttribute('aria-label',charge===6?'Like':'Next section');
  }
  show(0);
  card.onclick=e=>{
@@ -2565,13 +2616,15 @@ function renderDeck(person,ready,own=false){
   safetyTarget=person;
   dialog('<div class="deck-options"><button data-action="block">Hide profile</button><button data-action="report">Report profile</button><button data-action="close-dialog">Cancel</button></div>');
  };
- for(const button of [pass,like]){
-  button.classList.remove('held');
-  deckPress(button);
- }
+ pass.classList.remove('held');
+ deckPress(pass);
  pass.onclick=()=>decide(false);
- like.onclick=()=>charge===6?decide(true):show(section+1);
+ like.innerHTML=deckIcon('likes',24,true)+'<span>Hold to like</span>';
+ like.setAttribute('aria-label','Hold to like');
+ like.classList.remove('full');
+ bindLikeHold(like,()=>decide(true));
  function decide(yes){
+  cancelLikeHold?.();
   if(busy||loading||afterMatch||pendingDecisions.has(person.id)||person!==candidates[candidateIndex])return;
   if(yes&&quota&&!hasPlus()&&!leftToday()&&Date.parse(quota.reset)>Date.now()){
    void openPremium(true);return;
@@ -2583,6 +2636,7 @@ function renderDeck(person,ready,own=false){
   marker.innerHTML=yes?deckIcon('likes',65,true):deckIcon('pass',80);
   card.append(marker);
   haptic('threshold');
+  if(yes)like.classList.add('full');
   submitDecision(person,yes,marker);
  }
 }
@@ -3199,6 +3253,7 @@ function pendingTab(tab){
  window.scrollTo(0,0);
 }
 async function navigate(p){
+ cancelLikeHold?.();
  let beatPending=page!==p,beatAt=null;
  function showScreen(draw){
   draw();
@@ -3359,6 +3414,7 @@ async function swipe(v){
 }
 let overlayScroll=0;
 function dialog(html){
+ cancelLikeHold?.();
  premiumRequest++;
  if(!overlay.firstElementChild){overlayScroll=window.scrollY;document.body.style.top=-overlayScroll+'px';document.documentElement.classList.add('modal-open');root.inert=true}
  overlay.innerHTML=`<div class="dialog-bg"><section class="dialog" role="dialog" aria-modal="true">${html}</section></div>`;overlay.querySelector('button')?.focus()}
