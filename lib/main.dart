@@ -24,11 +24,7 @@ const nativeKeyboardLayout = r'''
 /* Let the iOS web view and modal backdrop extend under the system bars. */
 .native-app[data-platform="iOS"] {
   --system-top: env(safe-area-inset-top, 0px);
-  --header-height: calc(26px + 2 * var(--frame-gap) + var(--system-top));
-  --nav-height: calc(26px + 2 * var(--frame-gap));
-}
-.native-app[data-platform="iOS"] body .top {
-  padding-top: var(--system-top);
+
 }
 .native-app[data-platform="iOS"] .auth {
   padding-top: var(--system-top);
@@ -1406,7 +1402,7 @@ body .settings .plan-info .plan-details{min-height:calc(116px + 2 * var(--panel-
 /* Use the same header box and left alignment on tab and detail screens. */
 body .top,body .conversation-head,body .app .match-profile-top{
  height:var(--header-height);min-height:var(--header-height);box-sizing:border-box;
- padding-block:0;align-items:center;border-bottom:1px solid var(--line)
+ padding-block:var(--system-top) 0;align-items:center;border-bottom:1px solid var(--line)
 }
 body .conversation-head,body .app .match-profile-top{
  padding-left:max(0px,calc(var(--edge) - 18px));padding-right:max(0px,calc(var(--edge) - 10px))
@@ -1781,9 +1777,10 @@ body .top .nav button[data-value=profile] .nav-content svg{transform:none}
 body .top,body .conversation-head,body .match-profile-top{border-bottom:0}
 /* Keep scrolling rows and fixed portraits clear of the bottom tabs. */
  :root{
- --frame-gap:clamp(16px,3dvh,24px);
- --header-height:calc(26px + 2 * var(--frame-gap));
- --nav-height:var(--header-height);--footer-gap:0px
+ --system-top:env(safe-area-inset-top, 0px);
+ --frame-gap:clamp(16px,3svh,24px);
+ --nav-height:calc(26px + 2 * var(--frame-gap));
+ --header-height:calc(var(--nav-height) + var(--system-top));--footer-gap:0px
 }
 body #root>.top:has(.nav)+.app:not(.has-candidate,.profile-tab){padding-top:0}
 body #root>.conversation-head+.app.settings{padding-top:0}
