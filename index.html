@@ -229,6 +229,7 @@ body{font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45}h1,h
 @media(max-width:760px){.auth-brand .logo .brand-mark{width:76px;height:76px}.top .logo .brand-mark{width:31px;height:31px}}
 .launch-icon{position:fixed;z-index:2147483647;inset:0;height:auto;display:flex;align-items:center;justify-content:center;background:#fff}
 .launch-icon img{display:block;flex:none;margin:0;object-fit:contain;object-position:center}
+.launch-icon,.launch-icon img,.auth-brand .brand-mark{animation:none!important;transition:none!important;transform:none!important;scale:1!important}
 .quota-link{color:var(--red);background:var(--redlight);border:0;border-radius:24px;padding:10px 13px;font-size:13px;font-weight:600;line-height:1.25}
 .pass-card{padding:22px;margin:0 0 20px;background:#fff5ee;border:1px solid #edd4cb;border-radius:20px;text-align:left}
 .pass-card .pass-label{color:var(--red);font-weight:700;font-size:14px}
@@ -619,7 +620,12 @@ body .top .header-actions .settings-wheel .icon svg{width:24px;height:24px;strok
 .app.match-profile{max-width:none;padding:0}
 .match-profile>:is(.profile-card,.preview-controls){width:calc(100% - 32px);max-width:520px;margin-inline:auto}
 .match-profile-top{margin:0;padding:calc(10px + env(safe-area-inset-top)) calc(max(16px,(100vw - 760px)/2) - 10px) 10px;border-bottom:1px solid var(--line);margin-bottom:14px}
-.conversation .chat-body{overflow-anchor:none;scroll-behavior:auto;overscroll-behavior-y:none;touch-action:pan-y}
+/* Keep the message pane as the sole native touch scroll surface. */
+.conversation .chat-body{
+ min-height:0;overflow-y:auto;overflow-x:hidden;overflow-anchor:none;
+ scroll-behavior:auto;overscroll-behavior-y:contain;touch-action:pan-y pinch-zoom;
+ -webkit-overflow-scrolling:touch
+}
 body:has(.conversation){overflow:hidden;overscroll-behavior:none}
 .plan-info strong{font-size:17px;letter-spacing:-.35px}
 .plan-info small{color:var(--muted);font-size:13px}
@@ -850,7 +856,8 @@ body .dialog .match-choices .secondary{background:var(--secondary);border:0;colo
 .auth>.auth-footer{flex:none;width:100%;padding:12px var(--gutter) calc(20px + env(safe-area-inset-bottom))}
 .auth-footer .legal-links{margin:0}
 
-body .dialog-bg{background:rgba(26,19,24,.32);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.inline-feedback{margin:12px 0 0;color:var(--muted);font-size:14px;line-height:1.4}
+body .dialog-bg{position:fixed;inset:0;background:rgba(26,19,24,.32);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 body .app.discover-page.has-candidate .swipe-actions button.btn{height:var(--decision-height);min-height:var(--decision-height);font-size:18px;border-radius:18px;gap:10px}
 body .app.discover-page .swipe-actions .btn svg{width:26px;height:26px}
 .profile-visual .profile-caption{display:flex;align-items:center;gap:12px;justify-content:space-between}
@@ -903,10 +910,9 @@ body .status-panel h2{letter-spacing:-.7px}
 @media(prefers-reduced-motion:no-preference){
  /* Same compression, rebound and settle for every target. */
  .tap-pop,.top .brand-mark.pulse,.top .nav button[aria-current=page] svg,
- .match-pair>img,.launch-icon img,.decision-in{
+ .match-pair>img,.decision-in{
   animation:food-pop 260ms cubic-bezier(.2,.7,.3,1)
  }
- .launch-icon img{animation-delay:80ms;animation-fill-mode:backwards}
  .decision-in,.profile-tab .profile-visual.tap-pop,.tap-pop.liked-person{--pop-down:.975;--pop-up:1;transform-origin:50% 30%}
  @keyframes food-pop{
   0%{scale:var(--pop-down,.9)}
@@ -1331,8 +1337,15 @@ body .top .nav{
  --inset:calc((100% - var(--rail)) / 2);
  border:0;padding:0 calc(var(--inset) + 4px) env(safe-area-inset-bottom);isolation:isolate
 }
-@media(max-width:760px){body .top .nav{--rail:min(488px,calc(100% - 2 * var(--gutter)))}}
-body .top .nav button[aria-current]{position:relative;background:transparent;box-shadow:none;color:#565762}
+@media(max-width:760px){
+ body .top .nav{--rail:100%;padding-inline:0}
+ body .top .nav button[aria-current]{min-width:0;min-height:48px;touch-action:none}
+}
+body .top .nav button[aria-current]{
+ position:relative;background:transparent;box-shadow:none;color:#565762;
+ touch-action:none;cursor:pointer
+}
+body .top .nav button[aria-current] *{pointer-events:none}
 body .top .nav button[aria-current=page]{color:var(--red)}
 @media(hover:hover){body .top .nav button[aria-current=false]:hover{color:var(--ink)}}
 body #root>.app.discover-page:is(.has-candidate,.profile-tab){
@@ -1460,8 +1473,9 @@ body .conversation .meetup-details div:first-child strong{font-size:17px;font-we
 #root .deck,#root .deck *,#root .deck *::before,#root .deck *::after,
 body:has(.deck) #overlay *{animation:none!important;transition:none!important}
 #root .deck{
- position:fixed;inset:var(--header-height) 0 calc(var(--nav-height) + env(safe-area-inset-bottom));grid-template-columns:minmax(0,1fr);overflow:hidden;
- display:grid;grid-template-rows:minmax(0,1fr) 60px;gap:var(--frame-gap);
+ --deck-space:clamp(10px, 2.8vw, 16px);
+ position:fixed;inset:var(--header-height) 0 calc(var(--nav-height) + env(safe-area-inset-bottom) + var(--deck-space));grid-template-columns:minmax(0,1fr);overflow:hidden;
+ display:grid;grid-template-rows:minmax(0,1fr) 60px;gap:var(--deck-space);
  --deck-width:var(--content-width);
  margin-inline:auto;max-width:calc(var(--deck-width) + 2 * var(--gutter) + env(safe-area-inset-left) + env(safe-area-inset-right));
  padding:0 calc(var(--gutter) + env(safe-area-inset-right)) 0 calc(var(--gutter) + env(safe-area-inset-left));
@@ -1491,11 +1505,12 @@ body:has(.deck) #overlay *{animation:none!important;transition:none!important}
 .deck-info dd{margin:4px 0 0;font-size:24px;font-weight:600}
 .deck-info dd+dt{margin-top:16px}
 .deck-confirm{position:absolute;inset:0;z-index:3;display:grid;place-items:center}
-.deck-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.deck-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--deck-space)}
 #root .deck-actions button{border-radius:20px;color:var(--ink);background:#eff0f3}
-#root .deck-actions .held{background:#ccc}
+#root .deck-actions .held,#root .deck-actions button:not(.charge):active{background:#c4c8d0}
+#root .deck-actions button{touch-action:none}
 #root .deck-actions .charge{
- --level:0%;color:white;background:linear-gradient(90deg,#a50e29 var(--level),var(--red) var(--level));
+ --level:0%;color:white;background:linear-gradient(to top,#a50e29 var(--level),var(--red) var(--level));
  display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:15px;
  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none
 }
@@ -1542,8 +1557,21 @@ body .dialog :is(.filters-title,.plus-top) .close-icon{margin-block:0}
  body #root .conversation .chat-form{gap:6px}
  body #root .conversation .chat-form .input{padding-inline:10px}
 }
+
+/* Generous touch targets for icon-only controls. */
+:root{--icon-hit:56px}
+body :is(.top,.conversation-head,.match-profile-top,.dialog,.conversation)
+ :is(button.thread-back,button.thread-menu,button.close-icon,button.settings-wheel,button.location-filter,button.chat-calendar),
+body #root .deck button.deck-menu{
+ min-width:var(--icon-hit);min-height:var(--icon-hit);
+ width:var(--icon-hit);height:var(--icon-hit);
+ display:grid;place-items:center;touch-action:manipulation
+}
+body .top .header-actions{min-width:var(--icon-hit)}
+body .top .nav button[aria-current]{min-height:60px;touch-action:none}
+body .choice button{min-height:56px;touch-action:manipulation}
 </style>
-</head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
+</head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div>
 <script>
 // Allow native editing and paste without exporting selected content.
 for(const type of ['copy','cut','dragstart']){
@@ -1556,43 +1584,18 @@ for(const type of ['selectstart','contextmenu']){
 }
 </script>
 <script>
-// The iOS standalone viewport can begin below the status bar.
+// Keep the launch logo stationary until the first screen is ready.
 (()=>{
  const launch=document.querySelector('.launch-icon');
  if(!launch)return;
- // Let the first screen render behind the logo, even on a warm reload.
  const host=launch.parentElement;
  host.before(launch);
- const viewport=window.visualViewport;
- const ready=new Promise(resolve=>{
-  const observer=new MutationObserver(()=>{
-   if(!host.firstElementChild)return;
-   observer.disconnect();
-   resolve();
-  });
-  observer.observe(host,{childList:true});
- });
- const beat=new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,650)));
- Promise.all([ready,beat]).then(()=>{
+ const observer=new MutationObserver(()=>{
+  if(!host.firstElementChild)return;
+  observer.disconnect();
   launch.remove();
-  centerLaunch();
  });
- function centerLaunch(){
-  if(!launch.isConnected){
-   viewport?.removeEventListener('resize',centerLaunch);
-   window.removeEventListener('resize',centerLaunch);
-   return;
-  }
-  const standalone=navigator.standalone||window.matchMedia?.('(display-mode: standalone)').matches;
-  const top=viewport?.offsetTop||0,height=viewport?.height||innerHeight;
-  const gap=screen.height-innerHeight;
-  const inset=standalone&&screen.height>screen.width&&gap>0&&gap<=80?gap:0;
-  launch.style.top=(top-inset)+'px';
-  launch.style.height=(height+inset)+'px';
- }
- centerLaunch();
- viewport?.addEventListener('resize',centerLaunch);
- window.addEventListener('resize',centerLaunch);
+ observer.observe(host,{childList:true});
 })();
 // Supabase public client configuration.
 // Never put a service_role key in a browser.
@@ -1634,8 +1637,29 @@ const genderLabels={woman:'Woman',man:'Man',nonbinary:'Non-binary',other:'Other'
 let signupOpen=false, credentials={email:'',password:'',consent:false}, setupBusy=false, photoBusy=false;
 const blank=()=>({name:'',birthdate:'',gender:'',want:'',country:'',city:'',likes:[],dislikes:[],pay:'',photos:[]});
 const countries=["Afghanistan", "Albania", "Algeria", "American Samoa", "Andorra", "Angola", "Anguilla", "Antarctica", "Antigua & Barbuda", "Argentina", "Armenia", "Aruba", "Australia", "Austria", "Azerbaijan", "Åland Islands", "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bermuda", "Bhutan", "Bolivia", "Bosnia & Herzegovina", "Botswana", "Bouvet Island", "Brazil", "British Indian Ocean Territory", "British Virgin Islands", "Brunei", "Bulgaria", "Burkina Faso", "Burundi", "Cabo Verde", "Cambodia", "Cameroon", "Canada", "Caribbean Netherlands", "Cayman Islands", "Central African Republic", "Chad", "Chile", "China", "Christmas Island", "Cocos (Keeling) Islands", "Colombia", "Comoros", "Cook Islands", "Costa Rica", "Côte d’Ivoire", "Croatia", "Cuba", "Curaçao", "Cyprus", "Czechia", "Democratic Republic of the Congo", "Denmark", "Djibouti", "Dominica", "Dominican Republic", "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Eswatini", "Ethiopia", "Falkland Islands", "Faroe Islands", "Fiji", "Finland", "France", "French Guiana", "French Polynesia", "French Southern Territories", "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Gibraltar", "Greece", "Greenland", "Grenada", "Guadeloupe", "Guam", "Guatemala", "Guernsey", "Guinea", "Guinea-Bissau", "Guyana", "Haiti", "Heard & McDonald Islands", "Honduras", "Hong Kong", "Hungary", "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland", "Isle of Man", "Israel", "Italy", "Jamaica", "Japan", "Jersey", "Jordan", "Kazakhstan", "Kenya", "Kiribati", "Kosovo", "Kuwait", "Kyrgyzstan", "Laos", "Latvia", "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg", "Macao", "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali", "Malta", "Marshall Islands", "Martinique", "Mauritania", "Mauritius", "Mayotte", "Mexico", "Micronesia", "Moldova", "Monaco", "Mongolia", "Montenegro", "Montserrat", "Morocco", "Mozambique", "Myanmar", "Namibia", "Nauru", "Nepal", "Netherlands", "New Caledonia", "New Zealand", "Nicaragua", "Niger", "Nigeria", "Niue", "Norfolk Island", "North Korea", "North Macedonia", "Northern Mariana Islands", "Norway", "Oman", "Pakistan", "Palau", "Palestine", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Pitcairn Islands", "Poland", "Portugal", "Puerto Rico", "Qatar", "Republic of the Congo", "Réunion", "Romania", "Russia", "Rwanda", "Samoa", "San Marino", "Saudi Arabia", "São Tomé & Príncipe", "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Sint Maarten", "Slovakia", "Slovenia", "Solomon Islands", "Somalia", "South Africa", "South Georgia & South Sandwich Islands", "South Korea", "South Sudan", "Spain", "Sri Lanka", "St. Barthélemy", "St. Helena", "St. Kitts & Nevis", "St. Lucia", "St. Martin", "St. Pierre & Miquelon", "St. Vincent & Grenadines", "Sudan", "Suriname", "Svalbard & Jan Mayen", "Sweden", "Switzerland", "Syria", "Taiwan", "Tajikistan", "Tanzania", "Thailand", "Timor-Leste", "Togo", "Tokelau", "Tonga", "Trinidad & Tobago", "Tunisia", "Turkmenistan", "Turks & Caicos Islands", "Tuvalu", "Türkiye (Turkey)", "U.S. Outlying Islands", "U.S. Virgin Islands", "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Uruguay", "Uzbekistan", "Vanuatu", "Vatican City", "Venezuela", "Vietnam", "Wallis & Futuna", "Western Sahara", "Yemen", "Zambia", "Zimbabwe"].filter(c=>!['Antarctica','Bouvet Island','Heard & McDonald Islands','U.S. Outlying Islands'].includes(c));
-function toast(t){const el=document.getElementById('toast');el.textContent=t;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,3300)}
-function error(t){const n=document.getElementById('notice');if(n)n.textContent=t;else toast(t)}
+// Never show floating developer messages. Feedback needed for an action
+// stays inside its current form or dialog.
+function inlineFeedback(t,host){
+ if(!host||!t)return;
+ let note=host.querySelector(':scope > .inline-feedback');
+ if(!note){
+  note=document.createElement('p');note.className='inline-feedback';
+  note.setAttribute('role','status');host.append(note);
+ }
+ note.textContent=t;
+}
+function toast(t){
+ // Routine background events and confirmations do not interrupt the screen.
+ const dialog=overlay.querySelector('.dialog');
+ if(dialog)inlineFeedback(t,dialog);
+}
+function error(t){
+ const n=document.getElementById('notice');
+ if(n){n.textContent=t;return}
+ const host=overlay.querySelector('.dialog')||
+  document.activeElement?.closest('form')||root.querySelector('main:not(.deck)');
+ inlineFeedback(t,host);
+}
 const photoDecodes=new WeakMap();
 function revealPhoto(img){
  if(photoDecodes.has(img))return photoDecodes.get(img);
@@ -2160,9 +2184,9 @@ async function applePass(action,button){
  try{
   const result=await call(action,args);
   if(owner!==user?.id||!result||result==='cancelled')return;
-  if(result==='sandbox')return toast('Use TestFlight or the Apple review sandbox for this account.');
-  if(result==='pending')return toast('Waiting for Apple approval.');
-  if(!result.jws)return toast('Purchase unavailable. Please try again.');
+  if(result==='sandbox')return toast('This purchase requires TestFlight or the Apple sandbox.');
+  if(result==='pending')return toast('Apple is waiting for purchase approval.');
+  if(!result.jws)return toast('App Store purchase unavailable. Check your connection and try again.');
   if(review){review.plus=true;saveReviewTab()}
   else{
    const {data,error}=await db.functions.invoke('apple-pass',{body:{jws:result.jws}});
@@ -2198,8 +2222,13 @@ function selectPlan(i){
  chosenPlan=i;
  const panel=overlay.querySelector('.plus-content');
  if(panel){
-  const buy=panel.querySelector('[data-action=apple-pass],[data-action=google-pass]');
-  if(buy)buy.disabled=storeBusy||(androidClient&&!playReady)||!storePrices[storeSKU(i)];
+  const buy=panel.querySelector('[data-action=apple-pass],[data-action=retry-apple-catalog],[data-action=google-pass]');
+  if(buy&&appleClient){
+   const available=!!storePrices[storeSKU(i)];
+   buy.dataset.action=available?'apple-pass':'retry-apple-catalog';
+   buy.textContent=available?'Continue with App Store':'Retry App Store';
+   buy.disabled=storeBusy;
+  }else if(buy)buy.disabled=storeBusy||(androidClient&&!playReady)||!storePrices[storeSKU(i)];
   const buttons=panel.querySelectorAll('[data-action="plan-term"]');
   buttons.forEach(button=>button.setAttribute('aria-pressed',String(+button.dataset.value===i)));
 
@@ -2209,7 +2238,7 @@ function planCard(limitReached=false){
  if(!quota||!profile)return '';
  const options=previewPlans.map(([duration],i)=>`<button type="button" data-action="plan-term" data-value="${i}" aria-pressed="${chosenPlan===i}"><span>1 ${duration.toLowerCase()}</span><strong>${E(priceLabel(i))}</strong></button>`).join('');
  const offer=(nativeApp||review)?`<div class="plan-options" role="group" aria-label="Duration">${options}</div>
- ${appleClient?`<p class="plan-summary">One payment · No automatic renewal</p><button class="btn full" data-action="apple-pass" ${storePrices[storeSKU(chosenPlan)]?'':'disabled'}>Continue with App Store</button>`:nativeApp?`<p class="plan-summary">One payment · No automatic renewal</p><button class="btn full" data-action="google-pass" ${playReady&&storePrices[storeSKU(chosenPlan)]?'':'disabled'}>${playReady?'Continue with Google Play':'Google Play purchases unavailable'}</button>`:'<button class="btn full" data-action="review-plan">Try FoodDate+ · No charge</button>'}`:
+ ${appleClient?`<p class="plan-summary">One payment · No automatic renewal</p><button class="btn full" data-action="${storePrices[storeSKU(chosenPlan)]?'apple-pass':'retry-apple-catalog'}">${storePrices[storeSKU(chosenPlan)]?'Continue with App Store':'Retry App Store'}</button>`:nativeApp?`<p class="plan-summary">One payment · No automatic renewal</p><button class="btn full" data-action="google-pass" ${playReady&&storePrices[storeSKU(chosenPlan)]?'':'disabled'}>${playReady?'Continue with Google Play':'Google Play purchases unavailable'}</button>`:'<button class="btn full" data-action="review-plan">Try FoodDate+ · No charge</button>'}`:
  checkoutReady?`<p class="plan-summary">${quota.days} days · One payment · No automatic renewal</p>
  <button class="btn full" data-action="buy-premium">Continue to Stripe · CHF ${(quota.cents/100).toFixed(2)}</button>`:
  '<p>Checkout is unavailable right now.</p>';
@@ -2513,9 +2542,15 @@ function bindLikeHold(button,commit){
   input=source;
   cancelLikeHold=cancel;
   const began=performance.now();
+  let nextHaptic=110;
   function tick(){
    if(!button.isConnected||document.hidden||root.inert||page!=='discover')return cancel();
-   const progress=Math.min(1,(performance.now()-began)/duration);
+   const elapsed=performance.now()-began;
+   const progress=Math.min(1,elapsed/duration);
+   if(elapsed>=nextHaptic&&progress<1){
+    haptic('threshold');
+    nextHaptic=elapsed+120-55*progress;
+   }
    button.style.setProperty('--level',progress*100+'%');
    if(progress<1){frame=requestAnimationFrame(tick);return}
    cancel();
@@ -2606,10 +2641,26 @@ function renderDeck(person,ready,own=false){
   if(!info.hidden){info.innerHTML=details[photo];info.scrollTop=0}
  }
  show(0);
- card.onclick=e=>{
-  if(busy||e.target.closest('button'))return;
+ let photoTouch=null;
+ function turnAt(x){
+  if(busy)return;
   const rect=card.getBoundingClientRect();
-  show(section+(e.clientX<rect.left+rect.width/2?-1:1));
+  show(section+(x<rect.left+rect.width/2?-1:1));
+ }
+ card.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0||e.target.closest('button'))return;
+  photoTouch={id:e.pointerId,x:e.clientX,y:e.clientY};
+ };
+ card.onpointerup=e=>{
+  if(!photoTouch||photoTouch.id!==e.pointerId)return;
+  const touch=photoTouch;photoTouch=null;
+  if(Math.abs(e.clientX-touch.x)<12&&Math.abs(e.clientY-touch.y)<12)
+   turnAt(e.clientX);
+ };
+ card.onpointercancel=()=>{photoTouch=null};
+ card.onclick=e=>{
+  // Pointer taps are handled on release. Keep synthetic accessibility clicks.
+  if(e.detail===0&&!e.target.closest('button'))turnAt(e.clientX||card.getBoundingClientRect().right);
  };
  if(own){deckPress(pass);return}
  card.querySelector('button').onclick=()=>{
@@ -2619,7 +2670,19 @@ function renderDeck(person,ready,own=false){
  };
  pass.classList.remove('held');
  deckPress(pass);
- pass.onclick=()=>decide(false);
+ const pressPass=pass.onpointerdown;
+ pass.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  pressPass(e);
+  // Keep the press color visible across the immediate card update.
+  pass.passFeedback?.cancel();
+  pass.passFeedback=pass.animate(
+   [{backgroundColor:'#c4c8d0'},{backgroundColor:'#eff0f3'}],
+   {duration:180,easing:'ease-out'}
+  );
+  decide(false);
+ };
+ pass.onclick=e=>{if(e.detail===0)decide(false)};
  like.setAttribute('aria-label','Hold to like');
  like.classList.remove('full');
  bindLikeHold(like,()=>decide(true));
@@ -2635,7 +2698,7 @@ function renderDeck(person,ready,own=false){
   marker.style.color=yes?'#dc143c':'white';
   marker.innerHTML=yes?deckIcon('likes',65,true):deckIcon('pass',80);
   card.append(marker);
-  haptic('threshold');
+  haptic(yes?'date':'pass');
   if(yes)like.classList.add('full');
   submitDecision(person,yes,marker);
  }
@@ -2644,9 +2707,7 @@ const pendingDecisions=new Set();
 async function submitDecision(person,yes,marker){
  const owner=user.id,people=candidates;
  pendingDecisions.add(person.id);
- const hold=new Promise(resolve=>setTimeout(resolve,300));
  const result=rpc('web_swipe',{target:person.id,decision:yes}).then(match=>({match}),error=>({error}));
- await hold;
  const active=()=>user?.id===owner&&page==='discover'&&candidates===people;
  if(active()&&marker.isConnected){
   candidateIndex++;
@@ -2808,10 +2869,77 @@ function chatItem(message,index,items){
  if(grouped)classes.push('grouped');
  return `<div class="${classes.join(' ')}">${E(message.body)}${grouped?'':'<time>'+E(time)+'</time>'}</div>`;
 }
-function renderMessages(force=false){const el=document.getElementById('chat-body');if(!el)return;updateDateSummary();const previous=el.scrollTop,bottom=el.scrollHeight-previous-el.clientHeight<=2;const items=[...messages.map(x=>({...x,kind:'message'})),...meetups.filter(m=>m.match_id===currentMatch).map(x=>({...x,kind:'meetup'}))].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));const html=items.length?items.map(chatItem).join(''):chatWelcome();const changed=el.renderedMessages!==html;
- if(changed){el.renderedMessages=html;el.innerHTML=html}
- if(force||(changed&&bottom))el.scrollTop=items.length?el.scrollHeight:0;
- else if(changed)el.scrollTop=Math.max(0,previous)}
+// Keep existing message elements in place during polling and native momentum.
+function chatScrollState(el){
+ if(el.chatScrollState)return el.chatScrollState;
+ const state={touching:false,scrolling:false,pending:false,timer:null};
+ el.chatScrollState=state;
+ function settle(){
+  clearTimeout(state.timer);
+  state.timer=setTimeout(()=>{
+   if(state.touching)return;
+   state.scrolling=false;
+   if(state.pending&&el.isConnected){
+    state.pending=false;
+    renderMessages();
+   }
+  },160);
+ }
+ el.addEventListener('touchstart',()=>{state.touching=true;clearTimeout(state.timer)},{passive:true});
+ for(const event of ['touchend','touchcancel'])el.addEventListener(event,()=>{
+  state.touching=false;settle();
+ },{passive:true});
+ for(const event of ['scroll','wheel'])el.addEventListener(event,()=>{
+  state.scrolling=true;settle();
+ },{passive:true});
+ return state;
+}
+function renderMessages(force=false){
+ const el=document.getElementById('chat-body');
+ if(!el)return;
+ updateDateSummary();
+ const state=chatScrollState(el);
+ if(!force&&(state.touching||state.scrolling)){state.pending=true;return}
+ state.pending=false;
+ const nearBottom=el.scrollHeight-el.scrollTop-el.clientHeight<=64;
+ const viewportTop=el.getBoundingClientRect().top;
+ const anchor=Array.from(el.children).find(node=>node.getBoundingClientRect().bottom>viewportTop);
+ const anchorTop=anchor?.getBoundingClientRect().top;
+ const items=[...messages.map(x=>({...x,kind:'message'})),
+  ...meetups.filter(m=>m.match_id===currentMatch).map(x=>({...x,kind:'meetup'}))]
+  .sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+ const entries=items.length?items.map((item,i)=>({
+  key:item.kind+':'+item.id,html:chatItem(item,i,items)
+ })): [{key:'welcome',html:chatWelcome()}];
+ const existing=new Map(Array.from(el.children,node=>[node.dataset.chatKey,node]));
+ let cursor=el.firstElementChild;
+ for(const entry of entries){
+  if(!entry.html)continue;
+  let node=existing.get(entry.key);
+  if(!node||node.chatHTML!==entry.html){
+   const template=document.createElement('template');
+   template.innerHTML=entry.html;
+   const next=template.content.firstElementChild;
+   if(!next)continue;
+   next.dataset.chatKey=entry.key;next.chatHTML=entry.html;
+   if(node){
+    if(cursor===node)cursor=next;
+    node.replaceWith(next);
+   }
+   node=next;
+  }
+  if(node!==cursor)el.insertBefore(node,cursor);
+  cursor=node.nextElementSibling;
+  existing.delete(entry.key);
+ }
+ for(const node of existing.values())node.remove();
+ if(force||nearBottom){
+  el.scrollTop=items.length?el.scrollHeight:0;
+ }else if(anchor?.isConnected&&anchorTop!==undefined){
+  const delta=anchor.getBoundingClientRect().top-anchorTop;
+  if(Math.abs(delta)>1)el.scrollTop+=delta;
+ }
+}
 function proposeMeetup(){
  if(!currentMatch)return;
  const localDay=offset=>{
@@ -3254,6 +3382,13 @@ function pendingTab(tab){
   (title?'<div class="app-heading likes-heading"><h1>'+title+'</h1></div>':'')+'<div aria-hidden="true">'+content+'</div></main>';
  window.scrollTo(0,0);
 }
+function activateNav(p){
+ if(!user)return;
+ if(page===p&&!currentMatch&&!root.querySelector('.status-panel')){
+  window.scrollTo(0,0);return;
+ }
+ void navigate(p).catch(error=>toast(error.message||'Could not open page.'));
+}
 async function navigate(p){
  cancelLikeHold?.();
  let beatPending=page!==p,beatAt=null;
@@ -3315,7 +3450,7 @@ async function navigate(p){
 function haptic(kind){
  try{
   if(nativeApp)window.flutter_inappwebview?.callHandler('fooddateHaptic',kind)?.catch(()=>{});
-  else navigator.vibrate?.({threshold:8,pass:14,date:22}[kind]);
+  else navigator.vibrate?.({hover:4,threshold:8,navigation:12,pass:14,date:22}[kind]);
  }catch{}
 }
 const reduceMotion=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
@@ -3349,11 +3484,45 @@ function finishPop(event){
  button.classList.remove('tap-pop');
  button.removeEventListener('animationend',finishPop);
 }
+// A light tick when a mouse or pen enters a button. Ignore movement
+// between the icon and other children, and avoid duplicate touch feedback.
+document.addEventListener('pointerover',e=>{
+ if(!['mouse','pen'].includes(e.pointerType)||e.buttons!==0)return;
+ const button=e.target.closest('button:enabled');
+ if(!button||e.relatedTarget?.closest?.('button:enabled')===button)return;
+ haptic('hover');
+},{capture:true,passive:true});
+// Activate ordinary buttons on touch-down. There is no debounce or
+// click cooldown. Hold controls keep their own pointer lifecycle.
+let activatingPointer=false,handledPointerClick=false;
+document.addEventListener('pointerdown',e=>{
+ handledPointerClick=false;
+ if(e.button!==0)return;
+ const button=e.target.closest('button:enabled');
+ if(!button)return;
+ haptic(button.closest('.nav')?'navigation':'threshold');
+ // StoreKit and payment sheets need the browser's genuine completed tap.
+ // File pickers also require a trusted user activation.
+ if(button.closest('.deck-actions')||button.matches(
+  '[data-action="apple-pass"],[data-action="google-pass"],[data-action="buy-premium"],[data-action="photo"]'
+ ))return;
+ handledPointerClick=true;
+ activatingPointer=true;
+ try{button.click()}finally{activatingPointer=false}
+},{capture:true,passive:true});
+// The browser may also synthesize a click after touch release. The action
+// already ran on pointer-down, so ignore only that compatibility event.
+document.addEventListener('click',e=>{
+ if(e.detail>0&&handledPointerClick){
+  handledPointerClick=false;
+  e.preventDefault();e.stopImmediatePropagation();
+ }
+},true);
 document.addEventListener('click',e=>{
  const button=e.target.closest('button:enabled');
+ if(button&&e.detail===0&&!activatingPointer)haptic(button.closest('.nav')?'navigation':'threshold');
  if(!button||button.closest('.nav,.portrait-menu,.portrait-page,.portrait-note'))return;
  if(button.closest('.swipe-actions'))return;
- if(button.matches('.btn,.liked-person,[data-action=choice],[type=submit]'))haptic('threshold');
  const visual=button.matches('.liked-person')?button:button.querySelector('.avatar')||
   (button.matches('.btn')||button.textContent.trim()?null:button.querySelector('svg'));
  pulseVisual(visual);
@@ -3678,6 +3847,15 @@ case'starter':{
  if(field){if(!field.value.trim()||field.value===field.dataset.starter){field.value=b.textContent;field.dataset.starter=field.value}field.focus()}
  break}
 case'retry-init':b.disabled=true;if(nativeApp)await init();else location.reload();break;
+case'retry-apple-catalog':{
+ b.disabled=true;
+ await loadStorePrices();
+ if(b.isConnected){
+  const panel=overlay.querySelector('.plus-content');
+  if(panel)panel.innerHTML=planCard();
+ }
+ break;
+}
 case'google-pass':await startPlay(b);break;
 case'apple-pass':await applePass('buy',b);break;
 case'reset-preview':
@@ -3716,9 +3894,7 @@ case'settings':if(!user||!profile||editing)break;
  form.elements.radius.value=radii.length-1;
  form.elements.min_age.value=18;form.elements.max_age.value=100;form.oninput();break;
 }case'nav':
- if(b.closest('.nav')&&page===v&&!currentMatch&&!root.querySelector('.status-panel')){
-  window.scrollTo(0,0);break;
- }
+ if(b.closest('.nav')){activateNav(v);break}
  if(!loading)await navigate(v);break;
 
 case'edit':editOrigin=page;closeDialog();page='edit';editing=true;draft=structuredClone(profile);step=0;renderSetup();window.scrollTo(0,0);break;case'cancel-edit':if(setupBusy)break;editing=false;draft=structuredClone(profile);if(editOrigin==='profile'){await navigate('profile');break}page='settings';renderSettings();window.scrollTo(0,0);break;case'photo-index':showPhoto(+b.dataset.index);break;case'swipe':await swipe(v);break;case'refresh-passes':case'refresh':{
