@@ -1959,7 +1959,7 @@ body:has(.deck) #overlay *{animation:none!important;transition:none!important}
 .deck-bars{position:absolute;z-index:1;inset:16px 16px auto;display:flex;gap:5px}
 .deck-bars i{flex:1;height:4px;border-radius:4px;background:#fff6}
 .deck-bars i.viewed{background:white}
-.deck-name{position:absolute;z-index:1;inset:32px 60px auto 16px;font-size:24px;font-weight:700;line-height:1.2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.deck-name{position:absolute;z-index:1;inset:32px 60px auto 16px;font-size:var(--profile-name-size);font-weight:700;line-height:1.2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .deck-menu{position:absolute;z-index:2;top:22px;right:6px;width:var(--ui-hit);height:var(--ui-hit)}
 .deck-info{margin:0;position:absolute;inset:auto 0 0;max-height:100%;padding:80px 16px 20px;overflow:auto;background:linear-gradient(to bottom,transparent,rgba(0,0,0,.62));line-height:1.4;overflow-wrap:anywhere}
 .deck-info dt{font-size:14px;font-weight:400;color:#fffc}
@@ -2020,7 +2020,7 @@ body .dialog :is(.filters-title,.plus-top) .close-icon{margin-block:0}
 }
 
 /* Generous touch targets for icon-only controls. */
-:root{--icon-hit:56px}
+:root{--icon-hit:56px;--profile-name-size:24px}
 body :is(.top,.conversation-head,.match-profile-top,.dialog,.conversation)
  :is(button.thread-back,button.thread-menu,button.close-icon,button.settings-wheel,button.location-filter,button.chat-calendar),
 body #root .deck button.deck-menu{
@@ -2162,7 +2162,7 @@ body .dialog .heart-shop>.btn:disabled{background:#eff0f3;color:#646570;opacity:
 body #root .logo.wordmark{display:inline-block;white-space:nowrap;line-height:1.1;color:var(--ink);letter-spacing:-.055em;font-weight:800}
 body #root .logo.wordmark svg{display:block;width:4.45em;height:.73em}
 body #root .top:has(>.wordmark){grid-template-columns:minmax(0,1fr) auto}
-body #root .top>.wordmark{grid-column:1;grid-row:1;justify-self:start;font-size:clamp(20px,6.4vw,27px)}
+body #root .top>.wordmark{grid-column:1;grid-row:1;justify-self:start;font-size:var(--profile-name-size)}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div>
 <script>
