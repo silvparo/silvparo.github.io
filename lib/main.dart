@@ -2049,6 +2049,10 @@ button,.deck-card,.top .nav button[aria-current]{touch-action:manipulation}
 .auth-main{padding-block:24px!important}
 .deck-card,.deck-card img{animation:none!important;transition:none!important}
 .edit-head{margin-block:0!important}
+
+body .top .header-actions .wallet .wallet-heart{display:grid;place-items:center;color:#d71739}
+body .top .header-actions .wallet .wallet-heart svg{fill:#d71739;color:#d71739;width:19px;height:19px}
+.likes-return{display:flex;align-items:center;gap:8px;font-weight:650;padding:0 16px}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div>
 <script>
@@ -2615,10 +2619,10 @@ const leftToday=()=>hasPlus()?Infinity:Math.max(0,quota?.balance||0);
 const canClaim=()=>!!quota&&(quota.claimable||Date.parse(quota.reset)<=Date.now());
 const claimLabel=()=>!quota?'Checking…':canClaim()?'Claim daily likes':'Claimed +5';
 const walletText=()=>!quota?'…':hasPlus()?'∞':String(leftToday());
-function walletPill(){return `<button class="wallet" data-action="premium" aria-label="Heart shop">${icon('heart')}<span aria-live="polite">${walletText()}</span></button>`}
+function walletPill(){return `<button class="wallet" data-action="wallet-menu" aria-label="Hearts and daily reward"><span class="wallet-heart">${icon('heart')}</span><span class="wallet-count" aria-live="polite">${walletText()}</span></button>`}
 let resetTimer;
 function syncWallet(){
- const count=root.querySelector('.wallet span');if(count)count.textContent=walletText();
+ const count=root.querySelector('.wallet-count');if(count)count.textContent=walletText();
  const claim=root.querySelector('.claim');if(claim){claim.disabled=!canClaim();claim.textContent=claimLabel()}
  clearTimeout(resetTimer);
  const remaining=Date.parse(quota?.reset)-Date.now();
@@ -2980,7 +2984,7 @@ function deckIcon(key,size=24,solid=false){
 function deckShell(own=false){
  const actions=own?`<button class="deck-edit" data-action="edit">Edit profile</button><button class="claim" data-action="claim-hearts" ${canClaim()?'':'disabled'}>${claimLabel()}</button>`:
   `<button aria-label="Pass">${deckIcon('pass',32)}</button><button aria-label="Like" class="charge">${deckIcon('likes',32,true)}</button>`;
- return `${top()}<main class="deck" data-view="${page}"><section class="deck-card"></section>
+ return `${top()}${page==='likes'&&candidateIndex>=0?'<div class="likes-return"><button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button> Likes you</div>':''}<main class="deck" data-view="${page}"><section class="deck-card"></section>
  <div class="deck-actions">${actions}</div></main>`;
 }
 function deckPress(button){
@@ -3165,7 +3169,7 @@ async function submitDecision(person,yes,marker){
  const owner=user.id,people=candidates;
  pendingDecisions.add(person.id);
  const result=rpc('web_swipe',{target:person.id,decision:yes}).then(match=>({match}),error=>({error}));
- const active=()=>user?.id===owner&&page==='discover'&&candidates===people;
+ const active=()=>user?.id===owner&&(page==='discover'||page==='likes')&&candidates===people;
  if(active()&&marker.isConnected){
   candidateIndex++;
   tabState.delete('likes');
@@ -3192,9 +3196,12 @@ async function submitDecision(person,yes,marker){
  tabState.delete('matches');
  tabState.delete('likes');
  if(yes)void fetchQuota(true).catch(()=>{});
- if(match&&page==='discover'&&!overlay.firstElementChild)matchDialog(person,match);
+ if(match&&['discover','likes'].includes(page)&&!overlay.firstElementChild)matchDialog(person,match);
 }
 function renderDiscover(keepHeading=false){
+ if(page==='likes'&&candidateIndex>=0&&candidates[candidateIndex]){
+  renderDeck(candidates[candidateIndex],true);return;
+ }
  if(page==='discover'){
   const approved=profile?.moderation_status==='approved';
   renderDeck(approved?candidates[candidateIndex]:null,approved);
@@ -4289,10 +4296,12 @@ case'confirm-reset-preview':
  }
  break;
 case'daily-profile':closeDialog();await navigate('profile');break;
+case'wallet-menu':
+ dialog(`<h2>Your hearts</h2><p>${walletText()} hearts available</p><button class="btn full" data-action="claim-hearts" ${canClaim()?'':'disabled'}>${claimLabel()}</button><button class="btn secondary full" data-action="premium">Buy hearts</button>`);break;
 case'claim-hearts':{
  if(!canClaim())break;
  const owner=user.id;b.disabled=true;
- try{const result=await rpc('claim_hearts');if(owner===user?.id){quotaRequest++;quota=result;syncWallet()}}
+ try{const result=await rpc('claim_hearts');if(owner===user?.id){quotaRequest++;quota=result;syncWallet();if(overlay.firstElementChild)closeDialog()}}
  catch{if(owner===user?.id){b.disabled=false;b.textContent='Retry claim'}}
  break;
 }
