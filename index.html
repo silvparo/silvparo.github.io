@@ -2169,7 +2169,7 @@ const leftToday=()=>hasPlus()?Infinity:Math.max(0,quota?.balance||0);
 const canClaim=()=>!!quota&&(quota.claimable||Date.parse(quota.reset)<=Date.now());
 const claimLabel=()=>!quota?'Checking…':canClaim()?'Claim daily likes':'Claimed +5';
 const walletText=()=>!quota?'…':hasPlus()?'∞':String(leftToday());
-function walletPill(){return `<button class="wallet" data-action="wallet-menu" aria-label="Hearts and daily reward"><span class="wallet-heart">${icon('heart')}</span><span class="wallet-count" aria-live="polite">${walletText()}</span></button>`}
+function walletPill(){return `<button class="wallet" data-action="premium" aria-label="Hearts and daily reward"><span class="wallet-heart">${icon('heart')}</span><span class="wallet-count" aria-live="polite">${walletText()}</span></button>`}
 let resetTimer;
 function syncWallet(){
  const count=root.querySelector('.wallet-count');if(count)count.textContent=walletText();
@@ -2272,7 +2272,7 @@ function planCard(){
  const action=appleClient?'apple-pass':nativeApp?'google-pass':'buy-premium';
  return `<section class="pass-card"><div class="wallet-title">${icon('heart')}${walletText()} hearts</div>
  <p class="plan-summary">One heart per like, including likes back. Passes are free.</p>
- ${canClaim()?'<button class="btn secondary full" data-action="daily-profile">Claim 5 free likes in Profile</button>':'<p class="plan-summary">Daily reward claimed · Resets at midnight UTC</p>'}
+ ${canClaim()?'<button class="btn secondary full" data-action="claim-hearts">Claim 5 free likes</button>':'<p class="plan-summary">Daily reward claimed · Resets at midnight UTC</p>'}
  <div class="plan-options" role="group" aria-label="Heart packs">${options}</div>
  <button class="btn full" data-action="${action}" ${available?'':'disabled'}>${available?'Buy '+previewPlans[chosenPlan][0]+' hearts · '+E(priceLabel(chosenPlan)):review?'Preview only':'Purchases unavailable'}</button></section>`;
 }
