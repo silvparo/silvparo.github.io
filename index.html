@@ -1620,6 +1620,28 @@ body .top .header-actions .wallet .wallet-heart svg path{fill:#d71739!important}
 .likes-header{display:flex;align-items:center;gap:10px;min-width:0}
 .likes-header strong{font-size:22px;letter-spacing:-.5px;white-space:nowrap}
 .likes-header .thread-back{flex:none}
+
+body .dialog:has(.heart-shop){max-width:440px}
+body .dialog:has(.heart-shop) .plus-top{margin-bottom:20px}
+body .dialog .heart-shop{display:grid;gap:0;padding:0;background:transparent;border:0}
+body .dialog .heart-shop .wallet-title{margin:0;font-size:26px;line-height:1.2}
+.heart-shop .shop-description{font-size:15px;color:var(--muted);margin:8px 0 20px;line-height:1.45}
+body .dialog .heart-shop .shop-reward{
+ display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;
+ min-height:56px;padding:12px 16px;border:1px solid #f0ccd3;border-radius:14px;
+ background:#fff2f4;color:#b71935;font-weight:700;text-align:left
+}
+body .dialog .heart-shop .shop-reward:disabled{background:#eff0f3;border-color:transparent;color:#777b85;opacity:1}
+.heart-shop .shop-section-title{margin:22px 0 10px;font-size:15px;font-weight:700}
+body .dialog .heart-shop .plan-options{display:grid;gap:8px;margin:0 0 16px}
+body .dialog .heart-shop .plan-options button{min-height:48px;padding:10px 14px;border-radius:12px}
+body .dialog .heart-shop>.btn{margin:0;min-height:48px}
+
+#root .deck-actions .claim:not(:disabled){
+ background:linear-gradient(to top,#a50e29 var(--level,0%),var(--red) var(--level,0%));
+ color:white
+}
+#root .deck-actions .claim:disabled{background:#eff0f3;color:#777b85}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div>
 <script>
@@ -2294,10 +2316,10 @@ function planCard(){
  const options=previewPlans.map(([amount],i)=>`<button type="button" data-action="plan-term" data-value="${i}" aria-pressed="${chosenPlan===i}"><span>${amount} hearts</span><strong>${E(priceLabel(i))}</strong></button>`).join('');
  const available=!review&&(nativeApp?storePrices[storeSKU(chosenPlan)]&&(appleClient||playReady):checkoutReady);
  const action=appleClient?'apple-pass':nativeApp?'google-pass':'buy-premium';
- return `<section class="pass-card"><div class="wallet-title">${icon('heart')}${walletText()} hearts</div>
- <p class="plan-summary">One heart per like, including likes back. Passes are free.</p>
- <button class="btn secondary full shop-reward" data-action="claim-hearts" ${canClaim()?'':'disabled'}>Daily reward: +5</button>
- <div class="plan-options" role="group" aria-label="Heart packs">${options}</div>
+ return `<section class="pass-card heart-shop"><div class="wallet-title">${icon('heart')}${walletText()} hearts</div>
+ <p class="shop-description">One heart per like. Passing is free.</p>
+ <button class="shop-reward" data-action="claim-hearts" ${canClaim()?'':'disabled'}>Daily reward: +5</button>
+ <h3 class="shop-section-title">Heart packs</h3><div class="plan-options" role="group" aria-label="Heart packs">${options}</div>
  <button class="btn full" data-action="${action}" ${available?'':'disabled'}>${available?'Buy '+previewPlans[chosenPlan][0]+' hearts · '+E(priceLabel(chosenPlan)):review?'Preview only':'Purchases unavailable'}</button></section>`;
 }
 async function checkCheckout(){
