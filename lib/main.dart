@@ -165,7 +165,7 @@ class _AppViewState extends State<_AppView> {
           await store.restorePurchases(applicationUserName: owner);
           return true;
         }
-        if (!const {'fooddate_hearts_35','fooddate_hearts_350','fooddate_hearts_700'}.contains(sku)) return false;
+        if (!const {'fooddate_hearts_35','fooddate_hearts_100','fooddate_hearts_250'}.contains(sku)) return false;
         final products = await store.queryProductDetails({sku});
         if (products.productDetails.isEmpty) return false;
         // The server consumes after the durable, idempotent grant.
@@ -302,8 +302,8 @@ class _AppViewState extends State<_AppView> {
                       if (!await store.isAvailable()) return <String, String>{};
                       final catalog = await store.queryProductDetails(const {
                         'fooddate_hearts_35',
-                        'fooddate_hearts_350',
-                        'fooddate_hearts_700',
+                        'fooddate_hearts_100',
+                        'fooddate_hearts_250',
                       });
                       return {
                         for (final item in catalog.productDetails)
@@ -979,7 +979,6 @@ body .plus-content .pass-card .btn.full{margin:0}
  body .plus-content .pass-card h2 br{display:none}
  body .plus-content .pass-card .plan-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}
  body .plus-content .plan-options button[data-action=plan-term]{display:grid;justify-items:center;padding:8px 2px;gap:3px;font-size:14px}
- body .plus-content .plan-options button[data-action=plan-term]::before{display:none}
  body .plus-content .plan-options button strong{margin:0}
 }
 .pass-card .plus-benefits{margin:16px 0 20px;padding:0;border-block:1px solid var(--line)}
@@ -1183,8 +1182,6 @@ body .pass-card .plan-options button{
  background:var(--surface);color:var(--ink);border:1px solid transparent;text-align:left
 }
 body .pass-card .plan-options button[aria-pressed=true]{background:var(--redlight);border-color:var(--red);color:var(--red)}
-.pass-card .plan-options button::before{content:"";flex:none;box-sizing:border-box;width:16px;height:16px;border-radius:50%;background:white;border:1.5px solid #b7b7c1}
-.pass-card .plan-options button[aria-pressed=true]::before{border:5px solid var(--red)}
 .pass-card .plan-options strong{margin-left:auto;font-size:inherit;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
 .pass-card .plan-options small{font-size:12px;font-weight:500}
 @media(max-width:360px){body .pass-card .plan-options button{gap:7px;padding-inline:9px}}
@@ -2128,7 +2125,9 @@ body .dialog .heart-shop .shop-reward:disabled{background:#eff0f3;color:#777b85}
 body .dialog .heart-shop .shop-reward:not(:disabled){color:white}
 
 .pack-count{display:inline-flex;align-items:center;gap:6px}
-.pack-count .fooddate-heart{width:17px;height:17px;color:var(--red)}
+.pack-count .fooddate-heart{width:20px;height:20px;color:var(--red)}
+.pack-count .fooddate-heart path{fill:none;stroke:currentColor;stroke-width:10;stroke-linejoin:round}
+.plan-options button[aria-pressed=true] .pack-count .fooddate-heart path{fill:currentColor}
 
 .settings-shop-label,.settings-shop-balance{display:inline-flex;align-items:center;gap:8px}
 .settings-shop-label{gap:16px}
@@ -2747,7 +2746,7 @@ function syncWallet(){
  const remaining=Date.parse(quota?.reset)-Date.now();
  if(remaining>0&&remaining<90000000)resetTimer=setTimeout(()=>fetchQuota(true),remaining+500);
 }
-const previewPlans=[['35','1.90'],['350','14.90'],['700','24.90']];
+const previewPlans=[['35','1.90'],['100','4.90'],['250','9.90']];
 let chosenPlan=0,storePrices={},storeBusy=false;
 const appleClient=nativeApp&&document.documentElement.dataset.platform==='iOS';
 const storeSKU=i=>'fooddate_hearts_'+previewPlans[i][0];
