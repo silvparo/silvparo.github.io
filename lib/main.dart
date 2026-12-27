@@ -470,7 +470,7 @@ body{font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45}h1,h
 
 .single-setup{max-width:560px;padding:32px 24px 48px}.single-setup .setup-header{align-items:center;gap:12px;margin-bottom:26px}.single-setup .setup-header h1{margin:0;line-height:1.15;font-size:30px}.single-setup .setup-header .btn{flex:none}.setup-section{margin:0 0 26px;padding:0 0 26px;border-bottom:1px solid var(--line)}.setup-section h2{font-size:19px;line-height:1.3;letter-spacing:-.02em;font-weight:700;margin:0 0 18px}.setup-section .choice:last-child,.setup-section .field:last-child{margin-bottom:0}.setup-section .photos{margin-bottom:18px}.single-setup .setup-submit{margin-top:4px}.single-setup .notice:empty{display:none}@media(max-width:760px){.single-setup{padding:24px 18px calc(32px + env(safe-area-inset-bottom))}.single-setup .setup-header h1{font-size:26px}.single-setup .setup-header{margin-bottom:24px}.setup-section{margin-bottom:22px;padding-bottom:22px}}
 /* Consistent 4px spacing system across the entire application. */
-:root{--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-10:40px;--gutter:24px;--header-height:72px;--nav-height:68px;--action-height:48px;--decision-height:58px;--bar-inset:var(--space-2);--content-width:960px}
+:root{--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-10:40px;--gutter:24px;--header-height:72px;--nav-height:72px;--action-height:48px;--decision-height:58px;--bar-inset:var(--space-2);--content-width:960px}
 .top{height:var(--header-height);padding-inline:max(var(--gutter),calc((100% - var(--content-width))/2));gap:var(--space-6)}
 .nav{gap:var(--space-6)}
 .nav button{gap:var(--space-2);padding-inline:var(--space-1)}
@@ -573,7 +573,7 @@ body{font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45}h1,h
 .meetup-form-note{margin-bottom:var(--space-4)}
 @media(min-width:761px){.profile-photo{max-height:none;aspect-ratio:4/4.25}.match-layout{height:min(72dvh,730px)}}
 @media(max-width:760px){
- :root{--gutter:16px;--header-height:60px}
+ :root{--gutter:16px;--header-height:64px}
  .top{padding-inline:var(--gutter);gap:var(--space-3)}
  .nav{gap:0;padding:0 var(--space-2) env(safe-area-inset-bottom);height:calc(var(--nav-height) + env(safe-area-inset-bottom))}
  .nav button{gap:var(--space-1);padding:8px 4px;min-height:0}
@@ -1059,7 +1059,7 @@ body:has(.conversation){overflow:hidden;overscroll-behavior:none}
  .conversation-list .chat-link,.conversation-list .avatar-link,.like-list .like-row{padding-block:14px}
 }
 /* Shared controls and content spacing */
-:root{--ui-icon:24px;--ui-hit:var(--action-height);--panel-inset:20px;}
+:root{--ui-icon:26px;--ui-hit:48px;--panel-inset:20px;}
 @media(max-width:760px){.app:is(.discover-page,.inbox){--page-gap:var(--gutter)}}
 /* Align the visible capitals with the photo edge, independent of badge and back button height. */
 .app:is(.discover-page,.inbox) > .app-heading{
@@ -1163,7 +1163,16 @@ body .settings .plan-info .plan-details{display:grid;gap:var(--space-2);padding:
 .profile-visual .profile-photo{touch-action:pan-y;overflow:hidden;user-select:none;-webkit-user-select:none}
 @media(prefers-reduced-motion:reduce){.profile-visual .photo-track{transition:none}}
 /* Keep the navigation and fixed actions aligned with the active tab. */
-.nav-content{display:contents}
+/* The whole column is tappable. Only the selected icon gets a background. */
+.nav-content{display:grid;place-items:center;width:min(64px,90%);height:44px;border-radius:22px;pointer-events:none}
+body .top .nav button[aria-current=page] .nav-content{background:var(--redlight);color:var(--red)}
+body .top .nav button[aria-current]:active .nav-content{background:#eeeef2}
+body .top .nav button[aria-current=page]:active .nav-content{background:#ffdee4}
+body .top .nav button[aria-current] .nav-content>.icon{display:grid;place-items:center;width:100%;height:100%}
+body .top .nav button[aria-current] .nav-content :is(.icon svg,svg.fooddate-heart){width:28px;height:28px}
+body .top .nav button .invitation-badge{top:calc(50% - 25px);left:calc(50% + 8px);height:21px;min-width:21px;border:2px solid white;line-height:17px;font-size:11px;font-weight:700;pointer-events:none}
+body .top .nav button[aria-current]:focus-visible{outline-offset:-5px;border-radius:18px}
+@media(hover:hover){body .top .nav button[aria-current=false]:hover .nav-content{background:var(--surface)}}
 .top:has(.nav){grid-template-columns:minmax(0,1fr) auto}
 .top .nav{
  position:fixed;inset:auto 0 0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
@@ -1268,7 +1277,7 @@ body .app.match-profile>.profile-card{width:calc(100% - 2 * var(--gutter));paddi
 .inbox .date-link .details strong{font-size:17px}
 .inbox .date-link small{font-size:14px;line-height:1.4}
 .inbox .match-portrait{position:relative;display:block}
-.inbox .match-portrait .avatar{width:60px;height:60px}
+.inbox .match-portrait .avatar{width:64px;height:64px;margin:0}
 .inbox .chat-pin{position:absolute;right:-3px;bottom:-2px;background:var(--red);color:white;border:2px solid white;border-radius:50%;width:24px;height:24px;display:grid;place-items:center}
 .inbox .chat-pin svg{width:13px;height:13px;stroke:currentColor;stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round;transform:rotate(35deg)}
 .inbox .chat-link .meta strong{display:block;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
@@ -1372,9 +1381,12 @@ body .app.discover-page.has-candidate .swipe-actions button.btn:hover:not(:activ
 .quiet-hero p{font-size:15px;line-height:1.45;color:#535965;text-wrap:pretty;margin:10px auto 18px;max-width:34ch}
 body .quiet-hero .btn.full+.btn.full{margin-top:10px}
 body .conversation .chat-body .starter{width:100%;margin:auto;padding:14px 0}
-body .conversation .conversation-head .thread-back{margin-right:4px}
-body .conversation .conversation-head .thread-menu svg{translate:5px 0}
-body .conversation .thread-person .avatar{width:36px;height:36px;flex:none}
+
+
+body .conversation .thread-person .avatar{width:48px;height:48px;flex:none}
+body .conversation .thread-person{gap:12px;min-height:52px;border:0;overflow:hidden}
+body .conversation .thread-name{flex:1;min-width:0}
+body .conversation .conversation-head .thread-back{margin-right:8px}
 body .conversation .thread-name strong{font-size:18px;letter-spacing:-.45px;line-height:1.2}
 body .conversation .starter strong{font-size:23px;letter-spacing:-.7px;margin:14px 0 6px}
 .starter .intro-pair{display:flex;align-items:center;justify-content:center}
@@ -1796,7 +1808,7 @@ body :is(input,textarea,[contenteditable=true],[contenteditable=true] *){
 body :is(img,svg,a){-webkit-user-drag:none}
 .inbox .conversation-list .match-row:is(.incoming,.sent){align-items:center;margin:8px 0;border:0;border-radius:16px;background:var(--redlight);padding:0 12px}
 .inbox .conversation-list .match-row.sent{background:#f6f6f8}
-.inbox .invite-action{flex:none;min-height:44px;padding:0 12px;border:0;border-radius:20px;background:var(--red);color:white;font:inherit;font-size:14px;font-weight:600}
+.inbox .invite-action{flex:none;min-height:var(--ui-hit);padding:0 12px;border:0;border-radius:20px;background:var(--red);color:white;font:inherit;font-size:14px;font-weight:600}
 .inbox .sent .invite-action{background:white;color:var(--ink)}
 .inbox .invite-action:active{filter:brightness(.92)}
 .inbox .chat-link .snippet,.inbox .date-link small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -1804,18 +1816,21 @@ body :is(img,svg,a){-webkit-user-drag:none}
 .inbox .match-row:is(.incoming,.sent) .chat-link{padding-right:8px}
 .inbox .incoming .snippet{color:var(--red)}
 @media(max-width:360px){
- .inbox .match-row:is(.incoming,.sent) .avatar{width:44px;height:44px}
+ .inbox .match-row:is(.incoming,.sent) .avatar{width:52px;height:52px}
  .inbox .invite-action{padding:0 9px}
 }
 body .conversation{grid-template-rows:auto minmax(0,1fr) auto}
 body .conversation .chat-form{gap:8px}
 .conversation .chat-form .input{flex:1;min-width:0}
-.conversation .chat-calendar{position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;background:transparent;color:var(--ink);border:0;padding:0}
+.conversation .chat-calendar{position:relative;display:grid;place-items:center;flex:none;width:var(--ui-hit);height:var(--ui-hit);border-radius:50%;background:var(--surface);color:var(--ink);border:0;padding:0}
 .conversation .chat-calendar svg{width:24px;height:24px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;fill:none}
 .chat-calendar.has-date:after{content:'';position:absolute;right:5px;top:5px;background:var(--red);width:8px;height:8px;border-radius:50%;border:2px solid white}
-.chat-greeting{margin:auto;text-align:center;color:var(--muted);font-size:16px;overflow-wrap:anywhere}
+.chat-greeting{margin:auto;display:grid;justify-items:center;gap:14px;padding:16px 0;text-align:center;color:var(--ink);font-size:20px;letter-spacing:-.5px;overflow-wrap:anywhere}
+.chat-greeting button{display:block;padding:0;background:none;border:0;border-radius:50%}
+.chat-greeting button .avatar{width:clamp(72px,14dvh,104px);height:clamp(72px,14dvh,104px);font-size:28px;margin:0}
+.chat-greeting button:active{opacity:.85}
 body .conversation .bubble.mine{background:#fff0f2;color:var(--ink)}
-body .conversation .bubble time{color:var(--muted);font-size:11px;opacity:1}
+body .conversation .bubble time{color:var(--muted);font-size:12px;opacity:1}
 body .conversation .bubble.grouped{margin-bottom:-6px}
 body .conversation .meetup-details{gap:6px}
 body .conversation .meetup-details strong{font-size:15px;font-weight:400}
@@ -1825,11 +1840,11 @@ body .conversation .meetup-details div:first-child strong{font-size:17px;font-we
 body:has(.deck) #overlay *{animation:none!important;transition:none!important}
 #root .deck{
  position:fixed;inset:var(--header-height) 0 calc(var(--nav-height) + env(safe-area-inset-bottom));grid-template-columns:minmax(0,1fr);overflow:hidden;
- display:grid;grid-template-rows:minmax(0,1fr) 60px;gap:8px;
+ display:grid;grid-template-rows:minmax(0,1fr) 60px;gap:12px;
  --deck-width:var(--content-width);
  margin-inline:auto;max-width:calc(var(--deck-width) + 2 * var(--gutter) + env(safe-area-inset-left) + env(safe-area-inset-right));
  padding:8px calc(var(--gutter) + env(safe-area-inset-right)) 12px calc(var(--gutter) + env(safe-area-inset-left));
- background:#fff;color:#000;font:400 14px system-ui,sans-serif;--red:#dc143c
+ background:#fff;color:var(--ink);font:inherit
 }
 @media(max-width:760px){#root .deck{--deck-width:488px}}
 @media(max-width:520px) and (max-height:799px){#root .deck{--gutter:clamp(12px,2dvh,16px)}}
@@ -1845,36 +1860,75 @@ body:has(.deck) #overlay *{animation:none!important;transition:none!important}
 .deck-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .deck-card [hidden]{display:none!important}
 .deck-card::after{content:"";position:absolute;inset:0 0 auto;height:140px;background:linear-gradient(to bottom,rgba(0,0,0,.6),transparent);pointer-events:none}
-.deck-bars{position:absolute;z-index:1;inset:12px 14px auto;display:flex;gap:4px}
-.deck-bars i{flex:1;height:3px;background:#fff6}
+.deck-bars{position:absolute;z-index:1;inset:16px 16px auto;display:flex;gap:5px}
+.deck-bars i{flex:1;height:4px;border-radius:4px;background:#fff6}
 .deck-bars i.viewed{background:white}
-.deck-name{position:absolute;z-index:1;inset:32px 56px auto 16px;font-size:24px;font-weight:700;line-height:1.2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.deck-menu{position:absolute;z-index:2;top:22px;right:6px;width:44px;height:44px}
+.deck-name{position:absolute;z-index:1;inset:32px 60px auto 16px;font-size:24px;font-weight:700;line-height:1.2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.deck-menu{position:absolute;z-index:2;top:22px;right:6px;width:var(--ui-hit);height:var(--ui-hit)}
 .deck-info{margin:0;position:absolute;inset:auto 0 0;max-height:100%;padding:80px 16px 20px;overflow:auto;background:linear-gradient(to bottom,transparent,rgba(0,0,0,.62));line-height:1.4;overflow-wrap:anywhere}
 .deck-info dt{font-size:14px;font-weight:400;color:#fffc}
 .deck-info dd{margin:4px 0 0;font-size:24px;font-weight:600}
 .deck-info dd+dt{margin-top:16px}
 .deck-confirm{position:absolute;inset:0;z-index:3;display:grid;place-items:center}
-.deck-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#root .deck-actions button{border-radius:20px;color:black;background:#eee}
+.deck-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#root .deck-actions button{border-radius:20px;color:var(--ink);background:#eff0f3}
 #root .deck-actions .held{background:#ccc}
-#root .deck-actions .charge{color:white;background:linear-gradient(90deg,#dc143c var(--level),#f3b8c4 var(--level))}
-#root .deck-actions .charge.full{background:#dc143c}
+#root .deck-actions .charge{color:white;background:linear-gradient(90deg,var(--red) var(--level),#f3b8c4 var(--level))}
+#root .deck-actions .charge.full{background:var(--red)}
 #root .deck-actions .charge.full.held{background:#b31031}
 #root .deck-actions .deck-edit{grid-column:1/-1;font-weight:700;font-size:16px}
 .deck-empty{display:grid;align-content:center;justify-items:center;gap:16px;grid-row:1/-1}
 .deck-empty strong{font-size:clamp(20px,5vw,24px);letter-spacing:-.04em}
-.deck-empty.caught{position:relative;grid-row:1;gap:8px;border-radius:20px;background:linear-gradient(#f6f6f8,#fff 50%,#f6f6f8);box-shadow:inset 0 0 0 1px #ececf0,0 4px 14px #1717280a;overflow:hidden}
-.caught .ghost{position:absolute;inset:20px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;pointer-events:none}
-.ghost:before,.ghost:after{content:"";height:12px;border-radius:6px;background:#e7e7eb;width:42%}
-.ghost:after{width:26%;height:8px}
-.ghost span{position:absolute;inset:0 0 auto;display:flex;gap:5px}
-.ghost i{flex:1;height:4px;background:#e5e5e9;border-radius:4px}
-@media(max-height:520px){.caught .ghost{display:none}}
-#root .deck-empty button{color:#dc143c;min-height:44px}
-body:has(.deck) #overlay{--red:#dc143c}
+.deck-empty.caught{
+ position:relative;grid-row:1;min-height:0;overflow:hidden;isolation:isolate;border-radius:20px;
+ background:linear-gradient(150deg,#e6e7ea,#c9cbd1);box-shadow:inset 0 0 0 1px #00000008;
+ align-content:end;justify-items:stretch;padding:14px;container-type:size
+}
+.caught .placeholder-photo{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.placeholder-photo::before,.placeholder-photo::after{
+ content:"";position:absolute;left:50%;transform:translateX(-50%);background:#b4b7bf
+}
+.placeholder-photo::before{width:min(40cqw,27cqh);aspect-ratio:1;bottom:54%;border-radius:50%}
+.placeholder-photo::after{width:min(96cqw,67cqh);height:50%;bottom:-2%;border-radius:50% 50% 0 0}
+.caught .deck-bars i{background:#ffffffa6;border-radius:4px}
+.caught .deck-bars::after{content:"";position:absolute;top:21px;left:2px;width:32%;height:17px;background:#ffffff91;border-radius:6px}
+.caught-copy{padding:18px;border-radius:16px;background:#ffffffef;box-shadow:0 4px 16px #1819210d}
+.caught-copy strong{display:block;line-height:1.2}
+.caught-copy p{margin:6px 0 14px;color:#585961;font-size:14px}
+#root .deck .caught-copy button{min-height:46px;width:100%;background:#e9eaee;border-radius:12px;font-weight:650}
+#root .deck .caught-copy button:active{background:#dadbe1}
+@container (max-height:320px){.caught-copy{padding:12px}.caught-copy p{display:none}.caught-copy strong{margin-bottom:8px}}
+@container (max-height:180px){.caught .deck-bars,.caught .placeholder-photo{display:none}.caught-copy{overflow:auto}}
+
 body:has(.deck) .dialog:has(.deck-options){box-shadow:none}
-.deck-options button{width:100%;height:48px;background:white;border:0;color:black;font:400 14px system-ui}
+.deck-options button{width:100%;min-height:var(--action-height);background:white;border:0;color:var(--ink);font:inherit;font-size:16px;font-weight:500}
+/* Common controls and typography across account, inbox and overlays. */
+body{--control-radius:16px;--action-radius:16px;--action-height:50px;--panel-gap:16px}
+body #root .app:is(.inbox,.discover-page)>.likes-heading{min-height:40px;gap:10px;margin:0 0 16px;align-items:center}
+body #root .app .likes-heading h1{font-size:26px;letter-spacing:-.8px;line-height:1.2}
+body #root .app .likes-count{min-width:30px;height:30px;font-size:14px}
+body #root .app :is(.quiet-hero,.liked-person,.date-link,.meetup-card),body .settings .plan-info .plan-details{border-radius:20px}
+body #root .inbox .conversation-list :is(.avatar-link,.chat-link){padding-block:12px}
+body #root .inbox .chat-link .meta{overflow:hidden}
+body #root .conversation .chat-form :is(.input,button.btn){height:var(--ui-hit);min-height:var(--ui-hit);border-radius:24px}
+body #root .conversation .chat-form button.btn{width:var(--ui-hit);min-width:var(--ui-hit)}
+body #root .conversation .chat-form .input{background:var(--surface);border:1px solid transparent;padding-inline:14px}
+body #root .conversation .chat-form .input:focus{border-color:var(--red);background:white}
+body #root .conversation .chat-form svg{width:24px;height:24px}
+body :is(.app.settings,.dialog) .setting-row{min-height:56px;gap:12px;font-size:16px}
+body :is(.auth-box,.setup,.dialog,.settings) :is(input:not([type=range],[type=checkbox],[type=radio],[type=file]),select,textarea){font-size:16px}
+body :is(.auth-box,.setup,.dialog,.settings) :is(.btn,.choice button,.input:not(textarea)){min-height:var(--action-height)}
+body :is(.dialog,.setup) :is(.choice button,.plan-options button,.setting-row){touch-action:manipulation}
+body :is(.top,.conversation-head,.match-profile-top,.dialog) :is(.thread-back,.thread-menu,.close-icon,.settings-wheel,.location-filter){min-width:var(--ui-hit);min-height:var(--ui-hit);touch-action:manipulation}
+body :is(.conversation-head,.match-profile-top,.header-actions,.dialog) button:is(.thread-back,.thread-menu,.close-icon,.settings-wheel,.location-filter):active svg{opacity:.58}
+body .dialog .filters-title{align-items:center;gap:8px}
+body .dialog :is(.filters-title,.plus-top) .close-icon{margin-block:0}
+@media(max-width:360px){
+ body #root .inbox .conversation-list .avatar-link{padding-right:8px}
+ body .inbox .match-portrait .avatar{width:54px;height:54px}
+ body #root .conversation .chat-form{gap:6px}
+ body #root .conversation .chat-form .input{padding-inline:10px}
+}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div><div id="toast" hidden class="toast" role="status"></div>
 <script>
@@ -2830,8 +2884,11 @@ function renderDeck(person,ready,own=false){
    return;
   }
   empty.classList.add('caught');
-  empty.innerHTML=`<div class="ghost" aria-hidden="true"><span>${'<i></i>'.repeat(6)}</span></div>
-   <strong>You’re all caught up</strong><button data-action="refresh-passes">See passed profiles</button>`;
+  empty.innerHTML=`<div class="placeholder-photo" aria-hidden="true"></div>
+   <div class="deck-bars" aria-hidden="true">${'<i></i>'.repeat(6)}</div>
+   <div class="caught-copy"><strong>You’re all caught up</strong>
+   <p>New profiles will appear here.</p>
+   <button data-action="refresh-passes">See passed profiles</button></div>`;
   root.querySelector('.charge').classList.add('full');
   root.querySelectorAll('.deck-actions button').forEach(button=>{
    deckPress(button);
@@ -2855,7 +2912,7 @@ function renderDeck(person,ready,own=false){
  warmProfiles();
  card.innerHTML=`<div class="deck-bars">${'<i></i>'.repeat(6)}</div>
  <div class="deck-name">${E(person.name)}, ${E(person.birthdate?yearsOld(person.birthdate):person.age)}</div>
- <button class="deck-menu" aria-label="Profile options">${deckIcon('more')}</button>
+ <button class="deck-menu" aria-label="Profile options">${deckIcon('more',28)}</button>
  <dl class="deck-info" hidden></dl>`;
  if(own)card.querySelector('.deck-menu').remove();
  const images=person.photos.slice(0,3).map((path,i)=>{
@@ -3071,7 +3128,9 @@ function updateDateSummary(){
 }
 function chatWelcome(){
  const person=matches.find(m=>m.id===currentMatch)?.person;
- return person?`<p class="chat-greeting">Say hi to ${E(person.name)}</p>`:'';
+ return person?`<div class="chat-greeting">
+  <button type="button" data-action="view-match" aria-label="View ${E(person.name)}’s profile">${avatar(person)}</button>
+  <strong>Say hi to ${E(person.name)}</strong></div>`:'';
 }
 function chatItem(message,index,items){
  if(message.kind==='meetup')return meetupCard(message);
