@@ -1570,6 +1570,7 @@ body .top .wallet svg{width:18px;height:18px}
 .wallet-title svg{color:#dc193b;width:28px}
 
 /* Keep controls and artwork stationary across viewport and keyboard changes. */
+html,body{touch-action:manipulation}
 html,body,#root,.top,.top *,button,button *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none}
 input,textarea,[contenteditable=true]{-webkit-user-select:text!important;user-select:text!important}
 button,.deck-card,.top .nav button[aria-current]{touch-action:manipulation}
@@ -2770,7 +2771,7 @@ function renderDeck(person,ready,own=false){
   if(!info.hidden){info.innerHTML=details[photo];info.scrollTop=0}
  }
  show(0);
- let photoTouch=null;
+
  function turnAt(x){
   if(busy)return;
   const rect=card.getBoundingClientRect();
@@ -2830,12 +2831,19 @@ async function submitDecision(person,yes,marker){
   {opacity:1,transform:'scale(1.08)',offset:.55},
   {opacity:1,transform:'scale(1)'}
  ],{duration:reduceMotion()?0:200,easing:'ease-out',fill:'forwards'});
- await animation.finished.catch(()=>{});
+ animation.finished.then(()=>marker.remove(),()=>marker.remove());
  const active=()=>user?.id===owner&&(page==='discover'||page==='likes')&&candidates===people;
  if(active()&&marker.isConnected){
   candidateIndex++;
   tabState.delete('likes');
   tabState.delete('matches');
+  // Keep feedback in the photo grid cell without blocking the next profile.
+  const deck=root.querySelector('.deck');
+  if(deck){
+   deck.querySelector(':scope > .deck-confirm')?.remove();
+   marker.style.gridArea='1 / 1';
+   deck.append(marker);
+  }
   renderDiscover();
   if(candidateIndex>=100&&!people[candidateIndex]){
    void loadCandidates().then(()=>{if(page==='discover'&&user?.id===owner)renderDiscover()}).catch(()=>toast('Could not load profiles.'));
@@ -3611,6 +3619,29 @@ document.addEventListener('pointerover',e=>{
  if(!button||e.relatedTarget?.closest?.('button:enabled')===button)return;
  haptic('hover');
 },{capture:true,passive:true});
+// Complete touch taps on release without waiting for the WebView synthetic click.
+// Keep native scrolling, keyboard activation and hold gestures independent.
+let quickTap=null;
+const quickTarget='button[data-action=nav],.choice button,.deck-card,.deck-menu';
+document.addEventListener('touchstart',e=>{
+ const el=e.target.closest(quickTarget);
+ const touch=e.touches[0];
+ quickTap=el&&e.touches.length===1?{el,x:touch.clientX,y:touch.clientY}:null;
+},{capture:true,passive:true});
+document.addEventListener('touchmove',e=>{
+ const p=e.touches[0];
+ if(quickTap&&Math.hypot(p.clientX-quickTap.x,p.clientY-quickTap.y)>10)quickTap=null;
+},{capture:true,passive:true});
+document.addEventListener('touchcancel',()=>quickTap=null,true);
+document.addEventListener('touchend',e=>{
+ const tap=quickTap;
+ quickTap=null;
+ if(!tap||!e.cancelable||!tap.el.isConnected||tap.el.disabled)return;
+ const p=e.changedTouches[0];
+ if(!tap.el.contains(document.elementFromPoint(p.clientX,p.clientY)))return;
+ e.preventDefault();
+ tap.el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1,clientX:p.clientX,clientY:p.clientY}));
+},{capture:true,passive:false});
 // Capture before controls that handle pointerup replace their own DOM.
 function controlFeedback(target){
  const control=target.closest('button:enabled,a[href],[role=button],select,input[type=checkbox],input[type=radio],input[type=range]');
@@ -3990,7 +4021,7 @@ case'settings':if(!user||!profile||editing)break;
  form.elements.min_age.value=18;form.elements.max_age.value=100;form.oninput();break;
 }case'nav':
  if(b.closest('.nav')){activateNav(v);break}
- if(!loading)await navigate(v);break;
+ await navigate(v);break;
 
 case'edit':editOrigin=page;closeDialog();page='edit';editing=true;draft=structuredClone(profile);step=0;renderSetup();window.scrollTo(0,0);break;case'cancel-edit':if(setupBusy)break;editing=false;draft=structuredClone(profile);if(editOrigin==='profile'){await navigate('profile');break}page='settings';renderSettings();window.scrollTo(0,0);break;case'photo-index':showPhoto(+b.dataset.index);break;case'swipe':await swipe(v);break;case'refresh-passes':case'refresh':{
  const owner=user?.id;
