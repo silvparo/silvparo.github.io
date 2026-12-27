@@ -2037,6 +2037,18 @@ body .top .wallet svg{width:18px;height:18px}
 #root .deck-actions .claim:disabled{background:#fff0f2;color:#aa1832}
 .plus-content .wallet-title{display:flex;align-items:center;gap:8px;font-size:28px;font-weight:750;margin:12px 0}
 .wallet-title svg{color:#dc193b;width:28px}
+
+/* Keep controls and artwork stationary across viewport and keyboard changes. */
+html,body,#root,.top,.top *,button,button *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none}
+input,textarea,[contenteditable=true]{-webkit-user-select:text!important;user-select:text!important}
+button,.deck-card,.top .nav button[aria-current]{touch-action:manipulation}
+.top .brand-mark,.top .nav svg{transform-origin:center!important;translate:none!important}
+.top .brand-mark.pulse,.top .nav button[aria-current=page] svg,.top .nav .tap-pop{animation:none!important}
+.auth,.auth-main{height:auto!important;max-height:none!important;overflow:visible!important}
+.auth{min-height:100svh;align-items:center}
+.auth-main{padding-block:24px!important}
+.deck-card,.deck-card img{animation:none!important;transition:none!important}
+.edit-head{margin-block:0!important}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div>
 <script>
@@ -2231,9 +2243,9 @@ function datesList(){
 setInterval(()=>{if(user&&profile&&!document.hidden)refreshAlerts()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAlerts()});
 function headerAction(){
- if(page==='settings')return '';
+ if(page==='settings')return walletPill();
  if(page==='profile')return `${walletPill()}<button type="button" class="settings-wheel" data-action="settings" aria-label="Settings" title="Settings">${icon('settings')}</button>`;
- if(page!=='discover')return '';
+ if(page!=='discover')return walletPill();
  const count=activeFilters(discoverFilters());
  return `${walletPill()}<button class="location-filter" aria-label="Discover filters${count?', '+count+' active':''}" data-active="${!!count}" data-action="location">${icon('filters')}</button>`;
 }
@@ -3104,20 +3116,8 @@ function renderDeck(person,ready,own=false){
   const rect=card.getBoundingClientRect();
   show(section+(x<rect.left+rect.width/2?-1:1));
  }
- card.onpointerdown=e=>{
-  if(!e.isPrimary||e.button!==0||e.target.closest('button'))return;
-  photoTouch={id:e.pointerId,x:e.clientX,y:e.clientY};
- };
- card.onpointerup=e=>{
-  if(!photoTouch||photoTouch.id!==e.pointerId)return;
-  const touch=photoTouch;photoTouch=null;
-  if(Math.abs(e.clientX-touch.x)<12&&Math.abs(e.clientY-touch.y)<12)
-   turnAt(e.clientX);
- };
- card.onpointercancel=()=>{photoTouch=null};
  card.onclick=e=>{
-  // Pointer taps are handled on release. Keep synthetic accessibility clicks.
-  if(e.detail===0&&!e.target.closest('button'))turnAt(e.clientX||card.getBoundingClientRect().right);
+  if(!e.target.closest('button'))turnAt(e.detail?e.clientX:card.getBoundingClientRect().right);
  };
  if(own){deckPress(pass);deckPress(like);syncWallet();void fetchQuota(true);return}
  card.querySelector('button').onclick=()=>{
@@ -3942,35 +3942,10 @@ document.addEventListener('pointerover',e=>{
  if(!button||e.relatedTarget?.closest?.('button:enabled')===button)return;
  haptic('hover');
 },{capture:true,passive:true});
-// Activate ordinary buttons on touch-down. There is no debounce or
-// click cooldown. Hold controls keep their own pointer lifecycle.
-let activatingPointer=false,handledPointerClick=false;
-document.addEventListener('pointerdown',e=>{
- handledPointerClick=false;
- if(e.button!==0)return;
- const button=e.target.closest('button:enabled');
- if(!button)return;
- haptic(button.closest('.nav')?'navigation':'threshold');
- // StoreKit and payment sheets need the browser's genuine completed tap.
- // File pickers also require a trusted user activation.
- if(button.closest('.deck-actions')||button.matches(
-  '[data-action="apple-pass"],[data-action="google-pass"],[data-action="buy-premium"],[data-action="photo"]'
- ))return;
- handledPointerClick=true;
- activatingPointer=true;
- try{button.click()}finally{activatingPointer=false}
-},{capture:true,passive:true});
-// The browser may also synthesize a click after touch release. The action
-// already ran on pointer-down, so ignore only that compatibility event.
-document.addEventListener('click',e=>{
- if(e.detail>0&&handledPointerClick){
-  handledPointerClick=false;
-  e.preventDefault();e.stopImmediatePropagation();
- }
-},true);
+// Native click handles touch, mouse and keyboard independently.
 document.addEventListener('click',e=>{
  const button=e.target.closest('button:enabled');
- if(button&&e.detail===0&&!activatingPointer)haptic(button.closest('.nav')?'navigation':'threshold');
+ if(button&&e.detail===0)haptic(button.closest('.nav')?'navigation':'threshold');
  if(!button||button.closest('.nav,.portrait-menu,.portrait-page,.portrait-note'))return;
  if(button.closest('.swipe-actions'))return;
  const visual=button.matches('.liked-person')?button:button.querySelector('.avatar')||
