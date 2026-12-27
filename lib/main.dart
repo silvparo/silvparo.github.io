@@ -2065,12 +2065,22 @@ body .top .nav{
 }
 body .top .header-actions .wallet .wallet-heart svg path{fill:#d71739!important}
 
-#root .deck-actions .claim{display:flex;align-items:center;justify-content:center;gap:7px}
+#root .deck-actions .claim{display:flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(to top,#dc193b var(--level,0%),#fff0f2 var(--level,0%));color:#b71935;touch-action:none}
+#root .deck-actions .claim:disabled,.shop-reward:disabled{background:#eff0f3;color:#777b85;opacity:1}
+.shop-reward{display:flex;align-items:center;justify-content:center;gap:7px}
+.shop-reward::before{content:"";width:21px;height:21px;background:currentColor;-webkit-mask:var(--gift-icon) center / contain no-repeat}
 #root .deck-actions .claim::before{
  content:"";width:21px;height:21px;flex:none;background:currentColor;
- -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='8' width='18' height='4' rx='1'/%3E%3Cpath d='M5 12v9h14v-9M12 8v13M12 8C4 8 5 2 8 3c2 0 4 5 4 5Zm0 0c8 0 7-6 4-5-2 0-4 5-4 5Z'/%3E%3C/svg%3E") center / contain no-repeat;
+
+ -webkit-mask:var(--gift-icon) center / contain no-repeat;
 
 }
+:root{ --gift-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='8' width='18' height='4' rx='1'/%3E%3Cpath d='M5 12v9h14v-9M12 8v13M12 8C4 8 5 2 8 3c2 0 4 5 4 5Zm0 0c8 0 7-6 4-5-2 0-4 5-4 5Z'/%3E%3C/svg%3E");}
+#root .deck-actions .claim::before{-webkit-mask:var(--gift-icon) center / contain no-repeat}
+
+.likes-header{display:flex;align-items:center;gap:10px;min-width:0}
+.likes-header strong{font-size:22px;letter-spacing:-.5px;white-space:nowrap}
+.likes-header .thread-back{flex:none}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div>
 <script>
@@ -2272,7 +2282,7 @@ function headerAction(){
  return `${walletPill()}<button class="location-filter" aria-label="Discover filters${count?', '+count+' active':''}" data-active="${!!count}" data-action="location">${icon('filters')}</button>`;
 }
 let settingsOrigin='profile',editOrigin='settings';
-function top(setup=false){const active=page==='settings'?settingsOrigin:page;return `<header class="top">${logo()}${setup?'':`<nav class="nav" aria-label="Main navigation">${['discover','likes','matches','profile'].map(n=>`<button aria-current="${active===n?'page':'false'}" class="${active===n?'active':''}" data-action="nav" data-value="${n}" aria-label="${n[0].toUpperCase()+n.slice(1)}"><span class="nav-content">${icon(n==="likes"?"heart":n)}</span>${n==='matches'?invitationBadge():''}</button>`).join('')}</nav><div class="header-actions">${headerAction()}</div>`}</header>`}
+function top(setup=false){const active=page==='settings'?settingsOrigin:page;return `<header class="top">${page==='likes'&&candidateIndex>=0?'<div class="likes-header"><button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button><strong>Likes you</strong></div>':logo()}${setup?'':`<nav class="nav" aria-label="Main navigation">${['discover','likes','matches','profile'].map(n=>`<button aria-current="${active===n?'page':'false'}" class="${active===n?'active':''}" data-action="nav" data-value="${n}" aria-label="${n[0].toUpperCase()+n.slice(1)}"><span class="nav-content">${icon(n==="likes"?"heart":n)}</span>${n==='matches'?invitationBadge():''}</button>`).join('')}</nav><div class="header-actions">${headerAction()}</div>`}</header>`}
 function renderAuth(){root.innerHTML=`<main class="auth"><section class="auth-main"><div class="auth-box"><div class="auth-brand">${logo()}<p>Find your next date over a meal.</p></div><form id="auth-form"><div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></div><div class="field"><label for="password">Password</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" data-action="reveal" aria-controls="password" aria-label="Show password" aria-pressed="false">Show</button></div></div><div id="notice" class="notice" role="alert"></div><button class="btn full" type="submit">Log in</button></form><button class="btn secondary full" data-action="start-signup">Create account</button><button type="button" class="auth-help" data-action="forgot-password">Forgot password?</button><!--mobile-notice--></div></section><footer class="auth-footer">${legalLinks()}</footer></main>`}
 function yearsOld(value,today=new Date().toISOString().slice(0,10)){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(value||''))return null;
@@ -2635,8 +2645,15 @@ async function fetchQuota(keepOnFailure=false){
 const hasPlus=()=>!!quota?.expires&&Date.parse(quota.expires)>Date.now();
 const leftToday=()=>hasPlus()?Infinity:Math.max(0,quota?.balance||0);
 const canClaim=()=>!!quota&&(quota.claimable||Date.parse(quota.reset)<=Date.now());
-const claimLabel=()=>!quota?'Checking…':canClaim()?'Claim daily likes':'Claimed +5';
+const claimLabel=()=> 'Daily reward: +5';
 const walletText=()=>!quota?'…':hasPlus()?'∞':String(leftToday());
+async function claimDaily(button){
+ if(!canClaim())return;
+ const owner=user.id;
+ if(button)button.disabled=true;
+ try{const result=await rpc('claim_hearts');if(owner===user?.id){quotaRequest++;quota=result;syncWallet();if(overlay.firstElementChild)closeDialog()}}
+ catch{if(button)button.disabled=false;toast('Could not claim reward. Try again.')}
+}
 function walletPill(){return `<button class="wallet" data-action="premium" aria-label="Hearts and daily reward"><span class="wallet-heart">${icon('heart')}</span><span class="wallet-count" aria-live="polite">${walletText()}</span></button>`}
 let resetTimer;
 function syncWallet(){
@@ -2740,7 +2757,7 @@ function planCard(){
  const action=appleClient?'apple-pass':nativeApp?'google-pass':'buy-premium';
  return `<section class="pass-card"><div class="wallet-title">${icon('heart')}${walletText()} hearts</div>
  <p class="plan-summary">One heart per like, including likes back. Passes are free.</p>
- ${canClaim()?'<button class="btn secondary full" data-action="claim-hearts">Claim 5 free likes</button>':'<p class="plan-summary">Daily reward claimed · Resets at midnight UTC</p>'}
+ <button class="btn secondary full shop-reward" data-action="claim-hearts" ${canClaim()?'':'disabled'}>Daily reward: +5</button>
  <div class="plan-options" role="group" aria-label="Heart packs">${options}</div>
  <button class="btn full" data-action="${action}" ${available?'':'disabled'}>${available?'Buy '+previewPlans[chosenPlan][0]+' hearts · '+E(priceLabel(chosenPlan)):review?'Preview only':'Purchases unavailable'}</button></section>`;
 }
@@ -2782,7 +2799,7 @@ async function openPremium(limitReached=false){
  dialog(premiumPanel(planCard(limitReached)));
 }
 function premiumPanel(content){
- return `<div class="plus-top"><strong>Hearts</strong><button type="button" aria-label="Close Hearts" class="close-icon" data-action="close-dialog">${icon('x')}</button></div><div class="plus-content">${content}</div>`;
+ return `<div class="plus-top"><strong>Shop</strong><button type="button" aria-label="Close Hearts" class="close-icon" data-action="close-dialog">${icon('x')}</button></div><div class="plus-content">${content}</div>`;
 }
 async function buyPremium(button){
  if(review||nativeApp||checkingOut||!checkoutReady||!quota||quota.expires)return;
@@ -3000,9 +3017,9 @@ function deckIcon(key,size=24,solid=false){
  return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="${key==='pass'?1.5:2}" stroke-linecap="round" stroke-linejoin="round" fill="${solid?'currentColor':'none'}">${featherPaths[key]}</svg>`;
 }
 function deckShell(own=false){
- const actions=own?`<button class="deck-edit" data-action="edit">Edit profile</button><button class="claim" data-action="claim-hearts" ${canClaim()?'':'disabled'}>${claimLabel()}</button>`:
+ const actions=own?`<button class="deck-edit" data-action="edit">Edit profile</button><button class="claim" aria-label="Hold to claim daily reward" ${canClaim()?'':'disabled'}>${claimLabel()}</button>`:
   `<button aria-label="Pass">${deckIcon('pass',32)}</button><button aria-label="Like" class="charge">${deckIcon('likes',32,true)}</button>`;
- return `${top()}${page==='likes'&&candidateIndex>=0?'<div class="likes-return"><button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button> Likes you</div>':''}<main class="deck" data-view="${page}"><section class="deck-card"></section>
+ return `${top()}<main class="deck" data-view="${page}"><section class="deck-card"></section>
  <div class="deck-actions">${actions}</div></main>`;
 }
 function deckPress(button){
@@ -3035,7 +3052,7 @@ function bindLikeHold(button,commit){
   const began=performance.now();
   let nextHaptic=110;
   function tick(){
-   if(!button.isConnected||document.hidden||root.inert||page!=='discover')return cancel();
+   if(!button.isConnected||document.hidden||root.inert||!['discover','likes','profile'].includes(page))return cancel();
    const elapsed=performance.now()-began;
    const progress=Math.min(1,elapsed/duration);
    if(elapsed>=nextHaptic&&progress<1){
@@ -3141,7 +3158,7 @@ function renderDeck(person,ready,own=false){
  card.onclick=e=>{
   if(!e.target.closest('button'))turnAt(e.detail?e.clientX:card.getBoundingClientRect().right);
  };
- if(own){deckPress(pass);deckPress(like);syncWallet();void fetchQuota(true);return}
+ if(own){deckPress(pass);bindLikeHold(like,()=>void claimDaily());syncWallet();void fetchQuota(true);return}
  card.querySelector('button').onclick=()=>{
   if(busy)return;
   safetyTarget=person;
@@ -4312,7 +4329,7 @@ case'reset-preview':
 case'confirm-reset-preview':
  if(review&&user?.email===reviewerEmail&&!storeBusy){
   b.disabled=true;
-  try{localStorage.removeItem('fooddate.reviewer.likeReset');localStorage.removeItem('fooddate.reviewer.likeReset.count')}catch{}
+  try{localStorage.removeItem('fooddate.review.wallet');localStorage.removeItem('fooddate.reviewer.likeReset');localStorage.removeItem('fooddate.reviewer.likeReset.count')}catch{}
   await logout();
   await openReviewTab(null);
   window.scrollTo(0,0);
@@ -4322,13 +4339,7 @@ case'confirm-reset-preview':
 case'daily-profile':closeDialog();await navigate('profile');break;
 case'wallet-menu':
  dialog(`<h2>Your hearts</h2><p>${walletText()} hearts available</p><button class="btn full" data-action="claim-hearts" ${canClaim()?'':'disabled'}>${claimLabel()}</button><button class="btn secondary full" data-action="premium">Buy hearts</button>`);break;
-case'claim-hearts':{
- if(!canClaim())break;
- const owner=user.id;b.disabled=true;
- try{const result=await rpc('claim_hearts');if(owner===user?.id){quotaRequest++;quota=result;syncWallet();if(overlay.firstElementChild)closeDialog()}}
- catch{if(owner===user?.id){b.disabled=false;b.textContent='Retry claim'}}
- break;
-}
+case'claim-hearts':await claimDaily(b);break;
 case'premium':await openPremium();break;case'plan-term':selectPlan(Number(v));break;case'buy-premium':await buyPremium(b);break;case'jump-date':jumpToDate();break;case'propose-meetup':if(pinnedDate())jumpToDate();else proposeMeetup();break;case'meetup-response':b.disabled=true;try{await respondMeetup(b.dataset.id,v)}finally{b.disabled=false}break;
 case'feedback':page='feedback';renderFeedback();window.scrollTo(0,0);break;
 case'feedback-back':page='settings';renderSettings();window.scrollTo(0,0);break;
