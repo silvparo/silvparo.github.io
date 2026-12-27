@@ -1532,7 +1532,7 @@ body .pass-card .plan-options button strong{letter-spacing:-.2px}
 /* Keep sign-in and registration on the original landing page. */
 body .auth-main:has(#auth-form){padding-block:clamp(20px,5dvh,48px)}
 body .auth-box:has(#auth-form){max-width:388px}
-body .auth-box:has(#auth-form) .auth-brand{margin-bottom:clamp(24px,4dvh,36px)}
+body .auth-box:has(#auth-form) .auth-brand{margin-bottom:32px}
 body .auth-box:has(#auth-form) .logo{font-size:42px;letter-spacing:-2.1px;gap:10px}
 body .auth-box:has(#auth-form) .brand-mark{width:74px;height:74px}
 body .auth-box:has(#auth-form) .auth-brand p{font-size:16px;line-height:1.4;letter-spacing:0;margin:10px auto 0;color:var(--muted)}
@@ -1542,11 +1542,9 @@ body #auth-form .field input{margin:0;min-width:0;width:100%}
 body #auth-form .notice:empty{display:none}
 body .auth-box:has(#auth-form) .auth-help{margin-top:10px;min-height:44px}
 body .single-setup .setup-header:has([data-action=exit-setup]){margin-bottom:20px}
-@media(max-height:690px){
- body .auth-box:has(#auth-form) .logo{flex-direction:row;font-size:34px;gap:6px}
- body .auth-box:has(#auth-form) .brand-mark{width:42px;height:42px}
- body .auth-box:has(#auth-form) .auth-brand{margin-bottom:20px}
-}
+html:has(#auth-form),body:has(#auth-form){overflow-y:auto}
+body #root .auth-brand .logo.wordmark{font-size:42px;flex:none}
+body #root .auth-brand :is(.wordmark,svg){animation:none!important;transition:none!important;transform:none!important}
 body .app.discover-page .vacant .profile-visual{background:var(--surface);text-align:center}
 .vacant-copy{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:20px 16px}
 .vacant-copy:before,.vacant-copy:after{content:"";margin-block:auto}
@@ -1946,7 +1944,7 @@ body:has(.deck) #overlay *{animation:none!important;transition:none!important}
 }
 .deck button::before,.deck button::after{content:none!important}
 .deck svg{display:block;pointer-events:none}
-.deck-card{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;background:#a0a0a0;color:white;touch-action:manipulation;min-width:0}
+.deck-card{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;background:#f3f4f6;color:white;touch-action:manipulation;min-width:0}
 .deck-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .deck-card [hidden]{display:none!important}
 .deck-card::after{content:"";position:absolute;inset:0 0 auto;height:140px;background:linear-gradient(to bottom,rgba(0,0,0,.6),transparent);pointer-events:none}
@@ -2041,7 +2039,9 @@ button,.deck-card,.top .nav button[aria-current]{touch-action:manipulation}
 .auth,.auth-main{height:auto!important;max-height:none!important;overflow:visible!important}
 .auth{min-height:100svh;align-items:center}
 .auth-main{padding-block:24px!important}
-.deck-card,.deck-card img{animation:none!important;transition:none!important}
+#root .deck,.deck-card,.deck-card img{animation:none!important;transition:none!important}
+.deck-card:not(:has(>img:not([hidden],[data-await-photo])))::after{display:none}
+.deck-card:not(:has(>img:not([hidden],[data-await-photo]))) > :is(.deck-bars,.deck-name,.deck-info,.deck-menu){visibility:hidden}
 .edit-head{margin-block:0!important}
 
 body .top .header-actions .wallet .wallet-heart{display:grid;place-items:center;color:#d71739}
@@ -3210,7 +3210,11 @@ function renderDeck(person,ready,own=false){
   img.draggable=false;
   img.hidden=i!==0;
   if(src&&!img.src)img.src=src;
-  if(src)card.prepend(img);
+  if(src){
+   if(!photoDecodes.has(img))img.setAttribute('data-await-photo','');
+   card.prepend(img);
+   void revealPhoto(img);
+  }
   img.onerror=()=>img.remove();
   return img;
  });
@@ -3218,6 +3222,7 @@ function renderDeck(person,ready,own=false){
  let section=-1,busy=false;
  function show(index){
   if(busy||index<0||index>5||section===index)return;
+  if(section!==-1)haptic("threshold");
   const photo=Math.floor(index/2);
   if(Math.floor(section/2)!==photo)images.forEach((img,i)=>img.hidden=i!==photo);
   section=index;
@@ -4067,10 +4072,19 @@ document.addEventListener('pointerover',e=>{
  if(!button||e.relatedTarget?.closest?.('button:enabled')===button)return;
  haptic('hover');
 },{capture:true,passive:true});
-// Native click handles touch, mouse and keyboard independently.
+// Capture before controls that handle pointerup replace their own DOM.
+function controlFeedback(target){
+ const control=target.closest('button:enabled,a[href],[role=button],select,input[type=checkbox],input[type=radio],input[type=range]');
+ if(!control||control.matches(':disabled,[aria-disabled=true],.swipe-actions [data-action=swipe]'))return;
+ if(control.matches('.deck-actions [aria-label="Pass"]'))return;
+ haptic(control.closest('.nav')?'navigation':'threshold');
+}
+document.addEventListener('pointerdown',e=>{
+ if(e.isPrimary&&e.button===0)controlFeedback(e.target);
+},{capture:true,passive:true});
 document.addEventListener('click',e=>{
  const button=e.target.closest('button:enabled');
- if(button&&e.detail===0)haptic(button.closest('.nav')?'navigation':'threshold');
+ if(e.detail===0)controlFeedback(e.target);
  if(!button||button.closest('.nav,.portrait-menu,.portrait-page,.portrait-note'))return;
  if(button.closest('.swipe-actions'))return;
  const visual=button.matches('.liked-person')?button:button.querySelector('.avatar')||
