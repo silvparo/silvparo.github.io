@@ -2654,6 +2654,7 @@ function deckPress(button){
 }
 let cancelLikeHold=null;
 function bindLikeHold(button,commit){
+ button.dataset.ownGesture="hold";
  const duration=650;
  let input=null,frame;
  function cancel(){
@@ -2788,6 +2789,7 @@ function renderDeck(person,ready,own=false){
  };
  pass.classList.remove('held');
  deckPress(pass);
+ pass.dataset.ownGesture="pass";
  const pressPass=pass.onpointerdown;
  pass.onpointerdown=e=>{
   if(!e.isPrimary||e.button!==0)return;
@@ -3622,9 +3624,15 @@ document.addEventListener('pointerover',e=>{
 // Complete touch taps on release without waiting for the WebView synthetic click.
 // Keep native scrolling, keyboard activation and hold gestures independent.
 let quickTap=null;
-const quickTarget='button[data-action=nav],.choice button,.deck-card,.deck-menu';
+const quickTarget='button,[role=button],[data-action],.deck-card';
 document.addEventListener('touchstart',e=>{
  const el=e.target.closest(quickTarget);
+ // Pass commits on press and hold controls own the entire gesture.
+ if(!el||el.matches(':disabled,[aria-disabled=true],[data-own-gesture],input,select,textarea,a[href]')||
+    e.target.closest('input,textarea,select,a[href],[contenteditable=true],[role=slider]')){
+  quickTap=null;
+  return;
+ }
  const touch=e.touches[0];
  quickTap=el&&e.touches.length===1?{el,x:touch.clientX,y:touch.clientY}:null;
 },{capture:true,passive:true});
@@ -3646,7 +3654,7 @@ document.addEventListener('touchend',e=>{
 function controlFeedback(target){
  const control=target.closest('button:enabled,a[href],[role=button],select,input[type=checkbox],input[type=radio],input[type=range]');
  if(!control||control.matches(':disabled,[aria-disabled=true],.swipe-actions [data-action=swipe]'))return;
- if(control.matches('.deck-actions [aria-label="Pass"]'))return;
+ if(control.dataset.ownGesture==='pass')return;
  haptic(control.closest('.nav')?'navigation':'threshold');
 }
 document.addEventListener('pointerdown',e=>{
