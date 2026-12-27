@@ -2135,16 +2135,30 @@ body .dialog .heart-shop .shop-reward:not(:disabled){color:white}
 .settings-shop-balance{color:var(--red);font-weight:700;gap:4px}
 .settings-shop-balance svg{width:17px;height:17px;color:var(--red)}
 
-/* Align the outer icon centers with the card's 16px inner edge. */
+/* Shared controls keep the glyph centered independently of the hit area. */
 body .top .nav{
- display:flex;justify-content:space-between;align-items:center;
- padding-inline:max(0px,calc((100% - var(--nav-rail)) / 2 - 6px));
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;
+ padding-inline:max(0px,calc((100% - var(--nav-rail)) / 2));
 }
-body .top .nav button[aria-current]{width:44px;min-width:44px;flex:0 0 44px}
-body #root .deck .deck-menu{right:-6px;width:44px;height:44px}
-body .top .likes-header{margin-left:-6px}
-body .top .likes-header .thread-back{width:44px;min-width:44px}
-body .top .header-actions{padding-right:0}
+body .top .nav button[aria-current]{width:100%;min-width:0;padding:0;display:grid;place-items:center}
+body .top .nav button[aria-current] .nav-content{display:grid;place-items:center}
+body #root .deck button.deck-menu{right:0;top:19px;padding:0}
+body .top .likes-header{margin-left:-8px;gap:4px}
+body .top .header-actions{right:0;gap:0;padding:0;align-items:center}
+body .top .header-actions .wallet{height:var(--icon-hit);padding:0 2px 0 6px;font-size:18px;line-height:1}
+body .top .header-actions .wallet .wallet-heart svg,
+body :is(.conversation-head,.match-profile-top,.likes-header) button.thread-back svg,
+body .dialog button.close-icon svg,body #root .deck button.deck-menu svg,
+#root .deck-actions :is(.deck-edit,.claim) svg{width:var(--ui-icon);height:var(--ui-icon);display:block}
+body :is(.conversation-head,.match-profile-top,.likes-header) button.thread-back,
+body .dialog button.close-icon{padding:0;display:grid;place-items:center}
+body .dialog .heart-shop .wallet-title{display:flex;align-items:center;justify-content:space-between;font-size:16px;gap:12px}
+.heart-shop .shop-total{display:inline-flex;gap:6px;align-items:center;color:var(--red);font-size:22px;font-variant-numeric:tabular-nums}
+.heart-shop .shop-total svg{width:22px;height:22px}
+body .dialog .heart-shop .shop-description{margin:4px 0 16px;font-size:14px;line-height:1.4}
+body .dialog .heart-shop .shop-section-title{margin:20px 0 10px;font-size:16px;letter-spacing:-.2px}
+body .dialog .heart-shop :is(.shop-reward,.plan-options button,.btn){border-radius:14px;min-height:52px;gap:8px;font-variant-numeric:tabular-nums}
+body .dialog .heart-shop>.btn:disabled{background:#eff0f3;color:#646570;opacity:1}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div>
 <script>
@@ -2827,10 +2841,10 @@ function planCard(){
  const options=previewPlans.map(([amount],i)=>`<button type="button" data-action="plan-term" data-value="${i}" aria-pressed="${chosenPlan===i}"><span class="pack-count">${icon('heart')}${amount}</span><strong>${E(priceLabel(i))}</strong></button>`).join('');
  const available=!review&&(nativeApp?storePrices[storeSKU(chosenPlan)]&&(appleClient||playReady):checkoutReady);
  const action=appleClient?'apple-pass':nativeApp?'google-pass':'buy-premium';
- return `<section class="pass-card heart-shop"><div class="wallet-title">${icon('heart')}${walletText()}</div>
- <p class="shop-description">One per like. Passing is free.</p>
+ return `<section class="pass-card heart-shop"><div class="wallet-title">Your balance<span class="shop-total">${icon('heart')}${walletText()}</span></div>
+ <p class="shop-description">Each like costs 1. Passes are free.</p>
  <button class="shop-reward" aria-label="Hold to claim daily reward" ${canClaim()?'':'disabled'}>${giftIcon()}<span>Daily reward: +5</span></button>
- <h3 class="shop-section-title">Packs</h3><div class="plan-options" role="group" aria-label="Like packs">${options}</div>
+ <h3 class="shop-section-title">Buy likes</h3><div class="plan-options" role="group" aria-label="Like packs">${options}</div>
  <button class="btn full" data-action="${action}" ${available?'':'disabled'}>${available?'Buy '+previewPlans[chosenPlan][0]+' · '+E(priceLabel(chosenPlan)):review?'Preview only':'Purchases unavailable'}</button></section>`;
 }
 async function checkCheckout(){
@@ -3089,7 +3103,7 @@ function deckIcon(key,size=24,solid=false){
  return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="${key==='pass'?1.5:2}" stroke-linecap="round" stroke-linejoin="round" fill="${solid?'currentColor':'none'}">${featherPaths[key]}</svg>`;
 }
 function deckShell(own=false){
- const actions=own?`<button class="deck-edit" data-action="edit">Edit profile</button><button class="claim" aria-label="Hold to claim daily reward" ${canClaim()?'':'disabled'}>${giftIcon()}</button>`:
+ const actions=own?`<button class="deck-edit" data-action="edit" aria-label="Edit profile"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M15 5l4 4M3 21l5-1L21 7a2.83 2.83 0 0 0-4-4L4 16z"/></svg></button><button class="claim" aria-label="Hold to claim daily reward" ${canClaim()?'':'disabled'}>${giftIcon()}</button>`:
   `<button aria-label="Pass">${deckIcon('pass',32)}</button><button aria-label="Like" class="charge">${deckIcon('likes',32,true)}</button>`;
  return `${top()}<main class="deck" data-view="${page}" data-owner-view="${own}"><section class="deck-card"></section>
  <div class="deck-actions">${actions}</div></main>`;
