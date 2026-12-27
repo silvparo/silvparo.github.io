@@ -779,7 +779,7 @@ body .settings .plan-info .plan-details{display:grid;gap:var(--space-2);padding:
 body .top .nav button[aria-current] .nav-content>.icon{display:grid;place-items:center;width:100%;height:100%}
 body .top .nav button[aria-current] .nav-content :is(.icon svg,svg.fooddate-heart){width:26px;height:26px;color:inherit}
 body .top .nav button[aria-current]:active .nav-content{opacity:.65}
-body .top .nav button .invitation-badge{top:2px;left:calc(50% + 8px);height:20px;min-width:20px;border:2px solid white;line-height:16px;font-size:11px;font-weight:700;pointer-events:none}
+body .top .nav button .invitation-badge{top:calc(50% - 22px);left:calc(50% + 8px);height:20px;min-width:20px;border:2px solid white;line-height:16px;font-size:11px;font-weight:700;pointer-events:none}
 body .top .nav button[aria-current]:focus-visible{outline-offset:-3px}
 .top:has(.nav){grid-template-columns:minmax(0,1fr) auto}
 .top .nav{
@@ -1319,11 +1319,17 @@ body .top .nav button[data-value=profile] .nav-content svg{transform:none}
 }
 body .top,body .conversation-head,body .match-profile-top{border-bottom:0}
 /* Keep scrolling rows and fixed portraits clear of the bottom tabs. */
-:root{--footer-gap:clamp(8px,1.5dvh,12px)}
+ :root{
+ --frame-gap:clamp(16px,3dvh,24px);
+ --header-height:calc(26px + 2 * var(--frame-gap));
+ --nav-height:var(--header-height);--footer-gap:0px
+}
+body #root>.top:has(.nav)+.app:not(.has-candidate,.profile-tab){padding-top:0}
+body #root>.conversation-head+.app.settings{padding-top:0}
 body .top .nav{
  --rail:min(var(--content-width),calc(100% - 2 * var(--gutter)));
  --inset:calc((100% - var(--rail)) / 2);
- border:0;padding:4px calc(var(--inset) + 4px) calc(12px + env(safe-area-inset-bottom));isolation:isolate
+ border:0;padding:0 calc(var(--inset) + 4px) env(safe-area-inset-bottom);isolation:isolate
 }
 @media(max-width:760px){body .top .nav{--rail:min(488px,calc(100% - 2 * var(--gutter)))}}
 body .top .nav button[aria-current]{position:relative;background:transparent;box-shadow:none;color:#565762}
@@ -1455,10 +1461,10 @@ body .conversation .meetup-details div:first-child strong{font-size:17px;font-we
 body:has(.deck) #overlay *{animation:none!important;transition:none!important}
 #root .deck{
  position:fixed;inset:var(--header-height) 0 calc(var(--nav-height) + env(safe-area-inset-bottom));grid-template-columns:minmax(0,1fr);overflow:hidden;
- display:grid;grid-template-rows:minmax(0,1fr) 60px;gap:12px;
+ display:grid;grid-template-rows:minmax(0,1fr) 60px;gap:var(--frame-gap);
  --deck-width:var(--content-width);
  margin-inline:auto;max-width:calc(var(--deck-width) + 2 * var(--gutter) + env(safe-area-inset-left) + env(safe-area-inset-right));
- padding:8px calc(var(--gutter) + env(safe-area-inset-right)) 12px calc(var(--gutter) + env(safe-area-inset-left));
+ padding:0 calc(var(--gutter) + env(safe-area-inset-right)) 0 calc(var(--gutter) + env(safe-area-inset-left));
  background:#fff;color:var(--ink);font:inherit
 }
 @media(max-width:760px){#root .deck{--deck-width:488px}}
@@ -2105,7 +2111,7 @@ const hasPlus=()=>!!quota?.expires&&Date.parse(quota.expires)>Date.now();
 const leftToday=()=>hasPlus()?Infinity:quota?Math.max(0,(quota.daily??quota.free)-quota.used):0;
 const previewPlans=[['Week','1.90'],['Month','4.90'],['Year','39.90']];
 let chosenPlan=1,storePrices={},storeBusy=false;
-const appleClient=nativeApp&&!/Android/i.test(navigator.userAgent);
+const appleClient=nativeApp&&document.documentElement.dataset.platform==='iOS';
 const storeSKU=i=>'fooddate_plus_'+previewPlans[i][0].toLowerCase();
 let playReady=false;
 async function playCall(sku){
@@ -2886,12 +2892,14 @@ async function openReviewTab(saved){clearTabs();
  const people=swissCards(me,filterDefaults).sort((a,b)=>Number(a.id.slice(7))-Number(b.id.slice(7)));
  const state={me,people,threads:[],plans:[],blocked:new Set(),seen:new Set(),passed:new Set(),likes:new Set(people.slice(7,10).map(p=>p.id)),plus:false,used:0};
  const at=minutes=>new Date(Date.now()+minutes*60000).toISOString();
- const likeKey='fooddate.reviewer.likeReset';
+ const reviewDaily=5,likeKey='fooddate.reviewer.likeReset';
  function refreshReviewLimit(){
   let reset=state.likeReset||0;
   try{reset=Math.max(reset,Number(localStorage.getItem(likeKey))||0)}catch{}
   state.likeReset=reset>Date.now()?reset:0;
-  state.used=state.likeReset?1:0;
+  let count=state.used||0;
+  try{const v=JSON.parse(localStorage.getItem(likeKey+'.count'));if(v?.reset===state.likeReset)count=Math.max(count,v.used||0)}catch{}
+  state.used=state.likeReset?Math.max(1,count):0;
  }
  const nextMidnight=()=>new Date().setHours(24,0,0,0);
  const thread=(person,lines,minutes)=>{
@@ -2927,7 +2935,7 @@ async function openReviewTab(saved){clearTabs();
   switch(name){
    case 'like_status':
     refreshReviewLimit();
-    return {free:1,daily:1,used:state.used,expires:state.plus?at(43200):null,reset:new Date(state.likeReset||nextMidnight()).toISOString(),premium:0,cents:490,days:30};
+    return {free:reviewDaily,daily:reviewDaily,used:state.used,expires:state.plus?at(43200):null,reset:new Date(state.likeReset||nextMidnight()).toISOString(),premium:0,cents:490,days:30};
    case 'my_alerts':case 'touch_presence':return [];
    case 'incoming_likes':{
     const people=state.people.filter(p=>state.available(p)&&state.likes.has(p.id));
@@ -2940,9 +2948,9 @@ async function openReviewTab(saved){clearTabs();
     if(!a.decision){state.passed.add(p.id);return null}
     if(!state.plus){
      refreshReviewLimit();
-     if(state.used)throw Error('Daily like limit reached');
-     state.used=1;state.likeReset=nextMidnight();
-     try{localStorage.setItem(likeKey,String(state.likeReset))}catch{}
+     if(state.used>=reviewDaily)throw Error('Daily like limit reached');
+     state.used++;state.likeReset=nextMidnight();
+     try{localStorage.setItem(likeKey,String(state.likeReset));localStorage.setItem(likeKey+'.count',JSON.stringify({reset:state.likeReset,used:state.used}))}catch{}
     }
     state.seen.add(p.id);
     return state.likes.has(p.id)?thread(p,[],0):null;
@@ -2978,7 +2986,7 @@ async function openReviewTab(saved){clearTabs();
   for(const key of ['blocked','seen','passed'])state[key]=new Set((Array.isArray(saved[key])?saved[key]:[]).filter(id=>roster.has(id)));
   if(presetAnna)state.seen.delete(presetAnna.person.id);
   if(Array.isArray(saved.pins))state.pins=new Set(saved.pins.filter(id=>activeChats.has(id)));
-  state.plus=!!saved.plus;state.likeReset=Number(saved.likeReset)||0;
+  state.plus=!!saved.plus;state.used=Number(saved.used)||0;state.likeReset=Number(saved.likeReset)||0;
  }
  refreshReviewLimit();
  review=state;user=account;profile=state.me;draft=structuredClone(profile);saveReviewTab();editing=false;signupOpen=false;page='discover';checkoutReady=false;likesShown=20;
@@ -3572,7 +3580,7 @@ document.addEventListener('click',e=>{
  countClick(classifyTap(e.target),overlay.contains(e.target));
 },true);
 function settingsRow(label,action,value='',danger=false){return `<button class="setting-row ${danger?'danger':''}" data-action="${action}" data-value="${value}"><span>${label}</span>${rowArrow}</button>`}
-const androidClient=nativeApp&&/Android/i.test(navigator.userAgent);
+const androidClient=nativeApp&&document.documentElement.dataset.platform==='android';
 const pushCommand=action=>window.flutter_inappwebview.callHandler('fooddateNotifications',action);
 function pushDevice(){
  try{const saved=JSON.parse(localStorage.getItem('fooddate-android'));return saved?.owner===user?.id?saved.token:null}catch{return null}
@@ -3639,7 +3647,7 @@ async function sendFeedback(form){
  }catch{toast('Couldn’t send feedback. Please try again.')}
  finally{field.readOnly=false}
 }
-function renderSettings(checking=false){root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="nav" data-value="${settingsOrigin}" aria-label="Back">${rowArrow}</button><h1>Settings</h1></header><main class="app settings"><!--mobile-notice-->${membershipStatus(checking)}${review?`<section class="settings-group"><h2>Test account</h2><p>Profiles, chats and dates are fictional. Nothing is sent to real members and no real charges are made. Signing in again starts fresh.</p>${nativeApp?'':settingsRow(hasPlus()?'Switch to Free':'Try FoodDate+','review-plan')}${settingsRow('Reset preview','reset-preview')}</section>`:''}${androidSettings()}<div class="settings-group"><h2>Account</h2><p class="muted small">${E(user.email||'')}</p>${settingsRow('Edit profile','edit')}${review?'':settingsRow('Change password','password')}</div><div class="settings-group"><h2>Privacy & safety</h2>${settingsRow('Blocked accounts','blocked')}${settingsRow('Privacy policy','legal','privacy')}${settingsRow('Terms & community guidelines','legal','terms')}${settingsRow('Help & support','legal','support')}</div><div class="settings-group">${settingsRow('Help improve FoodDate','feedback')}</div><div class="settings-group"><h2>Account management</h2>${review?'':settingsRow('Sign out','logout')}${settingsRow('Delete account permanently','delete-account','',true)}</div></main>`}
+function renderSettings(checking=false){root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="nav" data-value="${settingsOrigin}" aria-label="Back">${rowArrow}</button><h1>Settings</h1></header><main class="app settings"><!--mobile-notice-->${membershipStatus(checking)}${review?`<section class="settings-group"><h2>Test account</h2><p>Profiles, chats and dates are fictional. Nothing is sent to real members.${nativeApp?'':' No real charges are made.'} Signing in again starts fresh.</p>${nativeApp?'':settingsRow(hasPlus()?'Switch to Free':'Try FoodDate+','review-plan')}${settingsRow('Reset preview','reset-preview')}</section>`:''}${androidSettings()}<div class="settings-group"><h2>Account</h2><p class="muted small">${E(user.email||'')}</p>${settingsRow('Edit profile','edit')}${review?'':settingsRow('Change password','password')}</div><div class="settings-group"><h2>Privacy & safety</h2>${settingsRow('Blocked accounts','blocked')}${settingsRow('Privacy policy','legal','privacy')}${settingsRow('Terms & community guidelines','legal','terms')}${settingsRow('Help & support','legal','support')}</div><div class="settings-group">${settingsRow('Help improve FoodDate','feedback')}</div><div class="settings-group"><h2>Account management</h2>${review?'':settingsRow('Sign out','logout')}${settingsRow('Delete account permanently','delete-account','',true)}</div></main>`}
 async function rpc(name,args={}){
  if(review&&name!=='city_options')return review.action(name,args);
  const {data,error:e}=await db.rpc(name,args);if(e)throw e;return data}
@@ -3678,7 +3686,7 @@ case'reset-preview':
 case'confirm-reset-preview':
  if(review&&user?.email===reviewerEmail&&!storeBusy){
   b.disabled=true;
-  try{localStorage.removeItem('fooddate.reviewer.likeReset')}catch{}
+  try{localStorage.removeItem('fooddate.reviewer.likeReset');localStorage.removeItem('fooddate.reviewer.likeReset.count')}catch{}
   await logout();
   await openReviewTab(null);
   window.scrollTo(0,0);
