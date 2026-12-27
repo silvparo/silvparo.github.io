@@ -2111,6 +2111,13 @@ body .top .header-actions .wallet{
 }
 body .top .header-actions .wallet .wallet-heart svg{width:22px;height:22px}
 body .top .header-actions .wallet:active{opacity:.7}
+
+body .dialog .heart-shop .shop-reward{
+ justify-content:center;text-align:center;touch-action:none;--level:0%;
+ background:linear-gradient(to top,#a50e29 var(--level),var(--red) var(--level));
+ color:white;border:0;
+}
+body .dialog .heart-shop .shop-reward:disabled{background:#eff0f3;color:#777b85}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div>
 <script>
@@ -2779,7 +2786,7 @@ async function loadStorePrices(){
 }
 function selectPlan(i){
  if(storeBusy||checkingOut||!previewPlans[i])return;
- chosenPlan=i;overlay.querySelector('.plus-content').innerHTML=planCard();
+ chosenPlan=i;overlay.querySelector('.plus-content').innerHTML=planCard();bindShopReward();
 }
 function planCard(){
  const options=previewPlans.map(([amount],i)=>`<button type="button" data-action="plan-term" data-value="${i}" aria-pressed="${chosenPlan===i}"><span>${amount} hearts</span><strong>${E(priceLabel(i))}</strong></button>`).join('');
@@ -2787,7 +2794,7 @@ function planCard(){
  const action=appleClient?'apple-pass':nativeApp?'google-pass':'buy-premium';
  return `<section class="pass-card heart-shop"><div class="wallet-title">${icon('heart')}${walletText()} hearts</div>
  <p class="shop-description">One heart per like. Passing is free.</p>
- <button class="shop-reward" data-action="claim-hearts" ${canClaim()?'':'disabled'}>Daily reward: +5</button>
+ <button class="shop-reward" aria-label="Hold to claim daily reward" ${canClaim()?'':'disabled'}>Daily reward: +5</button>
  <h3 class="shop-section-title">Heart packs</h3><div class="plan-options" role="group" aria-label="Heart packs">${options}</div>
  <button class="btn full" data-action="${action}" ${available?'':'disabled'}>${available?'Buy '+previewPlans[chosenPlan][0]+' hearts · '+E(priceLabel(chosenPlan)):review?'Preview only':'Purchases unavailable'}</button></section>`;
 }
@@ -3082,7 +3089,7 @@ function bindLikeHold(button,commit){
   const began=performance.now();
   let nextHaptic=110;
   function tick(){
-   if(!button.isConnected||document.hidden||root.inert||!['discover','likes','profile'].includes(page))return cancel();
+   if(!button.isConnected||document.hidden||(root.inert&&!overlay.contains(button))||!['discover','likes','profile'].includes(page)&&!overlay.contains(button))return cancel();
    const elapsed=performance.now()-began;
    const progress=Math.min(1,elapsed/duration);
    if(elapsed>=nextHaptic&&progress<1){
@@ -4087,11 +4094,15 @@ async function swipe(v){
  }finally{loading=false}
 }
 let overlayScroll=0;
+function bindShopReward(){
+ const button=overlay.querySelector('.shop-reward');
+ if(button&&!button.disabled)bindLikeHold(button,()=>void claimDaily(button));
+}
 function dialog(html){
  cancelLikeHold?.();
  premiumRequest++;
  if(!overlay.firstElementChild){overlayScroll=window.scrollY;document.body.style.top=-overlayScroll+'px';document.documentElement.classList.add('modal-open');root.inert=true}
- overlay.innerHTML=`<div class="dialog-bg"><section class="dialog" role="dialog" aria-modal="true">${html}</section></div>`;overlay.querySelector('button')?.focus()}
+ overlay.innerHTML=`<div class="dialog-bg"><section class="dialog" role="dialog" aria-modal="true">${html}</section></div>`;bindShopReward();overlay.querySelector('button')?.focus()}
 function closeDialog(){
  premiumRequest++;
  if(!overlay.firstElementChild)return;
@@ -4347,7 +4358,7 @@ case'retry-apple-catalog':{
  await loadStorePrices();
  if(b.isConnected){
   const panel=overlay.querySelector('.plus-content');
-  if(panel)panel.innerHTML=planCard();
+  if(panel){panel.innerHTML=planCard();bindShopReward()}
  }
  break;
 }
