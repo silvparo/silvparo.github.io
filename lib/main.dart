@@ -3019,7 +3019,7 @@ function deckIcon(key,size=24,solid=false){
 function deckShell(own=false){
  const actions=own?`<button class="deck-edit" data-action="edit">Edit profile</button><button class="claim" aria-label="Hold to claim daily reward" ${canClaim()?'':'disabled'}>${claimLabel()}</button>`:
   `<button aria-label="Pass">${deckIcon('pass',32)}</button><button aria-label="Like" class="charge">${deckIcon('likes',32,true)}</button>`;
- return `${top()}<main class="deck" data-view="${page}"><section class="deck-card"></section>
+ return `${top()}<main class="deck" data-view="${page}" data-owner-view="${own}"><section class="deck-card"></section>
  <div class="deck-actions">${actions}</div></main>`;
 }
 function deckPress(button){
@@ -3093,7 +3093,7 @@ document.addEventListener('visibilitychange',()=>cancelLikeHold?.());
 function renderDeck(person,ready,own=false){
  cancelLikeHold?.();
  if(!person){
-  root.innerHTML=deckShell();
+  root.innerHTML=deckShell(own);
   const empty=root.querySelector('.deck-card');
   empty.className='deck-empty';
   if(!ready){
@@ -3110,7 +3110,7 @@ function renderDeck(person,ready,own=false){
   root.querySelector('.deck-actions').innerHTML='<button type="button" class="revisit" data-action="refresh-passes">See passed profiles</button>';
   return;
  }
- if(root.querySelector('.deck')?.dataset.view!==page||!root.querySelector('.deck-card'))root.innerHTML=deckShell(own);
+ if(root.querySelector('.deck')?.dataset.view!==page||root.querySelector('.deck')?.dataset.ownerView!==String(own)||!root.querySelector('.deck-card'))root.innerHTML=deckShell(own);
  root.querySelector('.deck').removeAttribute('aria-busy');
  const card=root.querySelector('.deck-card');
  const [pass,like]=root.querySelectorAll('.deck-actions button');
@@ -3868,8 +3868,8 @@ function rememberTab(){
  tabState.set(page,{owner:user.id,stamp,empty:!!root.querySelector(".quiet-hero"),people:candidates,index:candidateIndex,total:incomingTotal,expiry:likesExpiry,filters:JSON.stringify(discoverFilters())});
 }
 function pendingTab(tab){
- if(tab==='discover'){
-  root.innerHTML=deckShell();
+ if(tab==='discover'||tab==='profile'){
+  root.innerHTML=deckShell(tab==='profile');
   root.querySelector('main').setAttribute('aria-busy','true');
   return;
  }
