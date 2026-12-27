@@ -1879,33 +1879,14 @@ body:has(.deck) #overlay *{animation:none!important;transition:none!important}
  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none
 }
 #root .deck-actions .charge svg{flex:none}
-@media(max-width:360px){#root .deck-actions .charge{gap:5px;font-size:14px}}
 #root .deck-actions .charge.full{background:var(--red)}
 #root .deck-actions .charge.full.held{background:#b31031}
 #root .deck-actions .deck-edit{grid-column:1/-1;font-weight:700;font-size:16px}
 .deck-empty{display:grid;align-content:center;justify-items:center;gap:16px;grid-row:1/-1}
 .deck-empty strong{font-size:clamp(20px,5vw,24px);letter-spacing:-.04em}
-.deck-empty.caught{
- position:relative;grid-row:1;min-height:0;overflow:hidden;isolation:isolate;border-radius:20px;
- background:linear-gradient(150deg,#e6e7ea,#c9cbd1);box-shadow:inset 0 0 0 1px #00000008;
- align-content:end;justify-items:stretch;padding:14px;container-type:size
-}
-.caught .placeholder-photo{position:absolute;inset:0;z-index:-1;pointer-events:none}
-.placeholder-photo::before,.placeholder-photo::after{
- content:"";position:absolute;left:50%;transform:translateX(-50%);background:#b4b7bf
-}
-.placeholder-photo::before{width:min(40cqw,27cqh);aspect-ratio:1;bottom:54%;border-radius:50%}
-.placeholder-photo::after{width:min(96cqw,67cqh);height:50%;bottom:-2%;border-radius:50% 50% 0 0}
-.caught .deck-bars i{background:#ffffffa6;border-radius:4px}
-.caught .deck-bars::after{content:"";position:absolute;top:21px;left:2px;width:32%;height:17px;background:#ffffff91;border-radius:6px}
-.caught-copy{padding:18px;border-radius:16px;background:#ffffffef;box-shadow:0 4px 16px #1819210d}
-.caught-copy strong{display:block;line-height:1.2}
-.caught-copy p{margin:6px 0 14px;color:#585961;font-size:14px}
-#root .deck .caught-copy button{min-height:46px;width:100%;background:#e9eaee;border-radius:12px;font-weight:650}
-#root .deck .caught-copy button:active{background:#dadbe1}
-@container (max-height:320px){.caught-copy{padding:12px}.caught-copy p{display:none}.caught-copy strong{margin-bottom:8px}}
-@container (max-height:180px){.caught .deck-bars,.caught .placeholder-photo{display:none}.caught-copy{overflow:auto}}
-
+.deck-empty.caught{grid-row:1;min-height:0;border-radius:20px;background:#e6e7ea}
+#root .deck-actions .revisit{grid-column:1/-1;font-size:16px;font-weight:650;background:#eff0f3}
+#root .deck-actions .revisit:active{background:#dadbe1}
 body:has(.deck) .dialog:has(.deck-options){box-shadow:none}
 .deck-options button{width:100%;min-height:var(--action-height);background:white;border:0;color:var(--ink);font:inherit;font-size:16px;font-weight:500}
 /* Common controls and typography across account, inbox and overlays. */
@@ -2940,19 +2921,8 @@ function renderDeck(person,ready,own=false){
    return;
   }
   empty.classList.add('caught');
-  empty.innerHTML=`<div class="placeholder-photo" aria-hidden="true"></div>
-   <div class="deck-bars" aria-hidden="true">${'<i></i>'.repeat(6)}</div>
-   <div class="caught-copy"><strong>You’re all caught up</strong>
-   <p>New profiles will appear here.</p>
-   <button data-action="refresh-passes">See passed profiles</button></div>`;
-  root.querySelector('.charge').classList.add('full');
-  root.querySelectorAll('.deck-actions button').forEach(button=>{
-   deckPress(button);
-   button.onclick=()=>{
-    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
-     empty.animate([{transform:'scale(.975)'},{transform:'scale(1)'}],{duration:180,easing:'ease-out'});
-   };
-  });
+  empty.setAttribute('aria-label','You’re all caught up');
+  root.querySelector('.deck-actions').innerHTML='<button type="button" class="revisit" data-action="refresh-passes">See passed profiles</button>';
   return;
  }
  if(root.querySelector('.deck')?.dataset.view!==page||!root.querySelector('.deck-card'))root.innerHTML=deckShell(own);
@@ -3008,7 +2978,6 @@ function renderDeck(person,ready,own=false){
  pass.classList.remove('held');
  deckPress(pass);
  pass.onclick=()=>decide(false);
- like.innerHTML=deckIcon('likes',24,true)+'<span>Hold to like</span>';
  like.setAttribute('aria-label','Hold to like');
  like.classList.remove('full');
  bindLikeHold(like,()=>decide(true));
