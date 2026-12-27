@@ -3088,7 +3088,7 @@ function renderDeck(person,ready,own=false){
   const filtered=activeFilters(discoverFilters())>0;
   const city=String(profile?.city||'').trim();
   empty.innerHTML=`<strong>You’re all caught up</strong>
-   ${filtered?'<p>Try a wider distance or age range to see more people.</p><button type="button" data-action="location">Adjust filters</button>':
+   ${filtered?'<p>Try a wider distance or age range to see more people.</p>':
    `<p>Check back later to meet someone new ${city?'near '+E(city):'nearby'}.</p>`}`;
   root.querySelector('.deck-actions').innerHTML='<button type="button" class="revisit" data-action="refresh-passes">See passed profiles</button>';
   return;
