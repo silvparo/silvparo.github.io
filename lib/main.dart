@@ -2162,9 +2162,7 @@ body .dialog .heart-shop>.btn:disabled{background:#eff0f3;color:#646570;opacity:
 body #root .logo.wordmark{display:inline-block;white-space:nowrap;line-height:1.1;color:var(--ink);letter-spacing:-.055em;font-weight:800}
 body #root .logo.wordmark svg{display:block;width:4.45em;height:.73em}
 body #root .top:has(>.wordmark){grid-template-columns:minmax(0,1fr) auto}
-body #root .top>.wordmark{grid-column:2;grid-row:1;justify-self:end;font-size:clamp(20px,6.4vw,27px)}
-body #root .top:has(>.wordmark)>.header-actions{grid-column:1;grid-row:1;justify-self:start;justify-content:flex-start}
-body #root .top:has(>.wordmark) .wallet{order:-1;justify-content:flex-start;padding-inline:0 6px}
+body #root .top>.wordmark{grid-column:1;grid-row:1;justify-self:start;font-size:clamp(20px,6.4vw,27px)}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div>
 <script>
