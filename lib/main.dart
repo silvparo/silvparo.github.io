@@ -2278,7 +2278,7 @@ document.addEventListener('load',e=>{
 },true);
 function avatar(p){
  return `<div class="avatar">${E(p?.name?.[0]||'?')}${p?.photos?.[0]&&imgURL(p.photos[0])?`<img data-await-photo decoding="async" src="${imgURL(p.photos[0])}" alt="" onerror="this.remove()">`:''}</div>`}
-function logo(){return '<span class="logo" role="img" aria-label="FoodDate"><svg class="brand-mark" viewBox="0 0 128 128" aria-hidden="true"><path fill="#db1939" fill-rule="evenodd" d="M17 64a22 22 0 1 0 44 0a22 22 0 1 0-44 0ZM28 64a11 11 0 1 0 22 0a11 11 0 1 0-22 0ZM67 64a22 22 0 1 0 44 0a22 22 0 1 0-44 0ZM78 64a11 11 0 1 0 22 0a11 11 0 1 0-22 0Z"/></svg></span>'}
+function logo(){return '<span class="logo" role="img" aria-label="FoodDate"><svg class="brand-mark" viewBox="0 0 128 128" aria-hidden="true"><path fill="none" stroke="#db1939" stroke-width="12" d="M64 64C54 52 48 45 39 45A19 19 0 0 0 39 83C48 83 54 76 64 64S80 45 89 45A19 19 0 0 1 89 83C80 83 74 76 64 64Z"/></svg></span>'}
 let alertOwner='',alerts=[],alertRead=new Set(),alertRequest=0,alertLoaded=false;
 const alertKey=a=>[a.kind,a.chat,a.event_time].join('/');
 function alertText(a){
