@@ -2103,6 +2103,7 @@ body .dialog .heart-shop>.btn{margin:0;min-height:48px}
  color:white
 }
 #root .deck-actions .claim:disabled{background:#eff0f3;color:#777b85}
+#root .deck-actions .claim::before{width:28px;height:28px}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div>
 <script>
@@ -2667,7 +2668,7 @@ async function fetchQuota(keepOnFailure=false){
 const hasPlus=()=>!!quota?.expires&&Date.parse(quota.expires)>Date.now();
 const leftToday=()=>hasPlus()?Infinity:Math.max(0,quota?.balance||0);
 const canClaim=()=>!!quota&&(quota.claimable||Date.parse(quota.reset)<=Date.now());
-const claimLabel=()=> 'Daily reward: +5';
+const claimLabel=()=> '';
 const walletText=()=>!quota?'…':hasPlus()?'∞':String(leftToday());
 async function claimDaily(button){
  if(!canClaim())return;
