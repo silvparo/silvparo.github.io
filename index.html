@@ -1326,13 +1326,9 @@ body .top .nav{
  border:0;padding:4px calc(var(--inset) + 4px) calc(12px + env(safe-area-inset-bottom));isolation:isolate
 }
 @media(max-width:760px){body .top .nav{--rail:min(488px,calc(100% - 2 * var(--gutter)))}}
-body .top .nav::before{
- content:"";position:absolute;inset:0 var(--inset) calc(8px + env(safe-area-inset-bottom));
- background:#f0f1f4;border-radius:20px;z-index:-1;pointer-events:none
-}
-body .top .nav button[aria-current]{position:relative;border-radius:16px;background:transparent;color:#565762}
-body .top .nav button[aria-current=page]{color:var(--red);background:white;box-shadow:0 1px 4px #18192318}
-@media(hover:hover){body .top .nav button[aria-current=false]:hover{color:var(--ink);background:#e6e7eb}}
+body .top .nav button[aria-current]{position:relative;background:transparent;box-shadow:none;color:#565762}
+body .top .nav button[aria-current=page]{color:var(--red)}
+@media(hover:hover){body .top .nav button[aria-current=false]:hover{color:var(--ink)}}
 body #root>.app.discover-page:is(.has-candidate,.profile-tab){
  bottom:calc(var(--nav-height) + env(safe-area-inset-bottom) + var(--footer-gap))
 }
