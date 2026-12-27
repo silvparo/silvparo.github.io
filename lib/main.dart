@@ -2106,7 +2106,7 @@ body .dialog .heart-shop>.btn{margin:0;min-height:48px}
 #root .deck-actions .claim::before{width:28px;height:28px}
 
 body .top .header-actions .wallet{
- flex-direction:row-reverse;gap:6px;background:transparent;border:0;
+ flex-direction:row;gap:6px;background:transparent;border:0;
  border-radius:0;padding:0 6px;width:auto;color:#d71739;
 }
 body .top .header-actions .wallet .wallet-heart svg{width:22px;height:22px}
@@ -2134,6 +2134,17 @@ body .dialog .heart-shop .shop-reward:not(:disabled){color:white}
 .settings-shop-label{gap:16px}
 .settings-shop-balance{color:var(--red);font-weight:700;gap:4px}
 .settings-shop-balance svg{width:17px;height:17px;color:var(--red)}
+
+/* Align the outer icon centers with the card's 16px inner edge. */
+body .top .nav{
+ display:flex;justify-content:space-between;align-items:center;
+ padding-inline:max(0px,calc((100% - var(--nav-rail)) / 2 - 6px));
+}
+body .top .nav button[aria-current]{width:44px;min-width:44px;flex:0 0 44px}
+body #root .deck .deck-menu{right:-6px;width:44px;height:44px}
+body .top .likes-header{margin-left:-6px}
+body .top .likes-header .thread-back{width:44px;min-width:44px}
+body .top .header-actions{padding-right:0}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div>
 <script>
@@ -2329,10 +2340,10 @@ setInterval(()=>{if(user&&profile&&!document.hidden)refreshAlerts()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAlerts()});
 function headerAction(){
  if(page==='settings')return walletPill();
- if(page==='profile')return `${walletPill()}<button type="button" class="settings-wheel" data-action="settings" aria-label="Settings" title="Settings">${icon('settings')}</button>`;
+ if(page==='profile')return `<button type="button" class="settings-wheel" data-action="settings" aria-label="Settings" title="Settings">${icon('settings')}</button>${walletPill()}`;
  if(page!=='discover')return walletPill();
  const count=activeFilters(discoverFilters());
- return `${walletPill()}<button class="location-filter" aria-label="Discover filters${count?', '+count+' active':''}" data-active="${!!count}" data-action="location">${icon('filters')}</button>`;
+ return `<button class="location-filter" aria-label="Discover filters${count?', '+count+' active':''}" data-active="${!!count}" data-action="location">${icon('filters')}</button>${walletPill()}`;
 }
 let settingsOrigin='profile',editOrigin='settings';
 function top(setup=false){const active=page==='settings'?settingsOrigin:page;return `<header class="top">${page==='likes'&&candidateIndex>=0?'<div class="likes-header"><button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button><strong>Likes you</strong></div>':logo()}${setup?'':`<nav class="nav" aria-label="Main navigation">${['discover','likes','matches','profile'].map(n=>`<button aria-current="${active===n?'page':'false'}" class="${active===n?'active':''}" data-action="nav" data-value="${n}" aria-label="${n[0].toUpperCase()+n.slice(1)}"><span class="nav-content">${icon(n==="likes"?"heart":n)}</span>${n==='matches'?invitationBadge():''}</button>`).join('')}</nav><div class="header-actions">${headerAction()}</div>`}</header>`}
