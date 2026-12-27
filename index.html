@@ -1504,7 +1504,7 @@ body:has(.deck) #overlay *{animation:none!important;transition:none!important}
 .deck-info dt{font-size:14px;font-weight:400;color:#fffc}
 .deck-info dd{margin:4px 0 0;font-size:24px;font-weight:600}
 .deck-info dd+dt{margin-top:16px}
-.deck-confirm{position:absolute;inset:0;z-index:3;display:grid;place-items:center}
+.deck-confirm{position:absolute;inset:0;z-index:3;display:grid;place-items:center;pointer-events:none;filter:drop-shadow(0 2px 8px #0006)}
 .deck-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--deck-space)}
 #root .deck-actions button{border-radius:20px;color:var(--ink);background:#eff0f3}
 #root .deck-actions .held,#root .deck-actions button:not(.charge):active{background:#c4c8d0}
@@ -2726,6 +2726,12 @@ async function submitDecision(person,yes,marker){
  const owner=user.id,people=candidates;
  pendingDecisions.add(person.id);
  const result=rpc('web_swipe',{target:person.id,decision:yes}).then(match=>({match}),error=>({error}));
+ const animation=marker.animate([
+  {opacity:0,transform:'scale(.72)'},
+  {opacity:1,transform:'scale(1.08)',offset:.55},
+  {opacity:1,transform:'scale(1)'}
+ ],{duration:reduceMotion()?0:200,easing:'ease-out',fill:'forwards'});
+ await animation.finished.catch(()=>{});
  const active=()=>user?.id===owner&&(page==='discover'||page==='likes')&&candidates===people;
  if(active()&&marker.isConnected){
   candidateIndex++;
