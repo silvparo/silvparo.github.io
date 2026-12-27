@@ -2118,6 +2118,14 @@ body .dialog .heart-shop .shop-reward{
  color:white;border:0;
 }
 body .dialog .heart-shop .shop-reward:disabled{background:#eff0f3;color:#777b85}
+
+#root .deck-actions .claim::before,.shop-reward::before{display:none!important}
+.gift-icon{width:24px;height:24px;flex:none}
+#root .deck-actions .claim .gift-icon{width:30px;height:30px;color:white}
+#root .deck-actions .claim:disabled,body .dialog .heart-shop .shop-reward:disabled{
+ background:#e88b9d!important;color:white!important;opacity:1
+}
+body .dialog .heart-shop .shop-reward:not(:disabled){color:white}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div>
 <script>
@@ -2682,6 +2690,7 @@ async function fetchQuota(keepOnFailure=false){
 const hasPlus=()=>!!quota?.expires&&Date.parse(quota.expires)>Date.now();
 const leftToday=()=>hasPlus()?Infinity:Math.max(0,quota?.balance||0);
 const canClaim=()=>!!quota&&(quota.claimable||Date.parse(quota.reset)<=Date.now());
+const giftIcon=()=>`<svg class="gift-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8C4 8 5 2 8 3c2 0 4 5 4 5Zm0 0c8 0 7-6 4-5-2 0-4 5-4 5Z"/></svg>`;
 const claimLabel=()=> '';
 const walletText=()=>!quota?'…':hasPlus()?'∞':String(leftToday());
 async function claimDaily(button){
@@ -2695,7 +2704,7 @@ function walletPill(){return `<button class="wallet" data-action="premium" aria-
 let resetTimer;
 function syncWallet(){
  const count=root.querySelector('.wallet-count');if(count)count.textContent=walletText();
- const claim=root.querySelector('.claim');if(claim){claim.disabled=!canClaim();claim.textContent=claimLabel()}
+ const claim=root.querySelector('.claim');if(claim){claim.disabled=!canClaim();claim.setAttribute("aria-label",canClaim()?"Hold to claim daily reward":"Daily reward claimed")}
  clearTimeout(resetTimer);
  const remaining=Date.parse(quota?.reset)-Date.now();
  if(remaining>0&&remaining<90000000)resetTimer=setTimeout(()=>fetchQuota(true),remaining+500);
@@ -2794,7 +2803,7 @@ function planCard(){
  const action=appleClient?'apple-pass':nativeApp?'google-pass':'buy-premium';
  return `<section class="pass-card heart-shop"><div class="wallet-title">${icon('heart')}${walletText()} hearts</div>
  <p class="shop-description">One heart per like. Passing is free.</p>
- <button class="shop-reward" aria-label="Hold to claim daily reward" ${canClaim()?'':'disabled'}>Daily reward: +5</button>
+ <button class="shop-reward" aria-label="Hold to claim daily reward" ${canClaim()?'':'disabled'}>${giftIcon()}<span>Daily reward: +5</span></button>
  <h3 class="shop-section-title">Heart packs</h3><div class="plan-options" role="group" aria-label="Heart packs">${options}</div>
  <button class="btn full" data-action="${action}" ${available?'':'disabled'}>${available?'Buy '+previewPlans[chosenPlan][0]+' hearts · '+E(priceLabel(chosenPlan)):review?'Preview only':'Purchases unavailable'}</button></section>`;
 }
@@ -3054,7 +3063,7 @@ function deckIcon(key,size=24,solid=false){
  return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="${key==='pass'?1.5:2}" stroke-linecap="round" stroke-linejoin="round" fill="${solid?'currentColor':'none'}">${featherPaths[key]}</svg>`;
 }
 function deckShell(own=false){
- const actions=own?`<button class="deck-edit" data-action="edit">Edit profile</button><button class="claim" aria-label="Hold to claim daily reward" ${canClaim()?'':'disabled'}>${claimLabel()}</button>`:
+ const actions=own?`<button class="deck-edit" data-action="edit">Edit profile</button><button class="claim" aria-label="Hold to claim daily reward" ${canClaim()?'':'disabled'}>${giftIcon()}</button>`:
   `<button aria-label="Pass">${deckIcon('pass',32)}</button><button aria-label="Like" class="charge">${deckIcon('likes',32,true)}</button>`;
  return `${top()}<main class="deck" data-view="${page}" data-owner-view="${own}"><section class="deck-card"></section>
  <div class="deck-actions">${actions}</div></main>`;
