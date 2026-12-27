@@ -2083,7 +2083,6 @@ body .dialog:has(.heart-shop){max-width:440px}
 body .dialog:has(.heart-shop) .plus-top{margin-bottom:20px}
 body .dialog .heart-shop{display:grid;gap:0;padding:0;background:transparent;border:0}
 body .dialog .heart-shop .wallet-title{margin:0;font-size:26px;line-height:1.2}
-.heart-shop .shop-description{font-size:15px;color:var(--muted);margin:8px 0 20px;line-height:1.45}
 body .dialog .heart-shop .shop-reward{
  display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;
  min-height:56px;padding:12px 16px;border:1px solid #f0ccd3;border-radius:14px;
@@ -2151,10 +2150,9 @@ body .dialog button.close-icon svg,body #root .deck button.deck-menu svg,
 #root .deck-actions :is(.deck-edit,.claim) svg{width:var(--ui-icon);height:var(--ui-icon);display:block}
 body :is(.conversation-head,.match-profile-top,.likes-header) button.thread-back,
 body .dialog button.close-icon{padding:0;display:grid;place-items:center}
-body .dialog .heart-shop .wallet-title{display:flex;align-items:center;justify-content:space-between;font-size:16px;gap:12px}
-.heart-shop .shop-total{display:inline-flex;gap:6px;align-items:center;color:var(--red);font-size:22px;font-variant-numeric:tabular-nums}
-.heart-shop .shop-total svg{width:22px;height:22px}
-body .dialog .heart-shop .shop-description{margin:4px 0 16px;font-size:14px;line-height:1.4}
+body .dialog .heart-shop .wallet-title{display:flex;align-items:center;justify-content:space-between;font-size:16px;gap:12px;margin:0 0 16px}
+.heart-shop .shop-total{display:inline-flex;gap:6px;align-items:center;color:var(--red);font-size:18px;font-variant-numeric:tabular-nums}
+.heart-shop .shop-total svg{width:20px;height:20px}
 body .dialog .heart-shop .shop-section-title{margin:20px 0 10px;font-size:16px;letter-spacing:-.2px}
 body .dialog .heart-shop :is(.shop-reward,.plan-options button,.btn){border-radius:14px;min-height:52px;gap:8px;font-variant-numeric:tabular-nums}
 body .dialog .heart-shop>.btn:disabled{background:#eff0f3;color:#646570;opacity:1}
@@ -2838,8 +2836,7 @@ function planCard(){
  const options=previewPlans.map(([amount],i)=>`<button type="button" data-action="plan-term" data-value="${i}" aria-pressed="${chosenPlan===i}"><span class="pack-count">${icon('heart')}${amount}</span><strong>${E(priceLabel(i))}</strong></button>`).join('');
  const available=!review&&(nativeApp?storePrices[storeSKU(chosenPlan)]&&(appleClient||playReady):checkoutReady);
  const action=appleClient?'apple-pass':nativeApp?'google-pass':'buy-premium';
- return `<section class="pass-card heart-shop"><div class="wallet-title">Your balance<span class="shop-total">${icon('heart')}${walletText()}</span></div>
- <p class="shop-description">Each like costs 1. Passes are free.</p>
+ return `<section class="pass-card heart-shop"><div class="wallet-title">Available likes<span class="shop-total">${icon('heart')}${walletText()}</span></div>
  <button class="shop-reward" aria-label="Hold to claim daily reward" ${canClaim()?'':'disabled'}>${giftIcon()}<span>Daily reward: +5</span></button>
  <h3 class="shop-section-title">Buy likes</h3><div class="plan-options" role="group" aria-label="Like packs">${options}</div>
  <button class="btn full" data-action="${action}" ${available?'':'disabled'}>${available?'Buy '+previewPlans[chosenPlan][0]+' · '+E(priceLabel(chosenPlan)):review?'Preview only':'Purchases unavailable'}</button></section>`;
