@@ -1698,7 +1698,12 @@ body .dialog .heart-shop .shop-description{margin:4px 0 16px;font-size:14px;line
 body .dialog .heart-shop .shop-section-title{margin:20px 0 10px;font-size:16px;letter-spacing:-.2px}
 body .dialog .heart-shop :is(.shop-reward,.plan-options button,.btn){border-radius:14px;min-height:52px;gap:8px;font-variant-numeric:tabular-nums}
 body .dialog .heart-shop>.btn:disabled{background:#eff0f3;color:#646570;opacity:1}
-body .top .logo .brand-mark{width:52px;height:52px;margin-inline:-7px}
+body #root .logo.wordmark{display:inline-block;white-space:nowrap;line-height:1.1;color:var(--ink);letter-spacing:-.055em;font-weight:800}
+.wordmark-loop{display:inline-block;width:1.06em;height:.54em;vertical-align:-.01em;margin-inline:.035em .015em}
+body #root .top:has(>.wordmark){grid-template-columns:minmax(0,1fr) auto}
+body #root .top>.wordmark{grid-column:2;grid-row:1;justify-self:end;font-size:clamp(20px,6.4vw,27px)}
+body #root .top:has(>.wordmark)>.header-actions{grid-column:1;grid-row:1;justify-self:start;justify-content:flex-start}
+body #root .top:has(>.wordmark) .wallet{order:-1;justify-content:flex-start;padding-inline:0 6px}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div>
 <script>
@@ -1817,7 +1822,7 @@ document.addEventListener('load',e=>{
 },true);
 function avatar(p){
  return `<div class="avatar">${E(p?.name?.[0]||'?')}${p?.photos?.[0]&&imgURL(p.photos[0])?`<img data-await-photo decoding="async" src="${imgURL(p.photos[0])}" alt="" onerror="this.remove()">`:''}</div>`}
-function logo(){return '<span class="logo" role="img" aria-label="FoodDate"><svg class="brand-mark" viewBox="0 0 128 128" aria-hidden="true"><path fill="none" stroke="#db1939" stroke-width="12" d="M64 64C54 52 48 45 39 45A19 19 0 0 0 39 83C48 83 54 76 64 64S80 45 89 45A19 19 0 0 1 89 83C80 83 74 76 64 64Z"/></svg></span>'}
+function logo(){return '<span class="logo wordmark" role="img" aria-label="FoodDate">F<svg class="wordmark-loop" viewBox="13 38 102 52" aria-hidden="true"><path fill="none" stroke="#db1939" stroke-width="12" d="M64 64C54 52 48 45 39 45A19 19 0 0 0 39 83C48 83 54 76 64 64S80 45 89 45A19 19 0 0 1 89 83C80 83 74 76 64 64Z"/></svg>dDate</span>'}
 let alertOwner='',alerts=[],alertRead=new Set(),alertRequest=0,alertLoaded=false;
 const alertKey=a=>[a.kind,a.chat,a.event_time].join('/');
 function alertText(a){
