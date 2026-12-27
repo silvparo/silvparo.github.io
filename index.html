@@ -1698,6 +1698,7 @@ body .dialog .heart-shop .shop-description{margin:4px 0 16px;font-size:14px;line
 body .dialog .heart-shop .shop-section-title{margin:20px 0 10px;font-size:16px;letter-spacing:-.2px}
 body .dialog .heart-shop :is(.shop-reward,.plan-options button,.btn){border-radius:14px;min-height:52px;gap:8px;font-variant-numeric:tabular-nums}
 body .dialog .heart-shop>.btn:disabled{background:#eff0f3;color:#646570;opacity:1}
+body .top .logo .brand-mark{width:52px;height:52px;margin-inline:-7px}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div>
 <script>
@@ -1816,14 +1817,7 @@ document.addEventListener('load',e=>{
 },true);
 function avatar(p){
  return `<div class="avatar">${E(p?.name?.[0]||'?')}${p?.photos?.[0]&&imgURL(p.photos[0])?`<img data-await-photo decoding="async" src="${imgURL(p.photos[0])}" alt="" onerror="this.remove()">`:''}</div>`}
-function logoMark(){return `<svg class="brand-mark" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="28" fill="#db1939"/><g transform="translate(66 70) scale(1.22)" fill="white">
-<g transform="rotate(-42)">
-<path d="M-9-26H9V-23Q9-18 4-16Q2.5-15 2.5-12L4 28A4 4 0 0 1-4 28L-2.5-12Q-2.5-15-4-16Q-9-18-9-23Z"/>
-<path d="M-7-25V-38M0-25V-38M7-25V-38" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/>
-</g>
-<path transform="rotate(42)" d="M0-40C-5.6-40-10-32-10-25C-10-20-7-17-4-16Q-2.5-15-2.5-12L-4 28A4 4 0 0 0 4 28L2.5-12Q2.5-15 4-16C7-17 10-20 10-25C10-32 5.6-40 0-40Z"/>
-</g></svg>`}
-function logo(label='FoodDate'){return '<span class="logo">'+logoMark()+'<span class="brand-name">'+E(label)+'</span></span>'}
+function logo(){return '<span class="logo" role="img" aria-label="FoodDate"><svg class="brand-mark" viewBox="0 0 128 128" aria-hidden="true"><path fill="#db1939" fill-rule="evenodd" d="M19 35H59V47H33V59H56V71H33V93H19ZM65 35H84C102 35 112 46 112 64S102 93 84 93H65ZM79 47V81H84C93 81 98 75 98 64S93 47 84 47Z"/></svg></span>'}
 let alertOwner='',alerts=[],alertRead=new Set(),alertRequest=0,alertLoaded=false;
 const alertKey=a=>[a.kind,a.chat,a.event_time].join('/');
 function alertText(a){

@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="FoodDate"><rect width="128" height="128" fill="#db1939"/><g transform="translate(66 70) scale(1.22)" fill="white">
-<g transform="rotate(-42)">
-<path d="M-9-26H9V-23Q9-18 4-16Q2.5-15 2.5-12L4 28A4 4 0 0 1-4 28L-2.5-12Q-2.5-15-4-16Q-9-18-9-23Z"/>
-<path d="M-7-25V-38M0-25V-38M7-25V-38" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/>
-</g>
-<path transform="rotate(42)" d="M0-40C-5.6-40-10-32-10-25C-10-20-7-17-4-16Q-2.5-15-2.5-12L-4 28A4 4 0 0 0 4 28L2.5-12Q2.5-15 4-16C7-17 10-20 10-25C10-32 5.6-40 0-40Z"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="FoodDate"><rect width="128" height="128" fill="#db1939"/><path fill="white" fill-rule="evenodd" d="M19 35H59V47H33V59H56V71H33V93H19ZM65 35H84C102 35 112 46 112 64S102 93 84 93H65ZM79 47V81H84C93 81 98 75 98 64S93 47 84 47Z"/></svg>
