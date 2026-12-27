@@ -1892,10 +1892,8 @@ body:has(.deck) #overlay *{animation:none!important;transition:none!important}
  grid-row:1;min-height:0;border-radius:20px;background:#f4f5f7;color:var(--ink);
  text-align:center;padding:16px;gap:8px;overflow:auto;align-content:safe center
 }
-.caught-mark{display:grid;place-items:center;width:56px;height:56px;background:white;border-radius:50%;margin-bottom:10px}
 .caught p{margin:0;max-width:29ch;font-size:15px;line-height:1.45;color:#60616b;overflow-wrap:anywhere;text-wrap:balance}
 #root .caught button{background:transparent;color:var(--ink);font:inherit;font-weight:650;font-size:15px;min-height:44px;text-decoration:underline;text-underline-offset:4px}
-@media(max-height:480px){.caught-mark{display:none}}
 #root .deck-actions .revisit{grid-column:1/-1;font-size:16px;font-weight:650;background:#eff0f3}
 #root .deck-actions .revisit:active{background:#dadbe1}
 body:has(.deck) .dialog:has(.deck-options){box-shadow:none}
@@ -2946,8 +2944,7 @@ function renderDeck(person,ready,own=false){
   empty.classList.add('caught');
   const filtered=activeFilters(discoverFilters())>0;
   const city=String(profile?.city||'').trim();
-  empty.innerHTML=`<span class="caught-mark" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
-   <strong>You’re all caught up</strong>
+  empty.innerHTML=`<strong>You’re all caught up</strong>
    ${filtered?'<p>Try a wider distance or age range to see more people.</p><button type="button" data-action="location">Adjust filters</button>':
    `<p>Check back later to meet someone new ${city?'near '+E(city):'nearby'}.</p>`}`;
   root.querySelector('.deck-actions').innerHTML='<button type="button" class="revisit" data-action="refresh-passes">See passed profiles</button>';
