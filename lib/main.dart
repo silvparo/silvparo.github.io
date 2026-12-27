@@ -1163,20 +1163,13 @@ body .settings .plan-info .plan-details{display:grid;gap:var(--space-2);padding:
 .profile-visual .profile-photo{touch-action:pan-y;overflow:hidden;user-select:none;-webkit-user-select:none}
 @media(prefers-reduced-motion:reduce){.profile-visual .photo-track{transition:none}}
 /* Keep the navigation and fixed actions aligned with the active tab. */
-/* Keep the entire tab tappable while the indicator stays centred on its icon. */
-.nav-content{display:grid;place-items:center;position:relative;width:44px;height:44px;pointer-events:none}
+/* Inset tab bar aligned with the content column. */
+.nav-content{display:grid;place-items:center;width:100%;height:100%;pointer-events:none}
 body .top .nav button[aria-current] .nav-content>.icon{display:grid;place-items:center;width:100%;height:100%}
-body .top .nav button[aria-current] .nav-content :is(.icon svg,svg.fooddate-heart){width:27px;height:27px;color:inherit}
-body .top .nav button[aria-current=false] .nav-content{color:#65656e}
-body .top .nav button[aria-current=page] .nav-content{color:var(--red)}
-body .top .nav button[aria-current=page] .nav-content::after{
- content:"";position:absolute;width:5px;height:5px;bottom:-2px;left:50%;
- transform:translateX(-50%);border-radius:50%;background:currentColor
-}
-body .top .nav button[aria-current]:active .nav-content{opacity:.66}
-body .top .nav button .invitation-badge{top:calc(50% - 24px);left:calc(50% + 8px);height:20px;min-width:20px;border:2px solid white;line-height:16px;font-size:11px;font-weight:700;pointer-events:none}
-body .top .nav button[aria-current]:focus-visible{outline-offset:-5px;border-radius:16px}
-@media(hover:hover){body .top .nav button[aria-current=false]:hover .nav-content{color:var(--ink)}}
+body .top .nav button[aria-current] .nav-content :is(.icon svg,svg.fooddate-heart){width:26px;height:26px;color:inherit}
+body .top .nav button[aria-current]:active .nav-content{opacity:.65}
+body .top .nav button .invitation-badge{top:2px;left:calc(50% + 8px);height:20px;min-width:20px;border:2px solid white;line-height:16px;font-size:11px;font-weight:700;pointer-events:none}
+body .top .nav button[aria-current]:focus-visible{outline-offset:-3px}
 .top:has(.nav){grid-template-columns:minmax(0,1fr) auto}
 .top .nav{
  position:fixed;inset:auto 0 0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
@@ -1494,6 +1487,9 @@ body .app .quiet-hero{padding:clamp(26px,6vw,36px) 20px;background:var(--surface
 body .quiet-hero p{color:var(--muted);margin:12px auto 0}
 body .conversation .thread-planner [data-action=propose-meetup]{flex:1;justify-content:center}
 /* Reserve photo space, then paint the decoded frame in one step. */
+body :is(.avatar,.liked-person,.photo-slide):has(>img[data-await-photo]){background:#e6e7ea!important;color:transparent!important}
+body :is(.liked-person,.photo-slide):has(>img[data-await-photo])::after,
+body :is(.liked-person,.photo-slide):has(>img[data-await-photo]) :is(.liked-initial,.liked-caption,.avatar-fallback){visibility:hidden}
 body img[data-await-photo]{opacity:0;transition:none}
 
 body .app.discover-page .profile-card .profile-summary{width:100%;max-width:none;justify-self:stretch;align-self:stretch;justify-content:stretch;grid-template-columns:minmax(0,1fr);margin-inline:0;padding-inline:0;box-sizing:border-box}
@@ -1713,10 +1709,19 @@ body .top .nav button[data-value=profile] .nav-content svg{transform:none}
 body .top,body .conversation-head,body .match-profile-top{border-bottom:0}
 /* Keep scrolling rows and fixed portraits clear of the bottom tabs. */
 :root{--footer-gap:clamp(8px,1.5dvh,12px)}
-body .top .nav{border-top:0}
-body .top .nav::before{
- content:"";position:absolute;inset:auto 0 100%;height:var(--footer-gap);background:white;pointer-events:none
+body .top .nav{
+ --rail:min(var(--content-width),calc(100% - 2 * var(--gutter)));
+ --inset:calc((100% - var(--rail)) / 2);
+ border:0;padding:4px calc(var(--inset) + 4px) calc(12px + env(safe-area-inset-bottom));isolation:isolate
 }
+@media(max-width:760px){body .top .nav{--rail:min(488px,calc(100% - 2 * var(--gutter)))}}
+body .top .nav::before{
+ content:"";position:absolute;inset:0 var(--inset) calc(8px + env(safe-area-inset-bottom));
+ background:#f0f1f4;border-radius:20px;z-index:-1;pointer-events:none
+}
+body .top .nav button[aria-current]{position:relative;border-radius:16px;background:transparent;color:#565762}
+body .top .nav button[aria-current=page]{color:var(--red);background:white;box-shadow:0 1px 4px #18192318}
+@media(hover:hover){body .top .nav button[aria-current=false]:hover{color:var(--ink);background:#e6e7eb}}
 body #root>.app.discover-page:is(.has-candidate,.profile-tab){
  bottom:calc(var(--nav-height) + env(safe-area-inset-bottom) + var(--footer-gap))
 }
@@ -1887,7 +1892,7 @@ body:has(.deck) #overlay *{animation:none!important;transition:none!important}
 #root .deck-actions .deck-edit{grid-column:1/-1;font-weight:700;font-size:16px}
 .deck-empty{display:grid;align-content:center;justify-items:center;gap:16px;grid-row:1/-1}
 .deck-empty strong{font-size:clamp(20px,5vw,24px);letter-spacing:-.04em}
-.deck-empty.caught{grid-row:1;min-height:0;border-radius:20px;background:#e6e7ea}
+.deck-empty.caught{grid-row:1;min-height:0;border-radius:20px;background:#e6e7ea;color:var(--ink);text-align:center;padding-inline:16px;letter-spacing:-.5px}
 #root .deck-actions .revisit{grid-column:1/-1;font-size:16px;font-weight:650;background:#eff0f3}
 #root .deck-actions .revisit:active{background:#dadbe1}
 body:has(.deck) .dialog:has(.deck-options){box-shadow:none}
@@ -2016,11 +2021,23 @@ function error(t){const n=document.getElementById('notice');if(n)n.textContent=t
 const photoDecodes=new WeakMap();
 function revealPhoto(img){
  if(photoDecodes.has(img))return photoDecodes.get(img);
- const ready=img.decode?img.decode():Promise.resolve();
- const result=ready.catch(()=>{
-  if(!img.complete||!img.naturalWidth)img.remove();
- }).then(()=>img.removeAttribute('data-await-photo'));
- photoDecodes.set(img,result);
+ const group=img.closest('.liked-grid,.inbox,.profile-photo');
+ const photos=group?[...group.querySelectorAll('img[data-await-photo]')].filter(p=>!photoDecodes.has(p)):[img];
+ const jobs=photos.map(async photo=>{
+  photo.loading='eager';
+  try{
+   if(photo.decode)await photo.decode();
+   else if(!photo.complete)await new Promise(resolve=>{
+    photo.addEventListener('load',resolve,{once:true});
+    photo.addEventListener('error',resolve,{once:true});
+   });
+  }catch{}
+  if(!photo.naturalWidth)photo.remove();
+ });
+ const result=Promise.all(jobs).then(()=>{
+  for(const photo of photos)photo.removeAttribute('data-await-photo');
+ });
+ for(const photo of photos)photoDecodes.set(photo,result);
  return result;
 }
 document.addEventListener('load',e=>{
@@ -2924,7 +2941,7 @@ function renderDeck(person,ready,own=false){
    return;
   }
   empty.classList.add('caught');
-  empty.setAttribute('aria-label','You’re all caught up');
+  empty.innerHTML='<strong>You’re all caught up</strong>';
   root.querySelector('.deck-actions').innerHTML='<button type="button" class="revisit" data-action="refresh-passes">See passed profiles</button>';
   return;
  }
