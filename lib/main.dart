@@ -165,7 +165,7 @@ class _AppViewState extends State<_AppView> {
           await store.restorePurchases(applicationUserName: owner);
           return true;
         }
-        if (!const {'fooddate_hearts_35','fooddate_hearts_100','fooddate_hearts_250'}.contains(sku)) return false;
+        if (!const {'fooddate_hearts_35','fooddate_hearts_70','fooddate_hearts_140'}.contains(sku)) return false;
         final products = await store.queryProductDetails({sku});
         if (products.productDetails.isEmpty) return false;
         // The server consumes after the durable, idempotent grant.
@@ -302,8 +302,8 @@ class _AppViewState extends State<_AppView> {
                       if (!await store.isAvailable()) return <String, String>{};
                       final catalog = await store.queryProductDetails(const {
                         'fooddate_hearts_35',
-                        'fooddate_hearts_100',
-                        'fooddate_hearts_250',
+                        'fooddate_hearts_70',
+                        'fooddate_hearts_140',
                       });
                       return {
                         for (final item in catalog.productDetails)
@@ -2741,7 +2741,7 @@ function syncWallet(){
  const remaining=Date.parse(quota?.reset)-Date.now();
  if(remaining>0&&remaining<90000000)resetTimer=setTimeout(()=>fetchQuota(true),remaining+500);
 }
-const previewPlans=[['35','1.90'],['100','4.90'],['250','9.90']];
+const previewPlans=[['35','1.90'],['70','4.90'],['140','9.90']];
 let chosenPlan=0,storePrices={},storeBusy=false;
 const appleClient=nativeApp&&document.documentElement.dataset.platform==='iOS';
 const storeSKU=i=>'fooddate_hearts_'+previewPlans[i][0];
