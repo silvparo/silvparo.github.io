@@ -1592,6 +1592,17 @@ button,.deck-card,.top .nav button[aria-current]{touch-action:manipulation}
 body .top .header-actions .wallet .wallet-heart{display:grid;place-items:center;color:#d71739}
 body .top .header-actions .wallet .wallet-heart svg{fill:#d71739;color:#d71739;width:19px;height:19px}
 .likes-return{display:flex;align-items:center;gap:8px;font-weight:650;padding:0 16px}
+
+/* Match the navigation rail to the profile and header at every breakpoint. */
+body .top .nav{
+ --nav-rail:min(var(--content-width),calc(100% - 2 * var(--gutter)));
+ padding-inline:max(var(--gutter),calc((100% - var(--nav-rail)) / 2));
+ grid-template-columns:repeat(4,minmax(0,1fr));
+}
+@media(max-width:760px){
+ body .top .nav{--nav-rail:min(488px,calc(100% - 2 * var(--gutter)));padding-inline:max(var(--gutter),calc((100% - var(--nav-rail)) / 2))}
+}
+body .top .header-actions .wallet .wallet-heart svg path{fill:#d71739!important}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div>
 <script>
