@@ -165,7 +165,7 @@ class _AppViewState extends State<_AppView> {
           await store.restorePurchases(applicationUserName: owner);
           return true;
         }
-        if (!const {'fooddate_plus_week','fooddate_plus_month','fooddate_plus_year'}.contains(sku)) return false;
+        if (!const {'fooddate_hearts_50','fooddate_hearts_500','fooddate_hearts_1000'}.contains(sku)) return false;
         final products = await store.queryProductDetails({sku});
         if (products.productDetails.isEmpty) return false;
         // The server consumes after the durable, idempotent grant.
@@ -301,9 +301,9 @@ class _AppViewState extends State<_AppView> {
                       final store = InAppPurchase.instance;
                       if (!await store.isAvailable()) return <String, String>{};
                       final catalog = await store.queryProductDetails(const {
-                        'fooddate_plus_week',
-                        'fooddate_plus_month',
-                        'fooddate_plus_year',
+                        'fooddate_hearts_50',
+                        'fooddate_hearts_500',
+                        'fooddate_hearts_1000',
                       });
                       return {
                         for (final item in catalog.productDetails)
@@ -1978,7 +1978,7 @@ body:has(.deck) #overlay *{animation:none!important;transition:none!important}
 #root .deck-actions .charge svg{flex:none}
 #root .deck-actions .charge.full{background:var(--red)}
 #root .deck-actions .charge.full.held{background:#b31031}
-#root .deck-actions .deck-edit{grid-column:1/-1;font-weight:700;font-size:16px}
+#root .deck-actions .deck-edit{font-weight:700;font-size:16px}
 .deck-empty{display:grid;align-content:center;justify-items:center;gap:16px;grid-row:1/-1}
 .deck-empty strong{font-size:clamp(20px,5vw,24px);letter-spacing:-.04em}
 #root .deck-empty.caught{
@@ -2031,6 +2031,12 @@ body #root .deck button.deck-menu{
 body .top .header-actions{min-width:var(--icon-hit)}
 body .top .nav button[aria-current]{min-height:60px;touch-action:none}
 body .choice button{min-height:56px;touch-action:manipulation}
+body .top .header-actions .wallet{display:flex;align-items:center;justify-content:center;gap:6px;background:#fff0f2;color:#d71739;border-radius:999px;padding:0 12px;height:36px;width:auto;font-size:16px;font-weight:750;font-variant-numeric:tabular-nums}
+body .top .wallet svg{width:18px;height:18px}
+#root .deck-actions .claim{background:#dc193b;color:white;font-weight:700;font-size:clamp(13px,3.8vw,16px);padding:0 4px}
+#root .deck-actions .claim:disabled{background:#fff0f2;color:#aa1832}
+.plus-content .wallet-title{display:flex;align-items:center;gap:8px;font-size:28px;font-weight:750;margin:12px 0}
+.wallet-title svg{color:#dc193b;width:28px}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div>
 <script>
@@ -2226,10 +2232,10 @@ setInterval(()=>{if(user&&profile&&!document.hidden)refreshAlerts()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAlerts()});
 function headerAction(){
  if(page==='settings')return '';
- if(page==='profile')return `<button type="button" class="settings-wheel" data-action="settings" aria-label="Settings" title="Settings">${icon('settings')}</button>`;
+ if(page==='profile')return `${walletPill()}<button type="button" class="settings-wheel" data-action="settings" aria-label="Settings" title="Settings">${icon('settings')}</button>`;
  if(page!=='discover')return '';
  const count=activeFilters(discoverFilters());
- return `<button class="location-filter" aria-label="Discover filters${count?', '+count+' active':''}" data-active="${!!count}" data-action="location">${icon('filters')}</button>`;
+ return `${walletPill()}<button class="location-filter" aria-label="Discover filters${count?', '+count+' active':''}" data-active="${!!count}" data-action="location">${icon('filters')}</button>`;
 }
 let settingsOrigin='profile',editOrigin='settings';
 function top(setup=false){const active=page==='settings'?settingsOrigin:page;return `<header class="top">${logo()}${setup?'':`<nav class="nav" aria-label="Main navigation">${['discover','likes','matches','profile'].map(n=>`<button aria-current="${active===n?'page':'false'}" class="${active===n?'active':''}" data-action="nav" data-value="${n}" aria-label="${n[0].toUpperCase()+n.slice(1)}"><span class="nav-content">${icon(n==="likes"?"heart":n)}</span>${n==='matches'?invitationBadge():''}</button>`).join('')}</nav><div class="header-actions">${headerAction()}</div>`}</header>`}
@@ -2587,17 +2593,29 @@ async function fetchQuota(keepOnFailure=false){
  const request=++quotaRequest;
  const member=user?.id;
  if(!member)return;
- const result=await rpc('like_status',{web_app:true}).catch(()=>null);
+ const result=await rpc('heart_status').catch(()=>null);
  if(request===quotaRequest&&user?.id===member&&(result||!keepOnFailure)){
-  quota=result;
+  quota=result;syncWallet();
  }
 }
 const hasPlus=()=>!!quota?.expires&&Date.parse(quota.expires)>Date.now();
-const leftToday=()=>hasPlus()?Infinity:quota?Math.max(0,(quota.daily??quota.free)-quota.used):0;
-const previewPlans=[['Week','1.90'],['Month','4.90'],['Year','39.90']];
-let chosenPlan=1,storePrices={},storeBusy=false;
+const leftToday=()=>hasPlus()?Infinity:Math.max(0,quota?.balance||0);
+const canClaim=()=>!!quota&&(quota.claimable||Date.parse(quota.reset)<=Date.now());
+const claimLabel=()=>!quota?'Checking…':canClaim()?'Claim daily likes':'Claimed +5';
+const walletText=()=>!quota?'…':hasPlus()?'∞':String(leftToday());
+function walletPill(){return `<button class="wallet" data-action="premium" aria-label="Heart shop">${icon('heart')}<span aria-live="polite">${walletText()}</span></button>`}
+let resetTimer;
+function syncWallet(){
+ const count=root.querySelector('.wallet span');if(count)count.textContent=walletText();
+ const claim=root.querySelector('.claim');if(claim){claim.disabled=!canClaim();claim.textContent=claimLabel()}
+ clearTimeout(resetTimer);
+ const remaining=Date.parse(quota?.reset)-Date.now();
+ if(remaining>0&&remaining<90000000)resetTimer=setTimeout(()=>fetchQuota(true),remaining+500);
+}
+const previewPlans=[['50','1.90'],['500','14.90'],['1000','24.90']];
+let chosenPlan=0,storePrices={},storeBusy=false;
 const appleClient=nativeApp&&document.documentElement.dataset.platform==='iOS';
-const storeSKU=i=>'fooddate_plus_'+previewPlans[i][0].toLowerCase();
+const storeSKU=i=>'fooddate_hearts_'+previewPlans[i][0];
 let playReady=false;
 async function playCall(sku){
  if(!androidClient||!user||review)return false;
@@ -2630,8 +2648,8 @@ window.playResult=async(status,sku,purchase)=>{
   if(overlay.querySelector('.plus-content'))closeDialog();
   if(page==='likes')await navigate('likes');
   if(page==='settings')renderSettings();
-  if(hasPlus())toast('FoodDate+ is active.');
- }catch{if(owner===user?.id)toast('Couldn’t verify your purchase. Reopen FoodDate+ to retry.')}
+  toast('Hearts added.');
+ }catch{if(owner===user?.id)toast('Couldn’t verify your purchase. Reopen Hearts to retry.')}
  finally{storeBusy=false;const b=overlay.querySelector('[data-action=google-pass]');if(b)b.disabled=!playReady||!storePrices[storeSKU(chosenPlan)]}
 };
 async function applePass(action,button){
@@ -2661,13 +2679,13 @@ async function applePass(action,button){
   if(overlay.querySelector('.plus-content'))closeDialog();
   if(page==='likes')await navigate('likes');
   if(page==='settings')renderSettings();
-  if(hasPlus())toast('FoodDate+ is active.');
- }catch{if(action==='buy')toast('Couldn’t confirm this purchase. Reopen FoodDate+ to retry verification.')}
+  toast('Hearts added.');
+ }catch{if(action==='buy')toast('Couldn’t confirm this purchase. Reopen Hearts to retry verification.')}
  finally{storeBusy=false;if(button)button.disabled=!storePrices[storeSKU(chosenPlan)]}
 }
 function priceLabel(i){
  const [term,amount]=previewPlans[i];
- return nativeApp?storePrices['fooddate_plus_'+term.toLowerCase()]||'Unavailable':'CHF '+amount;
+ return nativeApp?storePrices[storeSKU(i)]||'Unavailable':'CHF '+amount;
 }
 async function loadStorePrices(){
  if(!nativeApp)return;
@@ -2679,33 +2697,18 @@ async function loadStorePrices(){
  }catch{storePrices={}}
 }
 function selectPlan(i){
- if((!nativeApp&&!review)||!previewPlans[i])return;
- chosenPlan=i;
- const panel=overlay.querySelector('.plus-content');
- if(panel){
-  const buy=panel.querySelector('[data-action=apple-pass],[data-action=retry-apple-catalog],[data-action=google-pass]');
-  if(buy&&appleClient){
-   const available=!!storePrices[storeSKU(i)];
-   buy.dataset.action=available?'apple-pass':'retry-apple-catalog';
-   buy.textContent=available?'Continue with App Store':'Retry App Store';
-   buy.disabled=storeBusy;
-  }else if(buy)buy.disabled=storeBusy||(androidClient&&!playReady)||!storePrices[storeSKU(i)];
-  const buttons=panel.querySelectorAll('[data-action="plan-term"]');
-  buttons.forEach(button=>button.setAttribute('aria-pressed',String(+button.dataset.value===i)));
-
- }
+ if(storeBusy||checkingOut||!previewPlans[i])return;
+ chosenPlan=i;overlay.querySelector('.plus-content').innerHTML=planCard();
 }
-function planCard(limitReached=false){
- if(!quota||!profile)return '';
- const options=previewPlans.map(([duration],i)=>`<button type="button" data-action="plan-term" data-value="${i}" aria-pressed="${chosenPlan===i}"><span>1 ${duration.toLowerCase()}</span><strong>${E(priceLabel(i))}</strong></button>`).join('');
- const offer=(nativeApp||review)?`<div class="plan-options" role="group" aria-label="Duration">${options}</div>
- ${appleClient?`<p class="plan-summary">One payment · No automatic renewal</p><button class="btn full" data-action="${storePrices[storeSKU(chosenPlan)]?'apple-pass':'retry-apple-catalog'}">${storePrices[storeSKU(chosenPlan)]?'Continue with App Store':'Retry App Store'}</button>`:nativeApp?`<p class="plan-summary">One payment · No automatic renewal</p><button class="btn full" data-action="google-pass" ${playReady&&storePrices[storeSKU(chosenPlan)]?'':'disabled'}>${playReady?'Continue with Google Play':'Google Play purchases unavailable'}</button>`:'<button class="btn full" data-action="review-plan">Try FoodDate+ · No charge</button>'}`:
- checkoutReady?`<p class="plan-summary">${quota.days} days · One payment · No automatic renewal</p>
- <button class="btn full" data-action="buy-premium">Continue to Stripe · CHF ${(quota.cents/100).toFixed(2)}</button>`:
- '<p>Checkout is unavailable right now.</p>';
- return `<section class="pass-card" aria-label="FoodDate+">
- ${limitReached&&!hasPlus()?'<h2>You’ve used today’s free likes</h2><p class="plan-summary">Wait for your daily reset or get unlimited likes and see who liked you.</p>':'<h2>See who liked you.<br> <span>Send unlimited likes.</span></h2>'}
- ${hasPlus()?'<p>Your FoodDate+ plan is active.</p>':profile.moderation_status==='approved'?offer:'<p>Account suspended.</p>'}</section>`;
+function planCard(){
+ const options=previewPlans.map(([amount],i)=>`<button type="button" data-action="plan-term" data-value="${i}" aria-pressed="${chosenPlan===i}"><span>${amount} hearts</span><strong>${E(priceLabel(i))}</strong></button>`).join('');
+ const available=!review&&(nativeApp?storePrices[storeSKU(chosenPlan)]&&(appleClient||playReady):checkoutReady);
+ const action=appleClient?'apple-pass':nativeApp?'google-pass':'buy-premium';
+ return `<section class="pass-card"><div class="wallet-title">${icon('heart')}${walletText()} hearts</div>
+ <p class="plan-summary">One heart per like, including likes back. Passes are free.</p>
+ ${canClaim()?'<button class="btn secondary full" data-action="daily-profile">Claim 5 free likes in Profile</button>':'<p class="plan-summary">Daily reward claimed · Resets at midnight UTC</p>'}
+ <div class="plan-options" role="group" aria-label="Heart packs">${options}</div>
+ <button class="btn full" data-action="${action}" ${available?'':'disabled'}>${available?'Buy '+previewPlans[chosenPlan][0]+' hearts · '+E(priceLabel(chosenPlan)):review?'Preview only':'Purchases unavailable'}</button></section>`;
 }
 async function checkCheckout(){
  if(review){checkoutReady=false;return}
@@ -2713,7 +2716,7 @@ async function checkCheckout(){
  if(nativeApp||!user||quota?.expires||profile?.moderation_status!=='approved')return;
  const member=user.id;
  const {data,error}=await db.functions.invoke('premium',{body:{action:'availability'}});
- if(member===user?.id)checkoutReady=!error&&data?.available===true;
+ if(member===user?.id)checkoutReady=!error&&data?.heartPacks===true;
 }
 let premiumRequest=0;
 async function openPremium(limitReached=false){
@@ -2745,13 +2748,13 @@ async function openPremium(limitReached=false){
  dialog(premiumPanel(planCard(limitReached)));
 }
 function premiumPanel(content){
- return `<div class="plus-top"><strong>FoodDate+</strong><button type="button" aria-label="Close FoodDate+" class="close-icon" data-action="close-dialog">${icon('x')}</button></div><div class="plus-content">${content}</div>`;
+ return `<div class="plus-top"><strong>Hearts</strong><button type="button" aria-label="Close Hearts" class="close-icon" data-action="close-dialog">${icon('x')}</button></div><div class="plus-content">${content}</div>`;
 }
 async function buyPremium(button){
  if(review||nativeApp||checkingOut||!checkoutReady||!quota||quota.expires)return;
  checkingOut=true;button.disabled=true;
  try{
-  const {data,error}=await db.functions.invoke('premium',{body:{action:'checkout',cents:quota.cents,days:quota.days,daily:quota.premium}});
+  const {data,error}=await db.functions.invoke('premium',{body:{action:'checkout',hearts:Number(previewPlans[chosenPlan][0])}});
   if(error||!data?.url||new URL(data.url).origin!=='https://checkout.stripe.com')throw Error('Checkout unavailable. Refresh your plan and try again.');
   location.assign(data.url);
  }finally{checkingOut=false;button.disabled=false}
@@ -2766,7 +2769,7 @@ async function handleReturn(){
  if(!/^cs_live_[a-zA-Z0-9]+$/.test(session||''))return;
  const {data,error}=await db.functions.invoke('premium',{body:{action:'verify',session}});
  await fetchQuota();render();
- toast(!error&&data?.paid&&quota?.expires?'FoodDate+ activated.':'Payment not verified yet. Check Likes before retrying.');
+ toast(!error&&data?.paid?'Hearts added.':'Payment not verified yet. Check Likes before retrying.');
 }
 let incomingTotal=0,likesExpiry=0,viewRequest=0;
 function presence(p){
@@ -2897,7 +2900,7 @@ async function loadLikes(){
  const owner=user.id,request=++viewRequest;
  const [,data]=await Promise.all([fetchQuota(),rpc('incoming_likes',{web_app:true})]);
  if(request!==viewRequest||owner!==user?.id||page!=='likes')return;
- likesExpiry=Date.parse(quota?.expires)||0;
+ likesExpiry=Infinity;
  const people=likesExpiry>Date.now()?data.people:[];
  await preparePhotos(people);
  if(request!==viewRequest||owner!==user?.id||page!=='likes')return;
@@ -2922,9 +2925,9 @@ function quietPage(kind,filters=0){
  </section>`;
 }
 function likesPanel(){
- const paid=hasPlus()&&likesExpiry>Date.now();
+ 
  if(!incomingTotal)return `<div class="empty-likes">${quietPage('likes')}</div>`;
- if(paid)return `<ul class="liked-grid">${candidates.map((p,i)=>{
+ return `<ul class="liked-grid">${candidates.map((p,i)=>{
   const photo=imgURL(p.photos?.[0]);
   return `<li><button class="liked-person" data-action="open-like" data-value="${i}">
    <span class="liked-initial" aria-hidden="true">${E(p.name?.[0]||'')}</span>
@@ -2932,13 +2935,6 @@ function likesPanel(){
    <span class="liked-caption"><strong>${E(p.name)}, ${E(p.age)}</strong>${p.city?`<small>${E(p.city)}</small>`:''}</span>
   </button></li>`;
  }).join('')}</ul>`;
- const rows=Array.from({length:Math.min(incomingTotal,likesShown)},(_,i)=>
-  `<li><button class="liked-person locked" data-action="premium" aria-label="Hidden profile ${i+1}. View FoodDate+">
-   <span class="blur-face" aria-hidden="true" style="--col:${i%3*50}%;--row:${i%4*100/3}%"></span>
-   <span class="liked-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
-   <span class="liked-caption" aria-hidden="true"><span class="blur-lines" style="--name:${62+i%4*7}%"></span></span>
-  </button></li>`).join('');
- return `<ul class="liked-grid">${rows}</ul>`+(incomingTotal>likesShown?'<button class="btn secondary full" data-action="more-likes">Show more</button>':'');
 }
 let likesShown=20;
 // Retain decoded images for a bounded window, never the entire feed.
@@ -2970,7 +2966,7 @@ function deckIcon(key,size=24,solid=false){
  return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="${key==='pass'?1.5:2}" stroke-linecap="round" stroke-linejoin="round" fill="${solid?'currentColor':'none'}">${featherPaths[key]}</svg>`;
 }
 function deckShell(own=false){
- const actions=own?'<button class="deck-edit" data-action="edit">Edit profile</button>':
+ const actions=own?`<button class="deck-edit" data-action="edit">Edit profile</button><button class="claim" data-action="claim-hearts" ${canClaim()?'':'disabled'}>${claimLabel()}</button>`:
   `<button aria-label="Pass">${deckIcon('pass',32)}</button><button aria-label="Like" class="charge">${deckIcon('likes',32,true)}</button>`;
  return `${top()}<main class="deck" data-view="${page}"><section class="deck-card"></section>
  <div class="deck-actions">${actions}</div></main>`;
@@ -3123,7 +3119,7 @@ function renderDeck(person,ready,own=false){
   // Pointer taps are handled on release. Keep synthetic accessibility clicks.
   if(e.detail===0&&!e.target.closest('button'))turnAt(e.clientX||card.getBoundingClientRect().right);
  };
- if(own){deckPress(pass);return}
+ if(own){deckPress(pass);deckPress(like);syncWallet();void fetchQuota(true);return}
  card.querySelector('button').onclick=()=>{
   if(busy)return;
   safetyTarget=person;
@@ -3150,7 +3146,7 @@ function renderDeck(person,ready,own=false){
  function decide(yes){
   cancelLikeHold?.();
   if(busy||loading||afterMatch||pendingDecisions.has(person.id)||person!==candidates[candidateIndex])return;
-  if(yes&&quota&&!hasPlus()&&!leftToday()&&Date.parse(quota.reset)>Date.now()){
+  if(yes&&!leftToday()){
    void openPremium(true);return;
   }
   busy=true;
@@ -3188,7 +3184,7 @@ async function submitDecision(person,yes,marker){
    renderDiscover();
   }else tabState.delete('discover');
   if(error.message==='Daily like limit reached'){
-   if(quota)quota.used=quota.daily??quota.free;
+   if(quota)quota.balance=0;
    void openPremium(true);
   }else toast(error.message||'Could not save decision.');
   return;
@@ -3481,16 +3477,16 @@ async function openReviewTab(saved){clearTabs();
  const people=swissCards(me,filterDefaults).sort((a,b)=>Number(a.id.slice(7))-Number(b.id.slice(7)));
  const state={me,people,threads:[],plans:[],blocked:new Set(),seen:new Set(),passed:new Set(),likes:new Set(people.slice(7,10).map(p=>p.id)),plus:false,used:0};
  const at=minutes=>new Date(Date.now()+minutes*60000).toISOString();
- const reviewDaily=5,likeKey='fooddate.reviewer.likeReset';
- function refreshReviewLimit(){
-  let reset=state.likeReset||0;
-  try{reset=Math.max(reset,Number(localStorage.getItem(likeKey))||0)}catch{}
-  state.likeReset=reset>Date.now()?reset:0;
-  let count=state.used||0;
-  try{const v=JSON.parse(localStorage.getItem(likeKey+'.count'));if(v?.reset===state.likeReset)count=Math.max(count,v.used||0)}catch{}
-  state.used=state.likeReset?Math.max(1,count):0;
+ const likeKey='fooddate.review.wallet';
+ const nextMidnight=()=>new Date().setUTCHours(24,0,0,0);
+ function reviewWallet(claim=false,spend=false){
+  const wallet=JSON.parse(localStorage.getItem(likeKey)||'{"balance":0}');
+  const reset=nextMidnight();
+  if(claim&&wallet.reset!==reset){wallet.balance+=5;wallet.reset=reset}
+  if(spend){if(!wallet.balance)throw Error('Daily like limit reached');wallet.balance--}
+  if(claim||spend)localStorage.setItem(likeKey,JSON.stringify(wallet));
+  return {balance:wallet.balance,claimable:wallet.reset!==reset,reset:new Date(reset).toISOString()};
  }
- const nextMidnight=()=>new Date().setHours(24,0,0,0);
  const thread=(person,lines,minutes)=>{
   const id='chat-'+person.id;
   const rows=lines.map((line,i)=>({id:crypto.randomUUID(),match_id:id,sender:line.startsWith('>')?me.id:person.id,body:line.replace(/^>/,''),created_at:at(-minutes-(lines.length-i)*4)}));
@@ -3522,9 +3518,8 @@ async function openReviewTab(saved){clearTabs();
  };
  state.action=(name,a={})=>{
   switch(name){
-   case 'like_status':
-    refreshReviewLimit();
-    return {free:reviewDaily,daily:reviewDaily,used:state.used,expires:state.plus?at(43200):null,reset:new Date(state.likeReset||nextMidnight()).toISOString(),premium:0,cents:490,days:30};
+   case 'claim_hearts':return reviewWallet(true);
+   case 'heart_status':return reviewWallet();
    case 'my_alerts':case 'touch_presence':return [];
    case 'incoming_likes':{
     const people=state.people.filter(p=>state.available(p)&&state.likes.has(p.id));
@@ -3535,12 +3530,7 @@ async function openReviewTab(saved){clearTabs();
     const p=people.find(p=>p.id===a.target);
     if(!p||!state.available(p))throw Error('Profile unavailable.');
     if(!a.decision){state.passed.add(p.id);return null}
-    if(!state.plus){
-     refreshReviewLimit();
-     if(state.used>=reviewDaily)throw Error('Daily like limit reached');
-     state.used++;state.likeReset=nextMidnight();
-     try{localStorage.setItem(likeKey,String(state.likeReset));localStorage.setItem(likeKey+'.count',JSON.stringify({reset:state.likeReset,used:state.used}))}catch{}
-    }
+    reviewWallet(false,true);
     state.seen.add(p.id);
     return state.likes.has(p.id)?thread(p,[],0):null;
    }
@@ -3577,7 +3567,6 @@ async function openReviewTab(saved){clearTabs();
   if(Array.isArray(saved.pins))state.pins=new Set(saved.pins.filter(id=>activeChats.has(id)));
   state.plus=!!saved.plus;state.used=Number(saved.used)||0;state.likeReset=Number(saved.likeReset)||0;
  }
- refreshReviewLimit();
  review=state;user=account;profile=state.me;draft=structuredClone(profile);saveReviewTab();editing=false;signupOpen=false;page='discover';checkoutReady=false;likesShown=20;
  await loadCandidates();render();
 }
@@ -3874,7 +3863,7 @@ async function navigate(p){
  const recent=cached&&cached.owner===owner&&Date.now()-cached.stamp<30000&&cached.filters===JSON.stringify(discoverFilters());
  const current=()=>seq===navSequence&&page===p&&user?.id===owner;
 
- if(recent&&!cached.empty&&(p==='discover'||(p==='likes'&&(!cached.expiry||cached.expiry>Date.now())&&hasPlus()===!!cached.expiry))){
+ if(recent&&!cached.empty&&(p==='discover'||(p==='likes'&&(!cached.expiry||cached.expiry>Date.now())&&!!cached.expiry))){
   candidates=cached.people;candidateIndex=p==='likes'?-1:cached.index;incomingTotal=cached.total;likesExpiry=cached.expiry;
   showScreen(renderDiscover);window.scrollTo(0,0);return;
  }
@@ -4017,7 +4006,7 @@ async function swipe(v){
  const card=document.getElementById('swipe-card');
  loading=true;
  try{
-  if(yes&&quota&&!quota.expires&&!leftToday()&&Date.parse(quota.reset)>Date.now()){
+  if(yes&&!leftToday()){
    haptic('threshold');void openPremium(true);return;
   }
   haptic(yes?'date':'pass');
@@ -4025,7 +4014,7 @@ async function swipe(v){
   {
    matchId=await rpc('web_swipe',{target:p.id,decision:yes});
    if(user?.id!==member)return;
-   if(yes&&quota&&!hasPlus()){quota.used++;void fetchQuota(true).catch(()=>{})}
+   if(yes&&quota&&!hasPlus()){quota.balance--;void fetchQuota(true).catch(()=>{})}
   }
   if((card&&!card.isConnected)||user?.id!==member||candidates[candidateIndex]!==p)return;
   if(matchId){
@@ -4040,7 +4029,7 @@ async function swipe(v){
   }
   await advanceProfile(card,member);
  }catch(e){
-  if(e.message==='Daily like limit reached'){if(quota)quota.used=quota.daily??quota.free;void openPremium(true)}
+  if(e.message==='Daily like limit reached'){if(quota)quota.balance=0;void openPremium(true)}
   else toast(e.message||'Could not save swipe.');
  }finally{loading=false}
 }
@@ -4140,7 +4129,7 @@ let photoSlot=0;
 let safetyTarget=null;
 const reasonOptions=['Harassment or abuse','Inappropriate photo or text','Underage user','Fake profile or scam','Copyright or intellectual property','Other'];
 const legalLinks=()=>`<div class="legal-links"><button class="safety-link" data-action="legal" data-value="privacy">Privacy policy</button><button class="safety-link" data-action="legal" data-value="terms">Terms & guidelines</button><button class="safety-link" data-action="legal" data-value="support">Support</button></div>`;
-function legal(kind){let title='',body='';const contact=`<a href="mailto:${E(SUPPORT_EMAIL)}">${E(SUPPORT_EMAIL)}</a>`;const operator=`<p>${E(OPERATOR)}<br>${E(OPERATOR_ADDRESS)}<br>${E(SITE_DOMAIN)}<br>${contact}</p>`;if(kind==='privacy'){title='Privacy policy';body=`<p class="muted small">Last updated: 19 December 2026</p><h3>1. Data controller</h3><p>${E(OPERATOR)}, Switzerland<br>${contact}</p><p>For the postal address, see section 1 of the Terms &amp; guidelines.</p><h3>2. Information we process</h3><p>FoodDate processes your email address, account information, name, birthdate, gender, dating preferences, food and drink preferences, payment preferences, country, city, profile photos, swipes, matches, messages, meetup proposals, blocks and safety reports as applicable. We record recent activity while the app is open and display online or last seen status to eligible members. FoodDate+ members can see who liked them before matching. If you turn on Android notifications, FoodDate stores a device token and sends generic alerts through Firebase Cloud Messaging. You can disable them in Settings. City suggestions use GeoNames (geonames.org, CC BY 4.0), filtered and grouped by country. Dating preferences may reveal sensitive information about your sexual orientation.</p><h3>3. How we use your information</h3><h3>Optional usage analytics</h3><p>With your permission, Google Analytics for Firebase helps us understand which features people use. It receives actions, screens, platform, device and session information and uses cookies or app identifiers. Our click events exclude messages, profile details, typed text and tap positions. We do not record your screen. Analytics is off by default. You can change your choice here for this account on this device.</p>${usageControl()}<p>We use this information to provide account access, create and display profiles, suggest potential dates, enable mutual matches, facilitate messaging and meetup planning, maintain safety and respond to support requests. FoodDate does not process restaurant payments. For optional FoodDate+ purchases, Stripe processes payment details. We use an account identifier, checkout reference and payment status to activate and manage access. This version does not include advertising, advertising trackers or precise GPS location collection. We do not sell personal data.</p><h3>4. Who can see your information</h3><p>Eligible members can see your dating profile. Your matches can see messages and meetup proposals you share with them. Your email is not displayed on your profile. Other members see your age, never your full birthdate. Profile photos are stored privately. Anyone with a temporary photo link can view it until it expires. Authorized service providers and personnel may process information as necessary to operate the service, investigate reports or comply with legal obligations.</p><h3>5. Storage and service providers</h3><p>FoodDate uses Supabase for live account authentication, application data and profile photo storage. The live app loads its Supabase client library from esm.sh. Website hosting and these providers may process technical connection data, including IP addresses. Supabase may use subprocessors to provide its services. See the <a href="https://supabase.com/legal/customer-resources/data-processing-addendum" target="_blank" rel="noopener noreferrer">Supabase Data Processing Addendum</a> and <a href="https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq" target="_blank" rel="noopener noreferrer">data residency and transfers information</a>. The project region, countries of processing and applicable transfer safeguards must be confirmed before public launch.</p>${''}<h3>6. Retention and deletion</h3><p>You can edit your profile or request permanent account deletion in Settings. Data is retained only for as long as necessary for the service, safety investigations, legal obligations or the establishment and defence of legal claims. Deletion is subject to successful backend processing and applicable legal retention requirements. Deleted data may remain in backups until the relevant backup retention period expires. Safety reports may be retained separately where necessary for investigation or legal obligations. The backup and safety report retention periods must be confirmed before public launch. Copies held independently by other members may remain.</p><h3>7. Your privacy rights</h3><p>Subject to applicable law, you may request access to your personal data, correction, deletion, a copy or transfer of your data where applicable, or object to or request restrictions on processing. You may withdraw consent where processing relies on consent. Send privacy requests to ${contact}. We may need to verify your identity. You may also contact the Swiss Federal Data Protection and Information Commissioner (FDPIC) at <a href="https://www.edoeb.admin.ch/" target="_blank" rel="noopener noreferrer">edoeb.admin.ch</a> or another competent authority.</p><h3>8. Changes and contact</h3><p>We will update this policy when our practices change and provide notice or request renewed consent where required. For questions or privacy requests, contact ${contact}.</p>`}else if(kind==='terms'){title='Terms & community guidelines';body=`<p class="muted small">Last updated: 16 December 2026</p><h3>1. Operator</h3>${operator}<h3>2. Eligibility and accounts</h3><p>FoodDate is for adults aged 18 and over. Provide accurate profile information and use only photos and content you have permission to share. Keep your login details secure.</p><h3>3. Dating and meetups</h3><p>FoodDate helps people discover potential dates and arrange food and drink meetups. A match or accepted meetup does not create an obligation to attend, pay for a meal or enter a relationship. Payment preferences refer only to ordinary food and drink expenses. FoodDate does not process restaurant payments or make restaurant reservations. Meet in public, communicate your boundaries and never share financial information with strangers. FoodDate does not guarantee the identity, conduct or availability of other members.</p><h3>4. Community standards</h3><p>Harassment, threats, hate speech, nudity, sexual exploitation, child sexual abuse or exploitation, scams, impersonation, spam, solicitation of paid sexual services and intellectual property infringement are prohibited. Do not publish another person's private information without permission.</p><h3>5. Safety and moderation</h3><p>Report violations from a profile or conversation. Block members to prevent further contact. FoodDate may investigate reports, remove prohibited content or restrict or terminate accounts for violations. Contact ${contact} for safety concerns, copyright complaints or requests to review moderation decisions.</p><h3>6. Account termination</h3><p>You may stop using FoodDate and delete your account through Settings. Any retention of information is governed by the privacy policy and applicable law.</p><h3>FoodDate+</h3><p>FoodDate+ is a one-time web purchase. The price and duration appear before checkout. Access begins after payment verification and does not renew automatically. Likes are unlimited while your pass is active. Unused likes do not roll over. A refund ends FoodDate+ access. Contact ${contact} for purchase support.</p><h3>7. Applicable law</h3><p>These terms are governed by Swiss law, subject to mandatory consumer protections and other applicable legal rights. Nothing in these terms excludes liability or rights that cannot legally be excluded.</p><h3>8. Contact</h3><p>For questions about these terms, contact ${contact}.</p>`}else{title='Help & support';body=`<p>For account, privacy, safety and copyright concerns, contact ${contact}.</p><p>To report a member, use the menu on their profile or in chat. Include relevant details without sharing unnecessary private information.</p>`}dialog(`<h2>${title}</h2>${body}<button class="btn secondary full" data-action="close-dialog">Close</button>`)}
+function legal(kind){let title='',body='';const contact=`<a href="mailto:${E(SUPPORT_EMAIL)}">${E(SUPPORT_EMAIL)}</a>`;const operator=`<p>${E(OPERATOR)}<br>${E(OPERATOR_ADDRESS)}<br>${E(SITE_DOMAIN)}<br>${contact}</p>`;if(kind==='privacy'){title='Privacy policy';body=`<p class="muted small">Last updated: 19 December 2026</p><h3>1. Data controller</h3><p>${E(OPERATOR)}, Switzerland<br>${contact}</p><p>For the postal address, see section 1 of the Terms &amp; guidelines.</p><h3>2. Information we process</h3><p>FoodDate processes your email address, account information, name, birthdate, gender, dating preferences, food and drink preferences, payment preferences, country, city, profile photos, swipes, matches, messages, meetup proposals, blocks and safety reports as applicable. We record recent activity while the app is open and display online or last seen status to eligible members. All members can see who liked them before matching. If you turn on Android notifications, FoodDate stores a device token and sends generic alerts through Firebase Cloud Messaging. You can disable them in Settings. City suggestions use GeoNames (geonames.org, CC BY 4.0), filtered and grouped by country. Dating preferences may reveal sensitive information about your sexual orientation.</p><h3>3. How we use your information</h3><h3>Optional usage analytics</h3><p>With your permission, Google Analytics for Firebase helps us understand which features people use. It receives actions, screens, platform, device and session information and uses cookies or app identifiers. Our click events exclude messages, profile details, typed text and tap positions. We do not record your screen. Analytics is off by default. You can change your choice here for this account on this device.</p>${usageControl()}<p>We use this information to provide account access, create and display profiles, suggest potential dates, enable mutual matches, facilitate messaging and meetup planning, maintain safety and respond to support requests. FoodDate does not process restaurant payments. Stripe, Apple or Google processes optional heart purchases. We use an account identifier, checkout reference and payment status to activate and manage access. This version does not include advertising, advertising trackers or precise GPS location collection. We do not sell personal data.</p><h3>4. Who can see your information</h3><p>Eligible members can see your dating profile. Your matches can see messages and meetup proposals you share with them. Your email is not displayed on your profile. Other members see your age, never your full birthdate. Profile photos are stored privately. Anyone with a temporary photo link can view it until it expires. Authorized service providers and personnel may process information as necessary to operate the service, investigate reports or comply with legal obligations.</p><h3>5. Storage and service providers</h3><p>FoodDate uses Supabase for live account authentication, application data and profile photo storage. The live app loads its Supabase client library from esm.sh. Website hosting and these providers may process technical connection data, including IP addresses. Supabase may use subprocessors to provide its services. See the <a href="https://supabase.com/legal/customer-resources/data-processing-addendum" target="_blank" rel="noopener noreferrer">Supabase Data Processing Addendum</a> and <a href="https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq" target="_blank" rel="noopener noreferrer">data residency and transfers information</a>. The project region, countries of processing and applicable transfer safeguards must be confirmed before public launch.</p>${''}<h3>6. Retention and deletion</h3><p>You can edit your profile or request permanent account deletion in Settings. Data is retained only for as long as necessary for the service, safety investigations, legal obligations or the establishment and defence of legal claims. Deletion is subject to successful backend processing and applicable legal retention requirements. Deleted data may remain in backups until the relevant backup retention period expires. Safety reports may be retained separately where necessary for investigation or legal obligations. The backup and safety report retention periods must be confirmed before public launch. Copies held independently by other members may remain.</p><h3>7. Your privacy rights</h3><p>Subject to applicable law, you may request access to your personal data, correction, deletion, a copy or transfer of your data where applicable, or object to or request restrictions on processing. You may withdraw consent where processing relies on consent. Send privacy requests to ${contact}. We may need to verify your identity. You may also contact the Swiss Federal Data Protection and Information Commissioner (FDPIC) at <a href="https://www.edoeb.admin.ch/" target="_blank" rel="noopener noreferrer">edoeb.admin.ch</a> or another competent authority.</p><h3>8. Changes and contact</h3><p>We will update this policy when our practices change and provide notice or request renewed consent where required. For questions or privacy requests, contact ${contact}.</p>`}else if(kind==='terms'){title='Terms & community guidelines';body=`<p class="muted small">Last updated: 16 December 2026</p><h3>1. Operator</h3>${operator}<h3>2. Eligibility and accounts</h3><p>FoodDate is for adults aged 18 and over. Provide accurate profile information and use only photos and content you have permission to share. Keep your login details secure.</p><h3>3. Dating and meetups</h3><p>FoodDate helps people discover potential dates and arrange food and drink meetups. A match or accepted meetup does not create an obligation to attend, pay for a meal or enter a relationship. Payment preferences refer only to ordinary food and drink expenses. FoodDate does not process restaurant payments or make restaurant reservations. Meet in public, communicate your boundaries and never share financial information with strangers. FoodDate does not guarantee the identity, conduct or availability of other members.</p><h3>4. Community standards</h3><p>Harassment, threats, hate speech, nudity, sexual exploitation, child sexual abuse or exploitation, scams, impersonation, spam, solicitation of paid sexual services and intellectual property infringement are prohibited. Do not publish another person's private information without permission.</p><h3>5. Safety and moderation</h3><p>Report violations from a profile or conversation. Block members to prevent further contact. FoodDate may investigate reports, remove prohibited content or restrict or terminate accounts for violations. Contact ${contact} for safety concerns, copyright complaints or requests to review moderation decisions.</p><h3>6. Account termination</h3><p>You may stop using FoodDate and delete your account through Settings. Any retention of information is governed by the privacy policy and applicable law.</p><h3>Hearts</h3><p>Claim five hearts once per UTC day in Profile. Each like costs one heart, including a like back. Claimed and purchased hearts carry over. Purchases are one-time and credited after verification. Contact ${contact} for purchase support.</p><h3>7. Applicable law</h3><p>These terms are governed by Swiss law, subject to mandatory consumer protections and other applicable legal rights. Nothing in these terms excludes liability or rights that cannot legally be excluded.</p><h3>8. Contact</h3><p>For questions about these terms, contact ${contact}.</p>`}else{title='Help & support';body=`<p>For account, privacy, safety and copyright concerns, contact ${contact}.</p><p>To report a member, use the menu on their profile or in chat. Include relevant details without sharing unnecessary private information.</p>`}dialog(`<h2>${title}</h2>${body}<button class="btn secondary full" data-action="close-dialog">Close</button>`)}
 const clickNames=new Set("'''
     '$_usageActions'
     r'''".split(' '));
@@ -4251,18 +4240,8 @@ function renderOwnProfile(){
  renderDeck({...profile,id:user.id},true,true);
  window.scrollTo(0,0);
 }
-function membershipStatus(checking){
- const active=hasPlus(),ready=!checking&&!!quota;
- const expiry=active?new Date(quota.expires):null;
- const detail=checking?'':!quota?'Try reopening Settings.':active?
-  'Active until '+expiry.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' at '+expiry.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):
-  quota.daily+' likes per day';
- return `<section class="settings-group plan-info" aria-busy="${checking}" role="status"><h2>Your plan</h2>
- <div class="plan-details${active?' active-plan':''}"><strong>${ready?logo(active?'FoodDate+':'FoodDate Free'):checking?'Checking plan…':'Plan unavailable'}
- ${active&&ready?'<span class="plan-status">Active</span>':''}</strong>
- ${detail?'<small>'+E(detail)+'</small>':''}
- ${ready&&active?'<small>Unlimited likes · See who liked you</small>':''}
- ${ready&&!active&&profile?.moderation_status==='approved'?'<button type="button" class="btn full" data-action="premium">Get FoodDate+</button>':''}</div></section>`;
+function membershipStatus(){
+ return `<section class="settings-group"><h2>Hearts</h2>${settingsRow(walletText()+' hearts · Open shop','premium')}</section>`;
 }
 function renderFeedback(){
  root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="feedback-back" aria-label="Back to settings">${rowArrow}</button><h1>Help improve FoodDate</h1></header><main class="app settings"><form id="feedback-form" class="settings-group"><label class="field" for="feedback-message">What would you like us to improve?</label><textarea class="input" id="feedback-message" name="message" rows="6" maxlength="2000" required placeholder="Share your suggestion…"></textarea><button class="btn full" type="submit">Send feedback</button></form></main>`;
@@ -4279,7 +4258,7 @@ async function sendFeedback(form){
  }catch{toast('Couldn’t send feedback. Please try again.')}
  finally{field.readOnly=false}
 }
-function renderSettings(checking=false){root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="nav" data-value="${settingsOrigin}" aria-label="Back">${rowArrow}</button><h1>Settings</h1></header><main class="app settings"><!--mobile-notice-->${membershipStatus(checking)}${review?`<section class="settings-group"><h2>Test account</h2><p>Profiles, chats and dates are fictional. Nothing is sent to real members.${nativeApp?'':' No real charges are made.'} Signing in again starts fresh.</p>${nativeApp?'':settingsRow(hasPlus()?'Switch to Free':'Try FoodDate+','review-plan')}${settingsRow('Reset preview','reset-preview')}</section>`:''}${androidSettings()}<div class="settings-group"><h2>Account</h2><p class="muted small">${E(user.email||'')}</p>${settingsRow('Edit profile','edit')}${review?'':settingsRow('Change password','password')}</div><div class="settings-group"><h2>Privacy & safety</h2>${settingsRow('Blocked accounts','blocked')}${settingsRow('Privacy policy','legal','privacy')}${settingsRow('Terms & community guidelines','legal','terms')}${settingsRow('Help & support','legal','support')}</div><div class="settings-group">${settingsRow('Help improve FoodDate','feedback')}</div><div class="settings-group"><h2>Account management</h2>${review?'':settingsRow('Sign out','logout')}${settingsRow('Delete account permanently','delete-account','',true)}</div></main>`}
+function renderSettings(checking=false){root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="nav" data-value="${settingsOrigin}" aria-label="Back">${rowArrow}</button><h1>Settings</h1></header><main class="app settings"><!--mobile-notice-->${membershipStatus(checking)}${review?`<section class="settings-group"><h2>Test account</h2><p>Profiles, chats and dates are fictional. Nothing is sent to real members.${nativeApp?'':' No real charges are made.'} Signing in again starts fresh.</p>${settingsRow('Reset preview','reset-preview')}</section>`:''}${androidSettings()}<div class="settings-group"><h2>Account</h2><p class="muted small">${E(user.email||'')}</p>${settingsRow('Edit profile','edit')}${review?'':settingsRow('Change password','password')}</div><div class="settings-group"><h2>Privacy & safety</h2>${settingsRow('Blocked accounts','blocked')}${settingsRow('Privacy policy','legal','privacy')}${settingsRow('Terms & community guidelines','legal','terms')}${settingsRow('Help & support','legal','support')}</div><div class="settings-group">${settingsRow('Help improve FoodDate','feedback')}</div><div class="settings-group"><h2>Account management</h2>${review?'':settingsRow('Sign out','logout')}${settingsRow('Delete account permanently','delete-account','',true)}</div></main>`}
 async function rpc(name,args={}){
  if(review&&name!=='city_options')return review.action(name,args);
  const {data,error:e}=await db.rpc(name,args);if(e)throw e;return data}
@@ -4334,7 +4313,14 @@ case'confirm-reset-preview':
   toast('Preview reset');
  }
  break;
-case'review-plan':if(review&&!nativeApp){review.plus=!review.plus;closeDialog();await fetchQuota();if(page==='likes')await navigate('likes');else if(page==='settings')renderSettings();toast(review.plus?'FoodDate+ activated':'Free plan activated')}break;
+case'daily-profile':closeDialog();await navigate('profile');break;
+case'claim-hearts':{
+ if(!canClaim())break;
+ const owner=user.id;b.disabled=true;
+ try{const result=await rpc('claim_hearts');if(owner===user?.id){quotaRequest++;quota=result;syncWallet()}}
+ catch{if(owner===user?.id){b.disabled=false;b.textContent='Retry claim'}}
+ break;
+}
 case'premium':await openPremium();break;case'plan-term':selectPlan(Number(v));break;case'buy-premium':await buyPremium(b);break;case'jump-date':jumpToDate();break;case'propose-meetup':if(pinnedDate())jumpToDate();else proposeMeetup();break;case'meetup-response':b.disabled=true;try{await respondMeetup(b.dataset.id,v)}finally{b.disabled=false}break;
 case'feedback':page='feedback';renderFeedback();window.scrollTo(0,0);break;
 case'feedback-back':page='settings';renderSettings();window.scrollTo(0,0);break;
