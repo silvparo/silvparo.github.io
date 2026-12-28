@@ -1973,7 +1973,7 @@ body:has(.deck) #overlay *{animation:none!important;transition:none!important}
 .deck-info dt{font-size:14px;font-weight:400;color:#fffc}
 .deck-info dd{margin:4px 0 0;font-size:24px;font-weight:600}
 .deck-info dd+dt{margin-top:16px}
-.deck-confirm{position:absolute;inset:0;z-index:3;display:grid;place-items:center;pointer-events:none;filter:drop-shadow(0 2px 8px #0006)}
+.deck-confirm{position:absolute;inset:0;z-index:3;display:grid;place-items:center;pointer-events:none}
 .deck-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--deck-space)}
 #root .deck-actions button{border-radius:20px;color:var(--ink);background:#eff0f3}
 #root .deck-actions .held,#root .deck-actions button:not(.charge,.claim):active{background:#c4c8d0}
@@ -3415,9 +3415,8 @@ function renderDeck(person,ready,own=false){
    [{backgroundColor:'#c4c8d0'},{backgroundColor:'#eff0f3'}],
    {duration:180,easing:'ease-out'}
   );
-  decide(false);
  };
- pass.onclick=e=>{if(e.detail===0)decide(false)};
+ pass.onclick=()=>decide(false);
  like.setAttribute('aria-label','Hold to like');
  like.classList.remove('full');
  bindLikeHold(like,()=>decide(true));
