@@ -5,18 +5,23 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart'
-    show defaultTargetPlatform, TargetPlatform;
+    show defaultTargetPlatform, TargetPlatform, Factory;
+import 'package:flutter/gestures.dart' show EagerGestureRecognizer, OneSequenceGestureRecognizer;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
-void main() => runApp(
-  MaterialApp(
-    debugShowCheckedModeBanner: false,
-    title: 'FoodDate',
-    home: Scaffold(backgroundColor: Colors.white, body: const _AppView()),
-  ),
-);
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  runApp(
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'FoodDate',
+      home: Scaffold(backgroundColor: Colors.white, body: const _AppView()),
+    ),
+  );
+}
 
 // Keep the login layout stable while the native keyboard changes the viewport.
 const nativeKeyboardLayout = r'''
@@ -248,6 +253,9 @@ class _AppViewState extends State<_AppView> {
               left: defaultTargetPlatform != TargetPlatform.iOS,
               right: defaultTargetPlatform != TargetPlatform.iOS,
               child: InAppWebView(
+                gestureRecognizers: {
+                  Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new),
+                },
                 initialData: InAppWebViewInitialData(
                   data: defaultTargetPlatform == TargetPlatform.iOS
                       ? withIosSafeInsets(snapshot.requireData, MediaQuery.viewPaddingOf(context))
@@ -1301,7 +1309,12 @@ body .profile-editor .photos .photo-slot button.replace-photo{position:absolute;
 .match-pair>img{position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);background:white;border-radius:50%;padding:5px;box-shadow:0 3px 10px #50132120}
 .dialog .match-celebration h2{margin:0 0 8px;font-size:clamp(25px,6vw,30px);letter-spacing:-.95px}
 .dialog .match-celebration p{max-width:30ch;margin:0 auto 20px;overflow-wrap:anywhere;text-wrap:balance;font-size:16px;line-height:1.45}
-.match-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dialog:has(.match-celebration){position:relative}
+.match-choices{display:grid;grid-template-columns:1fr}
+.match-choices .close-icon{position:absolute;top:8px;right:8px;z-index:2}
+.match-choices .btn{width:100%}
+body .dialog .app.match-profile{display:flex;flex-direction:column;height:100%;padding:0;gap:0}
+body .dialog .match-profile .deck-card{width:min(var(--content-width),calc(100% - 2 * var(--gutter)));flex:1;margin:0 auto calc(var(--gutter) + env(safe-area-inset-bottom))}
 body .dialog .match-choices .btn{margin:0;min-width:0;padding-inline:6px;border-radius:999px}
 body .dialog .match-choices .secondary{background:var(--secondary);border:0;color:#242a34}
 .auth:has(>.auth-footer){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
@@ -2735,6 +2748,8 @@ async function claimDaily(button){
 function walletPill(){return `<button class="wallet" data-action="premium" aria-label="Like balance and shop"><span class="wallet-heart">${icon('heart')}</span><span class="wallet-count" aria-live="polite">${walletText()}</span></button>`}
 let resetTimer;
 function syncWallet(){
+ const settingsBalance=root.querySelector('.settings-shop-balance');
+ if(settingsBalance)settingsBalance.innerHTML=icon('heart')+walletText();
  const count=root.querySelector('.wallet-count');if(count)count.textContent=walletText();
  const claim=root.querySelector('.claim');if(claim){claim.disabled=!canClaim();claim.setAttribute("aria-label",canClaim()?"Hold to claim daily reward":"Daily reward claimed")}
  clearTimeout(resetTimer);
@@ -2831,10 +2846,10 @@ function selectPlan(i){
 }
 function planCard(){
  const options=previewPlans.map(([amount],i)=>`<button type="button" data-action="plan-term" data-value="${i}" aria-pressed="${chosenPlan===i}"><span class="pack-count">${icon('heart')}${amount}</span><strong>${E(priceLabel(i))}</strong></button>`).join('');
- const available=!review&&(nativeApp?storePrices[storeSKU(chosenPlan)]&&(appleClient||playReady):checkoutReady);
+ const available=quota&&!review&&(nativeApp?storePrices[storeSKU(chosenPlan)]&&(appleClient||playReady):checkoutReady);
  const action=appleClient?'apple-pass':nativeApp?'google-pass':'buy-premium';
  return `<section class="pass-card heart-shop"><div class="wallet-title">Available likes<span class="shop-total">${icon('heart')}${walletText()}</span></div>
- <button class="shop-reward" aria-label="Hold to claim daily reward" ${canClaim()?'':'disabled'}>${giftIcon()}<span>Daily reward: +5</span></button>
+ <button class="shop-reward" aria-label="Claim daily reward" ${canClaim()?'':'disabled'}>${giftIcon()}<span>Daily reward: +5</span></button>
  <h3 class="shop-section-title">Buy likes</h3><div class="plan-options" role="group" aria-label="Like packs">${options}</div>
  <button class="btn full" data-action="${action}" ${available?'':'disabled'}>${available?'Buy '+previewPlans[chosenPlan][0]+' · '+E(priceLabel(chosenPlan)):review?'Preview only':'Purchases unavailable'}</button></section>`;
 }
@@ -2849,6 +2864,7 @@ async function checkCheckout(){
 let premiumRequest=0;
 async function openPremium(limitReached=false){
  if(!user||!profile)return;
+ dialog(premiumPanel(planCard()));
  const owner=user.id,origin=page,request=++premiumRequest,screen=root.firstElementChild;
  const current=()=>owner===user?.id&&origin===page&&request===premiumRequest&&root.firstElementChild===screen;
  if(nativeApp&&!hasPlus()){
@@ -2865,6 +2881,7 @@ async function openPremium(limitReached=false){
   await loadStorePrices();
   if(!current())return;
  }
+ if(!quota&&review)await fetchQuota();
  if(!review){
   if(!quota||quota.expires&&!hasPlus())await fetchQuota();
   if(!current())return;
@@ -2873,7 +2890,8 @@ async function openPremium(limitReached=false){
  }
  if(!current())return;
  if(!quota){toast('Plan information unavailable. Please try again.');return}
- dialog(premiumPanel(planCard(limitReached)));
+ const panel=overlay.querySelector('.plus-content');
+ if(panel){panel.innerHTML=planCard();bindShopReward()}
 }
 function premiumPanel(content){
  return `<div class="plus-top"><strong>Shop</strong><button type="button" aria-label="Close shop" class="close-icon" data-action="close-dialog">${icon('x')}</button></div><div class="plus-content">${content}</div>`;
@@ -3025,14 +3043,16 @@ async function applyFilters(form){
  }
 }
 async function loadLikes(){
- const owner=user.id,request=++viewRequest;
- const [,data]=await Promise.all([fetchQuota(),rpc('incoming_likes',{web_app:true})]);
+ const owner=user.id,request=++viewRequest,deciding=new Set(pendingDecisions);
+ void fetchQuota().catch(()=>{});
+ const data=await rpc('incoming_likes',{web_app:true});
  if(request!==viewRequest||owner!==user?.id||page!=='likes')return;
  likesExpiry=Infinity;
- const people=likesExpiry>Date.now()?data.people:[];
+ const people=[...new Map((data.people||[]).map(p=>[p.id,p])).values()];
  await preparePhotos(people);
  if(request!==viewRequest||owner!==user?.id||page!=='likes')return;
- incomingTotal=data.total;candidates=people;candidateIndex=-1;photoIndex=0;
+ candidates=people.filter(p=>!deciding.has(p.id)&&!pendingDecisions.has(p.id)&&!matches.some(m=>m.person.id===p.id));
+ incomingTotal=candidates.length;candidateIndex=-1;photoIndex=0;
 }
 function quietPage(kind,filters=0){
  if(kind==='discover'){
@@ -3168,6 +3188,69 @@ function bindLikeHold(button,commit){
 }
 window.addEventListener('blur',()=>cancelLikeHold?.());
 document.addEventListener('visibilitychange',()=>cancelLikeHold?.());
+function bindProfileCard(card,person,readOnly,isBusy=()=>false){
+ const fields=rows=>rows.map(([label,value])=>`<dt>${label}</dt><dd>${E(value||'—')}</dd>`).join('');
+ const details=[
+  fields([['Who pays?',payLabels[person.pay]]]),
+  fields([['Favourite food',person.likes?.join(', ')],['Food I dislike',person.dislikes?.join(', ')]]),
+  fields([['Gender',genderLabels[person.gender]],['Interested in',genderLabels[person.want]||(person.fictional?'Everyone':'')]])
+ ];
+ warmProfiles();
+ card.innerHTML=`<div class="deck-bars">${'<i></i>'.repeat(6)}</div>
+ <div class="deck-name">${E(person.name)}, ${E(person.birthdate?yearsOld(person.birthdate):person.age)}</div>
+ <button class="deck-menu" aria-label="Profile options">${deckIcon('more',28)}</button>
+ <dl class="deck-info" hidden></dl>`;
+ if(readOnly)card.querySelector('.deck-menu').remove();
+ const images=person.photos.slice(0,3).map((path,i)=>{
+  const src=photoLinks.get(path)?.url||imgURL(path);
+  const img=warmPhotos.get(src)||new Image();
+  img.alt=person.name+' · '+(i+1);
+  img.draggable=false;
+  img.hidden=i!==0;
+  if(src&&!img.src)img.src=src;
+  if(src){
+   if(!photoDecodes.has(img))img.setAttribute('data-await-photo','');
+   card.prepend(img);
+   void revealPhoto(img);
+  }
+  img.onerror=()=>img.remove();
+  return img;
+ });
+ const identity=card.querySelector('.deck-name');
+ if(images.some(img=>!img.src))void preparePhotos([person]).then(()=>{
+  if(!identity.isConnected)return;
+  images.forEach((img,i)=>{
+   const src=photoLinks.get(person.photos[i])?.url;
+   if(img.src||!src)return;
+   img.setAttribute('data-await-photo','');
+   img.src=src;
+   card.prepend(img);
+   void revealPhoto(img);
+  });
+ }).catch(()=>{});
+ const info=card.querySelector('dl'),bars=card.querySelectorAll('i');
+ let section=-1;
+ function show(index){
+  if(isBusy()||index<0||index>5||section===index)return;
+  if(section!==-1)haptic("threshold");
+  const photo=Math.floor(index/2);
+  if(Math.floor(section/2)!==photo)images.forEach((img,i)=>img.hidden=i!==photo);
+  section=index;
+  bars.forEach((bar,i)=>bar.classList.toggle('viewed',i<=index));
+  info.hidden=index%2===0;
+  if(!info.hidden){info.innerHTML=details[photo];info.scrollTop=0}
+ }
+ show(0);
+
+ function turnAt(x){
+  if(isBusy())return;
+  const rect=card.getBoundingClientRect();
+  show(section+(x<rect.left+rect.width/2?-1:1));
+ }
+ card.onclick=e=>{
+  if(!e.target.closest('button'))turnAt(e.detail?e.clientX:card.getBoundingClientRect().right);
+ };
+}
 function renderDeck(person,ready,own=false){
  cancelLikeHold?.();
  if(!person){
@@ -3192,55 +3275,8 @@ function renderDeck(person,ready,own=false){
  root.querySelector('.deck').removeAttribute('aria-busy');
  const card=root.querySelector('.deck-card');
  const [pass,like]=root.querySelectorAll('.deck-actions button');
- const fields=rows=>rows.map(([label,value])=>`<dt>${label}</dt><dd>${E(value||'—')}</dd>`).join('');
- const details=[
-  fields([['Who pays?',payLabels[person.pay]]]),
-  fields([['Favourite food',person.likes?.join(', ')],['Food I dislike',person.dislikes?.join(', ')]]),
-  fields([['Gender',genderLabels[person.gender]],['Interested in',genderLabels[person.want]||(person.fictional?'Everyone':'')]])
- ];
- warmProfiles();
- card.innerHTML=`<div class="deck-bars">${'<i></i>'.repeat(6)}</div>
- <div class="deck-name">${E(person.name)}, ${E(person.birthdate?yearsOld(person.birthdate):person.age)}</div>
- <button class="deck-menu" aria-label="Profile options">${deckIcon('more',28)}</button>
- <dl class="deck-info" hidden></dl>`;
- if(own)card.querySelector('.deck-menu').remove();
- const images=person.photos.slice(0,3).map((path,i)=>{
-  const src=photoLinks.get(path)?.url||imgURL(path);
-  const img=warmPhotos.get(src)||new Image();
-  img.alt=person.name+' · '+(i+1);
-  img.draggable=false;
-  img.hidden=i!==0;
-  if(src&&!img.src)img.src=src;
-  if(src){
-   if(!photoDecodes.has(img))img.setAttribute('data-await-photo','');
-   card.prepend(img);
-   void revealPhoto(img);
-  }
-  img.onerror=()=>img.remove();
-  return img;
- });
- const info=card.querySelector('dl'),bars=card.querySelectorAll('i');
- let section=-1,busy=false;
- function show(index){
-  if(busy||index<0||index>5||section===index)return;
-  if(section!==-1)haptic("threshold");
-  const photo=Math.floor(index/2);
-  if(Math.floor(section/2)!==photo)images.forEach((img,i)=>img.hidden=i!==photo);
-  section=index;
-  bars.forEach((bar,i)=>bar.classList.toggle('viewed',i<=index));
-  info.hidden=index%2===0;
-  if(!info.hidden){info.innerHTML=details[photo];info.scrollTop=0}
- }
- show(0);
-
- function turnAt(x){
-  if(busy)return;
-  const rect=card.getBoundingClientRect();
-  show(section+(x<rect.left+rect.width/2?-1:1));
- }
- card.onclick=e=>{
-  if(!e.target.closest('button'))turnAt(e.detail?e.clientX:card.getBoundingClientRect().right);
- };
+ let busy=false;
+ bindProfileCard(card,person,own,()=>busy);
  if(own){deckPress(pass);bindLikeHold(like,()=>void claimDaily());syncWallet();void fetchQuota(true);return}
  card.querySelector('button').onclick=()=>{
   if(busy)return;
@@ -3285,7 +3321,7 @@ function renderDeck(person,ready,own=false){
 }
 const pendingDecisions=new Set();
 async function submitDecision(person,yes,marker){
- const owner=user.id,people=candidates;
+ const owner=user.id,people=candidates,fromLikes=page==='likes',slot=candidateIndex;
  pendingDecisions.add(person.id);
  const result=rpc('web_swipe',{target:person.id,decision:yes}).then(match=>({match}),error=>({error}));
  const animation=marker.animate([
@@ -3296,16 +3332,19 @@ async function submitDecision(person,yes,marker){
  animation.finished.then(()=>marker.remove(),()=>marker.remove());
  const active=()=>user?.id===owner&&(page==='discover'||page==='likes')&&candidates===people;
  if(active()&&marker.isConnected){
-  candidateIndex++;
+  if(fromLikes){
+   people.splice(slot,1);
+   incomingTotal=people.length;
+   candidateIndex=-1;
+   tabState.delete('discover');
+  }else candidateIndex++;
   tabState.delete('likes');
   tabState.delete('matches');
-  // Keep feedback in the photo grid cell without blocking the next profile.
-  const deck=root.querySelector('.deck');
-  if(deck){
-   deck.querySelector(':scope > .deck-confirm')?.remove();
-   marker.style.gridArea='1 / 1';
-   deck.append(marker);
-  }
+  // Freeze feedback at the center of the outgoing photo, independent of grid layout.
+  const rect=marker.parentElement.getBoundingClientRect();
+  document.body.querySelector(':scope > .deck-confirm')?.remove();
+  Object.assign(marker.style,{position:'fixed',inset:'auto',top:rect.top+'px',left:rect.left+'px',width:rect.width+'px',height:rect.height+'px'});
+  document.body.append(marker);
   renderDiscover();
   if(candidateIndex>=100&&!people[candidateIndex]){
    void loadCandidates().then(()=>{if(page==='discover'&&user?.id===owner)renderDiscover()}).catch(()=>toast('Could not load profiles.'));
@@ -3316,9 +3355,16 @@ async function submitDecision(person,yes,marker){
  if(user?.id!==owner)return;
  if(error){
   if(active()){
-   people.splice(candidateIndex,0,person);
+   if(fromLikes){
+    people.splice(Math.min(slot,people.length),0,person);
+    incomingTotal=people.length;
+    candidateIndex=people.indexOf(person);
+   }else people.splice(candidateIndex,0,person);
    renderDiscover();
-  }else tabState.delete('discover');
+  }else{
+   tabState.delete('discover');tabState.delete('likes');
+   if(page==='likes'&&candidateIndex<0)void navigate('likes');
+  }
   if(error.message==='Daily like limit reached'){
    if(quota)quota.balance=0;
    void openPremium(true);
@@ -3328,6 +3374,14 @@ async function submitDecision(person,yes,marker){
  tabState.delete('matches');
  tabState.delete('likes');
  if(yes)void fetchQuota(true).catch(()=>{});
+ if(match){
+  matchRequest++;
+  matches=[{id:match,person,last:null},...matches.filter(m=>m.id!==match)];
+  if(page==='matches'&&!currentMatch){
+   renderMatches();
+   void loadMatches().then(()=>{if(page==='matches'&&!currentMatch)renderMatches()}).catch(()=>{});
+  }
+ }
  if(match&&['discover','likes'].includes(page)&&!overlay.firstElementChild)matchDialog(person,match);
 }
 function renderDiscover(keepHeading=false){
@@ -3420,9 +3474,9 @@ function viewMatchProfile(id=currentMatch){
  photoIndex=0;
  dialog(`<main class="app discover-page own-preview match-profile">
  <div class="match-profile-top"><button type="button" data-action="close-dialog" class="thread-back" aria-label="${currentMatch?'Back to conversation':'Back to matches'}" >${rowArrow}</button><strong>Profile</strong></div>
- ${personCard(person,true)}
+ <section class="deck-card"></section>
  </main>`);
- bindGallery();
+ bindProfileCard(overlay.querySelector(".deck-card"),person,true);
 }
 function meetupStatus(m){return m.status==='pending'&&new Date(m.meeting_at).getTime()<=Date.now()?'expired':m.status}
 function invitationBill(m,mine){
@@ -3579,7 +3633,7 @@ function rememberPending(email){try{sessionStorage.setItem('fooddate.pending-sig
 function pendingFor(email){try{const p=JSON.parse(sessionStorage.getItem('fooddate.pending-signup')||'null');if(p&&Date.now()-p.createdAt>86400000){clearPending();return null}return p&&p.email===String(email||'').toLowerCase()?p.draft:null}catch{return null}}
 function clearPending(){try{sessionStorage.removeItem('fooddate.pending-signup')}catch{}}
 function startSignup(){signupOpen=true;credentials={email:'',password:'',consent:false};draft=blank();editing=false;renderSetup();window.scrollTo(0,0)}
-async function loadProfile(){clearTabs();{const {data,error:e}=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();if(e)throw e;profile=data||null}draft=profile?structuredClone(profile):pendingFor(user.email)||blank();step=0;editing=false;signupOpen=false;page='discover';if(profile){if(appleClient)void applePass("recover");if(androidClient)void playCall('recover').catch(()=>{});syncDevice("refresh").catch(()=>{});if(pendingFor(user.email))clearPending();await loadCandidates()}else if(pendingFor(user.email)){try{await saveProfile();return}catch(e){renderSetup();error('Account verified. Finish saving your profile: '+e.message);return}}render()}
+async function loadProfile(){clearTabs();{const {data,error:e}=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();if(e)throw e;profile=data||null}draft=profile?structuredClone(profile):pendingFor(user.email)||blank();step=0;editing=false;signupOpen=false;page='discover';if(profile){if(appleClient)void applePass("recover");if(androidClient)void playCall('recover').catch(()=>{});syncDevice("refresh").catch(()=>{});if(pendingFor(user.email))clearPending();pendingTab('discover');const seq=navSequence;await loadCandidates();if(seq!==navSequence)return}else if(pendingFor(user.email)){try{await saveProfile();return}catch(e){renderSetup();error('Account verified. Finish saving your profile: '+e.message);return}}render()}
 // A local, disposable store-review session. No Supabase identity, mail, messages or purchases.
 const reviewerEmail='review@fooddate.example';
 let review=null;
@@ -3900,10 +3954,9 @@ function distance(a,b){
  .sort((a,b)=>distance(origin,a.city)-distance(origin,b.city));
 }
 async function loadCandidates(){const request=++viewRequest;if(!user)return;{const member=user.id;
- const [{data:status,error:statusError}]=await Promise.all([
-  review?{data:profile}:db.from('profiles').select('moderation_status').eq('id',member).maybeSingle(),
-  fetchQuota()
- ]);
+ void fetchQuota().catch(()=>{});
+ const {data:status,error:statusError}=await (
+  review?{data:profile}:db.from('profiles').select('moderation_status').eq('id',member).maybeSingle());
  if(statusError)throw statusError;
  if(request!==viewRequest||member!==user?.id||!profile)return;
  profile.moderation_status=status?.moderation_status||'rejected';
@@ -3913,8 +3966,13 @@ async function loadCandidates(){const request=++viewRequest;if(!user)return;{con
   const filters=discoverFilters();
   const {data,error:e}=review?{data:swissCards(profile,filters).filter(review.available)}:await db.rpc('discover_nearby',{...filters,recent:'any'});
   if(e)throw e;
-  if(request!==viewRequest||member!==user?.id)return;candidates=(data||[]).filter(p=>p.country===profile.country);
- }await preparePhotos([profile,...candidates]);if(request!==viewRequest||member!==user?.id)return}candidateIndex=0;photoIndex=0}
+  if(request!==viewRequest||member!==user?.id)return;candidates=(data||[]).filter(p=>p.country===profile.country&&!pendingDecisions.has(p.id));
+ }
+ const batch=candidates;
+ await preparePhotos([profile,...batch.slice(0,4)]);
+ if(request!==viewRequest||member!==user?.id)return;
+ void preparePhotos(batch.slice(4)).catch(()=>{});
+ if(request!==viewRequest||member!==user?.id)return}candidateIndex=0;photoIndex=0}
 async function saveProfile(){clearTabs();if(draft.photos.length!==3)throw Error('Add all 3 profile photos.');const photos=[...draft.photos];for(let i=0;i<photos.length;i++){if(!review&&photos[i].startsWith('data:image/')){const blob=await (await fetch(photos[i])).blob();photos[i]=await storePhoto(blob)}}const row={id:user.id,name:draft.name.trim(),birthdate:draft.birthdate,gender:draft.gender,want:draft.want,country:draft.country.trim(),city:draft.city.trim(),likes:[draft.likes.join(', ').trim()],dislikes:(draft.dislikes||[]).join(', ').trim()?[(draft.dislikes||[]).join(', ').trim()]:[],pay:draft.pay,photos};if(review)review.me=row;else{const {error:e}=await db.from('profiles').upsert(row);if(e)throw e}profile={...row,moderation_status:'approved'};const wasEditing=editing;editing=false;signupOpen=false;credentials={email:'',password:'',consent:false};if(pendingFor(user.email))clearPending();if(wasEditing){await navigate('profile');return}page='discover';await loadCandidates();render()}
 async function loadMatches(){
  const owner=user.id,request=++matchRequest;
@@ -3997,7 +4055,7 @@ async function navigate(p){
  }
  rememberTab();
  const seq=++navSequence,owner=user.id;
- viewRequest++;stopPoll();page=p;candidates=[];likesExpiry=0;incomingTotal=0;photoIndex=0;currentMatch=null;messages=[];
+ viewRequest++;stopPoll();page=p;candidateIndex=p==='likes'?-1:0;candidates=[];likesExpiry=0;incomingTotal=0;photoIndex=0;currentMatch=null;messages=[];
  const cached=tabState.get(p);
  const recent=cached&&cached.owner===owner&&Date.now()-cached.stamp<30000&&cached.filters===JSON.stringify(discoverFilters());
  const current=()=>seq===navSequence&&page===p&&user?.id===owner;
@@ -4016,7 +4074,7 @@ async function navigate(p){
   return;
  }
  const empty=cached?.owner===owner&&cached.empty;
- const reuse=p==='matches'&&(recent||(empty&&!matches.length));
+ const reuse=p==='matches'&&(matches.length>0||recent||empty);
  const prior=reuse?JSON.stringify([matches,plannedDates]):null;
  if(reuse){showScreen(renderMatches);window.scrollTo(0,0)}
  else if(empty&&p==='likes'){
@@ -4188,7 +4246,7 @@ async function swipe(v){
 let overlayScroll=0;
 function bindShopReward(){
  const button=overlay.querySelector('.shop-reward');
- if(button&&!button.disabled)bindLikeHold(button,()=>void claimDaily(button));
+ if(button&&!button.disabled)button.onclick=()=>void claimDaily(button);
 }
 function dialog(html){
  cancelLikeHold?.();
@@ -4208,7 +4266,7 @@ function matchDialog(p,id){
  <h2 id="match-title">It’s a FoodDate!</h2>
  <p>You and ${E(p.name)} matched.</p>
  <div class="match-choices">
- <button class="btn secondary" data-action="close-dialog">Discover</button>
+ <button type="button" class="close-icon" aria-label="Close match" data-action="close-dialog">${icon("x")}</button>
  <button class="btn" data-action="match-chat" data-value="${E(id)}">Start chat</button>
  </div>
  </div>`);
@@ -4472,19 +4530,9 @@ case'premium':await openPremium();break;case'plan-term':selectPlan(Number(v));br
 case'feedback':page='feedback';renderFeedback();window.scrollTo(0,0);break;
 case'feedback-back':page='settings';renderSettings();window.scrollTo(0,0);break;
 case'settings':if(!user||!profile||editing)break;
- if(!quota){
-  const screen=root.firstElementChild,origin=page;
-  await fetchQuota().catch(()=>{});
-  if(!user||screen!==root.firstElementChild||page!==origin||overlay.firstElementChild)break;
-  settingsOrigin=page;viewRequest++;stopPoll();page='settings';renderSettings(false);window.scrollTo(0,0);break;
- }
  settingsOrigin=page;viewRequest++;stopPoll();page='settings';renderSettings(false);window.scrollTo(0,0);
- {const panel=root.querySelector('.plan-info'),before=membershipStatus(!quota);
- await fetchQuota();
- if(panel?.isConnected&&page==='settings'&&user){
-  const html=membershipStatus(false);
-  if(before!==html)panel.outerHTML=html;
- }}break;case'start-signup':startSignup();break;case'exit-setup':if(setupBusy)break;if(signupOpen&&!user){signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();window.scrollTo(0,0)}else if(user&&!profile)await logout();break;case'legal':legal(v);break;case'safety':safetyMenu();break;case'block':dialog(`<h2>Block ${E(safetyTarget.name)}?</h2><p>You will no longer see each other in discovery or be able to chat. Existing matches and messages are removed.</p><div class="dialog-actions"><button class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" data-action="confirm-block">Block account</button></div>`);break;case'confirm-block':b.disabled=true;try{await blockPerson()}finally{b.disabled=false}break;case'blocked':await blockedList();break;case'unblock':await rpc('unblock_person',{target_id:v});await blockedList();break;case'report':dialog(`<h2>Report ${E(safetyTarget.name)}</h2><p>Your report is sent to the moderation queue.</p><form id="report-form"><div class="field"><label for="reason">Reason</label><select id="reason" name="reason" required><option value="" disabled selected>Select a reason</option>${reasonOptions.map(x=>`<option>${E(x)}</option>`).join('')}</select></div><div class="field"><label for="details">Details (optional)</label><textarea id="details" name="details" maxlength="2000"></textarea></div><div class="dialog-actions"><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" type="submit">Submit report</button></div></form>`);break;case'delete-account':dialog(`<h2>Permanently delete your account?</h2><p>Your profile, photos, matches, messages, meetup proposals and login will be deleted. This cannot be undone. Safety reports may be retained where necessary.</p>${review?'<p class="small muted">Disabled for review account</p>':''}<form id="delete-form"><div class="field"><label for="delete-password">Confirm password</label><input id="delete-password" ${review?'disabled':''} name="password" type="password" required autocomplete="current-password"></div><label class="consent"><input type="checkbox" ${review?'disabled':''} required> I understand this action is permanent.</label><div class="dialog-actions"><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" type="submit" ${review?'disabled':''}>Delete my account</button></div></form>`);break;case'password':if(review){toast('The shared reviewer password cannot be changed.');break}dialog(`<h2>Change password</h2><form id="password-form"><div class="field"><label for="old-password">Current password</label><input id="old-password" name="old" type="password" autocomplete="current-password" required></div><div class="field"><label for="new-password">New password</label><input id="new-password" name="new" type="password" autocomplete="new-password" minlength="8" required></div><div class="dialog-actions"><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" type="submit">Update password</button></div></form>`);break;case'auth-tab':authTab=v;renderAuth();break;case'push-toggle':b.disabled=true;try{await syncDevice(pushDevice()?'disable':'enable');if(page==='settings'&&user)renderSettings()}finally{b.disabled=false}break;case'logout':await logout();break;case'choice':setDraft(b.dataset.field,v);b.closest('.choice').querySelectorAll('button').forEach(el=>{const active=el===b;el.classList.toggle('selected',active);el.setAttribute('aria-pressed',String(active))});break;case'photo':if(setupBusy||photoBusy)break;photoSlot=+b.dataset.index;document.getElementById('photo-input').click();break;case'location':filterDialog();break;case'clear-location':{
+ void fetchQuota(true);
+ break;case'start-signup':startSignup();break;case'exit-setup':if(setupBusy)break;if(signupOpen&&!user){signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();window.scrollTo(0,0)}else if(user&&!profile)await logout();break;case'legal':legal(v);break;case'safety':safetyMenu();break;case'block':dialog(`<h2>Block ${E(safetyTarget.name)}?</h2><p>You will no longer see each other in discovery or be able to chat. Existing matches and messages are removed.</p><div class="dialog-actions"><button class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" data-action="confirm-block">Block account</button></div>`);break;case'confirm-block':b.disabled=true;try{await blockPerson()}finally{b.disabled=false}break;case'blocked':await blockedList();break;case'unblock':await rpc('unblock_person',{target_id:v});await blockedList();break;case'report':dialog(`<h2>Report ${E(safetyTarget.name)}</h2><p>Your report is sent to the moderation queue.</p><form id="report-form"><div class="field"><label for="reason">Reason</label><select id="reason" name="reason" required><option value="" disabled selected>Select a reason</option>${reasonOptions.map(x=>`<option>${E(x)}</option>`).join('')}</select></div><div class="field"><label for="details">Details (optional)</label><textarea id="details" name="details" maxlength="2000"></textarea></div><div class="dialog-actions"><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" type="submit">Submit report</button></div></form>`);break;case'delete-account':dialog(`<h2>Permanently delete your account?</h2><p>Your profile, photos, matches, messages, meetup proposals and login will be deleted. This cannot be undone. Safety reports may be retained where necessary.</p>${review?'<p class="small muted">Disabled for review account</p>':''}<form id="delete-form"><div class="field"><label for="delete-password">Confirm password</label><input id="delete-password" ${review?'disabled':''} name="password" type="password" required autocomplete="current-password"></div><label class="consent"><input type="checkbox" ${review?'disabled':''} required> I understand this action is permanent.</label><div class="dialog-actions"><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" type="submit" ${review?'disabled':''}>Delete my account</button></div></form>`);break;case'password':if(review){toast('The shared reviewer password cannot be changed.');break}dialog(`<h2>Change password</h2><form id="password-form"><div class="field"><label for="old-password">Current password</label><input id="old-password" name="old" type="password" autocomplete="current-password" required></div><div class="field"><label for="new-password">New password</label><input id="new-password" name="new" type="password" autocomplete="new-password" minlength="8" required></div><div class="dialog-actions"><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" type="submit">Update password</button></div></form>`);break;case'auth-tab':authTab=v;renderAuth();break;case'push-toggle':b.disabled=true;try{await syncDevice(pushDevice()?'disable':'enable');if(page==='settings'&&user)renderSettings()}finally{b.disabled=false}break;case'logout':await logout();break;case'choice':setDraft(b.dataset.field,v);b.closest('.choice').querySelectorAll('button').forEach(el=>{const active=el===b;el.classList.toggle('selected',active);el.setAttribute('aria-pressed',String(active))});break;case'photo':if(setupBusy||photoBusy)break;photoSlot=+b.dataset.index;document.getElementById('photo-input').click();break;case'location':filterDialog();break;case'clear-location':{
  const form=b.closest('#location-form');
  if(!form){await applyFilters();break}
  form.elements.radius.value=radii.length-1;
@@ -4505,7 +4553,7 @@ case'edit':editOrigin=page;closeDialog();page='edit';editing=true;draft=structur
    if(a==='refresh-passes'&&root.querySelector('.deck-empty.caught'))toast('No passed profiles to show right now.');
   }
  }
- finally{b.disabled=false;b.textContent=label}break}case'close-dialog':closeDialog();break;case'match-chat':afterMatch=null;closeDialog();await navigate('matches');await openMatch(v);break;case'view-match':viewMatchProfile();break;
+ finally{b.disabled=false;b.textContent=label}break}case'close-dialog':closeDialog();break;case'match-chat':afterMatch=null;closeDialog();const opening=navigate('matches');if(!matches.some(m=>m.id===v))await opening;await openMatch(v);break;case'view-match':viewMatchProfile();break;
 case'more-likes':likesShown+=20;renderDiscover();break;
 case'open-like':if(!loading&&page==='likes'&&likesExpiry>Date.now()&&candidates[+v]){candidateIndex=+v;photoIndex=0;renderDiscover();window.scrollTo(0,0)}break;
 case'back-likes':if(!loading){candidateIndex=-1;renderDiscover();window.scrollTo(0,0)}break;
