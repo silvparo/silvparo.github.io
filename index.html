@@ -2686,7 +2686,7 @@ function quietPage(kind,filters=0){
  return `<section class="quiet-hero">
   <h2>${likes?'No new likes yet':'No matches yet'}</h2>
   <p>${likes?'When someone taps Like on your profile, you’ll see them here.':'When you both tap Like, your chat will appear here.'}</p>
- ${likes?'<button class="btn secondary" data-action="refresh-passes">See passed profiles</button>':''}</section>`;
+ </section>`;
 }
 const previewRequests=new WeakMap();
 async function showPreview(element,p){
@@ -3286,7 +3286,7 @@ const reviewKey='fooddate.reviewer.v1';
 function saveReviewTab(){
  if(!review||user?.email!==reviewerEmail)return;
  const {threads,plans,blocked,seen,passed,plus,used}=review;
- const snapshot={id:user.id,profile,threads,plans,likeReset:review.likeReset,pins:[...review.pins],blocked:[...blocked],seen:[...seen],passed:[...passed],plus,used};
+ const snapshot={id:user.id,profile,threads,plans,likeReset:review.likeReset,pins:[...review.pins],blocked:[...blocked],seen:[...seen],passed:[...passed],dismissed:[...review.dismissed],plus,used};
  try{sessionStorage.setItem(reviewKey,JSON.stringify(snapshot))}
  catch{try{sessionStorage.setItem(reviewKey,JSON.stringify({id:user.id}))}catch{}}
 }
@@ -3313,7 +3313,7 @@ async function openReviewTab(saved){clearTabs();
  });
  const me={id:account.id,name:'Alex',birthdate:'1997-04-16',gender:'other',want:'all',city:'Zürich',country:'Switzerland',pay:'any',photos,likes:['Dim sum, gelato and strong coffee'],dislikes:['Liquorice'],moderation_status:'approved'};
  const people=swissCards(me,filterDefaults).sort((a,b)=>Number(a.id.slice(7))-Number(b.id.slice(7)));
- const state={me,people,threads:[],plans:[],blocked:new Set(),seen:new Set(),passed:new Set(),likes:new Set(people.slice(7,10).map(p=>p.id)),plus:false,used:0};
+ const state={me,people,threads:[],plans:[],blocked:new Set(),seen:new Set(),passed:new Set(),dismissed:new Set(),likes:new Set(people.slice(7,10).map(p=>p.id)),plus:false,used:0};
  const at=minutes=>new Date(Date.now()+minutes*60000).toISOString();
  const likeKey='fooddate.review.wallet';
  const nextMidnight=()=>new Date().setUTCHours(24,0,0,0);
@@ -3370,11 +3370,11 @@ async function openReviewTab(saved){clearTabs();
    case 'my_alerts':case 'touch_presence':return [];
    case 'reveal_like':return reviewWallet(false,String(a.person));
    case 'incoming_likes':{
-    const people=state.people.filter(p=>state.available(p)&&state.likes.has(p.id));
+    const people=state.people.filter(p=>state.available(p)&&state.likes.has(p.id)&&!state.dismissed.has(p.id));
     const opened=JSON.parse(localStorage.getItem(likeKey)||'{}').opened||[];
     return {total:people.length,people:people.map(p=>opened.includes(String(p.id))?p:{id:p.id,locked:true,photos:[],preview:p.photos?.[0]})};
    }
-   case 'reset_discovery_passes':state.passed.clear();return;
+   case 'reset_discovery_passes':for(const id of state.passed)state.dismissed.add(id);state.passed.clear();return;
    case 'web_swipe':{
     const p=people.find(p=>p.id===a.target);
     if(!p||!state.available(p))throw Error('Profile unavailable.');
@@ -3411,7 +3411,7 @@ async function openReviewTab(saved){clearTabs();
   state.threads=saved.threads.filter(t=>t!==presetAnna&&roster.has(t.person?.id));
   const activeChats=new Set(state.threads.map(t=>t.id));
   state.plans=saved.plans.filter(d=>activeChats.has(d.match_id));
-  for(const key of ['blocked','seen','passed'])state[key]=new Set((Array.isArray(saved[key])?saved[key]:[]).filter(id=>roster.has(id)));
+  for(const key of ['blocked','seen','passed','dismissed'])state[key]=new Set((Array.isArray(saved[key])?saved[key]:[]).filter(id=>roster.has(id)));
   if(presetAnna)state.seen.delete(presetAnna.person.id);
   if(Array.isArray(saved.pins))state.pins=new Set(saved.pins.filter(id=>activeChats.has(id)));
   state.plus=!!saved.plus;state.used=Number(saved.used)||0;state.likeReset=Number(saved.likeReset)||0;
@@ -4233,7 +4233,7 @@ case'edit':editOrigin=page;closeDialog();page='edit';editing=true;draft=structur
  const owner=user?.id;
  b.disabled=true;const label=b.textContent;b.textContent='Checking…';
  try{
-  if(a==='refresh-passes'){await rpc('reset_discovery_passes');clearTabs();if(page==='likes'){await loadLikes();if(page==='likes'&&user?.id===owner)renderDiscover();break}}
+  if(a==='refresh-passes'){if(page!=='discover')break;await rpc('reset_discovery_passes');clearTabs();}
   if(page!=='discover'||!user||user.id!==owner||editing)return;
   await loadCandidates();
   if(page==='discover'&&user?.id===owner&&!editing){
