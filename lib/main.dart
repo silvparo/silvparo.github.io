@@ -1265,7 +1265,6 @@ body .settings .plan-info .plan-details{display:grid;gap:var(--space-2);padding:
 body .top .nav button[aria-current] .nav-content>.icon{display:grid;place-items:center;width:100%;height:100%}
 body .top .nav button[aria-current] .nav-content :is(.icon svg,svg.strawberry){width:26px;height:26px;color:inherit}
 body .top .nav button[aria-current]:active .nav-content{opacity:.65}
-body .top .nav button .invitation-badge{top:calc(50% - 22px);left:calc(50% + 8px);height:20px;min-width:20px;border:2px solid white;line-height:16px;font-size:11px;font-weight:700;pointer-events:none}
 body .top .nav button[aria-current]:focus-visible{outline-offset:-3px}
 .top:has(.nav){grid-template-columns:minmax(0,1fr) auto}
 .top .nav{
@@ -1390,7 +1389,6 @@ body .status-panel h2{letter-spacing:-.7px}
 .conversation .bubble.mine{border-radius:18px 18px 5px 18px}
 .table-art{display:block;width:90px;height:52px;color:var(--red);margin:0 auto}
 .top .nav button[data-value=matches]{position:relative}
-.invitation-badge{position:absolute;top:7px;left:calc(50% + 7px);min-width:18px;height:18px;padding:0 4px;border-radius:12px;background:var(--red);border:1px solid white;color:white;font-size:11px;line-height:16px;font-weight:700}
 
 @media(prefers-reduced-motion:no-preference){
  /* Same compression, rebound and settle for every target. */
@@ -2013,8 +2011,6 @@ body:has(.deck) #overlay *{animation:none!important;transition:none!important}
 @media(max-height:550px){.caught .strawberry{display:none}}
 #root .deck-actions .revisit{grid-column:1/-1;font-size:16px;font-weight:650;background:#eff0f3}
 #root .deck-actions .revisit:active{background:#dadbe1}
-body:has(.deck) .dialog:has(.deck-options){box-shadow:none}
-.deck-options button{width:100%;min-height:var(--action-height);background:white;border:0;color:var(--ink);font:inherit;font-size:16px;font-weight:500}
 /* Common controls and typography across account, inbox and overlays. */
 body{--control-radius:16px;--action-radius:16px;--action-height:50px;--panel-gap:16px}
 body #root .app:is(.inbox,.discover-page)>.likes-heading{min-height:40px;gap:10px;margin:0 0 16px;align-items:center}
@@ -2285,9 +2281,8 @@ html.signin-resizing #root .deck[data-view="discover"]{
  --gutter:var(--signin-gutter)
 }
 body .top .nav button[data-value=profile]{position:relative}
-body .top .nav button.gift-ready::after{content:'';position:absolute;top:calc(50% - 21px);left:calc(50% + 8px);width:10px;height:10px;border:2px solid white;background:var(--leaf);border-radius:50%;pointer-events:none}
 body #root .top>.tab-title{display:flex;align-items:center;gap:10px}
-body #root .tab-title .likes-count{font:700 14px/1 Arial;letter-spacing:0;min-width:28px;height:28px;padding:0 6px}
+body #root .tab-title .likes-count{display:inline-grid;place-items:center;min-width:32px;height:32px;padding:0 7px;border-radius:99px}
 body #root .app:is(.inbox,.discover-page)>.likes-heading{display:none}
 body #root .deck-actions button{display:flex;align-items:center;justify-content:center;padding:0}
 body #root .deck-actions button svg{display:block;width:var(--ui-icon)!important;height:var(--ui-icon)!important;margin:0;transform:none!important;animation:none!important;transition:none!important}
@@ -2301,6 +2296,31 @@ body .dialog button.close-icon{margin-inline-end:-16px;min-width:48px;width:48px
 .dialog .unlock-confirm svg{width:22px;height:22px;color:white}
 html,body,body *:not(input,textarea,[contenteditable=true]){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 body input,body textarea{-webkit-user-select:text!important;user-select:text!important}
+/* Shared Lucide controls. Small inline glyphs and decision feedback keep their own sizes. */
+:root{--balance-size:18px;--nav-badge:20px}
+body #root .top :is(.tab-title .likes-count,.wallet .wallet-count){
+ color:var(--berry);font-size:var(--balance-size);font-weight:700;letter-spacing:0;line-height:1;font-variant-numeric:tabular-nums
+}
+body #root .top .nav button[aria-current]{position:relative}
+body #root .top .nav button .invitation-badge,
+body #root .top .nav button.gift-ready::after{
+ box-sizing:border-box;position:absolute;top:calc(50% - 22px);left:calc(50% + 6px);
+ width:var(--nav-badge);height:var(--nav-badge);padding:0;margin:0;
+ border:2px solid white;border-radius:50%;pointer-events:none;
+ display:grid;place-items:center;color:white;background:var(--berry);font:700 11px/1 Arial;letter-spacing:0
+}
+body #root .top .nav button.gift-ready::after{content:'';background:var(--leaf)}
+body #root .top .nav button .invitation-badge.wide{font-size:9px;letter-spacing:-.6px}
+body svg.ui-glyph{display:block;flex:none;width:var(--ui-icon);height:var(--ui-icon);fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+body :is(#root,#overlay) svg.ui-glyph.row-arrow{width:var(--ui-icon)!important;height:var(--ui-icon)!important;stroke-width:1.55!important}
+body #root :is(.top .nav button[aria-current],.header-actions,.deck-actions,.thread-menu,.deck-menu) svg.ui-glyph,
+body #overlay button.close-icon svg.ui-glyph{width:var(--ui-icon);height:var(--ui-icon);fill:none;stroke:currentColor;stroke-width:1.9}
+body #root .deck-confirm svg.pass-marker{width:80px;height:80px;stroke-width:2.4}
+body .dialog .options-title{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
+body .dialog .options-title~.setting-row>span{display:flex;align-items:center;gap:12px;text-align:left}
+body .dialog .options-title~.setting-row .icon svg{width:22px;height:22px}
+body #root :is(.invite,.replace-photo,.chat-pin) svg.ui-glyph{width:20px;height:20px}
+body #root .chat-pin svg.ui-glyph{width:14px;height:14px}
 /* Align the visible X with the shop content while retaining a 48px target. */
 body .dialog .plus-top button.close-icon{width:48px;min-width:48px;margin-inline-end:-16px}
 body .dialog:has(.heart-shop) .plus-top{margin-bottom:12px}
@@ -2368,8 +2388,52 @@ function strawberry(style='strawberry'){
  <path class="berry-outline" d="M60 51L52 43C41 32 24 32 14 43C3 54 5 71 16 82L54 114Q57 116.5 60 116.5Q63 116.5 66 114L104 82C115 71 117 54 106 43C96 32 79 32 68 43L60 51Z" stroke-width="9.5" stroke-linejoin="round"/>
  </svg>`;
 }
-const ico={basket:'<rect x="2" y="8.5" width="20" height="3.5" rx="1.75"/><path d="M7 8.5v-1a5 5 0 0 1 10 0v1M3.5 12l1.3 7a3 3 0 0 0 3 2.5h8.4a3 3 0 0 0 3-2.5l1.3-7M10 15.5v2.6m4-2.6v2.6"/>',settings:'<path d="M10 2.5h4l.55 2.3 1.93 1.12 2.28-.69 2 3.47-1.72 1.61v3.38l1.72 1.61-2 3.47-2.28-.69-1.93 1.12L14 21.5h-4l-.55-2.3-1.93-1.12-2.28.69-2-3.47 1.72-1.61v-3.38L3.24 8.7l2-3.47 2.28.69 1.93-1.12Z"/><circle cx="12" cy="12" r="3.3"/>',pin:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',discover:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5.5 5.5"/>',filters:'<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>',matches:'<path d="M3 6.5A3.5 3.5 0 0 1 6.5 3h7A3.5 3.5 0 0 1 17 6.5v4a3.5 3.5 0 0 1-3.5 3.5H8l-5 3V6.5Z"/><path d="M20 8.5a3.6 3.6 0 0 1 1.5 3v9.7L17 18.5h-5a3.5 3.5 0 0 1-3.2-2"/>',profile:'<circle cx="12" cy="8" r="3.5"/><path d="M5 19a7 6 0 0 1 14 0q0 2-2 2H7q-2 0-2-2Z"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',send:'<path d="m3 11 18-8-8 18-2-8-8-2Z"/><path d="m11 13 10-10"/>'};
-const icon=n=>n==='heart'?strawberry():`<span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true">${ico[n]||''}</svg></span>`;
+/* Lucide 0.468.0, embedded SVG paths.
+ISC License
+
+Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+*/
+const ico={
+ "basket": "<path d=\"m15 11-1 9\" />  <path d=\"m19 11-4-7\" />  <path d=\"M2 11h20\" />  <path d=\"m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4\" />  <path d=\"M4.5 15.5h15\" />  <path d=\"m5 11 4-7\" />  <path d=\"m9 11 1 9\" />",
+ "settings": "<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\" />  <circle cx=\"12\" cy=\"12\" r=\"3\" />",
+ "pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" />  <circle cx=\"12\" cy=\"10\" r=\"3\" />",
+ "discover": "<circle cx=\"11\" cy=\"11\" r=\"8\" />  <path d=\"m21 21-4.3-4.3\" />",
+ "filters": "<line x1=\"21\" x2=\"14\" y1=\"4\" y2=\"4\" />  <line x1=\"10\" x2=\"3\" y1=\"4\" y2=\"4\" />  <line x1=\"21\" x2=\"12\" y1=\"12\" y2=\"12\" />  <line x1=\"8\" x2=\"3\" y1=\"12\" y2=\"12\" />  <line x1=\"21\" x2=\"16\" y1=\"20\" y2=\"20\" />  <line x1=\"12\" x2=\"3\" y1=\"20\" y2=\"20\" />  <line x1=\"14\" x2=\"14\" y1=\"2\" y2=\"6\" />  <line x1=\"8\" x2=\"8\" y1=\"10\" y2=\"14\" />  <line x1=\"16\" x2=\"16\" y1=\"18\" y2=\"22\" />",
+ "matches": "<path d=\"M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z\" />  <path d=\"M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1\" />",
+ "profile": "<path d=\"M18 20a6 6 0 0 0-12 0\" />  <circle cx=\"12\" cy=\"10\" r=\"4\" />  <circle cx=\"12\" cy=\"12\" r=\"10\" />",
+ "x": "<path d=\"M18 6 6 18\" />  <path d=\"m6 6 12 12\" />",
+ "send": "<path d=\"m5 12 7-7 7 7\" />  <path d=\"M12 19V5\" />",
+ "arrow": "<path d=\"m9 18 6-6-6-6\" />",
+ "more": "<circle cx=\"12\" cy=\"12\" r=\"1\" />  <circle cx=\"19\" cy=\"12\" r=\"1\" />  <circle cx=\"5\" cy=\"12\" r=\"1\" />",
+ "edit": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" />  <path d=\"m15 5 4 4\" />",
+ "gift": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\" />  <path d=\"M12 8v13\" />  <path d=\"M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7\" />  <path d=\"M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5\" />",
+ "lock": "<circle cx=\"12\" cy=\"16\" r=\"1\" />  <rect x=\"3\" y=\"10\" width=\"18\" height=\"12\" rx=\"2\" />  <path d=\"M7 10V7a5 5 0 0 1 10 0v3\" />",
+ "share": "<path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\" />  <polyline points=\"16 6 12 2 8 6\" />  <line x1=\"12\" x2=\"12\" y1=\"2\" y2=\"15\" />",
+ "chatPin": "<path d=\"M12 17v5\" />  <path d=\"M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z\" />",
+ "calendar": "<path d=\"M8 2v4\" />  <path d=\"M16 2v4\" />  <path d=\"M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8\" />  <path d=\"M3 10h18\" />  <path d=\"M16 19h6\" />  <path d=\"M19 16v6\" />",
+ "card": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\" />  <line x1=\"2\" x2=\"22\" y1=\"10\" y2=\"10\" />",
+ "cutlery": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" />  <path d=\"M7 2v20\" />  <path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\" />",
+ "hide": "<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49\" />  <path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\" />  <path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\" />  <path d=\"m2 2 20 20\" />",
+ "report": "<path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\" />  <line x1=\"4\" x2=\"4\" y1=\"22\" y2=\"15\" />"
+};
+function glyph(key,extra=''){
+ // Keep the Matches chevron's original 14-unit height in a 24-unit grid.
+ const view=key==='arrow'?'1.714 1.714 20.572 20.572':'0 0 24 24';
+ return `<svg class="ui-glyph ${extra}" viewBox="${view}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ico[key]}</svg>`;
+}
+const icon=n=>n==='heart'?strawberry():`<span class="icon">${glyph(n)}</span>`;
 const payLabels={pay:'I like to pay',notpay:'I prefer my date to pay',any:'Doesn’t matter'};
 const genderLabels={woman:'Woman',man:'Man',nonbinary:'Non-binary',other:'Other',all:'Everyone'};
 
@@ -2443,7 +2507,7 @@ function rememberAlerts(){
 }
 let invitationCount=0,invitationRequest=0;
 function invitationBadge(){
- return invitationCount?`<span class="invitation-badge" aria-label="${invitationCount} pending date invitations">${invitationCount}</span>`:'';
+ return invitationCount?`<span class="invitation-badge${invitationCount>9?' wide':''}" aria-label="${invitationCount} pending date invitations">${invitationCount>99?'99+':invitationCount}</span>`:'';
 }
 function signalInvites(dates){
  if(!dates||!user)return;
@@ -2488,8 +2552,8 @@ async function upcomingDates(){
  return error?null:data;
 }
 let plannedDates=[],matchRequest=0;
-const moreIcon='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>';
-const rowArrow='<svg class="row-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
+const moreIcon=glyph('more');
+const rowArrow=glyph('arrow','row-arrow');
 function datesList(){
  if(plannedDates===null)return '<p class="muted">Couldn’t load upcoming dates. Retrying…</p>';
  const rows=[];
@@ -2645,7 +2709,7 @@ function bindPicker(id,model,onChange){
  list.onclick=e=>{const option=e.target.closest('[role=option]');if(option)choose(+option.dataset.index)};
  load();return load;
 }
-function renderSetup(){const scroll=root.querySelector('.setup')?window.scrollY:0;root.innerHTML=`${editing?`<header class="conversation-head settings-head edit-head"><button type="button" class="thread-back" data-action="cancel-edit" aria-label="Back to settings">${rowArrow}</button><h1>Edit profile</h1></header><main class="setup single-setup profile-editor">`:`<main class="setup single-setup signup-flow"><div class="setup-header entry-head">${entryHeader('exit-setup','Create your profile')}</div>`}<form id="setup-form" novalidate>${signupOpen&&!user?`<section class="setup-section" aria-labelledby="setup-account"><h2 id="setup-account">Account</h2><div class="field"><label for="signup-email">Email address</label><input id="signup-email" autocapitalize="none" spellcheck="false" data-credential="email" type="email" autocomplete="email" value="${E(credentials.email)}" placeholder="Email address" required></div><div class="field"><label for="signup-password">Password</label><div class="password-wrap"><input id="signup-password" data-credential="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required><button type="button" data-action="reveal" aria-controls="signup-password" aria-label="Show password" aria-pressed="false">Show</button></div></div></section>`:''}<section class="setup-section" aria-labelledby="${editing?'setup-photos':'setup-about'}">${editing?'<h2 id="setup-photos">Photos</h2>':'<h2 id="setup-about">About you</h2><div class="field-label">Profile photos · 3 required</div>'}<div class="photos">${[0,1,2].map(i=>`<div class="photo-slot" ${draft.photos[i]?'':'data-action="photo"'} data-index="${i}" ${draft.photos[i]?'':'role="button" tabindex="0"'}>${draft.photos[i]?`<img data-await-photo decoding="async" src="${imgURL(draft.photos[i])}" alt="Profile photo ${i+1}"><button type="button" class="replace-photo" data-action="photo" data-index="${i}" aria-label="Replace photo ${i+1}">${editing?'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></svg>':'Replace'}</button>`:'<span class="plus">+</span><span>Add photo</span>'}</div>`).join('')}</div><input id="photo-input" type="file" accept="image/*" hidden>${editing?'</section><section class="setup-section" aria-labelledby="setup-about"><h2 id="setup-about">About you</h2>':''}${setupField('name','First name','text','maxlength="40" autocomplete="given-name"')}<div class="field"><label for="birthdate">Date of birth</label><input id="birthdate" type="date" autocomplete="bday" data-field="birthdate" min="${birthLimit(121,1)}" max="${birthLimit(18)}" value="${E(draft.birthdate||'')}" aria-describedby="age-hint" required><small class="muted" id="age-hint" aria-live="polite">${birthHint(draft.birthdate)}</small></div><div class="field-label">Gender</div>${choice('gender',Object.fromEntries(Object.entries(genderLabels).filter(([k])=>k!=='all')))}</section><section class="setup-section" aria-labelledby="setup-food"><h2 id="setup-food">Food &amp; drink</h2><div class="field"><label for="favorite-food">What is your favourite food?</label><textarea id="favorite-food" data-field="favoriteFood" class="food-textarea" maxlength="1000" placeholder="I love homemade pasta, sushi and a good coffee…" rows="4">${E((draft.likes||[]).join(', '))}</textarea></div><div class="field"><label for="disliked-food">What food do you not like at all?</label><textarea id="disliked-food" data-field="dislikedFood" class="food-textarea" maxlength="1000" placeholder="Seafood, mushrooms, olives…" rows="4">${E((draft.dislikes||[]).join(', '))}</textarea></div></section><section class="setup-section" aria-labelledby="setup-dating"><h2 id="setup-dating">Dating preferences</h2>${locationField('country')}${locationField('city')}<div class="field-label">Who should pay for the date?</div>${choice('pay',payLabels)}<div class="field-label">Who would you like to date?</div>${choice('want',genderLabels)}</section>${signupOpen&&!user?`<div class="consent"><input id="signup-consent" type="checkbox" data-credential="consent" aria-labelledby="signup-consent-text" ${credentials.consent?'checked':''} required><span id="signup-consent-text"><label for="signup-consent">I am 18 or older and agree to the</label> <button type="button" class="safety-link" data-action="legal" data-value="terms">terms</button> <label for="signup-consent">and acknowledge the</label> <button type="button" class="safety-link" data-action="legal" data-value="privacy">privacy policy</button>.</span></div>`:''}<div id="notice" class="notice" role="alert"></div><button type="submit" class="btn full setup-submit">${editing?'Save changes':signupOpen&&!user?'Create account':'Start discovering'}</button></form></main>`;bindLocations();syncSignupPage();const pass=root.querySelector('#signup-password');if(pass)pass.value=credentials.password;if(scroll)window.scrollTo(0,scroll)}
+function renderSetup(){const scroll=root.querySelector('.setup')?window.scrollY:0;root.innerHTML=`${editing?`<header class="conversation-head settings-head edit-head"><button type="button" class="thread-back" data-action="cancel-edit" aria-label="Back to settings">${rowArrow}</button><h1>Edit profile</h1></header><main class="setup single-setup profile-editor">`:`<main class="setup single-setup signup-flow"><div class="setup-header entry-head">${entryHeader('exit-setup','Create your profile')}</div>`}<form id="setup-form" novalidate>${signupOpen&&!user?`<section class="setup-section" aria-labelledby="setup-account"><h2 id="setup-account">Account</h2><div class="field"><label for="signup-email">Email address</label><input id="signup-email" autocapitalize="none" spellcheck="false" data-credential="email" type="email" autocomplete="email" value="${E(credentials.email)}" placeholder="Email address" required></div><div class="field"><label for="signup-password">Password</label><div class="password-wrap"><input id="signup-password" data-credential="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required><button type="button" data-action="reveal" aria-controls="signup-password" aria-label="Show password" aria-pressed="false">Show</button></div></div></section>`:''}<section class="setup-section" aria-labelledby="${editing?'setup-photos':'setup-about'}">${editing?'<h2 id="setup-photos">Photos</h2>':'<h2 id="setup-about">About you</h2><div class="field-label">Profile photos · 3 required</div>'}<div class="photos">${[0,1,2].map(i=>`<div class="photo-slot" ${draft.photos[i]?'':'data-action="photo"'} data-index="${i}" ${draft.photos[i]?'':'role="button" tabindex="0"'}>${draft.photos[i]?`<img data-await-photo decoding="async" src="${imgURL(draft.photos[i])}" alt="Profile photo ${i+1}"><button type="button" class="replace-photo" data-action="photo" data-index="${i}" aria-label="Replace photo ${i+1}">${editing?glyph('edit'):'Replace'}</button>`:'<span class="plus">+</span><span>Add photo</span>'}</div>`).join('')}</div><input id="photo-input" type="file" accept="image/*" hidden>${editing?'</section><section class="setup-section" aria-labelledby="setup-about"><h2 id="setup-about">About you</h2>':''}${setupField('name','First name','text','maxlength="40" autocomplete="given-name"')}<div class="field"><label for="birthdate">Date of birth</label><input id="birthdate" type="date" autocomplete="bday" data-field="birthdate" min="${birthLimit(121,1)}" max="${birthLimit(18)}" value="${E(draft.birthdate||'')}" aria-describedby="age-hint" required><small class="muted" id="age-hint" aria-live="polite">${birthHint(draft.birthdate)}</small></div><div class="field-label">Gender</div>${choice('gender',Object.fromEntries(Object.entries(genderLabels).filter(([k])=>k!=='all')))}</section><section class="setup-section" aria-labelledby="setup-food"><h2 id="setup-food">Food &amp; drink</h2><div class="field"><label for="favorite-food">What is your favourite food?</label><textarea id="favorite-food" data-field="favoriteFood" class="food-textarea" maxlength="1000" placeholder="I love homemade pasta, sushi and a good coffee…" rows="4">${E((draft.likes||[]).join(', '))}</textarea></div><div class="field"><label for="disliked-food">What food do you not like at all?</label><textarea id="disliked-food" data-field="dislikedFood" class="food-textarea" maxlength="1000" placeholder="Seafood, mushrooms, olives…" rows="4">${E((draft.dislikes||[]).join(', '))}</textarea></div></section><section class="setup-section" aria-labelledby="setup-dating"><h2 id="setup-dating">Dating preferences</h2>${locationField('country')}${locationField('city')}<div class="field-label">Who should pay for the date?</div>${choice('pay',payLabels)}<div class="field-label">Who would you like to date?</div>${choice('want',genderLabels)}</section>${signupOpen&&!user?`<div class="consent"><input id="signup-consent" type="checkbox" data-credential="consent" aria-labelledby="signup-consent-text" ${credentials.consent?'checked':''} required><span id="signup-consent-text"><label for="signup-consent">I am 18 or older and agree to the</label> <button type="button" class="safety-link" data-action="legal" data-value="terms">terms</button> <label for="signup-consent">and acknowledge the</label> <button type="button" class="safety-link" data-action="legal" data-value="privacy">privacy policy</button>.</span></div>`:''}<div id="notice" class="notice" role="alert"></div><button type="submit" class="btn full setup-submit">${editing?'Save changes':signupOpen&&!user?'Create account':'Start discovering'}</button></form></main>`;bindLocations();syncSignupPage();const pass=root.querySelector('#signup-password');if(pass)pass.value=credentials.password;if(scroll)window.scrollTo(0,scroll)}
 function validateSetup(){if(signupOpen&&!user){const email=document.getElementById('signup-email');credentials.email=email.value;credentials.password=document.getElementById('signup-password').value;if(!credentials.email.trim()||!email?.validity.valid)return ['Enter a valid email address.','#signup-email'];if(credentials.password.length<8)return ['Choose a password with at least 8 characters.','#signup-password'];}if(draft.name.trim().length>40)return ['Use up to 40 characters for your name.','#name'];if(!draft.name.trim())return ['Enter your first name.','#name'];if(!validBirthdate(draft.birthdate))return ['Enter a valid birthdate. You must be 18 to 120 years old.','#birthdate'];if(!draft.gender)return ['Choose your gender.','[data-field="gender"]'];if(draft.photos.length!==3)return ['Add all 3 profile photos.','.photo-slot[data-action]'];if(!(draft.likes||[]).some(x=>x.trim()))return ['Tell us what you like to eat or drink.','#favorite-food'];if(!countries.includes(draft.country)||document.getElementById('country').value!==draft.country)return ['Select a country from the list.','#country'];if(draft.city.trim().length>80)return ['Use up to 80 characters for your city.','#city'];if(!draft.city.trim())return ['Select a city from the dropdown.','#city'];if(draft.likes.join(', ').trim()===draft.dislikes.join(', ').trim())return ['Choose different foods for likes and dislikes.','#favorite-food'];if(!draft.pay)return ['Choose your payment preference.','[data-field="pay"]'];if(!draft.want)return ['Choose who you would like to date.','[data-field="want"]'];if(signupOpen&&!user&&!credentials.consent)return ['Confirm your age and acknowledge the terms and privacy policy.','#signup-consent'];return null}
 function setupError(msg,selector){error(msg);toast(msg);const field=document.querySelector(selector);if(field){field.scrollIntoView({block:'center'});field.focus({preventScroll:true})}}
 function personCard(p,own=false){const photos=(p.photos||[]).map(imgURL).filter(Boolean),idx=Math.max(0,Math.min(photoIndex,Math.max(0,photos.length-1)));return `<article class="profile-card" id="swipe-card"><div class="profile-visual" data-gallery data-count="${photos.length}" data-index="${idx}" role="region" aria-label="${E(p.name)}’s photos" ${photos.length>1?'tabindex="0"':''}><div class="profile-photo"><div class="photo-track" style="--position:${-100*idx}%">${(photos.length?photos:['']).map((src,i)=>`<div class="photo-slide" style="left:${100*i}%;width:100%" aria-hidden="${i!==idx}"><span class="avatar-fallback">${icon('profile')}<span>${src?'Photo unavailable':'No photo yet'}</span></span>${src?`<img data-await-photo decoding="async" src="${src}" alt="${E(p.name)} — photo ${i+1}" draggable="false" ${i===idx?'fetchpriority="high"':''} onerror="this.remove()">`:''}</div>`).join('')}</div></div><div class="profile-caption"><div class="identity-line"><h2>${E(p.name)}, ${E(p.birthdate?yearsOld(p.birthdate):p.age)}</h2></div></div>
@@ -2655,8 +2719,8 @@ function personCard(p,own=false){const photos=(p.photos||[]).map(imgURL).filter(
  <button class="portrait-page next" aria-label="Next photo" ${idx===photos.length-1?'hidden':''}></button>`:''}
  ${profileSummary(p)}</div></article>`}
 function profileSummary(p){
- const cutlery='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18M19 21V3q-5 2-5 11h5"/></svg>';
- const card='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>';
+ const cutlery=glyph('cutlery');
+ const card=glyph('card');
  const groups=[
   ['Payment',card,[['Who pays?',payLabels[p.pay]]]],
   ['Food',cutlery,[['My favourites',(p.likes||[]).filter(Boolean).join(', ')],['Not for me',(p.dislikes||[]).filter(Boolean).join(', ')]]],
@@ -2718,7 +2782,7 @@ function bindTour(gallery,pending=[],detail=()=>{}){
  slider.className='journey has-goal';
  slider.innerHTML='<span aria-hidden="true" class="like-goal">'+icon('heart')+'</span>'+
   '<span class="progress-label filled" aria-hidden="true"></span>'+
-  '<span class="slide-thumb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>';
+  '<span class="slide-thumb" aria-hidden="true">'+rowArrow+'</span>';
  bar.append(slider);
  let visibleStep=-1;
  let stage=-1,drag=null,sending=false,ignoreClick=false;
@@ -2896,7 +2960,7 @@ async function fetchQuota(keepOnFailure=false){
 const hasPlus=()=>!!quota?.expires&&Date.parse(quota.expires)>Date.now();
 const leftToday=()=>hasPlus()?Infinity:Math.max(0,quota?.balance||0);
 const canClaim=()=>!!quota&&(quota.claimable||Date.parse(quota.reset)<=Date.now());
-const giftIcon=()=>`<svg class="gift-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8C4 8 5 2 8 3c2 0 4 5 4 5Zm0 0c8 0 7-6 4-5-2 0-4 5-4 5Z"/></svg>`;
+const giftIcon=()=>glyph('gift','gift-icon');
 function giftText(){
  if(canClaim())return 'Claim gift';
  if(!quota)return 'Gift';
@@ -3284,7 +3348,7 @@ function likesPanel(){
  
  if(!incomingTotal)return `<div class="empty-likes">${quietPage('likes')}</div>`;
  return `<ul class="liked-grid">${candidates.map((p,i)=>{
-  if(p.locked)return `<li><button class="liked-person locked-like" data-action="unlock-person" data-value="${E(p.id)}" aria-label="Unlock profile for 3 likes"><svg class="lock-symbol" aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 15v2" stroke-linecap="round"/></svg></button></li>`;
+  if(p.locked)return `<li><button class="liked-person locked-like" data-action="unlock-person" data-value="${E(p.id)}" aria-label="Unlock profile for 3 likes">${glyph('lock','lock-symbol')}</button></li>`;
  const photo=imgURL(p.photos?.[0]);
   return `<li><button class="liked-person" data-action="open-like" data-value="${i}">
    <span class="liked-initial" aria-hidden="true">${E(p.name?.[0]||'')}</span>
@@ -3309,22 +3373,9 @@ function warmProfiles(){
   img.decode?.().catch(()=>{if(warmPhotos.get(url)===img)warmPhotos.delete(url)});
  }
 }
-const featherPaths={
- profile:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
- likes:'<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
- discover:'<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z"/>',
- matches:'<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 4a8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/>',
- pass:'<path d="M18 6 6 18M6 6l12 12"/>',
- more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'
-};
-function deckIcon(key,size=24,solid=false){
- if(key==='likes')return strawberry().replace('<svg ',`<svg width="${size}" height="${size}" `);
- if(key==='pass')return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-width="2.4" aria-hidden="true">${ico.x}</svg>`;
- return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="${key==='pass'?1.5:2}" stroke-linecap="round" stroke-linejoin="round" fill="${solid?'currentColor':'none'}">${featherPaths[key]}</svg>`;
-}
 function deckShell(own=false){
- const actions=own?`<button class="deck-edit" data-action="edit" aria-label="Edit profile"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M15 5l4 4M3 21l5-1L21 7a2.83 2.83 0 0 0-4-4L4 16z"/></svg></button><button class="claim" aria-label="Hold to claim gift" ${canClaim()?'':'disabled'}><span class="reward-fill" aria-hidden="true"></span>${giftIcon()}</button>`:
-  `<button aria-label="Pass">${deckIcon('pass',32)}</button><button aria-label="Hold to send a like" class="charge">${deckIcon('likes',32,true)}</button>`;
+ const actions=own?`<button class="deck-edit" data-action="edit" aria-label="Edit profile">${glyph('edit')}</button><button class="claim" aria-label="Hold to claim gift" ${canClaim()?'':'disabled'}><span class="reward-fill" aria-hidden="true"></span>${giftIcon()}</button>`:
+  `<button aria-label="Pass">${glyph('x')}</button><button aria-label="Hold to send a like" class="charge">${strawberry()}</button>`;
  return `${top()}<main class="deck" data-view="${page}" data-owner-view="${own}"><section class="deck-card"></section>
  <div class="deck-actions">${actions}</div></main>`;
 }
@@ -3409,7 +3460,7 @@ function bindProfileCard(card,person,readOnly,isBusy=()=>false){
  warmProfiles();
  card.innerHTML=`<div class="deck-bars">${'<i></i>'.repeat(6)}</div>
  <div class="deck-name">${E(person.name)}, ${E(person.birthdate?yearsOld(person.birthdate):person.age)}</div>
- <button class="deck-menu" aria-label="Profile options">${deckIcon('more',28)}</button>
+ <button class="deck-menu" aria-label="Profile options">${moreIcon}</button>
  <dl class="deck-info" hidden></dl>`;
  if(readOnly)card.querySelector('.deck-menu').remove();
  const images=person.photos.slice(0,3).map((path,i)=>{
@@ -3482,7 +3533,7 @@ function renderDeck(person,ready,own=false){
   <h2>That’s everyone for now</h2>
   <p>Help more people meet for dinner ${city?'in '+E(city):'near you'}.</p>
   <button type="button" class="btn secondary invite" data-action="invite-friends">
-   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M6 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/></svg>
+   ${glyph('share')}
    Invite friends
   </button>`;
   root.querySelector('.deck-actions').innerHTML='<button type="button" class="revisit" data-action="refresh-passes">See passed profiles</button>';
@@ -3498,7 +3549,9 @@ function renderDeck(person,ready,own=false){
  card.querySelector('button').onclick=()=>{
   if(busy)return;
   safetyTarget=person;
-  dialog('<div class="deck-options"><button data-action="block">Hide profile</button><button data-action="report">Report profile</button><button data-action="close-dialog">Cancel</button></div>');
+  dialog(`${optionsHeader('Profile options')}
+   ${settingsRow(icon('hide')+'Hide profile','block')}
+   ${settingsRow(icon('report')+'Report profile','report')}`);
  };
  pass.classList.remove('held');
  deckPress(pass);
@@ -3516,7 +3569,7 @@ function renderDeck(person,ready,own=false){
   const marker=document.createElement('div');
   marker.className='deck-confirm';
   marker.style.color=yes?'var(--berry)':'white';
-  marker.innerHTML=yes?deckIcon('likes',65,true):deckIcon('pass',80);
+  marker.innerHTML=yes?strawberry().replace('<svg ','<svg width="65" height="65" '):glyph('x','pass-marker');
   card.append(marker);
   if(yes)haptic('date');
   if(yes)like.classList.add('full');
@@ -3648,7 +3701,7 @@ function renderMatches(){
  const ordered=[...matches].sort((a,b)=>Number(pins.has(b.id))-Number(pins.has(a.id)));
  root.innerHTML=`${top()}<main class="app inbox"><div class="app-heading likes-heading"><h1>Matches</h1><span class="likes-count">${realCount}</span></div>
  ${datesList()}${matches.length?`<section class="conversation-list" aria-label="Conversations">${plannedDates?.some(d=>d.status==='accepted'&&Date.parse(d.meeting_at)>Date.now()&&matches.some(m=>m.id===d.match_id))?'<h2>Conversations</h2>':''}
- ${ordered.map(x=>{const signal=matchSignal(x.id);return `<div class="match-row ${signal.kind}"><button class="avatar-link" aria-label="View ${E(x.person.name)}’s profile" data-action="match-profile" data-value="${E(x.id)}"><span class="match-portrait">${avatar(x.person)}${pins.has(x.id)?'<span class="chat-pin" role="img" aria-label="Pinned"><svg viewBox="0 0 24 24"><path d="M6 3h12M8 3v7l-4 5h16l-4-5V3M12 15v7"/></svg></span>':''}</span></button><button class="chat-link" data-action="open-match" data-value="${E(x.id)}">
+ ${ordered.map(x=>{const signal=matchSignal(x.id);return `<div class="match-row ${signal.kind}"><button class="avatar-link" aria-label="View ${E(x.person.name)}’s profile" data-action="match-profile" data-value="${E(x.id)}"><span class="match-portrait">${avatar(x.person)}${pins.has(x.id)?'<span class="chat-pin" role="img" aria-label="Pinned">'+glyph('chatPin')+'</span>':''}</span></button><button class="chat-link" data-action="open-match" data-value="${E(x.id)}">
  <span class="meta"><strong>${E(x.person.name)}</strong><span class="snippet">${E(signal.preview||x.last||'Say hello')}</span></span>${signal.action?'':rowArrow}</button>${signal.action}</div>`}).join('')}</section>`:
  quietPage('matches')}</main>`;
 }
@@ -3663,9 +3716,9 @@ function renderConversation(m,pending=false){
  </header>
  <section class="chat-body" id="chat-body" role="log" aria-label="Messages"></section>
  <form class="chat-form" id="chat-form" data-chat="${E(m.id)}">
- <button class="chat-calendar" type="button" data-action="propose-meetup" aria-label="Plan a date" title="Plan a date"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg></button>
+ <button class="chat-calendar" type="button" data-action="propose-meetup" aria-label="Plan a date" title="Plan a date">${glyph('calendar')}</button>
  <input class="input" name="message" placeholder="Write a message…" maxlength="2000" required autocomplete="off" aria-label="Message">
- <button class="btn" type="submit" aria-label="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>
+ <button class="btn" type="submit" aria-label="Send message">${glyph('send')}</button>
  </form></main>`;
  if(pending){
   const body=root.querySelector('.chat-body');
@@ -4763,7 +4816,10 @@ async function rpc(name,args={}){
  if(review&&name!=='city_options')return review.action(name,args);
  const {data,error:e}=await db.rpc(name,args);if(e)throw e;return data}
 function targetPerson(){return page==='matches'?matches.find(m=>m.id===currentMatch)?.person:candidates[candidateIndex]}
-function safetyMenu(){safetyTarget=targetPerson();if(!safetyTarget||(safetyTarget.fictional&&!review))return;dialog(`<h2>${E(safetyTarget.name)}</h2>${page==='matches'&&currentMatch?settingsRow(pinnedChats().has(currentMatch)?'Unpin chat':'Pin chat to top','toggle-pin'):''}${settingsRow('Report profile or conversation','report')}${settingsRow('Block this person','block','',true)}${page==='matches'?settingsRow('Remove match','unmatch'):''}<button class="btn secondary full" data-action="close-dialog">Cancel</button>`)}
+function optionsHeader(title){
+ return `<div class="filters-title options-title"><h2>${E(title)}</h2><button type="button" class="close-icon" aria-label="Close" data-action="close-dialog">${icon('x')}</button></div>`;
+}
+function safetyMenu(){safetyTarget=targetPerson();if(!safetyTarget||(safetyTarget.fictional&&!review))return;dialog(`${optionsHeader(page==='matches'?'Chat options':'Profile options')}${page==='matches'&&currentMatch?settingsRow(pinnedChats().has(currentMatch)?'Unpin chat':'Pin chat to top','toggle-pin'):''}${settingsRow('Report profile or conversation','report')}${settingsRow('Block this person','block','',true)}${page==='matches'?settingsRow('Remove match','unmatch'):''}`)}
 async function blockPerson(){clearTabs();const p=safetyTarget;if(!p)return;await rpc('block_person',{target_id:p.id});closeDialog();await navigate(page==='matches'?'matches':'discover');toast('Account blocked.')}
 async function blockedList(){const list=await rpc('blocked_people');dialog(`<h2>Blocked accounts</h2>${list.length?list.map(p=>`<div class="setting-row"><span>${E(p.name)}</span><button class="btn ghost" data-action="unblock" data-value="${E(p.id)}">Unblock</button></div>`).join(''):'<p>No blocked accounts.</p>'}<button class="btn secondary full" data-action="close-dialog">Close</button>`)}
 async function deleteAccount(password){if(review){toast('Disabled for review account');return}{const {data,error:err}=await db.functions.invoke('delete-account',{body:{confirm:true,password}});if(err||!data?.deleted)throw Error('Account deletion could not finish. Please retry or contact support.');usageCommand('off');if(androidClient){localStorage.removeItem('fooddate-android');await pushCommand('disable').catch(()=>{})}await db.auth.signOut({scope:'local'})}clearAlerts();stopPoll();user=null;profile=null;draft=null;matches=[];messages=[];candidates=[];currentMatch=null;editing=false;page='discover';closeDialog();renderAuth();toast('Account deleted.')}
