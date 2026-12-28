@@ -1740,6 +1740,17 @@ body #root .entry{width:min(100%,420px);margin:auto;padding:calc(32px + env(safe
 .gift-flight .berry-solid{fill:var(--berry)}
 .gift-flight .berry-top.berry-solid{fill:var(--leaf)}
 .caught .invite{margin-top:14px;background:white;color:var(--leaf-dark);padding:0 20px}
+body .dialog-bg .dialog:has(.unlock-head){width:min(100%,380px);padding:clamp(20px,5vw,24px);display:grid;gap:0}
+body .dialog .unlock-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+body .dialog .unlock-head h2{margin:0;color:var(--ink);font-size:22px}
+body .dialog .unlock-head .close-icon{margin:-9px -10px -9px 0;width:44px;height:44px}
+body .dialog .unlock-head+p{margin:12px 0 22px;color:var(--muted,#616573);font-size:15px;line-height:1.5;text-wrap:pretty}
+body .dialog button.unlock-cost{margin:0;min-height:52px;border-radius:14px;gap:8px}
+body #root .locked-like{overflow:hidden;isolation:isolate;position:relative;color:white;background:#535762}
+body #root .locked-like::before,.dialog-bg:has(.unlock-head)::before{content:"";position:absolute;inset:-12%;background:var(--preview,linear-gradient(145deg,#938a83,#4f4951)) center/cover no-repeat;filter:blur(14px) brightness(.62);z-index:-1;pointer-events:none}
+body .dialog-bg:has(.unlock-head){isolation:isolate;overflow:hidden;background:#393538}
+body .dialog-bg:has(.unlock-head)::before{filter:blur(24px) brightness(.73)}
+body #root .locked-like .pack-count{background:white;color:var(--ink);padding:5px 12px;border-radius:30px}
 </style>
 </head><body><div id="root"><div class="launch-icon"><svg width="112" height="112" xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 140 140" role="img" aria-label="FoodDate"> <path fill="#ed2448" d="M60 43 C41 16 7 28 9 54 C11 77 43 105 56 113 Q60 116 64 113 C77 105 109 77 111 54 C113 28 79 16 60 43Z"/> <path fill="#13985b" transform="translate(39.6 -5.4) scale(.34)" d="M60 43 C41 16 7 28 9 54 C11 77 43 105 56 113 Q60 116 64 113 C77 105 109 77 111 54 C113 28 79 16 60 43Z"/></svg></div></div><div id="overlay"></div>
 <script>
@@ -2670,6 +2681,30 @@ function quietPage(kind,filters=0){
   <p>${likes?'When someone taps Like on your profile, you’ll see them here.':'When you both tap Like, your chat will appear here.'}</p>
  ${likes?'<button class="btn secondary" data-action="refresh-passes">See passed profiles</button>':''}</section>`;
 }
+const previewRequests=new WeakMap();
+async function showPreview(element,p){
+ if(!p?.locked)return;
+ if(!previewRequests.has(p)){
+  const preview=async()=>{
+   if(review)return imgURL(p.preview);
+   const {data}=await db.functions.invoke('like-preview',{body:{person:p.id}});
+   if(data?.colors?.length!==432)return '';
+   const canvas=document.createElement('canvas');canvas.width=9;canvas.height=12;
+   canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(data.colors),9,12),0,0);
+   return canvas.toDataURL();
+  };
+  previewRequests.set(p,preview().catch(()=> ''));
+ }
+ const url=await previewRequests.get(p);
+ if(!url){previewRequests.delete(p);return}
+ if(element.isConnected)element.style.setProperty('--preview','url("'+url+'")');
+}
+const previewObserver=new IntersectionObserver(entries=>{
+ for(const {target,isIntersecting} of entries)if(isIntersecting){
+  previewObserver.unobserve(target);
+  if(target.isConnected&&page==='likes')void showPreview(target,candidates[+target.dataset.value]);
+ }
+});
 function likesPanel(){
  
  if(!incomingTotal)return `<div class="empty-likes">${quietPage('likes')}</div>`;
@@ -3001,6 +3036,8 @@ function renderDiscover(keepHeading=false){
   main.classList.toggle('has-candidate',ready&&(!likes||!!p));
   main.querySelector('.discover-layout').replaceWith(template.content.querySelector('.discover-layout'));
  }else root.innerHTML=html;
+ previewObserver.disconnect();
+ root.querySelectorAll('.locked-like').forEach(el=>previewObserver.observe(el));
  if(p)bindGallery();
  else if(!likes&&ready){
   const vacant=root.querySelector('.vacant .profile-visual');
@@ -3328,7 +3365,7 @@ async function openReviewTab(saved){clearTabs();
    case 'incoming_likes':{
     const people=state.people.filter(p=>state.available(p)&&state.likes.has(p.id));
     const opened=JSON.parse(localStorage.getItem(likeKey)||'{}').opened||[];
-    return {total:people.length,people:people.map(p=>opened.includes(String(p.id))?p:{id:p.id,locked:true,photos:[]})};
+    return {total:people.length,people:people.map(p=>opened.includes(String(p.id))?p:{id:p.id,locked:true,photos:[],preview:p.photos?.[0]})};
    }
    case 'reset_discovery_passes':state.passed.clear();return;
    case 'web_swipe':{
@@ -4175,7 +4212,7 @@ case'invite-friends':{
  catch(err){if(err.name!=='AbortError')b.textContent=url}break}
 case'unlock-prompt':{
  const p=candidates[+v];if(page!=='likes'||!p?.locked)break;
- dialog(`<div class="plus-top"><strong>Unlock profile?</strong><button class="close-icon" aria-label="Close" data-action="close-dialog">${icon('x')}</button></div><p>Spend 3 likes to see this profile. Liking back costs 1 more.</p><button class="btn full unlock-cost" data-action="unlock-person" data-value="${E(p.id)}">Unlock for 3 ${strawberry()}</button>`);break}
+ dialog(`<div class="unlock-head"><h2>Unlock profile</h2><button class="close-icon" aria-label="Close" data-action="close-dialog">${icon('x')}</button></div><p>See their photos and profile. Liking them back costs 1 extra like.</p><button class="btn full unlock-cost" data-action="unlock-person" data-value="${E(p.id)}">Unlock for 3 ${strawberry()}</button>`);void showPreview(overlay.firstElementChild,p);break}
 case'unlock-person':{
  if(page!=='likes'||!candidates.some(p=>p.locked&&p.id===v))break;
  b.disabled=true;const owner=user.id;
