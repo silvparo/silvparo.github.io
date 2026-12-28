@@ -228,8 +228,8 @@ body{font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45}h1,h
 .top .logo .brand-mark{width:35px;height:35px;object-fit:contain}
 @media(max-width:760px){.auth-brand .logo .brand-mark{width:76px;height:76px}.top .logo .brand-mark{width:31px;height:31px}}
 .launch-icon{position:fixed;z-index:2147483647;inset:0;height:auto;display:flex;align-items:center;justify-content:center;background:#fff}
-.launch-icon img{display:block;flex:none;margin:0;object-fit:contain;object-position:center}
-.launch-icon,.launch-icon img,.auth-brand .brand-mark{animation:none!important;transition:none!important;transform:none!important;scale:1!important}
+.launch-icon svg{display:block;flex:none;margin:0;object-fit:contain;object-position:center}
+.launch-icon,.launch-icon svg,.auth-brand .brand-mark{animation:none!important;transition:none!important;transform:none!important;scale:1!important}
 .quota-link{color:var(--red);background:var(--redlight);border:0;border-radius:24px;padding:10px 13px;font-size:13px;font-weight:600;line-height:1.25}
 .pass-card{padding:22px;margin:0 0 20px;background:#fff5ee;border:1px solid #edd4cb;border-radius:20px;text-align:left}
 .pass-card .pass-label{color:var(--red);font-weight:700;font-size:14px}
@@ -1741,7 +1741,7 @@ body #root .entry{width:min(100%,420px);margin:auto;padding:calc(32px + env(safe
 .gift-flight .berry-top.berry-solid{fill:var(--leaf)}
 .caught .invite{margin-top:14px;background:white;color:var(--leaf-dark);padding:0 20px}
 </style>
-</head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div>
+</head><body><div id="root"><div class="launch-icon"><svg width="112" height="112" xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 140 140" role="img" aria-label="FoodDate"> <path fill="#ed2448" d="M60 43 C41 16 7 28 9 54 C11 77 43 105 56 113 Q60 116 64 113 C77 105 109 77 111 54 C113 28 79 16 60 43Z"/> <path fill="#13985b" transform="translate(39.6 -5.4) scale(.34)" d="M60 43 C41 16 7 28 9 54 C11 77 43 105 56 113 Q60 116 64 113 C77 105 109 77 111 54 C113 28 79 16 60 43Z"/></svg></div></div><div id="overlay"></div>
 <script>
 // Allow native editing and paste without exporting selected content.
 for(const type of ['copy','cut','dragstart']){
@@ -1758,12 +1758,13 @@ for(const type of ['selectstart','contextmenu']){
 (()=>{
  const launch=document.querySelector('.launch-icon');
  if(!launch)return;
+ const shown=performance.now();
  const host=launch.parentElement;
  host.before(launch);
  const observer=new MutationObserver(()=>{
   if(!host.firstElementChild)return;
   observer.disconnect();
-  launch.remove();
+  setTimeout(()=>launch.remove(),Math.max(0,450-(performance.now()-shown)));
  });
  observer.observe(host,{childList:true});
 })();
