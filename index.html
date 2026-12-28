@@ -2933,7 +2933,7 @@ function renderDeck(person,ready,own=false){
  pass.onpointerdown=e=>{
   if(!e.isPrimary||e.button!==0)return;
   pressPass(e);
-  // Keep the press color visible across the immediate card update.
+  // Start feedback on contact.
   pass.passFeedback?.cancel();
   pass.passFeedback=pass.animate(
    [{backgroundColor:'#c4c8d0'},{backgroundColor:'#eff0f3'}],
@@ -2972,7 +2972,7 @@ async function submitDecision(person,yes,marker){
   {opacity:1,transform:'scale(1.08)',offset:.55},
   {opacity:1,transform:'scale(1)'}
  ],{duration:reduceMotion()?0:200,easing:'ease-out',fill:'forwards'});
- animation.finished.then(()=>marker.remove(),()=>marker.remove());
+
  const active=()=>user?.id===owner&&(page==='discover'||page==='likes')&&candidates===people;
  if(active()&&marker.isConnected){
   if(fromLikes){
@@ -2983,14 +2983,15 @@ async function submitDecision(person,yes,marker){
   }else candidateIndex++;
   tabState.delete('likes');
   tabState.delete('matches');
-  // Freeze feedback at the center of the outgoing photo, independent of grid layout.
-  const rect=marker.parentElement.getBoundingClientRect();
-  document.body.querySelector(':scope > .deck-confirm')?.remove();
-  Object.assign(marker.style,{position:'fixed',inset:'auto',top:rect.top+'px',left:rect.left+'px',width:rect.width+'px',height:rect.height+'px'});
-  document.body.append(marker);
-  renderDiscover();
-  if(candidateIndex>=100&&!people[candidateIndex]){
-   void loadCandidates().then(()=>{if(page==='discover'&&user?.id===owner)renderDiscover()}).catch(()=>toast('Could not load profiles.'));
+  // Keep the marker attached to the outgoing photo while the RPC runs.
+  await animation.finished.catch(()=>{});
+  const stillVisible=marker.isConnected;
+  marker.remove();
+  if(stillVisible&&active()){
+   renderDiscover();
+   if(candidateIndex>=100&&!people[candidateIndex]){
+    void loadCandidates().then(()=>{if(page==='discover'&&user?.id===owner)renderDiscover()}).catch(()=>toast('Could not load profiles.'));
+   }
   }
  }
  const {match,error}=await result;
