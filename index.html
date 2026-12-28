@@ -1722,12 +1722,26 @@ body #root .deck-actions .charge .berry-solid{fill:var(--berry)}
 body #root .deck-actions .charge .berry-top{fill:var(--leaf)}
 body #root .deck-actions .charge:active{filter:brightness(.97)}
 @media(prefers-reduced-motion:no-preference){
- body #root .deck-actions .charge svg{transition:transform .14s ease-out}
- body #root .deck-actions .charge:active svg{transform:scale(1.12)}
+ body #root .deck-actions .charge svg{transition:none}
 }
-html:has(.entry),body:has(.entry){overflow-y:auto!important;height:auto!important}
+
 body #root .entry{width:min(100%,420px);margin:auto;padding:calc(32px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));display:grid;gap:14px}
 .entry form{display:grid;gap:16px}
+body #root .entry #auth-form .field{margin:0}
+html:has(#root>.entry),body:has(#root>.entry){overflow:hidden}
+body #root>.entry{
+ height:100dvh;overflow-y:auto;overscroll-behavior-y:none;align-content:start;
+ padding-block:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-bottom));
+ gap:10px;scroll-padding-block:12px
+}
+#root .entry .entry-brand{margin:0 auto 8px}
+#root .entry :is(footer,.mobile-notice){margin-block:0}
+#root .entry #auth-form{gap:14px}
+#root .single-setup:has(#signup-email) .entry-brand{margin:0 auto 8px}
+#root .single-setup:has(#signup-email) .setup-header{margin-bottom:12px}
+#root #setup-account{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#root .single-setup [aria-labelledby="setup-account"] .field{margin-bottom:12px}
+html:has(#signup-email),body:has(#signup-email){overscroll-behavior-y:none;scroll-behavior:auto}
 .entry .field input,#setup-form input[data-credential]{font-size:17px!important;min-height:52px;pointer-events:auto;touch-action:auto;-webkit-user-select:text!important;user-select:text!important;caret-color:var(--berry)}
 .entry .auth-help{min-height:44px}
 .entry footer{text-align:center;margin-top:18px}
@@ -1758,11 +1772,37 @@ html.signin-resizing #root .deck[data-view="discover"]{
  bottom:auto;height:calc(var(--signin-height) - var(--header-height) - var(--nav-height) - env(safe-area-inset-bottom) - var(--deck-space));
  --gutter:var(--signin-gutter)
 }
+body .top .nav button[data-value=profile]{position:relative}
+body .top .nav button.gift-ready::after{content:'';position:absolute;top:calc(50% - 21px);left:calc(50% + 8px);width:10px;height:10px;border:2px solid white;background:var(--leaf);border-radius:50%;pointer-events:none}
+body #root .top>.tab-title{display:flex;align-items:center;gap:10px}
+body #root .tab-title .likes-count{font:700 14px/1 Arial;letter-spacing:0;min-width:28px;height:28px;padding:0 6px}
+body #root .app:is(.inbox,.discover-page)>.likes-heading{display:none}
+body #root .deck-actions button{display:flex;align-items:center;justify-content:center;padding:0}
+body #root .deck-actions button svg{display:block;width:var(--ui-icon)!important;height:var(--ui-icon)!important;margin:0;transform:none!important;animation:none!important;transition:none!important}
+body #root .deck-actions .charge{background:linear-gradient(to top,var(--berry-dark) var(--level),var(--berry) var(--level))}
+body #root .deck-actions .charge .berry-solid{fill:white}
+body #root .deck-actions .charge .berry-solid.berry-top{fill:#54e89b}
+body #root .deck-actions .charge:active{filter:none}
+body #root .deck-actions button:has(.gift-icon){position:relative}
+body #root .deck-card img{-webkit-user-drag:none;user-select:none}
+body .dialog button.close-icon{margin-inline-end:-16px;min-width:48px;width:48px}
+.dialog .unlock-confirm{margin-top:20px;display:flex;align-items:center;justify-content:center;gap:8px}
+.dialog .unlock-confirm svg{width:22px;height:22px;color:white}
+html,body,body *:not(input,textarea,[contenteditable=true]){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+body input,body textarea{-webkit-user-select:text!important;user-select:text!important}
+body #root .entry.welcome{align-content:safe center;text-align:center;gap:14px}
+.welcome p{margin:0 0 24px;color:var(--muted);font-size:17px}
+#root .setup [hidden]{display:none!important}
+#root .setup .setup-section.wizard-page{margin:0;padding-bottom:14px;border:none}
+#root .setup .wizard-nav{display:flex;align-items:center;gap:12px;margin:8px 0 22px}
+.wizard-nav span{color:var(--muted);font-weight:600}
+#root .entry .login-back{justify-self:start;min-height:44px}
+body #root .entry .entry-brand{margin:0 auto 6px}
 /* Align the visible X with the shop content while retaining a 48px target. */
 body .dialog .plus-top button.close-icon{width:48px;min-width:48px;margin-inline-end:-16px}
 body .dialog:has(.heart-shop) .plus-top{margin-bottom:12px}
 </style>
-</head><body><div id="root"><div class="launch-icon"><svg width="112" height="112" xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 140 140" role="img" aria-label="FoodDate"> <path fill="#ed2448" d="M60 43 C41 16 7 28 9 54 C11 77 43 105 56 113 Q60 116 64 113 C77 105 109 77 111 54 C113 28 79 16 60 43Z"/> <path fill="#13985b" transform="translate(39.6 -5.4) scale(.34)" d="M60 43 C41 16 7 28 9 54 C11 77 43 105 56 113 Q60 116 64 113 C77 105 109 77 111 54 C113 28 79 16 60 43Z"/></svg></div></div><div id="overlay"></div>
+</head><body><div id="root"><div class="launch-icon"><svg width="112" height="112" xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 140 140" role="img" aria-label="FoodDate"> <path fill="#ed2448" d="M60 42L52 34A26 26 0 0 0 15 71L57 113Q60 116 63 113L105 71A26 26 0 0 0 68 34Z"/> <path fill="#13985b" transform="translate(42 7.5) scale(.30)" d="M60 42L52 34A26 26 0 0 0 15 71L57 113Q60 116 63 113L105 71A26 26 0 0 0 68 34Z"/></svg></div></div><div id="overlay"></div>
 <script>
 // Allow native editing and paste without exporting selected content.
 for(const type of ['copy','cut','dragstart']){
@@ -1818,16 +1858,16 @@ async function preparePhotos(people){
 
 // The launcher silhouette with seed cutouts that also work on solid buttons.
 function strawberry(style='strawberry'){
- const heart="M60 43 C41 16 7 28 9 54 C11 77 43 105 56 113 Q60 116 64 113 C77 105 109 77 111 54 C113 28 79 16 60 43Z", outline="M60 49 C39 20 11 34 13 54 C15 75 45 101 60 111 C75 101 105 75 107 54 C109 34 81 20 60 49Z";
+ const heart="M60 42L52 34A26 26 0 0 0 15 71L57 113Q60 116 63 113L105 71A26 26 0 0 0 68 34Z", outline="M60 42L52 34A26 26 0 0 0 15 71L57 113Q60 116 63 113L105 71A26 26 0 0 0 68 34Z";
  return `<svg class="${style}" viewBox="0 0 120 120" aria-hidden="true" stroke="none" fill="currentColor">
  <path class="berry-solid" d="${heart}"/>
  <path class="berry-outline" d="${outline}" stroke-width="9.5" stroke-linejoin="round"/>
- <g transform="translate(39.6 -5.4) scale(.34)">
+ <g transform="translate(42 7.5) scale(.30)">
   <path class="berry-solid berry-top" d="${heart}"/>
-  <path class="berry-outline berry-top" d="${outline}" stroke-width="${9.5 / 0.34}" stroke-linejoin="round"/>
+  <path class="berry-outline berry-top" d="${outline}" stroke-width="${9.5 / 0.30}" stroke-linejoin="round"/>
  </g></svg>`;
 }
-const ico={basket:'<rect x="2" y="8.5" width="20" height="3.5" rx="1.75"/><path d="M7 8.5v-1a5 5 0 0 1 10 0v1M3.5 12l1.3 7a3 3 0 0 0 3 2.5h8.4a3 3 0 0 0 3-2.5l1.3-7M10 15.5v2.6m4-2.6v2.6"/>',settings:'<path d="M10 2.5h4l.55 2.3 1.93 1.12 2.28-.69 2 3.47-1.72 1.61v3.38l1.72 1.61-2 3.47-2.28-.69-1.93 1.12L14 21.5h-4l-.55-2.3-1.93-1.12-2.28.69-2-3.47 1.72-1.61v-3.38L3.24 8.7l2-3.47 2.28.69 1.93-1.12Z"/><circle cx="12" cy="12" r="3.3"/>',pin:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',discover:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5.5 5.5"/>',filters:'<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>',matches:'<path d="M3 6.5A3.5 3.5 0 0 1 6.5 3h7A3.5 3.5 0 0 1 17 6.5v4a3.5 3.5 0 0 1-3.5 3.5H8l-5 3V6.5Z"/><path d="M20 8.5a3.6 3.6 0 0 1 1.5 3v9.7L17 18.5h-5a3.5 3.5 0 0 1-3.2-2"/>',profile:'<circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',send:'<path d="m3 11 18-8-8 18-2-8-8-2Z"/><path d="m11 13 10-10"/>'};
+const ico={basket:'<rect x="2" y="8.5" width="20" height="3.5" rx="1.75"/><path d="M7 8.5v-1a5 5 0 0 1 10 0v1M3.5 12l1.3 7a3 3 0 0 0 3 2.5h8.4a3 3 0 0 0 3-2.5l1.3-7M10 15.5v2.6m4-2.6v2.6"/>',settings:'<path d="M10 2.5h4l.55 2.3 1.93 1.12 2.28-.69 2 3.47-1.72 1.61v3.38l1.72 1.61-2 3.47-2.28-.69-1.93 1.12L14 21.5h-4l-.55-2.3-1.93-1.12-2.28.69-2-3.47 1.72-1.61v-3.38L3.24 8.7l2-3.47 2.28.69 1.93-1.12Z"/><circle cx="12" cy="12" r="3.3"/>',pin:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',discover:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5.5 5.5"/>',filters:'<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>',matches:'<path d="M3 6.5A3.5 3.5 0 0 1 6.5 3h7A3.5 3.5 0 0 1 17 6.5v4a3.5 3.5 0 0 1-3.5 3.5H8l-5 3V6.5Z"/><path d="M20 8.5a3.6 3.6 0 0 1 1.5 3v9.7L17 18.5h-5a3.5 3.5 0 0 1-3.2-2"/>',profile:'<circle cx="12" cy="8" r="3.5"/><path d="M5 19a7 6 0 0 1 14 0q0 2-2 2H7q-2 0-2-2Z"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',send:'<path d="m3 11 18-8-8 18-2-8-8-2Z"/><path d="m11 13 10-10"/>'};
 const icon=n=>n==='heart'?strawberry():`<span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true">${ico[n]||''}</svg></span>`;
 const payLabels={pay:'I like to pay',notpay:'I prefer my date to pay',any:'Doesn’t matter'};
 const genderLabels={woman:'Woman',man:'Man',nonbinary:'Non-binary',other:'Other',all:'Everyone'};
@@ -1972,9 +2012,22 @@ function headerAction(){
  return `<button class="location-filter" aria-label="Discover filters${count?', '+count+' active':''}" data-active="${!!count}" data-action="location">${icon('filters')}</button>${walletPill()}`;
 }
 let settingsOrigin='profile',editOrigin='settings';
-function top(setup=false){const active=page==='settings'?settingsOrigin:page;return `<header class="top">${page==='likes'&&candidateIndex>=0?'<div class="likes-header"><button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button><strong>Likes you</strong></div>':logo()}${setup?'':`<nav class="nav" aria-label="Main navigation">${['discover','likes','matches','profile'].map(n=>`<button aria-current="${active===n?'page':'false'}" class="${active===n?'active':''}" data-action="nav" data-value="${n}" aria-label="${n[0].toUpperCase()+n.slice(1)}"><span class="nav-content">${icon(n==="likes"?"basket":n)}</span>${n==='matches'?invitationBadge():''}</button>`).join('')}</nav><div class="header-actions">${headerAction()}</div>`}</header>`}
+function tabTitle(){
+ const label={profile:'Profile',likes:'Likes you',matches:'Matches'}[page];
+ if(!label)return logo();
+ const total=page==='matches'?matches.length:page==='likes'?incomingTotal:null;
+ return `<span class="logo wordmark tab-title" role="heading" aria-level="1">${label}${total===null?'':'<span class="likes-count">'+total+'</span>'}</span>`;
+}
+function top(setup=false){const active=page==='settings'?settingsOrigin:page;return `<header class="top">${page==='likes'&&candidateIndex>=0?'<div class="likes-header"><button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button><strong>Likes you</strong></div>':tabTitle()}${setup?'':`<nav class="nav" aria-label="Main navigation">${['discover','likes','matches','profile'].map(n=>`<button aria-current="${active===n?'page':'false'}" class="${active===n?'active':''} ${n==='profile'&&canClaim()?'gift-ready':''}"  data-action="nav" data-value="${n}" aria-label="${n[0].toUpperCase()+n.slice(1)}"><span class="nav-content">${icon(n==="likes"?"basket":n)}</span>${n==='matches'?invitationBadge():''}</button>`).join('')}</nav><div class="header-actions">${headerAction()}</div>`}</header>`}
 function entryBrand(){return `<div class="entry-brand">${strawberry()}FoodDate</div>`}
-function renderAuth(){releaseLoginSize();loginViewport=null;root.innerHTML=`<main class="entry">${entryBrand()}<form id="auth-form"><div class="field"><label for="email">Email address</label><input id="email" autocapitalize="none" spellcheck="false" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></div><div class="field"><label for="password">Password</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" data-action="reveal" aria-controls="password" aria-label="Show password" aria-pressed="false">Show</button></div></div><div id="notice" class="notice" role="alert"></div><button class="btn full" type="submit">Log in</button></form><button class="btn secondary full" data-action="start-signup">Create account</button><button type="button" class="auth-help" data-action="forgot-password">Forgot password?</button><!--mobile-notice--><footer>${legalLinks()}</footer></main>`;measureLogin()}
+function renderAuth(){
+ releaseLoginSize();loginViewport=null;
+ root.innerHTML=`<main class="entry welcome">${entryBrand()}<p>Ready for a dinner date?</p>
+ <button type="button" class="btn full" data-action="open-login">Log in</button>
+ <button type="button" class="btn secondary full" data-action="start-signup">I'm new</button>
+ <div id="notice" class="notice" role="alert"></div></main>`;
+}
+function renderLogin(){releaseLoginSize();loginViewport=null;root.innerHTML=`<main class="entry"><button type="button" class="login-back" data-action="welcome">‹ Back</button>${entryBrand()}<form id="auth-form"><div class="field"><label for="email">Email address</label><input id="email" autocapitalize="none" spellcheck="false" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></div><div class="field"><label for="password">Password</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" data-action="reveal" aria-controls="password" aria-label="Show password" aria-pressed="false">Show</button></div></div><div id="notice" class="notice" role="alert"></div><button class="btn full" type="submit">Log in</button></form><button type="button" class="auth-help" data-action="forgot-password">Forgot password?</button><!--mobile-notice--><footer>${legalLinks()}</footer></main>`;measureLogin()}
 function yearsOld(value,today=new Date().toISOString().slice(0,10)){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(value||''))return null;
  const date=new Date(value+'T00:00:00Z');
@@ -2085,8 +2138,8 @@ function bindPicker(id,model,onChange){
  list.onclick=e=>{const option=e.target.closest('[role=option]');if(option)choose(+option.dataset.index)};
  load();return load;
 }
-function renderSetup(){const scroll=root.querySelector('.setup')?window.scrollY:0;root.innerHTML=`${editing?`<header class="conversation-head settings-head edit-head"><button type="button" class="thread-back" data-action="cancel-edit" aria-label="Back to settings">${rowArrow}</button><h1>Edit profile</h1></header><main class="setup single-setup profile-editor">`:`<main class="setup single-setup">${entryBrand()}<div class="setup-header"><h1>Create your profile</h1><button data-action="exit-setup" class="btn ghost">Cancel</button></div>`}<form id="setup-form" novalidate>${signupOpen&&!user?`<section class="setup-section" aria-labelledby="setup-account"><h2 id="setup-account">Account</h2><div class="field"><label for="signup-email">Email address</label><input id="signup-email" data-credential="email" type="email" autocomplete="email" value="${E(credentials.email)}" placeholder="Email address" required></div><div class="field"><label for="signup-password">Password</label><div class="password-wrap"><input id="signup-password" data-credential="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required><button type="button" data-action="reveal" aria-controls="signup-password" aria-label="Show password" aria-pressed="false">Show</button></div></div></section>`:''}<section class="setup-section" aria-labelledby="${editing?'setup-photos':'setup-about'}">${editing?'<h2 id="setup-photos">Photos</h2>':'<h2 id="setup-about">About you</h2><div class="field-label">Profile photos · 3 required</div>'}<div class="photos">${[0,1,2].map(i=>`<div class="photo-slot" ${draft.photos[i]?'':'data-action="photo"'} data-index="${i}" ${draft.photos[i]?'':'role="button" tabindex="0"'}>${draft.photos[i]?`<img data-await-photo decoding="async" src="${imgURL(draft.photos[i])}" alt="Profile photo ${i+1}"><button type="button" class="replace-photo" data-action="photo" data-index="${i}" aria-label="Replace photo ${i+1}">${editing?'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></svg>':'Replace'}</button>`:'<span class="plus">+</span><span>Add photo</span>'}</div>`).join('')}</div><input id="photo-input" type="file" accept="image/*" hidden>${editing?'</section><section class="setup-section" aria-labelledby="setup-about"><h2 id="setup-about">About you</h2>':''}${setupField('name','First name','text','maxlength="40" autocomplete="given-name"')}<div class="field"><label for="birthdate">Date of birth</label><input id="birthdate" type="date" autocomplete="bday" data-field="birthdate" min="${birthLimit(121,1)}" max="${birthLimit(18)}" value="${E(draft.birthdate||'')}" aria-describedby="age-hint" required><small class="muted" id="age-hint" aria-live="polite">${birthHint(draft.birthdate)}</small></div><div class="field-label">Gender</div>${choice('gender',Object.fromEntries(Object.entries(genderLabels).filter(([k])=>k!=='all')))}</section><section class="setup-section" aria-labelledby="setup-food"><h2 id="setup-food">Food &amp; drink</h2><div class="field"><label for="favorite-food">What is your favourite food?</label><textarea id="favorite-food" data-field="favoriteFood" class="food-textarea" maxlength="1000" placeholder="I love homemade pasta, sushi and a good coffee…" rows="4">${E((draft.likes||[]).join(', '))}</textarea></div><div class="field"><label for="disliked-food">What food do you not like at all?</label><textarea id="disliked-food" data-field="dislikedFood" class="food-textarea" maxlength="1000" placeholder="Seafood, mushrooms, olives…" rows="4">${E((draft.dislikes||[]).join(', '))}</textarea></div></section><section class="setup-section" aria-labelledby="setup-dating"><h2 id="setup-dating">Dating preferences</h2>${locationField('country')}${locationField('city')}<div class="field-label">Who should pay for the date?</div>${choice('pay',payLabels)}<div class="field-label">Who would you like to date?</div>${choice('want',genderLabels)}</section>${signupOpen&&!user?`<div class="consent"><input id="signup-consent" type="checkbox" data-credential="consent" aria-labelledby="signup-consent-text" ${credentials.consent?'checked':''} required><span id="signup-consent-text"><label for="signup-consent">I am 18 or older and agree to the</label> <button type="button" class="safety-link" data-action="legal" data-value="terms">terms</button> <label for="signup-consent">and acknowledge the</label> <button type="button" class="safety-link" data-action="legal" data-value="privacy">privacy policy</button>.</span></div>`:''}<div id="notice" class="notice" role="alert"></div><button type="submit" class="btn full setup-submit">${editing?'Save changes':signupOpen&&!user?'Create account':'Start discovering'}</button></form></main>`;bindLocations();const pass=root.querySelector('#signup-password');if(pass)pass.value=credentials.password;if(scroll)window.scrollTo(0,scroll)}
-function validateSetup(){if(signupOpen&&!user){const email=document.getElementById('signup-email');if(!credentials.email.trim()||!email?.validity.valid)return ['Enter a valid email address.','#signup-email'];if(credentials.password.length<8)return ['Choose a password with at least 8 characters.','#signup-password'];}if(draft.name.trim().length>40)return ['Use up to 40 characters for your name.','#name'];if(!draft.name.trim())return ['Enter your first name.','#name'];if(!validBirthdate(draft.birthdate))return ['Enter a valid birthdate. You must be 18 to 120 years old.','#birthdate'];if(!draft.gender)return ['Choose your gender.','[data-field="gender"]'];if(draft.photos.length!==3)return ['Add all 3 profile photos.','.photo-slot[data-action]'];if(!(draft.likes||[]).some(x=>x.trim()))return ['Tell us what you like to eat or drink.','#favorite-food'];if(!countries.includes(draft.country)||document.getElementById('country').value!==draft.country)return ['Select a country from the list.','#country'];if(draft.city.trim().length>80)return ['Use up to 80 characters for your city.','#city'];if(!draft.city.trim())return ['Select a city from the dropdown.','#city'];if(draft.likes.join(', ').trim()===draft.dislikes.join(', ').trim())return ['Choose different foods for likes and dislikes.','#favorite-food'];if(!draft.pay)return ['Choose your payment preference.','[data-field="pay"]'];if(!draft.want)return ['Choose who you would like to date.','[data-field="want"]'];if(signupOpen&&!user&&!credentials.consent)return ['Confirm your age and acknowledge the terms and privacy policy.','#signup-consent'];return null}
+function renderSetup(){const scroll=root.querySelector('.setup')?window.scrollY:0;root.innerHTML=`${editing?`<header class="conversation-head settings-head edit-head"><button type="button" class="thread-back" data-action="cancel-edit" aria-label="Back to settings">${rowArrow}</button><h1>Edit profile</h1></header><main class="setup single-setup profile-editor">`:`<main class="setup single-setup">${entryBrand()}<div class="setup-header"><h1>Create your profile</h1><button data-action="exit-setup" class="btn ghost">Cancel</button></div>`}<form id="setup-form" novalidate>${signupOpen&&!user?`<section class="setup-section" aria-labelledby="setup-account"><h2 id="setup-account">Account</h2><div class="field"><label for="signup-email">Email address</label><input id="signup-email" autocapitalize="none" spellcheck="false" data-credential="email" type="email" autocomplete="email" value="${E(credentials.email)}" placeholder="Email address" required></div><div class="field"><label for="signup-password">Password</label><div class="password-wrap"><input id="signup-password" data-credential="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required><button type="button" data-action="reveal" aria-controls="signup-password" aria-label="Show password" aria-pressed="false">Show</button></div></div></section>`:''}<section class="setup-section" aria-labelledby="${editing?'setup-photos':'setup-about'}">${editing?'<h2 id="setup-photos">Photos</h2>':'<h2 id="setup-about">About you</h2><div class="field-label">Profile photos · 3 required</div>'}<div class="photos">${[0,1,2].map(i=>`<div class="photo-slot" ${draft.photos[i]?'':'data-action="photo"'} data-index="${i}" ${draft.photos[i]?'':'role="button" tabindex="0"'}>${draft.photos[i]?`<img data-await-photo decoding="async" src="${imgURL(draft.photos[i])}" alt="Profile photo ${i+1}"><button type="button" class="replace-photo" data-action="photo" data-index="${i}" aria-label="Replace photo ${i+1}">${editing?'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></svg>':'Replace'}</button>`:'<span class="plus">+</span><span>Add photo</span>'}</div>`).join('')}</div><input id="photo-input" type="file" accept="image/*" hidden>${editing?'</section><section class="setup-section" aria-labelledby="setup-about"><h2 id="setup-about">About you</h2>':''}${setupField('name','First name','text','maxlength="40" autocomplete="given-name"')}<div class="field"><label for="birthdate">Date of birth</label><input id="birthdate" type="date" autocomplete="bday" data-field="birthdate" min="${birthLimit(121,1)}" max="${birthLimit(18)}" value="${E(draft.birthdate||'')}" aria-describedby="age-hint" required><small class="muted" id="age-hint" aria-live="polite">${birthHint(draft.birthdate)}</small></div><div class="field-label">Gender</div>${choice('gender',Object.fromEntries(Object.entries(genderLabels).filter(([k])=>k!=='all')))}</section><section class="setup-section" aria-labelledby="setup-food"><h2 id="setup-food">Food &amp; drink</h2><div class="field"><label for="favorite-food">What is your favourite food?</label><textarea id="favorite-food" data-field="favoriteFood" class="food-textarea" maxlength="1000" placeholder="I love homemade pasta, sushi and a good coffee…" rows="4">${E((draft.likes||[]).join(', '))}</textarea></div><div class="field"><label for="disliked-food">What food do you not like at all?</label><textarea id="disliked-food" data-field="dislikedFood" class="food-textarea" maxlength="1000" placeholder="Seafood, mushrooms, olives…" rows="4">${E((draft.dislikes||[]).join(', '))}</textarea></div></section><section class="setup-section" aria-labelledby="setup-dating"><h2 id="setup-dating">Dating preferences</h2>${locationField('country')}${locationField('city')}<div class="field-label">Who should pay for the date?</div>${choice('pay',payLabels)}<div class="field-label">Who would you like to date?</div>${choice('want',genderLabels)}</section>${signupOpen&&!user?`<div class="consent"><input id="signup-consent" type="checkbox" data-credential="consent" aria-labelledby="signup-consent-text" ${credentials.consent?'checked':''} required><span id="signup-consent-text"><label for="signup-consent">I am 18 or older and agree to the</label> <button type="button" class="safety-link" data-action="legal" data-value="terms">terms</button> <label for="signup-consent">and acknowledge the</label> <button type="button" class="safety-link" data-action="legal" data-value="privacy">privacy policy</button>.</span></div>`:''}<div id="notice" class="notice" role="alert"></div><button type="submit" class="btn full setup-submit">${editing?'Save changes':signupOpen&&!user?'Create account':'Start discovering'}</button></form></main>`;bindLocations();syncSignupPage();const pass=root.querySelector('#signup-password');if(pass)pass.value=credentials.password;if(scroll)window.scrollTo(0,scroll)}
+function validateSetup(){if(signupOpen&&!user){const email=document.getElementById('signup-email');credentials.email=email.value;credentials.password=document.getElementById('signup-password').value;if(!credentials.email.trim()||!email?.validity.valid)return ['Enter a valid email address.','#signup-email'];if(credentials.password.length<8)return ['Choose a password with at least 8 characters.','#signup-password'];}if(draft.name.trim().length>40)return ['Use up to 40 characters for your name.','#name'];if(!draft.name.trim())return ['Enter your first name.','#name'];if(!validBirthdate(draft.birthdate))return ['Enter a valid birthdate. You must be 18 to 120 years old.','#birthdate'];if(!draft.gender)return ['Choose your gender.','[data-field="gender"]'];if(draft.photos.length!==3)return ['Add all 3 profile photos.','.photo-slot[data-action]'];if(!(draft.likes||[]).some(x=>x.trim()))return ['Tell us what you like to eat or drink.','#favorite-food'];if(!countries.includes(draft.country)||document.getElementById('country').value!==draft.country)return ['Select a country from the list.','#country'];if(draft.city.trim().length>80)return ['Use up to 80 characters for your city.','#city'];if(!draft.city.trim())return ['Select a city from the dropdown.','#city'];if(draft.likes.join(', ').trim()===draft.dislikes.join(', ').trim())return ['Choose different foods for likes and dislikes.','#favorite-food'];if(!draft.pay)return ['Choose your payment preference.','[data-field="pay"]'];if(!draft.want)return ['Choose who you would like to date.','[data-field="want"]'];if(signupOpen&&!user&&!credentials.consent)return ['Confirm your age and acknowledge the terms and privacy policy.','#signup-consent'];return null}
 function setupError(msg,selector){error(msg);toast(msg);const field=document.querySelector(selector);if(field){field.scrollIntoView({block:'center'});field.focus({preventScroll:true})}}
 function personCard(p,own=false){const photos=(p.photos||[]).map(imgURL).filter(Boolean),idx=Math.max(0,Math.min(photoIndex,Math.max(0,photos.length-1)));return `<article class="profile-card" id="swipe-card"><div class="profile-visual" data-gallery data-count="${photos.length}" data-index="${idx}" role="region" aria-label="${E(p.name)}’s photos" ${photos.length>1?'tabindex="0"':''}><div class="profile-photo"><div class="photo-track" style="--position:${-100*idx}%">${(photos.length?photos:['']).map((src,i)=>`<div class="photo-slide" style="left:${100*i}%;width:100%" aria-hidden="${i!==idx}"><span class="avatar-fallback">${icon('profile')}<span>${src?'Photo unavailable':'No photo yet'}</span></span>${src?`<img data-await-photo decoding="async" src="${src}" alt="${E(p.name)} — photo ${i+1}" draggable="false" ${i===idx?'fetchpriority="high"':''} onerror="this.remove()">`:''}</div>`).join('')}</div></div><div class="profile-caption"><div class="identity-line"><h2>${E(p.name)}, ${E(p.birthdate?yearsOld(p.birthdate):p.age)}</h2></div></div>
  <div class="portrait-tools">${own?'':`<button class="profile-options" data-action="safety" aria-label="Report or block profile">${moreIcon}</button>`}</div>
@@ -2344,10 +2397,15 @@ function giftText(){
  return 'Next gift in '+(minutes>=60?Math.floor(minutes/60)+'h ':'')+(minutes%60)+'m';
 }
 function refreshGift(){
+ const tab=root.querySelector('.nav [data-value=profile]');
+ if(tab){
+  tab.classList.toggle('gift-ready',!!canClaim());
+  tab.setAttribute('aria-label',canClaim()?'Profile, gift available':'Profile');
+ }
  const btn=overlay.querySelector('.shop-reward');
  if(btn){btn.disabled=!canClaim();btn.querySelector('span').textContent=giftText()}
 }
-setInterval(()=>{if(overlay.querySelector('.shop-reward'))refreshGift()},30000);
+setInterval(refreshGift,30000);
 function flyGift(rect){
  const el=document.createElement('div');el.className='gift-flight';el.innerHTML=strawberry();
  const target=root.querySelector('.wallet-heart')?.getBoundingClientRect();
@@ -2361,7 +2419,7 @@ async function claimDaily(button){
  if(!canClaim())return;
  const owner=user.id;
  button??=root.querySelector('.claim');const rect=button?.getBoundingClientRect();if(button)button.disabled=true;
- try{const result=await rpc('claim_hearts');if(owner===user?.id){quotaRequest++;quota=result;syncWallet();if(result.awarded&&rect)flyGift(rect);const total=overlay.querySelector('.shop-total');if(total)total.innerHTML=icon('heart')+walletText()}}
+ try{const result=await rpc('claim_hearts');if(owner===user?.id){quotaRequest++;quota=result;syncWallet();if(result.awarded&&rect)for(let i=0;i<(result.amount||1);i++)setTimeout(()=>flyGift(rect),i*105);const total=overlay.querySelector('.shop-total');if(total)total.innerHTML=icon('heart')+walletText()}}
  catch{if(button)button.disabled=false;toast('Could not claim reward. Try again.')}
 }
 function walletPill(){return `<button class="wallet" data-action="premium" aria-label="Like balance and shop"><span class="wallet-heart">${icon('heart')}</span><span class="wallet-count" aria-live="polite">${walletText()}</span></button>`}
@@ -2468,7 +2526,7 @@ function planCard(){
  const available=quota&&!review&&(nativeApp?storePrices[storeSKU(chosenPlan)]&&(appleClient||playReady):checkoutReady);
  const action=appleClient?'apple-pass':nativeApp?'google-pass':'buy-premium';
  return `<section class="pass-card heart-shop"><div class="wallet-title">Available likes<span class="shop-total">${icon('heart')}${walletText()}</span></div>
- <button class="shop-reward" aria-label="Claim 1 free like" ${canClaim()?'':'disabled'}>${giftIcon()}<span>${giftText()}</span></button>
+ <button class="shop-reward" aria-label="Claim free likes" ${canClaim()?'':'disabled'}>${giftIcon()}<span>${giftText()}</span></button>
  <h3 class="shop-section-title">Buy likes</h3><div class="plan-options" role="group" aria-label="Like packs">${options}</div>
  <button class="btn full" data-action="${action}" ${available?'':'disabled'}>${available?'Buy '+previewPlans[chosenPlan][0]+' · '+E(priceLabel(chosenPlan)):review?'Preview only':'Purchases unavailable'}</button></section>`;
 }
@@ -2712,14 +2770,14 @@ async function showPreview(element,p){
 const previewObserver=new IntersectionObserver(entries=>{
  for(const {target,isIntersecting} of entries)if(isIntersecting){
   previewObserver.unobserve(target);
-  if(target.isConnected&&page==='likes')void showPreview(target,candidates[+target.dataset.value]);
+  if(target.isConnected&&page==='likes')void showPreview(target,candidates.find(p=>String(p.id)===target.dataset.value));
  }
 });
 function likesPanel(){
  
  if(!incomingTotal)return `<div class="empty-likes">${quietPage('likes')}</div>`;
  return `<ul class="liked-grid">${candidates.map((p,i)=>{
-  if(p.locked)return `<li><button class="liked-person locked-like" data-action="unlock-person" data-value="${E(p.id)}" aria-label="Unlock profile for 3 likes"><svg class="lock-symbol" aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 15v2" stroke-linecap="round"/></svg><span class="pack-count">${strawberry()} 3</span></button></li>`;
+  if(p.locked)return `<li><button class="liked-person locked-like" data-action="unlock-person" data-value="${E(p.id)}" aria-label="Unlock profile for 3 likes"><svg class="lock-symbol" aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 15v2" stroke-linecap="round"/></svg></button></li>`;
  const photo=imgURL(p.photos?.[0]);
   return `<li><button class="liked-person" data-action="open-like" data-value="${i}">
    <span class="liked-initial" aria-hidden="true">${E(p.name?.[0]||'')}</span>
@@ -2892,8 +2950,12 @@ function bindProfileCard(card,person,readOnly,isBusy=()=>false){
   const rect=card.getBoundingClientRect();
   show(section+(x<rect.left+rect.width/2?-1:1));
  }
+ card.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0||e.target.closest('button'))return;
+  turnAt(e.clientX);
+ };
  card.onclick=e=>{
-  if(!e.target.closest('button'))turnAt(e.detail?e.clientX:card.getBoundingClientRect().right);
+  if(e.detail===0&&!e.target.closest('button'))turnAt(e.detail?e.clientX:card.getBoundingClientRect().right);
  };
 }
 function renderDeck(person,ready,own=false){
@@ -2908,11 +2970,9 @@ function renderDeck(person,ready,own=false){
    return;
   }
   empty.classList.add('caught');
-  const filtered=activeFilters(discoverFilters())>0;
   const city=String(profile?.city||'').trim();
-  empty.innerHTML=`<strong>You’re all caught up</strong>
-   ${filtered?'<p>Try a wider distance or age range to see more people.</p>':
-   `<p>Check back later to meet someone new ${city?'near '+E(city):'nearby'}.</p>`}`;
+  empty.innerHTML=`<strong>That’s everyone who fits your filters for now.</strong>
+  <p>Invite friends to grow FoodDate ${city?'in '+E(city):'near you'}. They can invite their friends, too.</p>`;
   empty.insertAdjacentHTML('beforeend','<button class="btn secondary invite" data-action="invite-friends">Invite friends</button>');
   root.querySelector('.deck-actions').innerHTML='<button type="button" class="revisit" data-action="refresh-passes">See passed profiles</button>';
   return;
@@ -2931,18 +2991,6 @@ function renderDeck(person,ready,own=false){
  };
  pass.classList.remove('held');
  deckPress(pass);
- pass.dataset.ownGesture="pass";
- const pressPass=pass.onpointerdown;
- pass.onpointerdown=e=>{
-  if(!e.isPrimary||e.button!==0)return;
-  pressPass(e);
-  // Start feedback on contact.
-  pass.passFeedback?.cancel();
-  pass.passFeedback=pass.animate(
-   [{backgroundColor:'#c4c8d0'},{backgroundColor:'#eff0f3'}],
-   {duration:180,easing:'ease-out'}
-  );
- };
  pass.onclick=()=>decide(false);
  like.setAttribute('aria-label','Hold to like');
  like.classList.remove('full');
@@ -3280,7 +3328,25 @@ function render(){if(!user&&signupOpen)renderSetup();else if(!user)renderAuth();
 function rememberPending(email){try{sessionStorage.setItem('fooddate.pending-signup',JSON.stringify({email,draft,createdAt:Date.now()}));return true}catch{return false}}
 function pendingFor(email){try{const p=JSON.parse(sessionStorage.getItem('fooddate.pending-signup')||'null');if(p&&Date.now()-p.createdAt>86400000){clearPending();return null}return p&&p.email===String(email||'').toLowerCase()?p.draft:null}catch{return null}}
 function clearPending(){try{sessionStorage.removeItem('fooddate.pending-signup')}catch{}}
-function startSignup(){signupOpen=true;credentials={email:'',password:'',consent:false};draft=blank();editing=false;renderSetup();window.scrollTo(0,0)}
+let signupPage=0;
+function syncSignupPage(){
+ if(!signupOpen||user)return;
+ const form=root.querySelector('#setup-form');
+ const sections=[...form.querySelectorAll(':scope > .setup-section')];
+ const last=sections.length-1;
+ signupPage=Math.min(last,Math.max(0,signupPage));
+ sections.forEach((section,i)=>{
+  section.hidden=i!==signupPage;
+  section.classList.add('wizard-page');
+ });
+ form.querySelector('.consent').hidden=signupPage!==last;
+ form.querySelector('.setup-submit').textContent=signupPage<last?'Next':'Create account';
+ const heading=root.querySelector('.setup-header');
+ heading.innerHTML=`<button type="button" class="btn ghost" data-action="${signupPage?'signup-back':'exit-setup'}">‹ Back</button><span>Step ${signupPage+1} of ${last+1}</span>`;
+ heading.classList.add('wizard-nav');
+ if(signupPage===0)sections[0].querySelector('h2').style.cssText='position:static;width:auto;height:auto;clip-path:none;margin-bottom:12px';
+}
+function startSignup(){signupPage=0;signupOpen=true;credentials={email:'',password:'',consent:false};draft=blank();editing=false;renderSetup();window.scrollTo(0,0)}
 async function loadProfile(){clearTabs();{const {data,error:e}=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();if(e)throw e;profile=data||null}draft=profile?structuredClone(profile):pendingFor(user.email)||blank();step=0;editing=false;signupOpen=false;page='discover';if(profile){if(appleClient)void applePass("recover");if(androidClient)void playCall('recover').catch(()=>{});syncDevice("refresh").catch(()=>{});if(pendingFor(user.email))clearPending();pendingTab('discover');const seq=navSequence;await loadCandidates();if(seq!==navSequence)return}else if(pendingFor(user.email)){try{await saveProfile();return}catch(e){renderSetup();error('Account verified. Finish saving your profile: '+e.message);return}}render()}
 // A local, disposable store-review session. No Supabase identity, mail, messages or purchases.
 const reviewerEmail='review@fooddate.example';
@@ -3290,18 +3356,21 @@ function saveReviewTab(){
  if(!review||user?.email!==reviewerEmail)return;
  const {threads,plans,blocked,seen,passed,plus,used}=review;
  const snapshot={id:user.id,profile,threads,plans,likeReset:review.likeReset,pins:[...review.pins],blocked:[...blocked],seen:[...seen],passed:[...passed],dismissed:[...review.dismissed],plus,used};
- try{sessionStorage.setItem(reviewKey,JSON.stringify(snapshot))}
- catch{try{sessionStorage.setItem(reviewKey,JSON.stringify({id:user.id}))}catch{}}
+ try{localStorage.setItem(reviewKey,JSON.stringify(snapshot))}
+ catch{try{localStorage.setItem(reviewKey,JSON.stringify({id:user.id}))}catch{}}
 }
 function reviewTab(){
  try{
-  const saved=JSON.parse(sessionStorage.getItem(reviewKey));
+  const saved=JSON.parse(localStorage.getItem(reviewKey));
   if(/^review-[a-f0-9-]{36}$/.test(saved?.id))return saved;
  }catch{}
  return null;
 }
 window.addEventListener('pagehide',saveReviewTab);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)saveReviewTab()});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)saveReviewTab();
+ else if(user){refreshGift();void fetchQuota(true).catch(()=>{})}
+});
 async function startReview(password){
  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(password));
  if(Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')!=='9561eeaa5c9389a7f28a2cde5109a7e99007b8087a08e1ac21a83c8604b534ed')throw Error('Incorrect email or password.');
@@ -3324,8 +3393,13 @@ async function openReviewTab(saved){clearTabs();
   const wallet=JSON.parse(localStorage.getItem(likeKey)||'{"balance":0}');
   const day=nextMidnight();
   if(wallet.day!==day){wallet.day=day;wallet.count=0}
-  const awarded=claim&&(!wallet.reset||Date.now()>=wallet.reset)&&wallet.count<5;
-  if(awarded){wallet.balance++;wallet.count++;wallet.reset=Math.max(Date.now()+3600000,wallet.count>=5?day:0)}
+  const gift=wallet.count<3?3-wallet.count:wallet.count<5?5-wallet.count:1;
+  const awarded=claim&&(!wallet.reset||Date.now()>=wallet.reset)&&wallet.count<6;
+  if(awarded){
+   wallet.balance+=gift;wallet.count+=gift;
+   const hours=wallet.count===3?1:wallet.count===5?2:3;
+   wallet.reset=Math.max(Date.now()+hours*3600000,wallet.count>=6?day:0);
+  }
   if(typeof spend==='string'){
    wallet.opened??=[];
    if(!wallet.opened.includes(spend)){
@@ -3334,7 +3408,7 @@ async function openReviewTab(saved){clearTabs();
    }
   }else if(spend){if(!wallet.balance)throw Error('Daily like limit reached');wallet.balance--}
   if(claim||spend)localStorage.setItem(likeKey,JSON.stringify(wallet));
-  return {balance:wallet.balance,awarded,claimable:!wallet.reset||Date.now()>=wallet.reset,reset:new Date(wallet.reset||0).toISOString()};
+  return {balance:wallet.balance,awarded,amount:awarded?gift:0,gift:wallet.count===3?2:wallet.count===5?1:3,claimable:!wallet.reset||Date.now()>=wallet.reset,reset:new Date(wallet.reset||0).toISOString()};
 
  }
  const thread=(person,lines,minutes)=>{
@@ -3796,12 +3870,13 @@ document.addEventListener('pointerover',e=>{
  if(!['mouse','pen'].includes(e.pointerType)||e.buttons!==0)return;
  const button=e.target.closest('button:enabled');
  if(!button||e.relatedTarget?.closest?.('button:enabled')===button)return;
+ if(button.closest('.match-row')&&!button.matches('.invite-action'))return;
  haptic('hover');
 },{capture:true,passive:true});
 // Complete touch taps on release without waiting for the WebView synthetic click.
 // Keep native scrolling, keyboard activation and hold gestures independent.
 let quickTap=null;
-const quickTarget='button,[role=button],[data-action],.deck-card';
+const quickTarget='button,[role=button],[data-action]';
 document.addEventListener('touchstart',e=>{
  const el=e.target.closest(quickTarget);
  // Fixed tabs do not scroll. Commit on contact and suppress the compatibility click.
@@ -3811,7 +3886,7 @@ document.addEventListener('touchstart',e=>{
   el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1}));
   return;
  }
- // Pass commits on press and hold controls own the entire gesture.
+ // Hold controls own the entire gesture.
  if(!el||el.matches(':disabled,[aria-disabled=true],[data-own-gesture],input,select,textarea,a[href]')||
     e.target.closest('input,textarea,select,a[href],[contenteditable=true],[role=slider]')){
   quickTap=null;
@@ -3836,9 +3911,10 @@ document.addEventListener('touchend',e=>{
 },{capture:true,passive:false});
 // Capture before controls that handle pointerup replace their own DOM.
 function controlFeedback(target){
+ if(target.closest('.match-row')&&!target.closest('.invite-action'))return;
  const control=target.closest('button,a[href],[role=button],[role=option],[role=slider],[data-action],.deck-card,select,input[type=checkbox],input[type=radio],input[type=range],input[type=submit],input[type=button]');
  if(!control||control.matches(':disabled,[aria-disabled=true],.swipe-actions [data-action=swipe]'))return;
- haptic(control.closest('.nav')?'navigation':control.dataset.ownGesture==='pass'?'pass':'tap');
+ haptic(control.closest('.nav')?'navigation':control.matches('.deck-actions [aria-label=Pass]')?'pass':'tap');
 }
 document.addEventListener('pointerdown',e=>{
  if(e.button===0)controlFeedback(e.target);
@@ -3846,7 +3922,7 @@ document.addEventListener('pointerdown',e=>{
 document.addEventListener('click',e=>{
  const button=e.target.closest('button:enabled');
  if(e.detail===0)controlFeedback(e.target);
- if(!button||button.closest('.nav,.portrait-menu,.portrait-page,.portrait-note'))return;
+ if(!button||button.closest('.nav,.deck-actions,.portrait-menu,.portrait-page,.portrait-note'))return;
  if(button.closest('.swipe-actions'))return;
  const visual=button.matches('.liked-person')?button:button.querySelector('.avatar')||
   (button.matches('.btn')||button.textContent.trim()?null:button.querySelector('svg'));
@@ -4020,12 +4096,12 @@ function finishLoginInput(form){
  window.scrollTo(0,0);
 }
 async function authSubmit(form){finishLoginInput(form);const fd=new FormData(form),email=String(fd.get('email')).trim().toLowerCase(),pass=String(fd.get('password'));if(email===reviewerEmail)return startReview(pass);{const result=await db.auth.signInWithPassword({email,password:pass});if(result.error)throw result.error;user=result.data.user}await loadProfile()}
-async function createAccount(){const email=credentials.email.trim().toLowerCase(),pass=credentials.password;{const result=await db.auth.signUp({email,password:pass,options:{emailRedirectTo:authReturn,data:{terms_version:'2026-12-16',adult_confirmed:true}}});if(result.error)throw result.error;if(!result.data.session){const saved=rememberPending(email);signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();document.getElementById('email').value=email;error(saved?'Check your email to confirm your account, then log in here to finish creating your profile.':'Check your email to confirm your account, then log in. You may need to enter your profile details again.');window.scrollTo(0,0);return}user=result.data.user}signupOpen=false;credentials={email:'',password:'',consent:false};try{await saveProfile()}catch(e){renderSetup();throw e}}
+async function createAccount(){const email=credentials.email.trim().toLowerCase(),pass=credentials.password;{const result=await db.auth.signUp({email,password:pass,options:{emailRedirectTo:authReturn,data:{terms_version:'2026-12-16',adult_confirmed:true}}});if(result.error)throw result.error;if(!result.data.session){const saved=rememberPending(email);signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderLogin();document.getElementById('email').value=email;error(saved?'Check your email to confirm your account, then log in here to finish creating your profile.':'Check your email to confirm your account, then log in. You may need to enter your profile details again.');window.scrollTo(0,0);return}user=result.data.user}signupOpen=false;credentials={email:'',password:'',consent:false};try{await saveProfile()}catch(e){renderSetup();throw e}}
 async function logout(){
  clearTabs();
  usageCommand('off');
  if(review){
-  try{sessionStorage.removeItem(reviewKey)}catch{}
+  try{localStorage.removeItem(reviewKey);sessionStorage.removeItem(reviewKey)}catch{}
   localFilters.delete(locationKey());
   try{for(const k of [pinKey(),locationKey(),'fooddate-read-'+user.id])localStorage.removeItem(k)}catch{}
   review=null;clearAlerts();stopPoll();viewRequest++;matchRequest++;afterMatch=null;closeDialog();photoLinks.clear();warmPhotos.clear();
@@ -4223,7 +4299,10 @@ case'feedback-back':page='settings';renderSettings();window.scrollTo(0,0);break;
 case'settings':if(!user||!profile||editing)break;
  settingsOrigin=page;viewRequest++;stopPoll();page='settings';renderSettings(false);window.scrollTo(0,0);
  void fetchQuota(true);
- break;case'start-signup':startSignup();break;case'exit-setup':if(setupBusy)break;if(signupOpen&&!user){signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();window.scrollTo(0,0)}else if(user&&!profile)await logout();break;case'legal':legal(v);break;case'safety':safetyMenu();break;case'block':dialog(`<h2>Block ${E(safetyTarget.name)}?</h2><p>You will no longer see each other in discovery or be able to chat. Existing matches and messages are removed.</p><div class="dialog-actions"><button class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" data-action="confirm-block">Block account</button></div>`);break;case'confirm-block':b.disabled=true;try{await blockPerson()}finally{b.disabled=false}break;case'blocked':await blockedList();break;case'unblock':await rpc('unblock_person',{target_id:v});await blockedList();break;case'report':dialog(`<h2>Report ${E(safetyTarget.name)}</h2><p>Your report is sent to the moderation queue.</p><form id="report-form"><div class="field"><label for="reason">Reason</label><select id="reason" name="reason" required><option value="" disabled selected>Select a reason</option>${reasonOptions.map(x=>`<option>${E(x)}</option>`).join('')}</select></div><div class="field"><label for="details">Details (optional)</label><textarea id="details" name="details" maxlength="2000"></textarea></div><div class="dialog-actions"><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" type="submit">Submit report</button></div></form>`);break;case'delete-account':dialog(`<h2>Permanently delete your account?</h2><p>Your profile, photos, matches, messages, meetup proposals and login will be deleted. This cannot be undone. Safety reports may be retained where necessary.</p>${review?'<p class="small muted">Disabled for review account</p>':''}<form id="delete-form"><div class="field"><label for="delete-password">Confirm password</label><input id="delete-password" ${review?'disabled':''} name="password" type="password" required autocomplete="current-password"></div><label class="consent"><input type="checkbox" ${review?'disabled':''} required> I understand this action is permanent.</label><div class="dialog-actions"><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" type="submit" ${review?'disabled':''}>Delete my account</button></div></form>`);break;case'password':if(review){toast('The shared reviewer password cannot be changed.');break}dialog(`<h2>Change password</h2><form id="password-form"><div class="field"><label for="old-password">Current password</label><input id="old-password" name="old" type="password" autocomplete="current-password" required></div><div class="field"><label for="new-password">New password</label><input id="new-password" name="new" type="password" autocomplete="new-password" minlength="8" required></div><div class="dialog-actions"><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" type="submit">Update password</button></div></form>`);break;case'auth-tab':authTab=v;renderAuth();break;case'push-toggle':b.disabled=true;try{await syncDevice(pushDevice()?'disable':'enable');if(page==='settings'&&user)renderSettings()}finally{b.disabled=false}break;case'logout':await logout();break;case'choice':setDraft(b.dataset.field,v);b.closest('.choice').querySelectorAll('button').forEach(el=>{const active=el===b;el.classList.toggle('selected',active);el.setAttribute('aria-pressed',String(active))});break;case'photo':if(setupBusy||photoBusy)break;photoSlot=+b.dataset.index;document.getElementById('photo-input').click();break;case'location':filterDialog();break;case'clear-location':{
+ break;case'open-login':renderLogin();break;
+case'welcome':renderAuth();break;
+case'signup-back':if(!setupBusy&&!photoBusy){signupPage--;error('');syncSignupPage();window.scrollTo(0,0)}break;
+case'start-signup':startSignup();break;case'exit-setup':if(setupBusy)break;if(signupOpen&&!user){signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();window.scrollTo(0,0)}else if(user&&!profile)await logout();break;case'legal':legal(v);break;case'safety':safetyMenu();break;case'block':dialog(`<h2>Block ${E(safetyTarget.name)}?</h2><p>You will no longer see each other in discovery or be able to chat. Existing matches and messages are removed.</p><div class="dialog-actions"><button class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" data-action="confirm-block">Block account</button></div>`);break;case'confirm-block':b.disabled=true;try{await blockPerson()}finally{b.disabled=false}break;case'blocked':await blockedList();break;case'unblock':await rpc('unblock_person',{target_id:v});await blockedList();break;case'report':dialog(`<h2>Report ${E(safetyTarget.name)}</h2><p>Your report is sent to the moderation queue.</p><form id="report-form"><div class="field"><label for="reason">Reason</label><select id="reason" name="reason" required><option value="" disabled selected>Select a reason</option>${reasonOptions.map(x=>`<option>${E(x)}</option>`).join('')}</select></div><div class="field"><label for="details">Details (optional)</label><textarea id="details" name="details" maxlength="2000"></textarea></div><div class="dialog-actions"><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" type="submit">Submit report</button></div></form>`);break;case'delete-account':dialog(`<h2>Permanently delete your account?</h2><p>Your profile, photos, matches, messages, meetup proposals and login will be deleted. This cannot be undone. Safety reports may be retained where necessary.</p>${review?'<p class="small muted">Disabled for review account</p>':''}<form id="delete-form"><div class="field"><label for="delete-password">Confirm password</label><input id="delete-password" ${review?'disabled':''} name="password" type="password" required autocomplete="current-password"></div><label class="consent"><input type="checkbox" ${review?'disabled':''} required> I understand this action is permanent.</label><div class="dialog-actions"><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" type="submit" ${review?'disabled':''}>Delete my account</button></div></form>`);break;case'password':if(review){toast('The shared reviewer password cannot be changed.');break}dialog(`<h2>Change password</h2><form id="password-form"><div class="field"><label for="old-password">Current password</label><input id="old-password" name="old" type="password" autocomplete="current-password" required></div><div class="field"><label for="new-password">New password</label><input id="new-password" name="new" type="password" autocomplete="new-password" minlength="8" required></div><div class="dialog-actions"><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" type="submit">Update password</button></div></form>`);break;case'auth-tab':authTab=v;renderAuth();break;case'push-toggle':b.disabled=true;try{await syncDevice(pushDevice()?'disable':'enable');if(page==='settings'&&user)renderSettings()}finally{b.disabled=false}break;case'logout':await logout();break;case'choice':setDraft(b.dataset.field,v);b.closest('.choice').querySelectorAll('button').forEach(el=>{const active=el===b;el.classList.toggle('selected',active);el.setAttribute('aria-pressed',String(active))});break;case'photo':if(setupBusy||photoBusy)break;photoSlot=+b.dataset.index;document.getElementById('photo-input').click();break;case'location':filterDialog();break;case'clear-location':{
  const form=b.closest('#location-form');
  if(!form){await applyFilters();break}
  form.elements.radius.value=radii.length-1;
@@ -4253,6 +4332,16 @@ case'invite-friends':{
  else {await navigator.clipboard.writeText(url);b.textContent='Link copied'}}
  catch(err){if(err.name!=='AbortError')b.textContent=url}break}
 case'unlock-person':{
+ if(page!=='likes'||!candidates.some(p=>p.locked&&String(p.id)===v))break;
+ if(quota&&quota.balance<3){await openPremium();break}
+ dialog(`<div class="filters-title"><h2>Unlock profile</h2><button type="button" class="close-icon" aria-label="Close" data-action="close-dialog">${icon('x')}</button></div>
+ <p>See their photos and profile. Liking back costs 1 extra like.</p>
+ <button class="btn full unlock-confirm" data-action="confirm-unlock" data-value="${E(v)}">Unlock for 3 ${strawberry()}</button>`);
+ break}
+case'confirm-unlock':{
+ closeDialog();
+ const b=[...root.querySelectorAll('.locked-like')].find(el=>el.dataset.value===v);
+ if(!b)break;
  if(page!=='likes'||b.disabled||!candidates.some(p=>p.locked&&p.id===v))break;
  if(quota&&quota.balance<3){await openPremium();break}
  const owner=user.id,seq=navSequence;
@@ -4270,7 +4359,7 @@ case'unlock-person':{
  }catch(err){
   if(current()){
    if(/Insufficient balance/i.test(err.message))await openPremium();
-   else b.querySelector('.pack-count').textContent='Retry · 3';
+   else {b.setAttribute('aria-label','Try unlocking again');b.removeAttribute('aria-busy')}
   }
  }finally{b.disabled=false;b.removeAttribute('aria-busy')}
  break}
@@ -4283,7 +4372,21 @@ case'toggle-pin':togglePin();break;case'open-date':await openMatch(v);
  if(b.hasAttribute('data-invitation'))requestAnimationFrame(()=>{if(currentMatch===v)jumpToDate()});
  break;case'close-chat':currentMatch=null;generation++;messages=[];renderMatches();
  await loadMatches().catch(()=>{});if(page==='matches'&&!currentMatch)renderMatches();break;case'unmatch':dialog(`<h2>Remove this match?</h2><p>This permanently deletes the chat for both of you. You may see each other in Discover again.</p><div class="dialog-actions"><button class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" data-action="confirm-unmatch">Remove match</button></div>`);break;case'confirm-unmatch':b.disabled=true;try{await removeMatch()}finally{b.disabled=false}break}}catch(err){error(err.message||'Something went wrong.')}});
-document.addEventListener('submit',async e=>{e.preventDefault();const form=e.target;const btn=form.querySelector('button[type=submit]');if(btn?.disabled)return;if(btn)btn.disabled=true;try{if(form.id==='request-reset')await requestReset(form);else if(form.id==='finish-reset')await finishReset(form);else if(form.id==='feedback-form'){await sendFeedback(form)}else if(form.id==='location-form'){await applyFilters(form)}else if(form.id==='setup-form'){if(setupBusy||photoBusy){error('Please finish adding your photo first.');return}const invalid=validateSetup();if(invalid){setupError(...invalid);return}error('');setupBusy=true;try{if(editing){
+document.addEventListener('submit',async e=>{e.preventDefault();const form=e.target;const btn=form.querySelector('button[type=submit]');if(btn?.disabled)return;if(btn)btn.disabled=true;try{if(form.id==='request-reset')await requestReset(form);else if(form.id==='finish-reset')await finishReset(form);else if(form.id==='feedback-form'){await sendFeedback(form)}else if(form.id==='location-form'){await applyFilters(form)}else if(form.id==='setup-form'){if(setupBusy||photoBusy){error('Please finish adding your photo first.');return}const invalid=validateSetup();
+ if(signupOpen&&!user){
+  const sections=[...form.querySelectorAll(':scope > .setup-section')];
+  const field=invalid&&form.querySelector(invalid[1]);
+  const index=field?sections.findIndex(section=>section.contains(field)):-1;
+  const problem=index<0?sections.length-1:index;
+  if(invalid&&problem<=signupPage){
+   signupPage=problem;syncSignupPage();setupError(...invalid);return;
+  }
+  if(signupPage<sections.length-1){
+   document.activeElement?.blur();signupPage++;error('');syncSignupPage();window.scrollTo(0,0);return;
+  }
+  finishLoginInput(form);
+ }
+ if(invalid){setupError(...invalid);return}error('');setupBusy=true;try{if(editing){
  const save=form.querySelector('.setup-submit');
  form.inert=true;save.textContent='Saving…';
  try{await saveProfile();toast('Profile saved.')}
@@ -4317,7 +4420,7 @@ async function init(){
  const callback=new URLSearchParams(location.hash.slice(1));
  const reset=callback.get('type')==='recovery'&&callback.has('access_token');
  const expired=callback.get('error_code')==='otp_expired';
- try{{const sdk='https://esm.sh/@supabase/supabase-js@2';const {createClient}=await Promise.race([import(initAttempt++?sdk+'?retry='+initAttempt:sdk),new Promise((_,reject)=>setTimeout(()=>reject(Error('Network timeout')),12000))]);db=createClient(SUPABASE_URL,SUPABASE_KEY);watchSession(db);const {data,error:e}=await db.auth.getSession();if(e&&e.status!==401&&!['session_not_found','refresh_token_not_found','refresh_token_already_used'].includes(e.code))throw e;user=data.session?.user||null}if(expired&&!user){history.replaceState(null,'',location.pathname);renderAuth();error('This email link has expired. Request a new link.');return}
+ try{{const sdk='https://esm.sh/@supabase/supabase-js@2';const {createClient}=await Promise.race([import(initAttempt++?sdk+'?retry='+initAttempt:sdk),new Promise((_,reject)=>setTimeout(()=>reject(Error('Network timeout')),12000))]);db=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});watchSession(db);const {data,error:e}=await db.auth.getSession();if(e&&e.status!==401&&!['session_not_found','refresh_token_not_found','refresh_token_already_used'].includes(e.code))throw e;user=data.session?.user||null}if(expired&&!user){history.replaceState(null,'',location.pathname);renderAuth();error('This email link has expired. Request a new link.');return}
  if(user&&(reset||recoveryOwner===user.id)){showRecovery();return}
  if(user){await loadProfile();await handleReturn().catch(()=>toast('Check Settings for your current plan.'))}else{const saved=reviewTab();if(saved)await openReviewTab(saved);else renderAuth()} }catch(e){
  stopPoll();user=null;profile=null;

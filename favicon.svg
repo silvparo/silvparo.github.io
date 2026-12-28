@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 140 140" role="img" aria-label="FoodDate">
- <path fill="#ed2448" d="M60 43 C41 16 7 28 9 54 C11 77 43 105 56 113 Q60 116 64 113 C77 105 109 77 111 54 C113 28 79 16 60 43Z"/>
- <path fill="#13985b" transform="translate(39.6 -5.4) scale(.34)" d="M60 43 C41 16 7 28 9 54 C11 77 43 105 56 113 Q60 116 64 113 C77 105 109 77 111 54 C113 28 79 16 60 43Z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 140 140" role="img" aria-label="FoodDate"> <path fill="#ed2448" d="M60 42L52 34A26 26 0 0 0 15 71L57 113Q60 116 63 113L105 71A26 26 0 0 0 68 34Z"/> <path fill="#13985b" transform="translate(42 7.5) scale(.30)" d="M60 42L52 34A26 26 0 0 0 15 71L57 113Q60 116 63 113L105 71A26 26 0 0 0 68 34Z"/></svg>
