@@ -1280,13 +1280,13 @@ body .top .nav button[aria-current]{border:0;box-shadow:none;padding-block:0}
 @media(min-width:761px){
  :root{
   --portrait-space:calc(var(--header-height) + var(--page-gap) + var(--nav-height) + var(--decision-height) + 2 * var(--bar-inset) + 28px + env(safe-area-inset-bottom));
-  --portrait-width:clamp(160px,calc((100dvh - var(--portrait-space)) * .8),520px);
+  --portrait-width:clamp(160px,calc((var(--signin-height,100dvh) - var(--portrait-space)) * .8),520px);
   --content-width:max(300px,var(--portrait-width));
   --desktop-inset:calc((100% - var(--content-width)) / 2)
  }
  .app.discover-page.has-candidate{--bar-width:var(--content-width)}
  .app.discover-page .profile-visual,.app.discover-page .loading-profile{max-width:var(--portrait-width);margin-inline:auto}
- .app.discover-page:has(>.likes-heading) .profile-visual{max-width:clamp(160px,calc((100dvh - var(--portrait-space) - 22px - var(--panel-gap)) * .8),var(--content-width))}
+ .app.discover-page:has(>.likes-heading) .profile-visual{max-width:clamp(160px,calc((var(--signin-height,100dvh) - var(--portrait-space) - 22px - var(--panel-gap)) * .8),var(--content-width))}
 }
 .profile-visual .profile-caption{position:absolute;inset:auto 0 0;z-index:2;pointer-events:none;padding:64px 20px 18px;background:linear-gradient(transparent,rgba(0,0,0,.72))}
 .profile-card .profile-visual .identity-line{min-height:0}
@@ -2224,10 +2224,18 @@ body .dialog .unlock-head .close-icon{margin:-9px -10px -9px 0;width:44px;height
 body .dialog .unlock-head+p{margin:12px 0 22px;color:var(--muted,#616573);font-size:15px;line-height:1.5;text-wrap:pretty}
 body .dialog button.unlock-cost{margin:0;min-height:52px;border-radius:14px;gap:8px}
 body #root .locked-like{overflow:hidden;isolation:isolate;position:relative;color:white;background:#535762}
-body #root .locked-like::before,.dialog-bg:has(.unlock-head)::before{content:"";position:absolute;inset:-12%;background:var(--preview,linear-gradient(145deg,#938a83,#4f4951)) center/cover no-repeat;filter:blur(14px) brightness(.62);z-index:-1;pointer-events:none}
-body .dialog-bg:has(.unlock-head){isolation:isolate;overflow:hidden;background:#393538}
-body .dialog-bg:has(.unlock-head)::before{filter:blur(24px) brightness(.73)}
+body #root .locked-like::before{content:"";position:absolute;inset:-12%;background:var(--preview,linear-gradient(145deg,#938a83,#4f4951)) center/cover no-repeat;filter:blur(14px) brightness(.62);z-index:-1;pointer-events:none}
 body #root .locked-like .pack-count{background:white;color:var(--ink);padding:5px 12px;border-radius:30px}
+#root .deck[data-view="discover"] :is(.deck-card,.deck-card img,.deck-empty){
+ transform:none!important;scale:none!important;animation:none!important;transition:none!important
+}
+html.signin-resizing:has(.deck[data-view="discover"]){
+ --frame-gap:clamp(16px,calc(var(--signin-height) * .03),24px)
+}
+html.signin-resizing #root .deck[data-view="discover"]{
+ bottom:auto;height:calc(var(--signin-height) - var(--header-height) - var(--nav-height) - env(safe-area-inset-bottom) - var(--deck-space));
+ --gutter:var(--signin-gutter)
+}
 </style>
 </head><body><div id="root"><div class="launch-icon"><svg width="112" height="112" xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 140 140" role="img" aria-label="FoodDate"> <path fill="#ed2448" d="M60 43 C41 16 7 28 9 54 C11 77 43 105 56 113 Q60 116 64 113 C77 105 109 77 111 54 C113 28 79 16 60 43Z"/> <path fill="#13985b" transform="translate(39.6 -5.4) scale(.34)" d="M60 43 C41 16 7 28 9 54 C11 77 43 105 56 113 Q60 116 64 113 C77 105 109 77 111 54 C113 28 79 16 60 43Z"/></svg></div></div><div id="overlay"></div>
 <script>
@@ -2441,7 +2449,7 @@ function headerAction(){
 let settingsOrigin='profile',editOrigin='settings';
 function top(setup=false){const active=page==='settings'?settingsOrigin:page;return `<header class="top">${page==='likes'&&candidateIndex>=0?'<div class="likes-header"><button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button><strong>Likes you</strong></div>':logo()}${setup?'':`<nav class="nav" aria-label="Main navigation">${['discover','likes','matches','profile'].map(n=>`<button aria-current="${active===n?'page':'false'}" class="${active===n?'active':''}" data-action="nav" data-value="${n}" aria-label="${n[0].toUpperCase()+n.slice(1)}"><span class="nav-content">${icon(n==="likes"?"basket":n)}</span>${n==='matches'?invitationBadge():''}</button>`).join('')}</nav><div class="header-actions">${headerAction()}</div>`}</header>`}
 function entryBrand(){return `<div class="entry-brand">${strawberry()}FoodDate</div>`}
-function renderAuth(){root.innerHTML=`<main class="entry">${entryBrand()}<form id="auth-form"><div class="field"><label for="email">Email address</label><input id="email" autocapitalize="none" spellcheck="false" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></div><div class="field"><label for="password">Password</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" data-action="reveal" aria-controls="password" aria-label="Show password" aria-pressed="false">Show</button></div></div><div id="notice" class="notice" role="alert"></div><button class="btn full" type="submit">Log in</button></form><button class="btn secondary full" data-action="start-signup">Create account</button><button type="button" class="auth-help" data-action="forgot-password">Forgot password?</button><!--mobile-notice--><footer>${legalLinks()}</footer></main>`}
+function renderAuth(){releaseLoginSize();loginViewport=null;root.innerHTML=`<main class="entry">${entryBrand()}<form id="auth-form"><div class="field"><label for="email">Email address</label><input id="email" autocapitalize="none" spellcheck="false" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></div><div class="field"><label for="password">Password</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" data-action="reveal" aria-controls="password" aria-label="Show password" aria-pressed="false">Show</button></div></div><div id="notice" class="notice" role="alert"></div><button class="btn full" type="submit">Log in</button></form><button class="btn secondary full" data-action="start-signup">Create account</button><button type="button" class="auth-help" data-action="forgot-password">Forgot password?</button><!--mobile-notice--><footer>${legalLinks()}</footer></main>`;measureLogin()}
 function yearsOld(value,today=new Date().toISOString().slice(0,10)){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(value||''))return null;
  const date=new Date(value+'T00:00:00Z');
@@ -3887,7 +3895,10 @@ async function openReviewTab(saved){clearTabs();
   state.plus=!!saved.plus;state.used=Number(saved.used)||0;state.likeReset=Number(saved.likeReset)||0;
  }
  review=state;user=account;profile=state.me;draft=structuredClone(profile);saveReviewTab();editing=false;signupOpen=false;page='discover';checkoutReady=false;likesShown=20;
- await loadCandidates();render();
+ pendingTab('discover');
+ const sequence=navSequence;
+ await loadCandidates();
+ if(sequence===navSequence&&page==='discover')render();
 }
 
 function swissCards(profile,f){
@@ -4454,7 +4465,36 @@ async function finishReset(form){
  await db.auth.signOut({scope:'local'});
  sessionEnded();toast('Password updated. Log in with your new password.');
 }
-async function authSubmit(form){const fd=new FormData(form),email=String(fd.get('email')).trim().toLowerCase(),pass=String(fd.get('password'));if(email===reviewerEmail)return startReview(pass);{const result=await db.auth.signInWithPassword({email,password:pass});if(result.error)throw result.error;user=result.data.user}await loadProfile()}
+// Remember the unobstructed viewport before the software keyboard opens.
+let loginViewport;
+function measureLogin(){
+ if(!document.getElementById('auth-form')||document.activeElement?.matches('input'))return;
+ const width=innerWidth,height=innerHeight;
+ if(!loginViewport||width!==loginViewport.width||height>=loginViewport.height)
+  loginViewport={width,height};
+}
+function releaseLoginSize(){
+ const html=document.documentElement;
+ html.classList.remove('signin-resizing');
+ html.style.removeProperty('--signin-height');
+ html.style.removeProperty('--signin-gutter');
+}
+window.addEventListener('resize',()=>{
+ if(loginViewport&&(innerWidth!==loginViewport.width||innerHeight>=loginViewport.height))releaseLoginSize();
+ measureLogin();
+});
+function finishLoginInput(form){
+ const html=document.documentElement;
+ if(loginViewport&&loginViewport.width===innerWidth&&loginViewport.height>innerHeight){
+  const h=loginViewport.height;
+  html.style.setProperty('--signin-height',h+'px');
+  html.style.setProperty('--signin-gutter',innerWidth<=520&&h<=799?Math.max(12,Math.min(16,h*.02))+'px':getComputedStyle(html).getPropertyValue('--gutter'));
+  html.classList.add('signin-resizing');
+ }
+ if(form.contains(document.activeElement))document.activeElement.blur();
+ window.scrollTo(0,0);
+}
+async function authSubmit(form){finishLoginInput(form);const fd=new FormData(form),email=String(fd.get('email')).trim().toLowerCase(),pass=String(fd.get('password'));if(email===reviewerEmail)return startReview(pass);{const result=await db.auth.signInWithPassword({email,password:pass});if(result.error)throw result.error;user=result.data.user}await loadProfile()}
 async function createAccount(){const email=credentials.email.trim().toLowerCase(),pass=credentials.password;{const result=await db.auth.signUp({email,password:pass,options:{emailRedirectTo:authReturn,data:{terms_version:'2026-12-16',adult_confirmed:true}}});if(result.error)throw result.error;if(!result.data.session){const saved=rememberPending(email);signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();document.getElementById('email').value=email;error(saved?'Check your email to confirm your account, then log in here to finish creating your profile.':'Check your email to confirm your account, then log in. You may need to enter your profile details again.');window.scrollTo(0,0);return}user=result.data.user}signupOpen=false;credentials={email:'',password:'',consent:false};try{await saveProfile()}catch(e){renderSetup();throw e}}
 async function logout(){
  clearTabs();
@@ -4691,7 +4731,7 @@ case'invite-friends':{
  catch(err){if(err.name!=='AbortError')b.textContent=url}break}
 case'unlock-prompt':{
  const p=candidates[+v];if(page!=='likes'||!p?.locked)break;
- dialog(`<div class="unlock-head"><h2>Unlock profile</h2><button class="close-icon" aria-label="Close" data-action="close-dialog">${icon('x')}</button></div><p>See their photos and profile. Liking them back costs 1 extra like.</p><button class="btn full unlock-cost" data-action="unlock-person" data-value="${E(p.id)}">Unlock for 3 ${strawberry()}</button>`);void showPreview(overlay.firstElementChild,p);break}
+ dialog(`<div class="unlock-head"><h2>Unlock profile</h2><button class="close-icon" aria-label="Close" data-action="close-dialog">${icon('x')}</button></div><p>See their photos and profile. Liking them back costs 1 extra like.</p><button class="btn full unlock-cost" data-action="unlock-person" data-value="${E(p.id)}">Unlock for 3 ${strawberry()}</button>`);break}
 case'unlock-person':{
  if(page!=='likes'||!candidates.some(p=>p.locked&&p.id===v))break;
  b.disabled=true;const owner=user.id;
