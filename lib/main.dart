@@ -2434,7 +2434,7 @@ body #root .top>.wordmark{white-space:nowrap}
 @media(max-width:360px){body #root .top>.wordmark{font-size:21px}}
 
 </style>
-</head><body><div id="root"><div class="launch-icon"><svg width="112" height="112" xmlns="http://www.w3.org/2000/svg" viewBox="-14 -10 148 148" role="img" aria-label="FoodDate"><path fill="#ed2448" d="M60 34L52 26C40 14 21 15 11 28C1 41 4 59 16 71L56 110Q60 114 64 110L100 75C93 75 89 70 90 64C79 62 79 48 90 46C91 39 97 35 104 37Q108 38 113 36C104 15 81 13 68 26Z"/></svg></div></div><div id="overlay"></div>
+</head><body><div id="root"><div class="launch-icon"><svg width="112" height="112" xmlns="http://www.w3.org/2000/svg" viewBox="-14 -10 148 148" role="img" aria-label="FoodDate"><path fill="#ed2448" d="M60 33C44 12 19 15 9 33C1 48 7 63 20 76L56 109Q60 113 64 109L96 80A9 9 0 0 1 90 65A10 10 0 0 1 98 47A9 9 0 0 1 114 43C111 16 80 9 60 33Z"/></svg></div></div><div id="overlay"></div>
 <script>
 // Allow native editing and paste without exporting selected content.
 for(const type of ['copy','cut','dragstart']){
@@ -2490,7 +2490,7 @@ async function preparePhotos(people){
 
 // The launcher silhouette with seed cutouts that also work on solid buttons.
 function strawberry(style='strawberry',brand=false){
- const path=brand?'M60 34L52 26C40 14 21 15 11 28C1 41 4 59 16 71L56 110Q60 114 64 110L100 75C93 75 89 70 90 64C79 62 79 48 90 46C91 39 97 35 104 37Q108 38 113 36C104 15 81 13 68 26Z':'M60 34L52 26C40 14 21 15 11 28C1 41 4 59 16 71L56 110Q60 114 64 110L104 71C116 59 119 41 109 28C99 15 80 14 68 26Z';
+ const path=brand?'M60 33C44 12 19 15 9 33C1 48 7 63 20 76L56 109Q60 113 64 109L96 80A9 9 0 0 1 90 65A10 10 0 0 1 98 47A9 9 0 0 1 114 43C111 16 80 9 60 33Z':'M60 34L52 26C40 14 21 15 11 28C1 41 4 59 16 71L56 110Q60 114 64 110L104 71C116 59 119 41 109 28C99 15 80 14 68 26Z';
  return `<svg class="${style}" viewBox="0 5 120 120" aria-hidden="true" stroke="none" fill="currentColor"><path class="berry-solid" d="${path}"/></svg>`;
 }
 const brandMark=()=>strawberry('strawberry brand-mark',true);
