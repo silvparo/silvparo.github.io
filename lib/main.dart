@@ -2208,22 +2208,17 @@ body #root .entry{width:min(100%,420px);margin:auto;padding:calc(32px + env(safe
 .entry-brand svg{width:68px;height:68px}
 .entry-brand .berry-solid{fill:var(--berry)}
 .entry-brand .berry-top.berry-solid{fill:var(--leaf)}
-#root .liked-grid .locked-like{display:grid;align-content:center;justify-items:center;gap:10px;background:#f4f5f7;color:var(--ink);font-weight:650}
+#root .liked-grid .locked-like{display:grid;align-content:center;justify-items:center;gap:12px;overflow:hidden;isolation:isolate;position:relative;background:#535762;color:white;font-weight:650}
 #root .locked-like:after{display:none}
-.locked-like span,.unlock-cost{display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.locked-like .strawberry,.unlock-cost svg{width:22px;height:22px}
+.locked-like span{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.locked-like .strawberry{width:22px;height:22px}
 .gift-flight{position:fixed;pointer-events:none;z-index:999999;width:42px;height:42px}
 .gift-flight svg{width:100%;height:100%}
 .gift-flight .berry-solid{fill:var(--berry)}
 .gift-flight .berry-top.berry-solid{fill:var(--leaf)}
 #root .deck-empty.caught button.invite{margin-top:14px;background:#e3e5e9;color:var(--ink);padding:0 24px;min-height:50px;border:0;border-radius:16px;text-decoration:none;font-size:16px;font-weight:650}#root .deck-empty.caught button.invite:active{background:#c4c8d0}
-body .dialog-bg .dialog:has(.unlock-head){width:min(100%,380px);padding:clamp(20px,5vw,24px);display:grid;gap:0}
-body .dialog .unlock-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-body .dialog .unlock-head h2{margin:0;color:var(--ink);font-size:22px}
-body .dialog .unlock-head .close-icon{margin:-9px -10px -9px 0;width:44px;height:44px}
-body .dialog .unlock-head+p{margin:12px 0 22px;color:var(--muted,#616573);font-size:15px;line-height:1.5;text-wrap:pretty}
-body .dialog button.unlock-cost{margin:0;min-height:52px;border-radius:14px;gap:8px}
-body #root .locked-like{overflow:hidden;isolation:isolate;position:relative;color:white;background:#535762}
+#root .locked-like .lock-symbol{width:32px;height:32px;fill:none;stroke:white;stroke-width:1.8;stroke-linejoin:round;filter:drop-shadow(0 1px 3px #0003)}
+#root .locked-like[aria-busy=true] .lock-symbol{opacity:.55}
 body #root .locked-like::before{content:"";position:absolute;inset:-12%;background:var(--preview,linear-gradient(145deg,#938a83,#4f4951)) center/cover no-repeat;filter:blur(14px) brightness(.62);z-index:-1;pointer-events:none}
 body #root .locked-like .pack-count{background:white;color:var(--ink);padding:5px 12px;border-radius:30px}
 #root .deck[data-view="discover"] :is(.deck-card,.deck-card img,.deck-empty){
@@ -3194,7 +3189,7 @@ function likesPanel(){
  
  if(!incomingTotal)return `<div class="empty-likes">${quietPage('likes')}</div>`;
  return `<ul class="liked-grid">${candidates.map((p,i)=>{
-  if(p.locked)return `<li><button class="liked-person locked-like" data-action="unlock-prompt" data-value="${i}">Unlock profile<span class="pack-count">${strawberry()} 3</span></button></li>`;
+  if(p.locked)return `<li><button class="liked-person locked-like" data-action="unlock-person" data-value="${E(p.id)}" aria-label="Unlock profile for 3 likes"><svg class="lock-symbol" aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 15v2" stroke-linecap="round"/></svg><span class="pack-count">${strawberry()} 3</span></button></li>`;
  const photo=imgURL(p.photos?.[0]);
   return `<li><button class="liked-person" data-action="open-like" data-value="${i}">
    <span class="liked-initial" aria-hidden="true">${E(p.name?.[0]||'')}</span>
@@ -4729,17 +4724,28 @@ case'invite-friends':{
  else if(navigator.share)await navigator.share({title:'FoodDate',text:'Join me on FoodDate!',url});
  else {await navigator.clipboard.writeText(url);b.textContent='Link copied'}}
  catch(err){if(err.name!=='AbortError')b.textContent=url}break}
-case'unlock-prompt':{
- const p=candidates[+v];if(page!=='likes'||!p?.locked)break;
- dialog(`<div class="unlock-head"><h2>Unlock profile</h2><button class="close-icon" aria-label="Close" data-action="close-dialog">${icon('x')}</button></div><p>See their photos and profile. Liking them back costs 1 extra like.</p><button class="btn full unlock-cost" data-action="unlock-person" data-value="${E(p.id)}">Unlock for 3 ${strawberry()}</button>`);break}
 case'unlock-person':{
- if(page!=='likes'||!candidates.some(p=>p.locked&&p.id===v))break;
- b.disabled=true;const owner=user.id;
- try{const result=await rpc('reveal_like',{person:v});
- if(owner!==user?.id)return;
- quotaRequest++;quota=result;clearTabs();closeDialog();if(page!=='likes')return;
- await loadLikes();if(page!=='likes')return;candidateIndex=candidates.findIndex(p=>p.id===v&&!p.locked);photoIndex=0;renderDiscover()}
- catch(err){if(/Insufficient balance/.test(err.message)){closeDialog();await openPremium()}else{b.disabled=false;b.textContent='Try again'}}break}
+ if(page!=='likes'||b.disabled||!candidates.some(p=>p.locked&&p.id===v))break;
+ if(quota&&quota.balance<3){await openPremium();break}
+ const owner=user.id,seq=navSequence;
+ const current=()=>owner===user?.id&&seq===navSequence&&page==='likes'&&b.isConnected;
+ b.disabled=true;b.setAttribute('aria-busy','true');
+ try{
+  const result=await rpc('reveal_like',{person:v});
+  if(owner!==user?.id)return;
+  quotaRequest++;quota=result;clearTabs();syncWallet();
+  if(!current())return;
+  await loadLikes();
+  if(!current())return;
+  candidateIndex=candidates.findIndex(p=>p.id===v&&!p.locked);
+  photoIndex=0;renderDiscover();window.scrollTo(0,0);
+ }catch(err){
+  if(current()){
+   if(/Insufficient balance/i.test(err.message))await openPremium();
+   else b.querySelector('.pack-count').textContent='Retry · 3';
+  }
+ }finally{b.disabled=false;b.removeAttribute('aria-busy')}
+ break}
 case'open-like':if(!candidates[+v]?.locked&&!loading&&page==='likes'&&likesExpiry>Date.now()&&candidates[+v]){candidateIndex=+v;photoIndex=0;renderDiscover();window.scrollTo(0,0)}break;
 case'back-likes':if(!loading){candidateIndex=-1;renderDiscover();window.scrollTo(0,0)}break;
 case'match-profile':viewMatchProfile(v);break;
