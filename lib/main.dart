@@ -3078,7 +3078,7 @@ async function openPremium(limitReached=false){
  if(panel){panel.innerHTML=planCard();bindShopReward()}
 }
 function premiumPanel(content){
- return `<div class="plus-top"><strong>Strawberry Shop</strong><button type="button" aria-label="Close shop" class="close-icon" data-action="close-dialog">${icon('x')}</button></div><div class="plus-content">${content}</div>`;
+ return `<div class="plus-top"><strong>Shop</strong><button type="button" aria-label="Close shop" class="close-icon" data-action="close-dialog">${icon('x')}</button></div><div class="plus-content">${content}</div>`;
 }
 async function buyPremium(button){
  if(review||nativeApp||checkingOut||!checkoutReady||!quota||quota.expires)return;
