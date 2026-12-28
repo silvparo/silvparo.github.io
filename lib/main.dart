@@ -1971,7 +1971,7 @@ body:has(.deck) #overlay *{animation:none!important;transition:none!important}
 .deck-confirm{position:absolute;inset:0;z-index:3;display:grid;place-items:center;pointer-events:none;filter:drop-shadow(0 2px 8px #0006)}
 .deck-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--deck-space)}
 #root .deck-actions button{border-radius:20px;color:var(--ink);background:#eff0f3}
-#root .deck-actions .held,#root .deck-actions button:not(.charge):active{background:#c4c8d0}
+#root .deck-actions .held,#root .deck-actions button:not(.charge,.claim):active{background:#c4c8d0}
 #root .deck-actions button{touch-action:none}
 #root .deck-actions .charge{
  --level:0%;color:white;background:linear-gradient(to top,#a50e29 var(--level),var(--red) var(--level));
@@ -2102,8 +2102,16 @@ body .dialog .heart-shop .plan-options{display:grid;gap:8px;margin:0 0 16px}
 body .dialog .heart-shop .plan-options button{min-height:48px;padding:10px 14px;border-radius:12px}
 body .dialog .heart-shop>.btn{margin:0;min-height:48px}
 
-#root .deck-actions .claim:not(:disabled){
- background:linear-gradient(to top,#08673e var(--level,0%),var(--leaf) var(--level,0%));
+#root .deck-actions button.claim:enabled{
+ position:relative;isolation:isolate;overflow:hidden;background:var(--leaf);
+ color:white
+}
+#root .deck-actions button.claim:enabled .reward-fill{
+ position:absolute;inset:0;pointer-events:none;background:#075433;
+ transform-origin:bottom;transform:scaleY(var(--reward-progress,0))
+}
+#root .deck-actions button.claim .gift-icon{
+ position:relative;z-index:1;pointer-events:none;
  color:white
 }
 #root .deck-actions .claim:disabled{background:#eff0f3;color:#777b85}
@@ -3129,7 +3137,7 @@ function deckIcon(key,size=24,solid=false){
  return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="${key==='pass'?1.5:2}" stroke-linecap="round" stroke-linejoin="round" fill="${solid?'currentColor':'none'}">${featherPaths[key]}</svg>`;
 }
 function deckShell(own=false){
- const actions=own?`<button class="deck-edit" data-action="edit" aria-label="Edit profile"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M15 5l4 4M3 21l5-1L21 7a2.83 2.83 0 0 0-4-4L4 16z"/></svg></button><button class="claim" aria-label="Hold to claim daily reward" ${canClaim()?'':'disabled'}>${giftIcon()}</button>`:
+ const actions=own?`<button class="deck-edit" data-action="edit" aria-label="Edit profile"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M15 5l4 4M3 21l5-1L21 7a2.83 2.83 0 0 0-4-4L4 16z"/></svg></button><button class="claim" aria-label="Hold to claim daily reward" ${canClaim()?'':'disabled'}><span class="reward-fill" aria-hidden="true"></span>${giftIcon()}</button>`:
   `<button aria-label="Pass">${deckIcon('pass',32)}</button><button aria-label="Like" class="charge">${deckIcon('likes',32,true)}</button>`;
  return `${top()}<main class="deck" data-view="${page}" data-owner-view="${own}"><section class="deck-card"></section>
  <div class="deck-actions">${actions}</div></main>`;
@@ -3156,6 +3164,7 @@ function bindLikeHold(button,commit){
   cancelAnimationFrame(frame);
   input=null;
   button.style.setProperty('--level','0%');
+  button.style.removeProperty('--reward-progress');
   if(cancelLikeHold===cancel)cancelLikeHold=null;
  }
  function start(source){
@@ -3172,7 +3181,8 @@ function bindLikeHold(button,commit){
     haptic('threshold');
     nextHaptic=elapsed+120-55*progress;
    }
-   button.style.setProperty('--level',progress*100+'%');
+   if(button.classList.contains('claim'))button.style.setProperty('--reward-progress',String(progress));
+   else button.style.setProperty('--level',progress*100+'%');
    if(progress<1){frame=requestAnimationFrame(tick);return}
    cancel();
    commit();
