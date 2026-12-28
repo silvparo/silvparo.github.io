@@ -1517,10 +1517,14 @@ body:has(.deck) #overlay *{animation:none!important;transition:none!important}
 .deck-empty strong{font-size:clamp(20px,5vw,24px);letter-spacing:-.04em}
 #root .deck-empty.caught{
  grid-row:1;min-height:0;border-radius:20px;background:#f4f5f7;color:var(--ink);
- text-align:center;padding:16px;gap:8px;overflow:auto;align-content:safe center
+ text-align:center;padding:24px 18px;gap:0;overflow:auto;align-content:safe center
 }
-.caught p{margin:0;max-width:29ch;font-size:15px;line-height:1.45;color:#60616b;overflow-wrap:anywhere;text-wrap:balance}
-#root .caught button{background:transparent;color:var(--ink);font:inherit;font-weight:650;font-size:15px;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+.caught .strawberry{display:block;width:48px;height:48px;margin-bottom:16px}
+.caught .berry-solid{fill:var(--berry)}
+.caught .berry-solid.berry-top{fill:var(--leaf)}
+.caught h2{margin:0;max-width:100%;font-size:clamp(20px,5.6vw,24px);line-height:1.18;letter-spacing:-.045em;text-wrap:balance}
+.caught p{margin:10px 0 0;max-width:32ch;font-size:16px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere;text-wrap:balance}
+@media(max-height:550px){.caught .strawberry{display:none}}
 #root .deck-actions .revisit{grid-column:1/-1;font-size:16px;font-weight:650;background:#eff0f3}
 #root .deck-actions .revisit:active{background:#dadbe1}
 body:has(.deck) .dialog:has(.deck-options){box-shadow:none}
@@ -1779,7 +1783,7 @@ html:has(#signup-email),body:has(#signup-email){overscroll-behavior-y:none;scrol
 .gift-flight svg{width:100%;height:100%}
 .gift-flight .berry-solid{fill:var(--berry)}
 .gift-flight .berry-top.berry-solid{fill:var(--leaf)}
-#root .deck-empty.caught button.invite{margin-top:14px;background:#e3e5e9;color:var(--ink);padding:0 24px;min-height:50px;border:0;border-radius:16px;text-decoration:none;font-size:16px;font-weight:650}#root .deck-empty.caught button.invite:active{background:#c4c8d0}
+#root .deck-empty.caught button.invite{display:inline-flex;align-items:center;justify-content:center;gap:9px;margin-top:22px;background:#e3e5e9;color:var(--ink);padding:0 24px;min-height:50px;border:0;border-radius:16px;text-decoration:none;font-size:16px;font-weight:650}#root .deck-empty.caught button.invite:active{background:#c4c8d0}
 #root .locked-like .lock-symbol{width:32px;height:32px;fill:none;stroke:white;stroke-width:1.8;stroke-linejoin:round;filter:drop-shadow(0 1px 3px #0003)}
 #root .locked-like[aria-busy=true] .lock-symbol{opacity:.55}
 body #root .locked-like::before{content:"";position:absolute;inset:-12%;background:var(--preview,linear-gradient(145deg,#938a83,#4f4951)) center/cover no-repeat;filter:blur(14px) brightness(.62);z-index:-1;pointer-events:none}
@@ -2988,9 +2992,13 @@ function renderDeck(person,ready,own=false){
   }
   empty.classList.add('caught');
   const city=String(profile?.city||'').trim();
-  empty.innerHTML=`<strong>That’s everyone who fits your filters for now.</strong>
-  <p>Invite friends to grow FoodDate ${city?'in '+E(city):'near you'}. They can invite their friends, too.</p>`;
-  empty.insertAdjacentHTML('beforeend','<button class="btn secondary invite" data-action="invite-friends">Invite friends</button>');
+  empty.innerHTML=`${strawberry()}
+  <h2>That’s everyone for now</h2>
+  <p>Help more people meet for dinner ${city?'in '+E(city):'near you'}.</p>
+  <button type="button" class="btn secondary invite" data-action="invite-friends">
+   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M6 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/></svg>
+   Invite friends
+  </button>`;
   root.querySelector('.deck-actions').innerHTML='<button type="button" class="revisit" data-action="refresh-passes">See passed profiles</button>';
   return;
  }
