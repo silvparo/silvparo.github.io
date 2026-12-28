@@ -908,7 +908,7 @@ body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select
 }
 .dialog-bg:has(.plus-top){z-index:100;display:grid;place-items:center;padding:var(--gutter)}
 .dialog-bg .dialog:has(.plus-top){width:min(100%,440px);max-width:100%;height:auto;max-height:min(86dvh,calc(100dvh - 2 * var(--gutter) - env(safe-area-inset-top) - env(safe-area-inset-bottom)));border-radius:24px;padding:0;background:white;box-shadow:0 18px 64px #16071230;overflow:auto}
-.plus-top{position:sticky;top:0;z-index:1;background:white;display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px 24px}
+.plus-top{position:sticky;top:0;z-index:1;background:white;display:flex;align-items:center;justify-content:space-between;padding:14px 24px 8px 24px}
 .plus-top strong{font-size:21px;letter-spacing:-.7px;color:var(--red)}
 .dialog .close-icon{background:transparent;border:0;box-shadow:none}
 .plus-content{padding:0 24px 24px}
@@ -1139,7 +1139,7 @@ body:has(.conversation){overflow:hidden;overscroll-behavior:none}
 .conversation .bubble{padding:11px 15px;line-height:1.45}
 .conversation .chat-body{gap:10px}
 @media(max-width:420px){
- .plus-content{padding:0 18px 20px}.plus-top{padding:12px 12px 8px 18px}
+ .plus-content{padding:0 18px 20px}.plus-top{padding:12px 18px 8px 18px}
  .app .app-heading{margin-bottom:16px}.profile-details{margin-bottom:14px}
 
 
@@ -2231,6 +2231,9 @@ html.signin-resizing #root .deck[data-view="discover"]{
  bottom:auto;height:calc(var(--signin-height) - var(--header-height) - var(--nav-height) - env(safe-area-inset-bottom) - var(--deck-space));
  --gutter:var(--signin-gutter)
 }
+/* Align the visible X with the shop content while retaining a 48px target. */
+body .dialog .plus-top button.close-icon{width:48px;min-width:48px;margin-inline-end:-16px}
+body .dialog:has(.heart-shop) .plus-top{margin-bottom:12px}
 </style>
 </head><body><div id="root"><div class="launch-icon"><svg width="112" height="112" xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 140 140" role="img" aria-label="FoodDate"> <path fill="#ed2448" d="M60 43 C41 16 7 28 9 54 C11 77 43 105 56 113 Q60 116 64 113 C77 105 109 77 111 54 C113 28 79 16 60 43Z"/> <path fill="#13985b" transform="translate(39.6 -5.4) scale(.34)" d="M60 43 C41 16 7 28 9 54 C11 77 43 105 56 113 Q60 116 64 113 C77 105 109 77 111 54 C113 28 79 16 60 43Z"/></svg></div></div><div id="overlay"></div>
 <script>
@@ -2808,7 +2811,7 @@ const leftToday=()=>hasPlus()?Infinity:Math.max(0,quota?.balance||0);
 const canClaim=()=>!!quota&&(quota.claimable||Date.parse(quota.reset)<=Date.now());
 const giftIcon=()=>`<svg class="gift-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8C4 8 5 2 8 3c2 0 4 5 4 5Zm0 0c8 0 7-6 4-5-2 0-4 5-4 5Z"/></svg>`;
 function giftText(){
- if(canClaim())return 'Claim gift · +1';
+ if(canClaim())return 'Claim gift';
  if(!quota)return 'Gift';
  const minutes=Math.ceil((Date.parse(quota.reset)-Date.now())/60000);
  return 'Next gift in '+(minutes>=60?Math.floor(minutes/60)+'h ':'')+(minutes%60)+'m';
@@ -2938,7 +2941,7 @@ function planCard(){
  const available=quota&&!review&&(nativeApp?storePrices[storeSKU(chosenPlan)]&&(appleClient||playReady):checkoutReady);
  const action=appleClient?'apple-pass':nativeApp?'google-pass':'buy-premium';
  return `<section class="pass-card heart-shop"><div class="wallet-title">Available likes<span class="shop-total">${icon('heart')}${walletText()}</span></div>
- <button class="shop-reward" aria-label="Claim gift" ${canClaim()?'':'disabled'}>${giftIcon()}<span>${giftText()}</span></button>
+ <button class="shop-reward" aria-label="Claim 1 free like" ${canClaim()?'':'disabled'}>${giftIcon()}<span>${giftText()}</span></button>
  <h3 class="shop-section-title">Buy likes</h3><div class="plan-options" role="group" aria-label="Like packs">${options}</div>
  <button class="btn full" data-action="${action}" ${available?'':'disabled'}>${available?'Buy '+previewPlans[chosenPlan][0]+' · '+E(priceLabel(chosenPlan)):review?'Preview only':'Purchases unavailable'}</button></section>`;
 }
