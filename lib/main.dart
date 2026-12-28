@@ -2216,7 +2216,7 @@ body #root .entry{width:min(100%,420px);margin:auto;padding:calc(32px + env(safe
 .gift-flight svg{width:100%;height:100%}
 .gift-flight .berry-solid{fill:var(--berry)}
 .gift-flight .berry-top.berry-solid{fill:var(--leaf)}
-.caught .invite{margin-top:14px;background:white;color:var(--leaf-dark);padding:0 20px}
+#root .deck-empty.caught button.invite{margin-top:14px;background:#e3e5e9;color:var(--ink);padding:0 24px;min-height:50px;border:0;border-radius:16px;text-decoration:none;font-size:16px;font-weight:650}#root .deck-empty.caught button.invite:active{background:#c4c8d0}
 body .dialog-bg .dialog:has(.unlock-head){width:min(100%,380px);padding:clamp(20px,5vw,24px);display:grid;gap:0}
 body .dialog .unlock-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 body .dialog .unlock-head h2{margin:0;color:var(--ink);font-size:22px}
@@ -2988,7 +2988,7 @@ async function openPremium(limitReached=false){
  if(panel){panel.innerHTML=planCard();bindShopReward()}
 }
 function premiumPanel(content){
- return `<div class="plus-top"><strong>Shop</strong><button type="button" aria-label="Close shop" class="close-icon" data-action="close-dialog">${icon('x')}</button></div><div class="plus-content">${content}</div>`;
+ return `<div class="plus-top"><strong>Strawberry Shop</strong><button type="button" aria-label="Close shop" class="close-icon" data-action="close-dialog">${icon('x')}</button></div><div class="plus-content">${content}</div>`;
 }
 async function buyPremium(button){
  if(review||nativeApp||checkingOut||!checkoutReady||!quota||quota.expires)return;
@@ -3388,7 +3388,7 @@ function renderDeck(person,ready,own=false){
   empty.innerHTML=`<strong>You’re all caught up</strong>
    ${filtered?'<p>Try a wider distance or age range to see more people.</p>':
    `<p>Check back later to meet someone new ${city?'near '+E(city):'nearby'}.</p>`}`;
-  empty.insertAdjacentHTML('beforeend','<button class="btn invite" data-action="invite-friends">Invite friends</button>');
+  empty.insertAdjacentHTML('beforeend','<button class="btn secondary invite" data-action="invite-friends">Invite friends</button>');
   root.querySelector('.deck-actions').innerHTML='<button type="button" class="revisit" data-action="refresh-passes">See passed profiles</button>';
   return;
  }
