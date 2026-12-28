@@ -1979,13 +1979,12 @@ body:has(.deck) #overlay *{animation:none!important;transition:none!important}
 #root .deck-actions .held,#root .deck-actions button:not(.charge,.claim):active{background:#c4c8d0}
 #root .deck-actions button{touch-action:none}
 #root .deck-actions .charge{
- --level:0%;color:white;background:linear-gradient(to top,var(--berry-dark) var(--level),var(--red) var(--level));
+ --level:0%;background:linear-gradient(to top,#ff96aa var(--level),#fff2f4 var(--level));
  display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:15px;
  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none
 }
 #root .deck-actions .charge svg{flex:none}
-#root .deck-actions .charge.full{background:var(--red)}
-#root .deck-actions .charge.full.held{background:var(--berry-dark)}
+#root .deck-actions .charge.full{background:#ff96aa}
 #root .deck-actions .deck-edit{font-weight:700;font-size:16px}
 .deck-empty{display:grid;align-content:center;justify-items:center;gap:16px;grid-row:1/-1}
 .deck-empty strong{font-size:clamp(20px,5vw,24px);letter-spacing:-.04em}
@@ -2192,8 +2191,13 @@ body #root .logo.wordmark{display:inline-block;white-space:nowrap;line-height:1.
 body #root .logo.wordmark svg{display:block;width:4.45em;height:.73em}
 body #root .top:has(>.wordmark){grid-template-columns:minmax(0,1fr) auto}
 body #root .top>.wordmark{grid-column:1;grid-row:1;justify-self:start;font-size:var(--profile-name-size)}
-body #root .deck-actions button.charge{border-radius:20px;box-shadow:inset 0 -2px 0 #0001}
-body #root .deck-actions button.charge:active{filter:brightness(.92)}
+body #root .deck-actions .charge .berry-solid{fill:var(--berry)}
+body #root .deck-actions .charge .berry-top{fill:var(--leaf)}
+body #root .deck-actions .charge:active{filter:brightness(.97)}
+@media(prefers-reduced-motion:no-preference){
+ body #root .deck-actions .charge svg{transition:transform .14s ease-out}
+ body #root .deck-actions .charge:active svg{transform:scale(1.12)}
+}
 html:has(.entry),body:has(.entry){overflow-y:auto!important;height:auto!important}
 body #root .entry{width:min(100%,420px);margin:auto;padding:calc(32px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));display:grid;gap:14px}
 .entry form{display:grid;gap:16px}
@@ -3222,7 +3226,7 @@ function deckIcon(key,size=24,solid=false){
 }
 function deckShell(own=false){
  const actions=own?`<button class="deck-edit" data-action="edit" aria-label="Edit profile"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M15 5l4 4M3 21l5-1L21 7a2.83 2.83 0 0 0-4-4L4 16z"/></svg></button><button class="claim" aria-label="Hold to claim gift" ${canClaim()?'':'disabled'}><span class="reward-fill" aria-hidden="true"></span>${giftIcon()}</button>`:
-  `<button aria-label="Pass">${deckIcon('pass',32)}</button><button aria-label="Like" class="charge">${deckIcon('likes',32,true)}</button>`;
+  `<button aria-label="Pass">${deckIcon('pass',32)}</button><button aria-label="Hold to send a like" class="charge">${deckIcon('likes',32,true)}</button>`;
  return `${top()}<main class="deck" data-view="${page}" data-owner-view="${own}"><section class="deck-card"></section>
  <div class="deck-actions">${actions}</div></main>`;
 }
