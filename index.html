@@ -1894,7 +1894,13 @@ body #root .entry .welcome-hero{padding-bottom:calc(var(--rail-height) + 24px)}
 body #root .entry .welcome-actions button.btn,body #root .deck:has(.deck-card) .deck-actions button{height:100%;border-radius:16px}
 body #root .welcome #notice:empty{display:none}
 body #root .welcome #notice:not(:empty){position:absolute;bottom:calc(var(--rail-height) + 28px);inset-inline:24px;text-align:center}
-body #root .inbox .date-link{min-height:var(--rail-height)}
+body #root .inbox :is(.date-link,.conversation-list .match-row),
+body #root .deck:has(.deck-card) .deck-actions button{
+ box-sizing:border-box;height:var(--rail-height);min-height:var(--rail-height)
+}
+body #root .inbox .conversation-list :is(.avatar-link,.chat-link){padding-block:0;align-items:center}
+body #root .inbox .date-link{padding-block:0}
+body #root .inbox .match-portrait .avatar{max-height:calc(var(--rail-height) - 12px);max-width:calc(var(--rail-height) - 12px)}
 body #root .deck-card .deck-info{padding:48px 16px calc(var(--rail-height) + 28px);max-height:calc(100% - 68px);box-sizing:border-box}
 body #root .deck-card .deck-info dd{font-size:clamp(17px,3dvh,24px)}
 body #overlay .dialog:has(.match-profile){overflow:hidden;transform:none!important;animation:none!important}
@@ -1936,7 +1942,7 @@ body #root .entry.compact #auth-form{gap:10px}
 body #root .entry.compact .entry-head{height:46px;margin-bottom:8px}
 body #root .entry.compact footer{display:none}
 body #root .deck-actions button[aria-label=Pass].held{background:#c4c8d0}
-body #root .deck-actions button[aria-label=Pass]:not(.held){background:#eff0f3}
+body #root .deck-actions button[aria-label=Pass]:not(.held){background:#fff}
 body #root .deck-actions button[aria-label=Pass] svg{stroke-width:1.85}
 body #root .deck-card .deck-info{scroll-padding-bottom:calc(var(--rail-height) + 28px)}
 body #root :is(.entry,.signup-flow) .field :is(input,textarea,select):focus{border-color:var(--berry)}
