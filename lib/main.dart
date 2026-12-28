@@ -1244,7 +1244,7 @@ body .settings .plan-info .plan-details{display:grid;gap:var(--space-2);padding:
 /* Inset tab bar aligned with the content column. */
 .nav-content{display:grid;place-items:center;width:100%;height:100%;pointer-events:none}
 body .top .nav button[aria-current] .nav-content>.icon{display:grid;place-items:center;width:100%;height:100%}
-body .top .nav button[aria-current] .nav-content :is(.icon svg,svg.fooddate-heart){width:26px;height:26px;color:inherit}
+body .top .nav button[aria-current] .nav-content :is(.icon svg,svg.strawberry){width:26px;height:26px;color:inherit}
 body .top .nav button[aria-current]:active .nav-content{opacity:.65}
 body .top .nav button .invitation-badge{top:calc(50% - 22px);left:calc(50% + 8px);height:20px;min-width:20px;border:2px solid white;line-height:16px;font-size:11px;font-weight:700;pointer-events:none}
 body .top .nav button[aria-current]:focus-visible{outline-offset:-3px}
@@ -1433,7 +1433,6 @@ body button{-webkit-tap-highlight-color:transparent}
 /* Empty screens */
 .quiet-page{display:grid;gap:var(--panel-gap);width:100%;min-width:0}
 body .top .nav button[aria-current] .nav-content svg{width:26px;height:26px;flex:none;stroke-width:1.9}
-body .top .nav button[data-value=likes] .fooddate-heart path{fill:none;stroke:currentColor;stroke-width:10;stroke-linejoin:round}
 body .top .nav button[data-value=profile] .nav-content svg{transform:scale(1.12);stroke-width:1.7}
 body .app.discover-page.has-candidate .swipe-actions button.btn[data-action=swipe]{border-radius:16px;box-shadow:none;font-weight:700;letter-spacing:-.3px;border:0}
 body .app.discover-page.has-candidate .swipe-actions button.btn.secondary{background:var(--secondary);color:var(--control-ink)}
@@ -1674,7 +1673,7 @@ body .app.settings button.setting-row:is(:hover,:active,:focus){
 /* Equal tap targets, stationary buttons, feedback on the chosen glyph only. */
 body .app.discover-page.has-candidate .swipe-actions button.btn[data-action=swipe] svg{width:30px;height:30px}
 body .app.discover-page.has-candidate .swipe-actions button.btn[data-value=no] svg{stroke-width:2.6}
-body .app.discover-page.has-candidate .swipe-actions button.btn[data-value=yes] svg.fooddate-heart{width:32px;height:32px;stroke:none}
+body .app.discover-page.has-candidate .swipe-actions button.btn[data-value=yes] svg.strawberry{width:32px;height:32px;stroke:none}
 body .swipe-actions button:focus-visible{outline-offset:2px}
 
 /* The portrait occupies the space between the fixed bars. */
@@ -1751,7 +1750,6 @@ body .app .portrait-page .row-arrow{color:white;filter:drop-shadow(0 1px 3px #00
 .portrait-menu button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:calc(var(--rail) - 6px);height:54px;border:0;border-radius:13px;background:white;color:var(--control-ink);font-size:11px;line-height:1.2;font-weight:600;padding:0;box-shadow:none;letter-spacing:0}
 .portrait-menu button[aria-expanded=true]{background:var(--red);color:white}
 .portrait-menu svg,.portrait-note button svg{width:var(--ui-icon);height:var(--ui-icon);fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.portrait-menu .dating-symbol path{stroke:currentColor;stroke-width:10}
 .portrait-note{position:absolute;left:var(--edge-gap);right:calc(var(--rail) + 2 * var(--edge-gap));bottom:var(--caption);max-height:calc(100% - var(--caption) - 60px);overflow:auto;overscroll-behavior:contain;z-index:5;background:white;border-radius:16px;padding:16px;text-align:left;color:var(--ink);overflow-wrap:anywhere}
 .portrait-note button{top:2px;right:2px;color:var(--control-ink)}
 .portrait-note button svg{stroke-width:2.3}
@@ -1877,7 +1875,7 @@ body .tour button.journey:not(.complete):active{cursor:grabbing}
  to{inset:0}
 }
 @keyframes revealLike{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:none}}
-.journey .fooddate-heart{width:25px;height:25px;stroke:none}
+.journey .strawberry{width:25px;height:25px;stroke:none}
 body .tour button.journey:is(:hover,:active,:focus){filter:none;opacity:1}
 body .tour button.journey.complete.like-press:active{filter:brightness(.89)}
 .exploring .portrait-menu,.exploring .portrait-page{display:none}
@@ -2070,7 +2068,6 @@ body .top .nav{
 @media(max-width:760px){
  body .top .nav{--nav-rail:min(488px,calc(100% - 2 * var(--gutter)));padding-inline:max(var(--gutter),calc((100% - var(--nav-rail)) / 2))}
 }
-body .top .header-actions .wallet .wallet-heart svg path{fill:#d71739!important}
 
 #root .deck-actions .claim{display:flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(to top,#dc193b var(--level,0%),#fff0f2 var(--level,0%));color:#b71935;touch-action:none}
 #root .deck-actions .claim:disabled,.shop-reward:disabled{background:#eff0f3;color:#777b85;opacity:1}
@@ -2105,7 +2102,7 @@ body .dialog .heart-shop .plan-options button{min-height:48px;padding:10px 14px;
 body .dialog .heart-shop>.btn{margin:0;min-height:48px}
 
 #root .deck-actions .claim:not(:disabled){
- background:linear-gradient(to top,#a50e29 var(--level,0%),var(--red) var(--level,0%));
+ background:linear-gradient(to top,#08673e var(--level,0%),var(--leaf) var(--level,0%));
  color:white
 }
 #root .deck-actions .claim:disabled{background:#eff0f3;color:#777b85}
@@ -2127,16 +2124,25 @@ body .dialog .heart-shop .shop-reward:disabled{background:#eff0f3;color:#777b85}
 
 #root .deck-actions .claim::before,.shop-reward::before{display:none!important}
 .gift-icon{width:24px;height:24px;flex:none}
-#root .deck-actions .claim .gift-icon{width:30px;height:30px;color:white}
+#root .deck-actions .claim .gift-icon{width:30px;height:30px;color:inherit}
 #root .deck-actions .claim:disabled,body .dialog .heart-shop .shop-reward:disabled{
- background:#e88b9d!important;color:white!important;opacity:1
+ background:#daeee3!important;color:#367254!important;opacity:1
 }
-body .dialog .heart-shop .shop-reward:not(:disabled){color:white}
+body .dialog .heart-shop .shop-reward:not(:disabled){background:var(--leaf);color:white}
+body .dialog .heart-shop .shop-reward:not(:disabled):active{background:#08673e}
+:root{--leaf:#13985b;--berry:#ed2448}
+.strawberry .berry-outline{display:none}
+.strawberry .berry-solid,.strawberry .berry-leaf{fill:currentColor;stroke:none}
+:is(.wallet-heart,.settings-shop-balance,.shop-total,.pack-count,.deck-confirm) .strawberry .berry-solid{fill:var(--berry)}
+:is(.wallet-heart,.settings-shop-balance,.shop-total,.pack-count,.deck-confirm) .strawberry .berry-leaf{fill:var(--leaf)}
+:is(.nav,.plan-options button[aria-pressed=false]) .strawberry .berry-solid{display:none}
+:is(.nav,.plan-options button[aria-pressed=false]) .strawberry .berry-outline{display:block;stroke:currentColor;fill:none}
+.nav button[aria-current=page] .strawberry .berry-leaf{fill:var(--leaf)}
+body #root .deck-actions .charge .strawberry{width:34px;height:34px;color:white}
+
 
 .pack-count{display:inline-flex;align-items:center;gap:6px}
-.pack-count .fooddate-heart{width:20px;height:20px;color:var(--red)}
-.pack-count .fooddate-heart path{fill:none;stroke:currentColor;stroke-width:10;stroke-linejoin:round}
-.plan-options button[aria-pressed=true] .pack-count .fooddate-heart path{fill:currentColor}
+.pack-count .strawberry{width:20px;height:20px;color:var(--red)}
 
 .settings-shop-label,.settings-shop-balance{display:inline-flex;align-items:center;gap:8px}
 .settings-shop-label{gap:16px}
@@ -2224,11 +2230,17 @@ async function preparePhotos(people){
  }
 }
 
-function brandHeart(style='brand-mark',heart='#db1939'){
- return `<svg class="${style}" style="stroke:none" viewBox="0 0 128 128" aria-hidden="true"><path fill="${heart}" d="M64 32C47 4 10 16 10 46C10 70 35 92 60 111Q64 114 68 111C93 92 118 70 118 46C118 16 81 4 64 32Z"/>${style==='brand-mark'?`<g transform="translate(64 63)" fill="white"><g transform="rotate(-42)"><path d="M-9-26H9V-23Q9-18 4-16Q2.5-15 2.5-12L4 28A4 4 0 0 1-4 28L-2.5-12Q-2.5-15-4-16Q-9-18-9-23Z"/><path d="M-7-25V-38M0-25V-38M7-25V-38" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/></g><path transform="rotate(42)" d="M0-40C-5.6-40-10-32-10-25C-10-20-7-17-4-16Q-2.5-15-2.5-12L-4 28A4 4 0 0 0 4 28L2.5-12Q2.5-15 4-16C7-17 10-20 10-25C10-32 5.6-40 0-40Z"/></g>`:''}</svg>`;
+// The launcher silhouette with seed cutouts that also work on solid buttons.
+function strawberry(style='strawberry'){
+ const fruit="M64 44C46 23 15 34 15 58c0 19 22 40 42 54 5 3.6 9 3.6 14 0 20-14 42-35 42-54 0-24-31-35-49-14Z";
+ const seeds="M35 56a4 6 -19 1 0 8 0a4 6 -19 1 0 -8 0Z M85 56a4 6 19 1 0 8 0a4 6 19 1 0 -8 0Z M60 64a4 6 0 1 0 8 0a4 6 0 1 0 -8 0Z M44 79a4 6 -24 1 0 8 0a4 6 -24 1 0 -8 0Z M76 79a4 6 24 1 0 8 0a4 6 24 1 0 -8 0Z";
+ return `<svg class="${style}" viewBox="6 6 116 116" aria-hidden="true" stroke="none" fill="currentColor">
+ <path class="berry-solid" fill-rule="evenodd" d="${fruit} ${seeds}"/>
+ <path class="berry-outline" d="${fruit}" fill="none" stroke="currentColor" stroke-width="9"/>
+ <path class="berry-leaf" d="M62 36C51 36 42 28 40 16c13-1 21 4 24 13C69 17 78 12 92 13 89 29 78 37 62 36Z"/></svg>`;
 }
 const ico={settings:'<path d="M10 2.5h4l.55 2.3 1.93 1.12 2.28-.69 2 3.47-1.72 1.61v3.38l1.72 1.61-2 3.47-2.28-.69-1.93 1.12L14 21.5h-4l-.55-2.3-1.93-1.12-2.28.69-2-3.47 1.72-1.61v-3.38L3.24 8.7l2-3.47 2.28.69 1.93-1.12Z"/><circle cx="12" cy="12" r="3.3"/>',pin:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',discover:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5.5 5.5"/>',filters:'<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>',matches:'<path d="M3 6.5A3.5 3.5 0 0 1 6.5 3h7A3.5 3.5 0 0 1 17 6.5v4a3.5 3.5 0 0 1-3.5 3.5H8l-5 3V6.5Z"/><path d="M20 8.5a3.6 3.6 0 0 1 1.5 3v9.7L17 18.5h-5a3.5 3.5 0 0 1-3.2-2"/>',profile:'<circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',send:'<path d="m3 11 18-8-8 18-2-8-8-2Z"/><path d="m11 13 10-10"/>'};
-const icon=n=>n==='heart'?brandHeart('fooddate-heart','currentColor'):`<span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true">${ico[n]||''}</svg></span>`;
+const icon=n=>n==='heart'?strawberry():`<span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true">${ico[n]||''}</svg></span>`;
 const payLabels={pay:'I like to pay',notpay:'I prefer my date to pay',any:'Doesn’t matter'};
 const genderLabels={woman:'Woman',man:'Man',nonbinary:'Non-binary',other:'Other',all:'Everyone'};
 
@@ -2499,7 +2511,7 @@ function profileSummary(p){
  const groups=[
   ['Payment',card,[['Who pays?',payLabels[p.pay]]]],
   ['Food',cutlery,[['My favourites',(p.likes||[]).filter(Boolean).join(', ')],['Not for me',(p.dislikes||[]).filter(Boolean).join(', ')]]],
-  ['Dating',brandHeart('dating-symbol','none'),[['Gender',genderLabels[p.gender]],['Interested in',genderLabels[p.want]||(p.fictional?'Everyone':'')],['Location',[p.city,p.country].filter(Boolean).join(', ')]]]
+  ['Dating',strawberry('strawberry dating-symbol'),[['Gender',genderLabels[p.gender]],['Interested in',genderLabels[p.want]||(p.fictional?'Everyone':'')],['Location',[p.city,p.country].filter(Boolean).join(', ')]]]
  ];
  let buttons='',panels='';
  for(const [key,symbol,rows] of groups){
@@ -3109,7 +3121,7 @@ const featherPaths={
  more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'
 };
 function deckIcon(key,size=24,solid=false){
- if(key==='likes')return brandHeart('fooddate-heart','currentColor').replace('<svg ',`<svg width="${size}" height="${size}" `);
+ if(key==='likes')return strawberry().replace('<svg ',`<svg width="${size}" height="${size}" `);
  if(key==='pass')return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-width="2.4" aria-hidden="true">${ico.x}</svg>`;
  return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="${key==='pass'?1.5:2}" stroke-linecap="round" stroke-linejoin="round" fill="${solid?'currentColor':'none'}">${featherPaths[key]}</svg>`;
 }
@@ -4523,8 +4535,7 @@ case'confirm-reset-preview':
  }
  break;
 case'daily-profile':closeDialog();await navigate('profile');break;
-case'wallet-menu':
- dialog(`<h2>Your hearts</h2><p>${walletText()} hearts available</p><button class="btn full" data-action="claim-hearts" ${canClaim()?'':'disabled'}>${claimLabel()}</button><button class="btn secondary full" data-action="premium">Buy hearts</button>`);break;
+case'wallet-menu':await openPremium();break;
 case'claim-hearts':await claimDaily(b);break;
 case'premium':await openPremium();break;case'plan-term':selectPlan(Number(v));break;case'buy-premium':await buyPremium(b);break;case'jump-date':jumpToDate();break;case'propose-meetup':if(pinnedDate())jumpToDate();else proposeMeetup();break;case'meetup-response':b.disabled=true;try{await respondMeetup(b.dataset.id,v)}finally{b.disabled=false}break;
 case'feedback':page='feedback';renderFeedback();window.scrollTo(0,0);break;
