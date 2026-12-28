@@ -2246,10 +2246,10 @@ function strawberry(style='strawberry'){
  const heart="M60 43 C41 16 7 28 9 54 C11 77 43 105 56 113 Q60 116 64 113 C77 105 109 77 111 54 C113 28 79 16 60 43Z", outline="M60 49 C39 20 11 34 13 54 C15 75 45 101 60 111 C75 101 105 75 107 54 C109 34 81 20 60 49Z";
  return `<svg class="${style}" viewBox="0 0 120 120" aria-hidden="true" stroke="none" fill="currentColor">
  <path class="berry-solid" d="${heart}"/>
- <path class="berry-outline" d="${outline}" stroke-width="8" stroke-linejoin="round"/>
+ <path class="berry-outline" d="${outline}" stroke-width="9.5" stroke-linejoin="round"/>
  <g transform="translate(39.6 -5.4) scale(.34)">
   <path class="berry-solid berry-top" d="${heart}"/>
-  <path class="berry-outline berry-top" d="${outline}" stroke-width="8" stroke-linejoin="round"/>
+  <path class="berry-outline berry-top" d="${outline}" stroke-width="${9.5 / 0.34}" stroke-linejoin="round"/>
  </g></svg>`;
 }
 const ico={settings:'<path d="M10 2.5h4l.55 2.3 1.93 1.12 2.28-.69 2 3.47-1.72 1.61v3.38l1.72 1.61-2 3.47-2.28-.69-1.93 1.12L14 21.5h-4l-.55-2.3-1.93-1.12-2.28.69-2-3.47 1.72-1.61v-3.38L3.24 8.7l2-3.47 2.28.69 1.93-1.12Z"/><circle cx="12" cy="12" r="3.3"/>',pin:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',discover:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5.5 5.5"/>',filters:'<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>',matches:'<path d="M3 6.5A3.5 3.5 0 0 1 6.5 3h7A3.5 3.5 0 0 1 17 6.5v4a3.5 3.5 0 0 1-3.5 3.5H8l-5 3V6.5Z"/><path d="M20 8.5a3.6 3.6 0 0 1 1.5 3v9.7L17 18.5h-5a3.5 3.5 0 0 1-3.2-2"/>',profile:'<circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',send:'<path d="m3 11 18-8-8 18-2-8-8-2Z"/><path d="m11 13 10-10"/>'};
