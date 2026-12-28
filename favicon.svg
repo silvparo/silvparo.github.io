@@ -1,5 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 140 140" role="img" aria-label="FoodDate">
- <rect x="-10" y="-10" width="140" height="140" fill="#fff9f2"/>
  <path fill="#ed2448" d="M60 43 C41 16 7 28 9 54 C11 77 43 105 56 113 Q60 116 64 113 C77 105 109 77 111 54 C113 28 79 16 60 43Z"/>
  <path fill="#13985b" transform="translate(39.6 -5.4) scale(.34)" d="M60 43 C41 16 7 28 9 54 C11 77 43 105 56 113 Q60 116 64 113 C77 105 109 77 111 54 C113 28 79 16 60 43Z"/>
 </svg>

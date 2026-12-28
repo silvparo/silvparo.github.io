@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:share_plus/share_plus.dart';
 import 'dart:convert';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
@@ -270,7 +271,7 @@ class _AppViewState extends State<_AppView> {
                   overScrollMode: OverScrollMode.NEVER,
                   contentInsetAdjustmentBehavior:
                       ScrollViewContentInsetAdjustmentBehavior.NEVER,
-                  isTextInteractionEnabled: defaultTargetPlatform != TargetPlatform.iOS,
+                  isTextInteractionEnabled: true,
                   disableLongPressContextMenuOnLinks: true,
                   supportZoom: false,
                   builtInZoomControls: false,
@@ -279,6 +280,10 @@ class _AppViewState extends State<_AppView> {
                   maximumZoomScale: 1,
                 ),
                 onWebViewCreated: (controller) {
+                  controller.addJavaScriptHandler(handlerName: 'inviteFriends', callback: (_) async {
+                    final size = MediaQuery.sizeOf(context);
+                    await SharePlus.instance.share(ShareParams(text: 'Join me on FoodDate! https://fooddate.app/', sharePositionOrigin: Rect.fromCenter(center: size.center(Offset.zero), width: 1, height: 1)));
+                  });
                   connectPlay(controller);
                   controller.addJavaScriptHandler(
                     handlerName: 'fooddateStore',
@@ -2144,10 +2149,10 @@ body .dialog .heart-shop .shop-reward:not(:disabled):active{background:var(--lea
 .strawberry .berry-solid{fill:currentColor;stroke:none}
 :is(.wallet-heart,.settings-shop-balance,.shop-total,.pack-count,.deck-confirm) .strawberry .berry-solid{fill:var(--berry)}
 :is(.wallet-heart,.settings-shop-balance,.shop-total,.pack-count,.deck-confirm) .strawberry .berry-solid.berry-top{fill:var(--leaf)}
-:is(.nav,.plan-options button[aria-pressed=false]) .strawberry .berry-solid{display:none}
-:is(.nav,.plan-options button[aria-pressed=false]) .strawberry .berry-outline{display:block;stroke:currentColor;fill:none}
+.nav .strawberry .berry-solid{display:none}
+.nav .strawberry .berry-outline{display:block;stroke:currentColor;fill:none}
 .nav button[aria-current=page] .strawberry .berry-outline.berry-top{stroke:var(--leaf)}
-body #root .deck-actions .charge .strawberry{width:21px;height:21px;color:white}
+body #root .deck-actions .charge .strawberry{width:var(--ui-icon);height:var(--ui-icon);color:white}
 
 
 .pack-count{display:inline-flex;align-items:center;gap:6px}
@@ -2187,6 +2192,27 @@ body #root .logo.wordmark{display:inline-block;white-space:nowrap;line-height:1.
 body #root .logo.wordmark svg{display:block;width:4.45em;height:.73em}
 body #root .top:has(>.wordmark){grid-template-columns:minmax(0,1fr) auto}
 body #root .top>.wordmark{grid-column:1;grid-row:1;justify-self:start;font-size:var(--profile-name-size)}
+body #root .deck-actions button.charge{border-radius:20px;box-shadow:inset 0 -2px 0 #0001}
+body #root .deck-actions button.charge:active{filter:brightness(.92)}
+html:has(.entry),body:has(.entry){overflow-y:auto!important;height:auto!important}
+body #root .entry{width:min(100%,420px);margin:auto;padding:calc(32px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));display:grid;gap:14px}
+.entry form{display:grid;gap:16px}
+.entry .field input,#setup-form input[data-credential]{font-size:17px!important;min-height:52px;pointer-events:auto;touch-action:auto;-webkit-user-select:text!important;user-select:text!important;caret-color:var(--berry)}
+.entry .auth-help{min-height:44px}
+.entry footer{text-align:center;margin-top:18px}
+.entry-brand{display:grid;justify-items:center;gap:10px;margin:10px auto 22px;font-size:32px;font-weight:800;letter-spacing:-1.5px}
+.entry-brand svg{width:68px;height:68px}
+.entry-brand .berry-solid{fill:var(--berry)}
+.entry-brand .berry-top.berry-solid{fill:var(--leaf)}
+#root .liked-grid .locked-like{display:grid;align-content:center;justify-items:center;gap:10px;background:#f4f5f7;color:var(--ink);font-weight:650}
+#root .locked-like:after{display:none}
+.locked-like span,.unlock-cost{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.locked-like .strawberry,.unlock-cost svg{width:22px;height:22px}
+.gift-flight{position:fixed;pointer-events:none;z-index:999999;width:42px;height:42px}
+.gift-flight svg{width:100%;height:100%}
+.gift-flight .berry-solid{fill:var(--berry)}
+.gift-flight .berry-top.berry-solid{fill:var(--leaf)}
+.caught .invite{margin-top:14px;background:white;color:var(--leaf-dark);padding:0 20px}
 </style>
 </head><body><div id="root"><div class="launch-icon"><img src="favicon.svg" width="112" height="112" alt="FoodDate"></div></div><div id="overlay"></div>
 <script>
@@ -2398,7 +2424,8 @@ function headerAction(){
 }
 let settingsOrigin='profile',editOrigin='settings';
 function top(setup=false){const active=page==='settings'?settingsOrigin:page;return `<header class="top">${page==='likes'&&candidateIndex>=0?'<div class="likes-header"><button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button><strong>Likes you</strong></div>':logo()}${setup?'':`<nav class="nav" aria-label="Main navigation">${['discover','likes','matches','profile'].map(n=>`<button aria-current="${active===n?'page':'false'}" class="${active===n?'active':''}" data-action="nav" data-value="${n}" aria-label="${n[0].toUpperCase()+n.slice(1)}"><span class="nav-content">${icon(n==="likes"?"basket":n)}</span>${n==='matches'?invitationBadge():''}</button>`).join('')}</nav><div class="header-actions">${headerAction()}</div>`}</header>`}
-function renderAuth(){root.innerHTML=`<main class="auth"><section class="auth-main"><div class="auth-box"><div class="auth-brand">${logo()}<p>Find your next date over a meal.</p></div><form id="auth-form"><div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></div><div class="field"><label for="password">Password</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" data-action="reveal" aria-controls="password" aria-label="Show password" aria-pressed="false">Show</button></div></div><div id="notice" class="notice" role="alert"></div><button class="btn full" type="submit">Log in</button></form><button class="btn secondary full" data-action="start-signup">Create account</button><button type="button" class="auth-help" data-action="forgot-password">Forgot password?</button><!--mobile-notice--></div></section><footer class="auth-footer">${legalLinks()}</footer></main>`}
+function entryBrand(){return `<div class="entry-brand">${strawberry()}FoodDate</div>`}
+function renderAuth(){root.innerHTML=`<main class="entry">${entryBrand()}<form id="auth-form"><div class="field"><label for="email">Email address</label><input id="email" autocapitalize="none" spellcheck="false" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></div><div class="field"><label for="password">Password</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" data-action="reveal" aria-controls="password" aria-label="Show password" aria-pressed="false">Show</button></div></div><div id="notice" class="notice" role="alert"></div><button class="btn full" type="submit">Log in</button></form><button class="btn secondary full" data-action="start-signup">Create account</button><button type="button" class="auth-help" data-action="forgot-password">Forgot password?</button><!--mobile-notice--><footer>${legalLinks()}</footer></main>`}
 function yearsOld(value,today=new Date().toISOString().slice(0,10)){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(value||''))return null;
  const date=new Date(value+'T00:00:00Z');
@@ -2509,7 +2536,7 @@ function bindPicker(id,model,onChange){
  list.onclick=e=>{const option=e.target.closest('[role=option]');if(option)choose(+option.dataset.index)};
  load();return load;
 }
-function renderSetup(){const scroll=root.querySelector('.setup')?window.scrollY:0;root.innerHTML=`${editing?`<header class="conversation-head settings-head edit-head"><button type="button" class="thread-back" data-action="cancel-edit" aria-label="Back to settings">${rowArrow}</button><h1>Edit profile</h1></header><main class="setup single-setup profile-editor">`:`${top(true)}<main class="setup single-setup"><div class="setup-header"><h1>Create your profile</h1><button data-action="exit-setup" class="btn ghost">Cancel</button></div>`}<form id="setup-form" novalidate>${signupOpen&&!user?`<section class="setup-section" aria-labelledby="setup-account"><h2 id="setup-account">Account</h2><div class="field"><label for="signup-email">Email address</label><input id="signup-email" data-credential="email" type="email" autocomplete="email" value="${E(credentials.email)}" placeholder="Email address" required></div><div class="field"><label for="signup-password">Password</label><div class="password-wrap"><input id="signup-password" data-credential="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required><button type="button" data-action="reveal" aria-controls="signup-password" aria-label="Show password" aria-pressed="false">Show</button></div></div></section>`:''}<section class="setup-section" aria-labelledby="${editing?'setup-photos':'setup-about'}">${editing?'<h2 id="setup-photos">Photos</h2>':'<h2 id="setup-about">About you</h2><div class="field-label">Profile photos · 3 required</div>'}<div class="photos">${[0,1,2].map(i=>`<div class="photo-slot" ${draft.photos[i]?'':'data-action="photo"'} data-index="${i}" ${draft.photos[i]?'':'role="button" tabindex="0"'}>${draft.photos[i]?`<img data-await-photo decoding="async" src="${imgURL(draft.photos[i])}" alt="Profile photo ${i+1}"><button type="button" class="replace-photo" data-action="photo" data-index="${i}" aria-label="Replace photo ${i+1}">${editing?'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></svg>':'Replace'}</button>`:'<span class="plus">+</span><span>Add photo</span>'}</div>`).join('')}</div><input id="photo-input" type="file" accept="image/*" hidden>${editing?'</section><section class="setup-section" aria-labelledby="setup-about"><h2 id="setup-about">About you</h2>':''}${setupField('name','First name','text','maxlength="40" autocomplete="given-name"')}<div class="field"><label for="birthdate">Date of birth</label><input id="birthdate" type="date" autocomplete="bday" data-field="birthdate" min="${birthLimit(121,1)}" max="${birthLimit(18)}" value="${E(draft.birthdate||'')}" aria-describedby="age-hint" required><small class="muted" id="age-hint" aria-live="polite">${birthHint(draft.birthdate)}</small></div><div class="field-label">Gender</div>${choice('gender',Object.fromEntries(Object.entries(genderLabels).filter(([k])=>k!=='all')))}</section><section class="setup-section" aria-labelledby="setup-food"><h2 id="setup-food">Food &amp; drink</h2><div class="field"><label for="favorite-food">What is your favourite food?</label><textarea id="favorite-food" data-field="favoriteFood" class="food-textarea" maxlength="1000" placeholder="I love homemade pasta, sushi and a good coffee…" rows="4">${E((draft.likes||[]).join(', '))}</textarea></div><div class="field"><label for="disliked-food">What food do you not like at all?</label><textarea id="disliked-food" data-field="dislikedFood" class="food-textarea" maxlength="1000" placeholder="Seafood, mushrooms, olives…" rows="4">${E((draft.dislikes||[]).join(', '))}</textarea></div></section><section class="setup-section" aria-labelledby="setup-dating"><h2 id="setup-dating">Dating preferences</h2>${locationField('country')}${locationField('city')}<div class="field-label">Who should pay for the date?</div>${choice('pay',payLabels)}<div class="field-label">Who would you like to date?</div>${choice('want',genderLabels)}</section>${signupOpen&&!user?`<div class="consent"><input id="signup-consent" type="checkbox" data-credential="consent" aria-labelledby="signup-consent-text" ${credentials.consent?'checked':''} required><span id="signup-consent-text"><label for="signup-consent">I am 18 or older and agree to the</label> <button type="button" class="safety-link" data-action="legal" data-value="terms">terms</button> <label for="signup-consent">and acknowledge the</label> <button type="button" class="safety-link" data-action="legal" data-value="privacy">privacy policy</button>.</span></div>`:''}<div id="notice" class="notice" role="alert"></div><button type="submit" class="btn full setup-submit">${editing?'Save changes':signupOpen&&!user?'Create account':'Start discovering'}</button></form></main>`;bindLocations();const pass=root.querySelector('#signup-password');if(pass)pass.value=credentials.password;if(scroll)window.scrollTo(0,scroll)}
+function renderSetup(){const scroll=root.querySelector('.setup')?window.scrollY:0;root.innerHTML=`${editing?`<header class="conversation-head settings-head edit-head"><button type="button" class="thread-back" data-action="cancel-edit" aria-label="Back to settings">${rowArrow}</button><h1>Edit profile</h1></header><main class="setup single-setup profile-editor">`:`<main class="setup single-setup">${entryBrand()}<div class="setup-header"><h1>Create your profile</h1><button data-action="exit-setup" class="btn ghost">Cancel</button></div>`}<form id="setup-form" novalidate>${signupOpen&&!user?`<section class="setup-section" aria-labelledby="setup-account"><h2 id="setup-account">Account</h2><div class="field"><label for="signup-email">Email address</label><input id="signup-email" data-credential="email" type="email" autocomplete="email" value="${E(credentials.email)}" placeholder="Email address" required></div><div class="field"><label for="signup-password">Password</label><div class="password-wrap"><input id="signup-password" data-credential="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required><button type="button" data-action="reveal" aria-controls="signup-password" aria-label="Show password" aria-pressed="false">Show</button></div></div></section>`:''}<section class="setup-section" aria-labelledby="${editing?'setup-photos':'setup-about'}">${editing?'<h2 id="setup-photos">Photos</h2>':'<h2 id="setup-about">About you</h2><div class="field-label">Profile photos · 3 required</div>'}<div class="photos">${[0,1,2].map(i=>`<div class="photo-slot" ${draft.photos[i]?'':'data-action="photo"'} data-index="${i}" ${draft.photos[i]?'':'role="button" tabindex="0"'}>${draft.photos[i]?`<img data-await-photo decoding="async" src="${imgURL(draft.photos[i])}" alt="Profile photo ${i+1}"><button type="button" class="replace-photo" data-action="photo" data-index="${i}" aria-label="Replace photo ${i+1}">${editing?'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></svg>':'Replace'}</button>`:'<span class="plus">+</span><span>Add photo</span>'}</div>`).join('')}</div><input id="photo-input" type="file" accept="image/*" hidden>${editing?'</section><section class="setup-section" aria-labelledby="setup-about"><h2 id="setup-about">About you</h2>':''}${setupField('name','First name','text','maxlength="40" autocomplete="given-name"')}<div class="field"><label for="birthdate">Date of birth</label><input id="birthdate" type="date" autocomplete="bday" data-field="birthdate" min="${birthLimit(121,1)}" max="${birthLimit(18)}" value="${E(draft.birthdate||'')}" aria-describedby="age-hint" required><small class="muted" id="age-hint" aria-live="polite">${birthHint(draft.birthdate)}</small></div><div class="field-label">Gender</div>${choice('gender',Object.fromEntries(Object.entries(genderLabels).filter(([k])=>k!=='all')))}</section><section class="setup-section" aria-labelledby="setup-food"><h2 id="setup-food">Food &amp; drink</h2><div class="field"><label for="favorite-food">What is your favourite food?</label><textarea id="favorite-food" data-field="favoriteFood" class="food-textarea" maxlength="1000" placeholder="I love homemade pasta, sushi and a good coffee…" rows="4">${E((draft.likes||[]).join(', '))}</textarea></div><div class="field"><label for="disliked-food">What food do you not like at all?</label><textarea id="disliked-food" data-field="dislikedFood" class="food-textarea" maxlength="1000" placeholder="Seafood, mushrooms, olives…" rows="4">${E((draft.dislikes||[]).join(', '))}</textarea></div></section><section class="setup-section" aria-labelledby="setup-dating"><h2 id="setup-dating">Dating preferences</h2>${locationField('country')}${locationField('city')}<div class="field-label">Who should pay for the date?</div>${choice('pay',payLabels)}<div class="field-label">Who would you like to date?</div>${choice('want',genderLabels)}</section>${signupOpen&&!user?`<div class="consent"><input id="signup-consent" type="checkbox" data-credential="consent" aria-labelledby="signup-consent-text" ${credentials.consent?'checked':''} required><span id="signup-consent-text"><label for="signup-consent">I am 18 or older and agree to the</label> <button type="button" class="safety-link" data-action="legal" data-value="terms">terms</button> <label for="signup-consent">and acknowledge the</label> <button type="button" class="safety-link" data-action="legal" data-value="privacy">privacy policy</button>.</span></div>`:''}<div id="notice" class="notice" role="alert"></div><button type="submit" class="btn full setup-submit">${editing?'Save changes':signupOpen&&!user?'Create account':'Start discovering'}</button></form></main>`;bindLocations();const pass=root.querySelector('#signup-password');if(pass)pass.value=credentials.password;if(scroll)window.scrollTo(0,scroll)}
 function validateSetup(){if(signupOpen&&!user){const email=document.getElementById('signup-email');if(!credentials.email.trim()||!email?.validity.valid)return ['Enter a valid email address.','#signup-email'];if(credentials.password.length<8)return ['Choose a password with at least 8 characters.','#signup-password'];}if(draft.name.trim().length>40)return ['Use up to 40 characters for your name.','#name'];if(!draft.name.trim())return ['Enter your first name.','#name'];if(!validBirthdate(draft.birthdate))return ['Enter a valid birthdate. You must be 18 to 120 years old.','#birthdate'];if(!draft.gender)return ['Choose your gender.','[data-field="gender"]'];if(draft.photos.length!==3)return ['Add all 3 profile photos.','.photo-slot[data-action]'];if(!(draft.likes||[]).some(x=>x.trim()))return ['Tell us what you like to eat or drink.','#favorite-food'];if(!countries.includes(draft.country)||document.getElementById('country').value!==draft.country)return ['Select a country from the list.','#country'];if(draft.city.trim().length>80)return ['Use up to 80 characters for your city.','#city'];if(!draft.city.trim())return ['Select a city from the dropdown.','#city'];if(draft.likes.join(', ').trim()===draft.dislikes.join(', ').trim())return ['Choose different foods for likes and dislikes.','#favorite-food'];if(!draft.pay)return ['Choose your payment preference.','[data-field="pay"]'];if(!draft.want)return ['Choose who you would like to date.','[data-field="want"]'];if(signupOpen&&!user&&!credentials.consent)return ['Confirm your age and acknowledge the terms and privacy policy.','#signup-consent'];return null}
 function setupError(msg,selector){error(msg);toast(msg);const field=document.querySelector(selector);if(field){field.scrollIntoView({block:'center'});field.focus({preventScroll:true})}}
 function personCard(p,own=false){const photos=(p.photos||[]).map(imgURL).filter(Boolean),idx=Math.max(0,Math.min(photoIndex,Math.max(0,photos.length-1)));return `<article class="profile-card" id="swipe-card"><div class="profile-visual" data-gallery data-count="${photos.length}" data-index="${idx}" role="region" aria-label="${E(p.name)}’s photos" ${photos.length>1?'tabindex="0"':''}><div class="profile-photo"><div class="photo-track" style="--position:${-100*idx}%">${(photos.length?photos:['']).map((src,i)=>`<div class="photo-slide" style="left:${100*i}%;width:100%" aria-hidden="${i!==idx}"><span class="avatar-fallback">${icon('profile')}<span>${src?'Photo unavailable':'No photo yet'}</span></span>${src?`<img data-await-photo decoding="async" src="${src}" alt="${E(p.name)} — photo ${i+1}" draggable="false" ${i===idx?'fetchpriority="high"':''} onerror="this.remove()">`:''}</div>`).join('')}</div></div><div class="profile-caption"><div class="identity-line"><h2>${E(p.name)}, ${E(p.birthdate?yearsOld(p.birthdate):p.age)}</h2></div></div>
@@ -2761,22 +2788,40 @@ const hasPlus=()=>!!quota?.expires&&Date.parse(quota.expires)>Date.now();
 const leftToday=()=>hasPlus()?Infinity:Math.max(0,quota?.balance||0);
 const canClaim=()=>!!quota&&(quota.claimable||Date.parse(quota.reset)<=Date.now());
 const giftIcon=()=>`<svg class="gift-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8C4 8 5 2 8 3c2 0 4 5 4 5Zm0 0c8 0 7-6 4-5-2 0-4 5-4 5Z"/></svg>`;
+function giftText(){
+ if(canClaim())return 'Claim gift · +1';
+ if(!quota)return 'Gift';
+ const minutes=Math.ceil((Date.parse(quota.reset)-Date.now())/60000);
+ return 'Next gift in '+(minutes>=60?Math.floor(minutes/60)+'h ':'')+(minutes%60)+'m';
+}
+function refreshGift(){
+ const btn=overlay.querySelector('.shop-reward');
+ if(btn){btn.disabled=!canClaim();btn.querySelector('span').textContent=giftText()}
+}
+setInterval(()=>{if(overlay.querySelector('.shop-reward'))refreshGift()},30000);
+function flyGift(rect){
+ const el=document.createElement('div');el.className='gift-flight';el.innerHTML=strawberry();
+ const target=root.querySelector('.wallet-heart')?.getBoundingClientRect();
+ const x=rect.left+rect.width/2,y=rect.top+rect.height/2;
+ el.style.left=x-21+'px';el.style.top=y-21+'px';document.body.append(el);
+ el.animate(reduceMotion()?[{opacity:1},{opacity:0}]:[{transform:'scale(.6)'},{transform:'translateY(-46px) scale(1.15)',offset:.38},{transform:'translate('+((target?target.left+target.width/2:x)-x)+'px,'+((target?target.top+target.height/2:y-90)-y)+'px) scale(.5)',opacity:0}],{duration:680,easing:'ease-out'}).onfinish=()=>el.remove();
+}
 const claimLabel=()=> '';
 const walletText=()=>!quota?'…':hasPlus()?'∞':String(leftToday());
 async function claimDaily(button){
  if(!canClaim())return;
  const owner=user.id;
- if(button)button.disabled=true;
- try{const result=await rpc('claim_hearts');if(owner===user?.id){quotaRequest++;quota=result;syncWallet();if(overlay.firstElementChild)closeDialog()}}
+ button??=root.querySelector('.claim');const rect=button?.getBoundingClientRect();if(button)button.disabled=true;
+ try{const result=await rpc('claim_hearts');if(owner===user?.id){quotaRequest++;quota=result;syncWallet();if(result.awarded&&rect)flyGift(rect);const total=overlay.querySelector('.shop-total');if(total)total.innerHTML=icon('heart')+walletText()}}
  catch{if(button)button.disabled=false;toast('Could not claim reward. Try again.')}
 }
 function walletPill(){return `<button class="wallet" data-action="premium" aria-label="Like balance and shop"><span class="wallet-heart">${icon('heart')}</span><span class="wallet-count" aria-live="polite">${walletText()}</span></button>`}
 let resetTimer;
-function syncWallet(){
+function syncWallet(){refreshGift();
  const settingsBalance=root.querySelector('.settings-shop-balance');
  if(settingsBalance)settingsBalance.innerHTML=icon('heart')+walletText();
  const count=root.querySelector('.wallet-count');if(count)count.textContent=walletText();
- const claim=root.querySelector('.claim');if(claim){claim.disabled=!canClaim();claim.setAttribute("aria-label",canClaim()?"Hold to claim daily reward":"Daily reward claimed")}
+ const claim=root.querySelector('.claim');if(claim){claim.disabled=!canClaim();claim.setAttribute("aria-label",canClaim()?"Hold to claim gift":"Gift claimed")}
  clearTimeout(resetTimer);
  const remaining=Date.parse(quota?.reset)-Date.now();
  if(remaining>0&&remaining<90000000)resetTimer=setTimeout(()=>fetchQuota(true),remaining+500);
@@ -2874,7 +2919,7 @@ function planCard(){
  const available=quota&&!review&&(nativeApp?storePrices[storeSKU(chosenPlan)]&&(appleClient||playReady):checkoutReady);
  const action=appleClient?'apple-pass':nativeApp?'google-pass':'buy-premium';
  return `<section class="pass-card heart-shop"><div class="wallet-title">Available likes<span class="shop-total">${icon('heart')}${walletText()}</span></div>
- <button class="shop-reward" aria-label="Claim daily reward" ${canClaim()?'':'disabled'}>${giftIcon()}<span>Daily reward: +5</span></button>
+ <button class="shop-reward" aria-label="Claim gift" ${canClaim()?'':'disabled'}>${giftIcon()}<span>${giftText()}</span></button>
  <h3 class="shop-section-title">Buy likes</h3><div class="plan-options" role="group" aria-label="Like packs">${options}</div>
  <button class="btn full" data-action="${action}" ${available?'':'disabled'}>${available?'Buy '+previewPlans[chosenPlan][0]+' · '+E(priceLabel(chosenPlan)):review?'Preview only':'Purchases unavailable'}</button></section>`;
 }
@@ -3095,13 +3140,14 @@ function quietPage(kind,filters=0){
  return `<section class="quiet-hero">
   <h2>${likes?'No new likes yet':'No matches yet'}</h2>
   <p>${likes?'When someone taps Like on your profile, you’ll see them here.':'When you both tap Like, your chat will appear here.'}</p>
- </section>`;
+ ${likes?'<button class="btn secondary" data-action="refresh-passes">See passed profiles</button>':''}</section>`;
 }
 function likesPanel(){
  
  if(!incomingTotal)return `<div class="empty-likes">${quietPage('likes')}</div>`;
  return `<ul class="liked-grid">${candidates.map((p,i)=>{
-  const photo=imgURL(p.photos?.[0]);
+  if(p.locked)return `<li><button class="liked-person locked-like" data-action="unlock-prompt" data-value="${i}">Unlock profile<span class="pack-count">${strawberry()} 3</span></button></li>`;
+ const photo=imgURL(p.photos?.[0]);
   return `<li><button class="liked-person" data-action="open-like" data-value="${i}">
    <span class="liked-initial" aria-hidden="true">${E(p.name?.[0]||'')}</span>
    ${photo?`<img data-await-photo decoding="async" src="${photo}" alt="" loading="${i<6?'eager':'lazy'}" onerror="this.remove()">`:''}
@@ -3139,7 +3185,7 @@ function deckIcon(key,size=24,solid=false){
  return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="${key==='pass'?1.5:2}" stroke-linecap="round" stroke-linejoin="round" fill="${solid?'currentColor':'none'}">${featherPaths[key]}</svg>`;
 }
 function deckShell(own=false){
- const actions=own?`<button class="deck-edit" data-action="edit" aria-label="Edit profile"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M15 5l4 4M3 21l5-1L21 7a2.83 2.83 0 0 0-4-4L4 16z"/></svg></button><button class="claim" aria-label="Hold to claim daily reward" ${canClaim()?'':'disabled'}><span class="reward-fill" aria-hidden="true"></span>${giftIcon()}</button>`:
+ const actions=own?`<button class="deck-edit" data-action="edit" aria-label="Edit profile"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M15 5l4 4M3 21l5-1L21 7a2.83 2.83 0 0 0-4-4L4 16z"/></svg></button><button class="claim" aria-label="Hold to claim gift" ${canClaim()?'':'disabled'}><span class="reward-fill" aria-hidden="true"></span>${giftIcon()}</button>`:
   `<button aria-label="Pass">${deckIcon('pass',32)}</button><button aria-label="Like" class="charge">${deckIcon('likes',32,true)}</button>`;
  return `${top()}<main class="deck" data-view="${page}" data-owner-view="${own}"><section class="deck-card"></section>
  <div class="deck-actions">${actions}</div></main>`;
@@ -3294,6 +3340,7 @@ function renderDeck(person,ready,own=false){
   empty.innerHTML=`<strong>You’re all caught up</strong>
    ${filtered?'<p>Try a wider distance or age range to see more people.</p>':
    `<p>Check back later to meet someone new ${city?'near '+E(city):'nearby'}.</p>`}`;
+  empty.insertAdjacentHTML('beforeend','<button class="btn invite" data-action="invite-friends">Invite friends</button>');
   root.querySelector('.deck-actions').innerHTML='<button type="button" class="revisit" data-action="refresh-passes">See passed profiles</button>';
   return;
  }
@@ -3700,11 +3747,20 @@ async function openReviewTab(saved){clearTabs();
  const nextMidnight=()=>new Date().setUTCHours(24,0,0,0);
  function reviewWallet(claim=false,spend=false){
   const wallet=JSON.parse(localStorage.getItem(likeKey)||'{"balance":0}');
-  const reset=nextMidnight();
-  if(claim&&wallet.reset!==reset){wallet.balance+=5;wallet.reset=reset}
-  if(spend){if(!wallet.balance)throw Error('Daily like limit reached');wallet.balance--}
+  const day=nextMidnight();
+  if(wallet.day!==day){wallet.day=day;wallet.count=0}
+  const awarded=claim&&(!wallet.reset||Date.now()>=wallet.reset)&&wallet.count<5;
+  if(awarded){wallet.balance++;wallet.count++;wallet.reset=Math.max(Date.now()+3600000,wallet.count>=5?day:0)}
+  if(typeof spend==='string'){
+   wallet.opened??=[];
+   if(!wallet.opened.includes(spend)){
+    if(wallet.balance<3)throw Error('Insufficient balance');
+    wallet.balance-=3;wallet.opened.push(spend);
+   }
+  }else if(spend){if(!wallet.balance)throw Error('Daily like limit reached');wallet.balance--}
   if(claim||spend)localStorage.setItem(likeKey,JSON.stringify(wallet));
-  return {balance:wallet.balance,claimable:wallet.reset!==reset,reset:new Date(reset).toISOString()};
+  return {balance:wallet.balance,awarded,claimable:!wallet.reset||Date.now()>=wallet.reset,reset:new Date(wallet.reset||0).toISOString()};
+
  }
  const thread=(person,lines,minutes)=>{
   const id='chat-'+person.id;
@@ -3740,9 +3796,11 @@ async function openReviewTab(saved){clearTabs();
    case 'claim_hearts':return reviewWallet(true);
    case 'heart_status':return reviewWallet();
    case 'my_alerts':case 'touch_presence':return [];
+   case 'reveal_like':return reviewWallet(false,String(a.person));
    case 'incoming_likes':{
     const people=state.people.filter(p=>state.available(p)&&state.likes.has(p.id));
-    return {total:people.length,people};
+    const opened=JSON.parse(localStorage.getItem(likeKey)||'{}').opened||[];
+    return {total:people.length,people:people.map(p=>opened.includes(String(p.id))?p:{id:p.id,locked:true,photos:[]})};
    }
    case 'reset_discovery_passes':state.passed.clear();return;
    case 'web_swipe':{
@@ -4275,7 +4333,7 @@ async function swipe(v){
 let overlayScroll=0;
 function bindShopReward(){
  const button=overlay.querySelector('.shop-reward');
- if(button&&!button.disabled)button.onclick=()=>void claimDaily(button);
+ if(button)button.onclick=()=>void claimDaily(button);
 }
 function dialog(html){
  cancelLikeHold?.();
@@ -4573,7 +4631,7 @@ case'edit':editOrigin=page;closeDialog();page='edit';editing=true;draft=structur
  const owner=user?.id;
  b.disabled=true;const label=b.textContent;b.textContent='Checking…';
  try{
-  if(a==='refresh-passes')await rpc('reset_discovery_passes');
+  if(a==='refresh-passes'){await rpc('reset_discovery_passes');clearTabs();if(page==='likes'){await loadLikes();if(page==='likes'&&user?.id===owner)renderDiscover();break}}
   if(page!=='discover'||!user||user.id!==owner||editing)return;
   await loadCandidates();
   if(page==='discover'&&user?.id===owner&&!editing){
@@ -4583,7 +4641,24 @@ case'edit':editOrigin=page;closeDialog();page='edit';editing=true;draft=structur
  }
  finally{b.disabled=false;b.textContent=label}break}case'close-dialog':closeDialog();break;case'match-chat':afterMatch=null;closeDialog();const opening=navigate('matches');if(!matches.some(m=>m.id===v))await opening;await openMatch(v);break;case'view-match':viewMatchProfile();break;
 case'more-likes':likesShown+=20;renderDiscover();break;
-case'open-like':if(!loading&&page==='likes'&&likesExpiry>Date.now()&&candidates[+v]){candidateIndex=+v;photoIndex=0;renderDiscover();window.scrollTo(0,0)}break;
+case'invite-friends':{
+ const url='https://fooddate.app/';
+ try{if(nativeApp)await window.flutter_inappwebview.callHandler('inviteFriends');
+ else if(navigator.share)await navigator.share({title:'FoodDate',text:'Join me on FoodDate!',url});
+ else {await navigator.clipboard.writeText(url);b.textContent='Link copied'}}
+ catch(err){if(err.name!=='AbortError')b.textContent=url}break}
+case'unlock-prompt':{
+ const p=candidates[+v];if(page!=='likes'||!p?.locked)break;
+ dialog(`<div class="plus-top"><strong>Unlock profile?</strong><button class="close-icon" aria-label="Close" data-action="close-dialog">${icon('x')}</button></div><p>Spend 3 likes to see this profile. Liking back costs 1 more.</p><button class="btn full unlock-cost" data-action="unlock-person" data-value="${E(p.id)}">Unlock for 3 ${strawberry()}</button>`);break}
+case'unlock-person':{
+ if(page!=='likes'||!candidates.some(p=>p.locked&&p.id===v))break;
+ b.disabled=true;const owner=user.id;
+ try{const result=await rpc('reveal_like',{person:v});
+ if(owner!==user?.id)return;
+ quotaRequest++;quota=result;clearTabs();closeDialog();if(page!=='likes')return;
+ await loadLikes();if(page!=='likes')return;candidateIndex=candidates.findIndex(p=>p.id===v&&!p.locked);photoIndex=0;renderDiscover()}
+ catch(err){if(/Insufficient balance/.test(err.message)){closeDialog();await openPremium()}else{b.disabled=false;b.textContent='Try again'}}break}
+case'open-like':if(!candidates[+v]?.locked&&!loading&&page==='likes'&&likesExpiry>Date.now()&&candidates[+v]){candidateIndex=+v;photoIndex=0;renderDiscover();window.scrollTo(0,0)}break;
 case'back-likes':if(!loading){candidateIndex=-1;renderDiscover();window.scrollTo(0,0)}break;
 case'match-profile':viewMatchProfile(v);break;
 case'toggle-pin':togglePin();break;case'open-date':await openMatch(v);
