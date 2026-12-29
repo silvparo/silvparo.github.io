@@ -24,14 +24,14 @@
 :root{
  --bg:#fff;--paper:#fff;--surface:#f7f7f9;--secondary:#eff1f4;
  --ink:#19191b;--control-ink:#242a34;--muted:#656570;--line:#e7e7ec;
- --berry:#ed2448;--leaf:#13985b;--red:var(--berry);--berry-dark:#bd1736;--leaf-dark:#08673e;--redlight:#fff0f2;--shadow:none;
+ --berry:#ed2448;--red:var(--berry);--berry-dark:#bd1736;--redlight:#fff0f2;--shadow:none;
  --r:12px;--control-radius:12px;--panel-radius:20px;--action-radius:999px;
  --panel-gap:16px;--page-gap:24px;--action-font:15px;
  --type-caption:14px;--type-body:16px;--type-section:18px;
  --type-heading:clamp(25px,4vw,30px);--type-dialog:clamp(21px,5vw,24px)
 }
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed}button:focus-visible,a:focus-visible,input:is([type=checkbox],[type=range],[type=radio]):focus-visible{outline:2px solid var(--red);outline-offset:3px}button{border:0}a{color:inherit}h1,h2,h3,p{margin:0}h1,h2,h3{}h1{font-size:clamp(34px,6vw,53px);line-height:1.03}h2{font-size:29px;line-height:1.1}h3{font-size:19px}p{line-height:1.5}.muted{color:var(--muted)}.small{font-size:13px}.eyebrow{font-size:11px;text-transform:uppercase;font-weight:700;color:var(--red)}.logo{font-size:34px;font-weight:800;color:var(--red);line-height:1;text-decoration:none;white-space:nowrap}.logo span{color:var(--ink)}.top{height:76px;padding:0 max(24px,calc((100vw - 1120px)/2));display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:10}.top .logo{font-size:30px}.nav{display:flex;gap:5px}.nav button{background:transparent;color:var(--muted);padding:12px 17px;border-radius:12px;font-size:14px;display:flex;align-items:center;gap:7px}.nav button.active{background:var(--redlight);color:var(--red);font-weight:700}.nav svg,.icon svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.btn{background:var(--red);color:#fff;padding:15px 20px;border-radius:12px;font-weight:700;min-height:50px;display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn.secondary{background:var(--paper);color:var(--ink);border:1px solid var(--line)}.btn.ghost{background:transparent;color:var(--red);padding:10px;min-height:0}.btn.full{width:100%}.field{display:grid;gap:8px;margin:0 0 17px}.field label,.field-label{font-weight:700;font-size:13px}.field input,.field select,.field textarea,.input{width:100%;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--ink);min-height:49px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.notice{border:1px solid #e8bcb0;background:var(--redlight);color:#8b2d20;padding:12px 14px;border-radius:12px;font-size:13px;margin:12px 0}.notice:empty{display:none}.auth{min-height:100dvh;display:grid;grid-template-columns:1fr 1fr}.auth-side{background:#ead8c5;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(30px,6vw,84px);position:relative;overflow:hidden}.auth-side:before{content:"";position:absolute;width:440px;height:440px;border:1px solid #ed244833;border-radius:50%;right:-180px;top:-150px;box-shadow:0 0 0 36px #ed24480b,0 0 0 76px #ed244808;pointer-events:none}.auth-illustration{width:100%;max-width:420px;align-self:center;margin:25px 0}.auth-copy{max-width:460px;position:relative}.auth-copy p{margin-top:16px;color:#625348;font-size:17px;max-width:340px}.auth-main{display:grid;place-items:center;padding:36px 24px}.auth-box{width:100%;max-width:390px}.auth-box h2{margin:12px 0 8px;font-size:36px}.auth-box>p{margin-bottom:26px}.tabs{display:flex;background:#eee7df;padding:4px;border-radius:12px;margin:20px 0}.tabs button{width:50%;padding:11px;border-radius:9px;background:transparent;color:var(--muted);font-weight:700}.tabs button.active{background:var(--paper);color:var(--ink);box-shadow:0 1px 5px #00000009}.auth-note{text-align:center;margin-top:17px;font-size:12px;color:var(--muted)}.mobile-logo{display:none}.setup{max-width:720px;margin:auto;padding:35px 24px 120px}.setup-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.progress{display:flex;gap:6px;margin-bottom:30px}.progress i{height:4px;flex:1;border-radius:4px;background:var(--line)}.progress i.on{background:var(--red)}.setup h1{font-size:36px;margin:8px 0 10px}.setup .intro{margin-bottom:28px;color:var(--muted)}.setup-footer{position:fixed;bottom:0;left:0;right:0;padding:13px 24px calc(13px + env(safe-area-inset-bottom));background:var(--bg);border-top:0;z-index:12}.setup-footer-inner{max-width:672px;margin:auto;display:flex;gap:10px;align-items:center}.setup-footer .btn:last-child{flex:1}.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}.photo-slot{aspect-ratio:4/5;border:1px dashed #c9bbae;border-radius:15px;position:relative;overflow:hidden;background:#f1ebe2;display:flex;align-items:center;justify-content:center;color:var(--muted);flex-direction:column;gap:7px;font-size:12px;cursor:pointer}.photo-slot img{width:100%;height:100%;object-fit:cover}.photo-slot .replace-photo{position:absolute;top:6px;right:6px;border-radius:20px;background:#fff;color:var(--ink);font-size:12px;padding:7px 9px;font-weight:600;z-index:2}.photo-slot .plus{font-size:28px;font-weight:300}.food-section{padding:19px 0;border-bottom:1px solid var(--line)}.food-section h3{margin-bottom:12px;font-size:17px;}.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:1px solid var(--line);border-radius:100px;background:var(--paper);color:var(--ink);font-size:13px;padding:9px 13px;white-space:normal;overflow-wrap:anywhere;max-width:100%;display:inline-flex;align-items:center;gap:6px}.chip.like{background:var(--redlight);border-color:var(--line);color:var(--red);font-weight:700}.chip.dislike{background:var(--redlight);border-color:#e6b5aa;color:var(--red);font-weight:700}.choice{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.choice button{border:1px solid var(--line);border-radius:12px;padding:13px 15px;background:var(--paper);color:var(--ink);text-align:left}.choice button.selected{border-color:var(--red);background:var(--redlight);color:var(--red);font-weight:700}.custom{display:flex;gap:8px;margin-top:16px}.custom .input{flex:1;min-width:0}.app{max-width:1120px;margin:auto;padding:36px 24px 100px}.app-heading{display:flex;justify-content:space-between;align-items:end;gap:10px;margin-bottom:25px}.app-heading h1{font-size:38px}.discover-layout{display:grid;grid-template-columns:minmax(0,480px) minmax(0,300px);gap:36px;justify-content:center;align-items:start}.side-info{padding:24px;background:#f1ebe2;border-radius:var(--r);margin-top:0}.side-info h3{margin:9px 0}.side-info p{font-size:14px;color:var(--muted)}.side-info .rule{border-top:1px solid #ded3c6;margin:20px 0}.profile-card{background:var(--paper);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:var(--shadow);touch-action:pan-y;position:relative;transition:transform .17s,opacity .17s}.profile-photo{height:clamp(240px,38vh,350px);position:relative;overflow:hidden;background:#e3c8b4;display:grid;place-items:center}.profile-photo img{width:100%;height:100%;object-fit:cover;object-position:center 36%;position:absolute;inset:0}.avatar-fallback{font-size:70px;color:#fff8;position:absolute;font-weight:700}.photo-dots{position:absolute;top:14px;left:14px;right:14px;display:flex;gap:5px;z-index:2}.photo-dots button{height:4px;background:#ffffff66;flex:1;padding:0;border-radius:4px}.photo-dots button.on{background:white}
-.profile-body{padding:23px}.person-title{display:flex;justify-content:space-between;gap:8px;align-items:start}.person-title h2{font-size:31px}.location{font-size:13px;color:var(--muted);margin-top:6px}.compat{color:var(--red);background:var(--redlight);font-size:12px;padding:8px 10px;border-radius:9px;white-space:nowrap;font-weight:700}.food-profile{margin-top:21px}.food-profile h3{font-size:14px;margin-bottom:9px}.food-profile .chip{font-size:12px;padding:7px 10px}.food-profile .chip.shared{outline:1px solid #8eaf91}.pay{padding:14px 0 0;border-top:1px solid var(--line);margin-top:19px;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:10px}.pay strong{text-align:right}.swipe-actions .btn{flex:1;border-radius:14px;min-height:55px}.swipe-actions .btn.secondary{color:var(--muted)}.empty{text-align:center;border:1px dashed var(--line);border-radius:20px;background:var(--paper);padding:48px 25px}.empty .big{font-size:40px;margin-bottom:16px}.empty p{font-size:14px;color:var(--muted);margin:10px auto 20px;max-width:350px}.match-layout{display:grid;grid-template-columns:310px minmax(0,1fr);border:1px solid var(--line);background:var(--paper);border-radius:20px;overflow:hidden;min-height:560px;height:min(70vh,760px)}.match-list{border-right:1px solid var(--line);overflow:auto}.match-list-title{padding:20px;font-size:13px;color:var(--muted);font-weight:700}.match-row{display:flex;width:100%;text-align:left;background:transparent;border:0;padding:15px;align-items:center;gap:12px;color:var(--ink)}.match-row.active{background:var(--redlight)}.avatar{width:52px;height:52px;flex-shrink:0;border-radius:50%;background:#d9bcaa;display:grid;place-items:center;overflow:hidden;color:white;font-weight:700}.avatar img{height:100%;width:100%;object-fit:cover}.match-row .meta{min-width:0;flex:1}.match-row .meta p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--muted);margin-top:4px}.chat{display:flex;flex-direction:column;min-width:0;min-height:0}.chat-head{display:flex;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);gap:12px}.chat-head .avatar{width:42px;height:42px}.chat-head .chat-name{flex:1}.chat-head .btn{font-size:12px;min-height:0;padding:9px}.chat-body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:22px}.chat-body .starter{color:var(--muted);text-align:center;font-size:13px;padding:16px 5px}.bubble{max-width:82%;align-self:flex-start;border-radius:15px 15px 15px 4px;background:#eee7df;padding:11px 14px;font-size:14px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}.bubble.mine{align-self:flex-end;color:white;background:var(--red);border-radius:15px 15px 4px 15px}.bubble time{display:block;font-size:10px;opacity:.65;margin-top:4px;text-align:right}.chat-form{padding:14px;display:flex;gap:8px;border-top:0}.chat-form .input{min-width:0;flex:1}.chat-form .btn{padding:0 15px}.back-chat{display:none}.chat-placeholder{margin:auto;text-align:center;padding:25px;color:var(--muted)}.my-profile{max-width:560px;margin:auto}.my-profile .btn{margin-top:14px}.dialog-bg{position:fixed;inset:0;background:#2b211b77;z-index:40;display:grid;place-items:center;padding:24px}.dialog{background:var(--paper);border-radius:24px;padding:29px;text-align:center;max-width:400px;width:100%;box-shadow:var(--shadow)}.dialog .avatar{width:86px;height:86px;margin:0 auto 17px}.dialog h2{margin-bottom:10px}.dialog p{color:var(--muted);margin-bottom:23px}.dialog .btn+.btn{margin-top:8px}.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:white;border-radius:12px;padding:12px 17px;z-index:60;max-width:90%;font-size:13px;box-shadow:var(--shadow)}.loading{text-align:center;padding:60px;color:var(--muted)}.footer-note{text-align:center;color:var(--muted);font-size:11px;margin-top:23px}.brand-mobile{display:none}
+.profile-body{padding:23px}.person-title{display:flex;justify-content:space-between;gap:8px;align-items:start}.person-title h2{font-size:31px}.location{font-size:13px;color:var(--muted);margin-top:6px}.compat{color:var(--red);background:var(--redlight);font-size:12px;padding:8px 10px;border-radius:9px;white-space:nowrap;font-weight:700}.food-profile{margin-top:21px}.food-profile h3{font-size:14px;margin-bottom:9px}.food-profile .chip{font-size:12px;padding:7px 10px}.food-profile .chip.shared{outline:1px solid #c65b71}.pay{padding:14px 0 0;border-top:1px solid var(--line);margin-top:19px;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:10px}.pay strong{text-align:right}.swipe-actions .btn{flex:1;border-radius:14px;min-height:55px}.swipe-actions .btn.secondary{color:var(--muted)}.empty{text-align:center;border:1px dashed var(--line);border-radius:20px;background:var(--paper);padding:48px 25px}.empty .big{font-size:40px;margin-bottom:16px}.empty p{font-size:14px;color:var(--muted);margin:10px auto 20px;max-width:350px}.match-layout{display:grid;grid-template-columns:310px minmax(0,1fr);border:1px solid var(--line);background:var(--paper);border-radius:20px;overflow:hidden;min-height:560px;height:min(70vh,760px)}.match-list{border-right:1px solid var(--line);overflow:auto}.match-list-title{padding:20px;font-size:13px;color:var(--muted);font-weight:700}.match-row{display:flex;width:100%;text-align:left;background:transparent;border:0;padding:15px;align-items:center;gap:12px;color:var(--ink)}.match-row.active{background:var(--redlight)}.avatar{width:52px;height:52px;flex-shrink:0;border-radius:50%;background:#d9bcaa;display:grid;place-items:center;overflow:hidden;color:white;font-weight:700}.avatar img{height:100%;width:100%;object-fit:cover}.match-row .meta{min-width:0;flex:1}.match-row .meta p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--muted);margin-top:4px}.chat{display:flex;flex-direction:column;min-width:0;min-height:0}.chat-head{display:flex;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);gap:12px}.chat-head .avatar{width:42px;height:42px}.chat-head .chat-name{flex:1}.chat-head .btn{font-size:12px;min-height:0;padding:9px}.chat-body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:22px}.chat-body .starter{color:var(--muted);text-align:center;font-size:13px;padding:16px 5px}.bubble{max-width:82%;align-self:flex-start;border-radius:15px 15px 15px 4px;background:#eee7df;padding:11px 14px;font-size:14px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}.bubble.mine{align-self:flex-end;color:white;background:var(--red);border-radius:15px 15px 4px 15px}.bubble time{display:block;font-size:10px;opacity:.65;margin-top:4px;text-align:right}.chat-form{padding:14px;display:flex;gap:8px;border-top:0}.chat-form .input{min-width:0;flex:1}.chat-form .btn{padding:0 15px}.back-chat{display:none}.chat-placeholder{margin:auto;text-align:center;padding:25px;color:var(--muted)}.my-profile{max-width:560px;margin:auto}.my-profile .btn{margin-top:14px}.dialog-bg{position:fixed;inset:0;background:#2b211b77;z-index:40;display:grid;place-items:center;padding:24px}.dialog{background:var(--paper);border-radius:24px;padding:29px;text-align:center;max-width:400px;width:100%;box-shadow:var(--shadow)}.dialog .avatar{width:86px;height:86px;margin:0 auto 17px}.dialog h2{margin-bottom:10px}.dialog p{color:var(--muted);margin-bottom:23px}.dialog .btn+.btn{margin-top:8px}.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:white;border-radius:12px;padding:12px 17px;z-index:60;max-width:90%;font-size:13px;box-shadow:var(--shadow)}.loading{text-align:center;padding:60px;color:var(--muted)}.footer-note{text-align:center;color:var(--muted);font-size:11px;margin-top:23px}.brand-mobile{display:none}
 @media(max-width:760px){.auth{display:block}.auth-side{padding:26px 24px 20px;min-height:0}.auth-side .logo{font-size:32px}.auth-illustration{display:none}.auth-copy{margin-top:32px}.auth-copy h1{font-size:36px;max-width:360px}.auth-copy p{font-size:14px;margin-top:10px}.auth-main{padding:28px 24px 40px}.auth-box h2{font-size:28px}.auth-box>p{margin-bottom:16px}.tabs{margin:14px 0 20px}.top{height:62px;padding:0 19px}.nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--paper);border-top:1px solid var(--line);padding:5px 14px calc(5px + env(safe-area-inset-bottom));justify-content:space-around}.nav button{flex:1;flex-direction:column;gap:4px;font-size:11px;padding:8px 5px}.nav svg{width:23px;height:23px}.app{padding:24px 16px 100px}.app-heading{margin-bottom:19px}.app-heading h1{font-size:31px}.discover-layout{display:block;max-width:480px;margin:auto}.side-info{display:none}.profile-photo{height:clamp(235px,36vh,330px)}.profile-body{padding:19px}.person-title h2{font-size:28px}.food-profile{margin-top:17px}.setup{padding:24px 19px 110px}.setup h1{font-size:32px}.setup-footer{padding-left:19px;padding-right:19px}.match-layout{display:block;min-height:0;height:auto;border-radius:15px}.match-list{border:0}.chat{display:none}.match-layout.open .match-list{display:none}.match-layout.open .chat{display:flex;height:calc(100dvh - 224px);min-height:300px}.back-chat{display:block;background:transparent;color:var(--red);font-size:24px;padding:5px}.chat-head{padding:10px}.chat-body{padding:15px}.chat-head .btn{padding:7px;font-size:11px}.app-heading .small{display:none}.grid2{gap:10px}.compat{font-size:11px}}@media(max-width:350px){.grid2{grid-template-columns:1fr}.person-title{flex-wrap:wrap}.setup .photos{gap:6px}.chat-head .avatar{display:none}}
 
 /* FoodDate identity — crisp typography, white space, one signature red. */
@@ -57,7 +57,7 @@ body{overflow-x:hidden} .top{height:72px} .app{max-width:1000px;padding-top:32px
 
 .logo{color:var(--red)}.settings{max-width:620px;margin:auto}.settings-group{margin:26px 0}.settings-group h2{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:8px}.setting-row{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:#fff;width:100%;padding:17px 2px;min-height:54px;border-bottom:0;color:var(--ink);font-size:15px}.setting-row + .setting-row{border-top:1px solid var(--line)}.dialog .setting-row + .btn.full{margin-top:var(--space-4)}.setting-row:hover{color:var(--red)}.setting-row.danger{color:var(--red)}.setting-row span:last-child{color:var(--muted)}.safety-link{font-size:13px;font-weight:600;background:transparent;color:var(--muted);padding:10px 4px}.legal-links{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:16px}.consent{display:flex;align-items:flex-start;gap:9px;font-size:13px;line-height:1.5;margin:15px 0}.consent input{width:18px;height:18px;flex:none;accent-color:var(--red)}.dialog{max-height:85dvh;overflow:auto;text-align:left}.dialog .btn{margin-top:8px}.dialog h2{margin-bottom:12px}.dialog p{margin:8px 0}.dialog select,.dialog textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}.dialog textarea{min-height:90px;resize:vertical}.chat-head .safety-link{white-space:nowrap}.settings .muted{line-height:1.5}
 
-.meetup-toolbar{padding:10px 16px;border-top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--paper)}.meetup-toolbar button{display:inline-flex;align-items:center;gap:8px;color:var(--red);background:transparent;font-weight:700;font-size:13px;padding:7px 0}.meetup-toolbar svg,.meetup-card svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.meetup-card{border:1px solid var(--line);border-radius:12px;background:var(--paper);align-self:flex-start;width:min(100%,380px);overflow:hidden;color:var(--ink);flex-shrink:0}.meetup-card.mine{align-self:flex-end}.meetup-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 15px;border-bottom:1px solid var(--line);font-size:13px;font-weight:700}.meetup-card-head span:first-child{display:flex;align-items:center;gap:7px}.meetup-state{font-size:11px;font-weight:700;color:var(--muted);background:#f2f2f2;border-radius:5px;padding:5px 7px;text-align:center}.meetup-state.pending{color:#80500e;background:#fff2d9}.meetup-state.accepted{color:var(--leaf-dark);background:#e9f5ed}.meetup-details{padding:15px;display:grid;gap:13px}.meetup-details div{display:grid;gap:4px;overflow-wrap:anywhere}.meetup-details small{font-size:11px;color:var(--muted)}.meetup-details strong{font-size:15px;line-height:1.3;white-space:pre-wrap}.meetup-details p{font-size:12px;color:var(--muted);line-height:1.4}.meetup-actions{padding:0 15px 14px;display:flex;flex-wrap:wrap;gap:8px}.meetup-actions button{flex:1;min-height:40px;padding:9px;font-size:12px}.meetup-card time{display:block;padding:0 15px 12px;font-size:10px;color:var(--muted);text-align:right}.meetup-form-note{font-size:12px;color:var(--muted);margin-bottom:15px}.meetup-toolbar .small{font-size:11px}.meetup-form input{min-width:0}.meetup-form .grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.meetup-toolbar{padding:10px 16px;border-top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--paper)}.meetup-toolbar button{display:inline-flex;align-items:center;gap:8px;color:var(--red);background:transparent;font-weight:700;font-size:13px;padding:7px 0}.meetup-toolbar svg,.meetup-card svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.meetup-card{border:1px solid var(--line);border-radius:12px;background:var(--paper);align-self:flex-start;width:min(100%,380px);overflow:hidden;color:var(--ink);flex-shrink:0}.meetup-card.mine{align-self:flex-end}.meetup-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 15px;border-bottom:1px solid var(--line);font-size:13px;font-weight:700}.meetup-card-head span:first-child{display:flex;align-items:center;gap:7px}.meetup-state{font-size:11px;font-weight:700;color:var(--muted);background:#f2f2f2;border-radius:5px;padding:5px 7px;text-align:center}.meetup-state.pending{color:#80500e;background:#fff2d9}.meetup-state.accepted{color:var(--berry-dark);background:var(--redlight)}.meetup-details{padding:15px;display:grid;gap:13px}.meetup-details div{display:grid;gap:4px;overflow-wrap:anywhere}.meetup-details small{font-size:11px;color:var(--muted)}.meetup-details strong{font-size:15px;line-height:1.3;white-space:pre-wrap}.meetup-details p{font-size:12px;color:var(--muted);line-height:1.4}.meetup-actions{padding:0 15px 14px;display:flex;flex-wrap:wrap;gap:8px}.meetup-actions button{flex:1;min-height:40px;padding:9px;font-size:12px}.meetup-card time{display:block;padding:0 15px 12px;font-size:10px;color:var(--muted);text-align:right}.meetup-form-note{font-size:12px;color:var(--muted);margin-bottom:15px}.meetup-toolbar .small{font-size:11px}.meetup-form input{min-width:0}.meetup-form .grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 /* Compact inline consent: legal links must not inherit toolbar button spacing. */
 .consent{display:flex;align-items:flex-start;gap:10px;margin:16px 0;font-size:13px;line-height:1.5;font-weight:400;text-align:left}
 .consent input[type="checkbox"]{appearance:auto;-webkit-appearance:auto;flex:0 0 18px;width:18px;height:18px;min-height:0;margin:1px 0 0;padding:0;accent-color:var(--red);cursor:pointer}
@@ -280,7 +280,7 @@ html,body,*{scrollbar-width:none!important;scrollbar-gutter:auto}
 .nav button,.nav button.active,.nav button:active{font-weight:600;justify-content:center;transform:none;transition:none}
 @media(min-width:761px){.nav{width:432px;gap:8px}}
 .presence{display:block;font-size:12px;color:var(--muted);margin-top:5px}
-.presence.online{color:var(--leaf-dark)}
+.presence.online{color:var(--berry-dark)}
 .location-filter{display:block;color:var(--red);font-weight:600;background:none;padding:6px 0;font-size:13px;text-align:left;overflow-wrap:anywhere}
 .secret-likes{display:flex;justify-content:center;gap:12px;margin:22px auto;overflow:hidden;padding:8px}
 .secret-likes span{width:88px;height:110px;border-radius:20px;background:radial-gradient(circle at 50% 34%,#d89986 20%,transparent 21%),radial-gradient(ellipse at 50% 110%,#bd655a 46%,#f7dfce 47%);filter:blur(6px)}
@@ -1632,11 +1632,11 @@ body .dialog .heart-shop .plan-options button{min-height:48px;padding:10px 14px;
 body .dialog .heart-shop>.btn{margin:0;min-height:48px}
 
 #root .deck-actions button.claim:enabled{
- position:relative;isolation:isolate;overflow:hidden;background:var(--leaf);
+ position:relative;isolation:isolate;overflow:hidden;background:var(--berry);
  color:white
 }
 #root .deck-actions button.claim:enabled .reward-fill{
- position:absolute;inset:0;pointer-events:none;background:var(--leaf-dark);
+ position:absolute;inset:0;pointer-events:none;background:var(--berry-dark);
  transform-origin:bottom;transform:scaleY(var(--reward-progress,0))
 }
 #root .deck-actions button.claim .gift-icon{
@@ -1664,10 +1664,10 @@ body .dialog .heart-shop .shop-reward:disabled{background:#eff0f3;color:#777b85}
 .gift-icon{width:24px;height:24px;flex:none}
 #root .deck-actions .claim .gift-icon{width:30px;height:30px;color:inherit}
 #root .deck-actions .claim:disabled,body .dialog .heart-shop .shop-reward:disabled{
- background:#daeee3!important;color:var(--leaf-dark)!important;opacity:1
+ background:var(--redlight)!important;color:var(--berry-dark)!important;opacity:1
 }
-body .dialog .heart-shop .shop-reward:not(:disabled){background:var(--leaf);color:white}
-body .dialog .heart-shop .shop-reward:not(:disabled):active{background:var(--leaf-dark)}
+body .dialog .heart-shop .shop-reward:not(:disabled){background:var(--berry);color:white}
+body .dialog .heart-shop .shop-reward:not(:disabled):active{background:var(--berry-dark)}
 
 body #root .deck-actions .charge .token-heart{width:var(--ui-icon);height:var(--ui-icon);color:white}
 
@@ -1734,7 +1734,7 @@ body #root :is(.entry,.signup-flow) button.btn.full:enabled:active{filter:bright
 #root .entry-head h1{font-size:var(--profile-name-size);font-weight:750;line-height:1.12;margin:0;flex:1;color:var(--ink)}
 #root .entry-head .entry-back{display:grid;place-items:center;width:48px;height:48px;border:0;background:transparent;color:var(--control-ink);margin-left:-12px;padding:0}
 #root .entry-head .entry-back svg{width:26px;height:26px;stroke:currentColor;stroke-width:1.9;fill:none;transform:rotate(180deg)}
-#root .entry-head .token-heart{width:28px;height:28px}
+#root .entry-head .brand-mark{width:28px;height:28px}
 #root .entry-head .step-number{font-size:14px;font-weight:650;color:var(--muted);font-variant-numeric:tabular-nums}
 #root .signup-flow .step-track{display:flex;gap:6px;margin:-10px 0 24px}
 .step-track i{flex:1;height:4px;border-radius:4px;background:#e6e7ea}
@@ -1853,7 +1853,7 @@ body #root .top .nav button.gift-ready::after{
  border:2px solid white;border-radius:50%;pointer-events:none;
  display:grid;place-items:center;color:white;background:var(--berry);font:700 11px/1 Arial;
 }
-body #root .top .nav button.gift-ready::after{content:'';background:var(--leaf)}
+body #root .top .nav button.gift-ready::after{content:'';background:var(--berry)}
 body #root .top .nav button .invitation-badge.wide{font-size:9px;}
 body svg.ui-glyph{display:block;flex:none;width:var(--ui-icon);height:var(--ui-icon);fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 body :is(#root,#overlay) svg.ui-glyph.row-arrow{width:var(--ui-icon)!important;height:var(--ui-icon)!important;stroke-width:1.9!important}
@@ -1941,7 +1941,18 @@ body #root .entry.compact #auth-form{gap:10px}
 body #root .entry.compact .entry-head{height:46px;margin-bottom:8px}
 body #root .entry.compact footer{display:none}
 body #root .deck-actions button[aria-label=Pass].held{background:#c4c8d0}
-body #root .deck-actions button[aria-label=Pass]:not(.held){background:#fff}
+body #root .deck-actions :is(button[aria-label=Pass],button.deck-edit){background:white}
+body #root .deck-actions :is(button[aria-label=Pass],button.deck-edit):active{background:#e4e5e9}
+body #root .deck-actions button.charge{background:var(--berry)}
+body #root .deck-actions button.charge:active,body #root .deck-actions button.claim:enabled:active{background:var(--berry-dark)}
+body #overlay .dialog:has(.match-celebration){background:white;padding:24px}
+body #overlay .match-celebration .match-choices .close-icon{top:8px;right:10px;margin:0}
+body #overlay .match-celebration .match-pair{margin:18px auto 28px}
+body #overlay .match-celebration .match-pair .avatar{width:clamp(72px,21vw,92px);height:clamp(72px,21vw,92px);border:3px solid white}
+body #overlay .match-celebration .match-pair>img{width:46px;height:46px;padding:2px;bottom:-14px;animation:none}
+body #overlay .match-celebration h2{color:var(--ink);font-size:26px;line-height:1.2;margin:0 0 8px}
+body #overlay .match-celebration p{margin:0 auto 22px;line-height:1.4;color:var(--muted)}
+body #overlay .match-celebration .match-choices button.btn{height:54px;border-radius:16px;margin:0;font-size:16px}
 body :is(#root,#overlay) svg.ui-glyph{stroke-width:1.9!important;stroke-linecap:round;stroke-linejoin:round}
 body #root .deck-card .deck-info{scroll-padding-bottom:calc(var(--rail-height) + 28px)}
 body #root :is(.entry,.signup-flow) .field :is(input,textarea,select):focus{border-color:var(--berry)}
@@ -1955,7 +1966,7 @@ body #root .top>.wordmark{white-space:nowrap}
 @media(max-width:360px){body #root .top>.wordmark{font-size:21px}}
 
 </style>
-</head><body><div id="root"><div class="launch-icon"><svg width="112" height="112" xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3.6 30 30" role="img" aria-label="FoodDate"><path fill="#ed2448" stroke="#ed2448" stroke-width="1.9" stroke-linejoin="round" d="M12 5.55 10.85 4.4A5.25 5.25 0 0 0 3.4 11.85L11.32 19.77Q12 20.45 12.68 19.77L20.6 11.85A5.25 5.25 0 0 0 13.15 4.4Z"/></svg></div></div><div id="overlay"></div>
+</head><body><div id="root"><div class="launch-icon"><svg width="112" height="112" xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3.6 30 30" role="img" aria-label="FoodDate"><path fill="#ed2448" stroke="#ed2448" stroke-width="1.9" stroke-linejoin="round" d="M12 5.55 10.85 4.4A5.25 5.25 0 0 0 3.4 11.85L11.32 19.77Q12 20.45 12.68 19.77L20.6 11.85A5.25 5.25 0 0 0 13.15 4.4Z"/><g fill="white" transform="translate(12 10.65) scale(.1)"><g transform="rotate(-44)"><path d="M-15 -66Q-12 -68 -11 -64L-10 -41Q-10 -38 -7 -38T-4 -41L-3 -65Q0 -70 3 -65L4 -41Q4 -38 7 -38T10 -41L11 -64Q12 -68 15 -66L17 -39C17 -26 5 -27 4 -17L6.8 56A6.8 6.8 0 0 1 -6.8 56L-4 -17C-5 -27 -17 -26 -17 -39Z"/></g><g transform="rotate(44)"><path d="M0 -67C-10 -67 -16 -53 -16 -43C-16 -25 -5 -28 -4 -17L-6.8 56A6.8 6.8 0 0 0 6.8 56L4 -17C5 -28 16 -25 16 -43C16 -53 10 -67 0 -67Z"/></g></g></svg></div></div><div id="overlay"></div>
 <script>
 // Allow native editing and paste without exporting selected content.
 for(const type of ['copy','cut','dragstart']){
@@ -2013,8 +2024,8 @@ async function preparePhotos(people){
 function heartIcon(style='token-heart'){
  return `<svg class="${style}" viewBox="0 -0.6 24 24" aria-hidden="true"><path d="M12 5.55 10.85 4.4A5.25 5.25 0 0 0 3.4 11.85L11.32 19.77Q12 20.45 12.68 19.77L20.6 11.85A5.25 5.25 0 0 0 13.15 4.4Z"/></svg>`;
 }
-const brandMark=()=>heartIcon('token-heart brand-mark');
-/* Lucide 0.468.0 with custom rounded paths on the same 24-unit grid.
+const brandMark=()=>`<svg class="brand-mark" xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3.6 30 30" role="img" aria-label="FoodDate"><path fill="#ed2448" stroke="#ed2448" stroke-width="1.9" stroke-linejoin="round" d="M12 5.55 10.85 4.4A5.25 5.25 0 0 0 3.4 11.85L11.32 19.77Q12 20.45 12.68 19.77L20.6 11.85A5.25 5.25 0 0 0 13.15 4.4Z"/><g fill="white" transform="translate(12 10.65) scale(.1)"><g transform="rotate(-44)"><path d="M-15 -66Q-12 -68 -11 -64L-10 -41Q-10 -38 -7 -38T-4 -41L-3 -65Q0 -70 3 -65L4 -41Q4 -38 7 -38T10 -41L11 -64Q12 -68 15 -66L17 -39C17 -26 5 -27 4 -17L6.8 56A6.8 6.8 0 0 1 -6.8 56L-4 -17C-5 -27 -17 -26 -17 -39Z"/></g><g transform="rotate(44)"><path d="M0 -67C-10 -67 -16 -53 -16 -43C-16 -25 -5 -28 -4 -17L-6.8 56A6.8 6.8 0 0 0 6.8 56L4 -17C5 -28 16 -25 16 -43C16 -53 10 -67 0 -67Z"/></g></g></svg>`;
+/* Lucide 0.468.0, 24-unit grid.
 ISC License
 
 Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
@@ -2032,26 +2043,26 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 */
 const ico={
- "settings": "<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\" />  <circle cx=\"12\" cy=\"12\" r=\"3\" />",
- "pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" />  <circle cx=\"12\" cy=\"10\" r=\"3\" />",
- "discover": "<circle cx=\"11\" cy=\"11\" r=\"8\" />  <path d=\"m21 21-4.3-4.3\" />",
- "filters": "<path d=\"M3 7H6M12 7H21M3 17H12M18 17H21M12 7A3 3 0 1 1 6 7A3 3 0 1 1 12 7M18 17A3 3 0 1 1 12 17A3 3 0 1 1 18 17\"/>",
- "matches": "<path d=\"M8 17H7L2.5 20V9A5 5 0 0 1 7.5 4H13A5 5 0 0 1 18 9V10M14 10H18A4 4 0 0 1 22 14V21L18.5 19H14A4 4 0 0 1 10 15V14A4 4 0 0 1 14 10Z\"/>",
- "profile": "<path d=\"M16 6.7A4 4 0 1 1 8 6.7A4 4 0 1 1 16 6.7ZM12 13.5C7.5 13.5 4 16 4 19.5Q4 21.5 6.5 21.5H17.5Q20 21.5 20 19.5C20 16 16.5 13.5 12 13.5Z\"/>",
- "x": "<path d=\"M3 3L21 21M21 3L3 21\"/>",
- "send": "<path d=\"m5 12 7-7 7 7\" />  <path d=\"M12 19V5\" />",
- "arrow": "<path d=\"M9 5L16 12L9 19\"/>",
- "more": "<circle cx=\"12\" cy=\"12\" r=\"1\" />  <circle cx=\"19\" cy=\"12\" r=\"1\" />  <circle cx=\"5\" cy=\"12\" r=\"1\" />",
- "edit": "<path d=\"M4 15L15.3 3.7A3.54 3.54 0 0 1 20.3 8.7L9 20L3 21ZM13.5 5.5L18.5 10.5\"/>",
- "gift": "<path d=\"M5 12V18Q5 21 8 21H16Q19 21 19 18V12M12 8V21M5 8H19Q21 8 21 10Q21 12 19 12H5Q3 12 3 10Q3 8 5 8ZM12 8C4 8 5 2.5 8 2.5Q11 2.5 12 8Q13 2.5 16 2.5C19 2.5 20 8 12 8Z\"/>",
- "lock": "<path d=\"M7 10V7A5 5 0 0 1 17 7V10M8 10H16Q20 10 20 14V17Q20 21 16 21H8Q4 21 4 17V14Q4 10 8 10ZM12 15V16.5\"/>",
- "share": "<path d=\"M4 13V17Q4 21 8 21H16Q20 21 20 17V13M12 15V3M7 8L12 3L17 8\"/>",
- "chatPin": "<path d=\"M12 17v5\" />  <path d=\"M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z\" />",
- "calendar": "<path d=\"M7 2.5V6M17 2.5V6M3 10H21M8 4H16Q21 4 21 9V16Q21 21 16 21H8Q3 21 3 16V9Q3 4 8 4ZM12 13V18M9.5 15.5H14.5\"/>",
- "card": "<path d=\"M7 4H17Q22 4 22 9V15Q22 20 17 20H7Q2 20 2 15V9Q2 4 7 4ZM2 10H22M6 15H10\"/>",
- "cutlery": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" />  <path d=\"M7 2v20\" />  <path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\" />",
- "hide": "<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49\" />  <path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\" />  <path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\" />  <path d=\"m2 2 20 20\" />",
- "report": "<path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\" />  <line x1=\"4\" x2=\"4\" y1=\"22\" y2=\"15\" />"
+ "settings": "<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />",
+ "pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /> <circle cx=\"12\" cy=\"10\" r=\"3\" />",
+ "discover": "<circle cx=\"11\" cy=\"11\" r=\"8\" /> <path d=\"m21 21-4.3-4.3\" />",
+ "filters": "<line x1=\"21\" x2=\"14\" y1=\"4\" y2=\"4\" /> <line x1=\"10\" x2=\"3\" y1=\"4\" y2=\"4\" /> <line x1=\"21\" x2=\"12\" y1=\"12\" y2=\"12\" /> <line x1=\"8\" x2=\"3\" y1=\"12\" y2=\"12\" /> <line x1=\"21\" x2=\"16\" y1=\"20\" y2=\"20\" /> <line x1=\"12\" x2=\"3\" y1=\"20\" y2=\"20\" /> <line x1=\"14\" x2=\"14\" y1=\"2\" y2=\"6\" /> <line x1=\"8\" x2=\"8\" y1=\"10\" y2=\"14\" /> <line x1=\"16\" x2=\"16\" y1=\"18\" y2=\"22\" />",
+ "matches": "<path d=\"M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z\" /> <path d=\"M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1\" />",
+ "profile": "<path d=\"M18 20a6 6 0 0 0-12 0\" /> <circle cx=\"12\" cy=\"10\" r=\"4\" /> <circle cx=\"12\" cy=\"12\" r=\"10\" />",
+ "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />",
+ "send": "<path d=\"m5 12 7-7 7 7\" /> <path d=\"M12 19V5\" />",
+ "arrow": "<path d=\"m9 18 6-6-6-6\" />",
+ "more": "<circle cx=\"12\" cy=\"12\" r=\"1\" /> <circle cx=\"19\" cy=\"12\" r=\"1\" /> <circle cx=\"5\" cy=\"12\" r=\"1\" />",
+ "edit": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /> <path d=\"m15 5 4 4\" />",
+ "gift": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\" /> <path d=\"M12 8v13\" /> <path d=\"M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7\" /> <path d=\"M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5\" />",
+ "lock": "<circle cx=\"12\" cy=\"16\" r=\"1\" /> <rect x=\"3\" y=\"10\" width=\"18\" height=\"12\" rx=\"2\" /> <path d=\"M7 10V7a5 5 0 0 1 10 0v3\" />",
+ "share": "<path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\" /> <polyline points=\"16 6 12 2 8 6\" /> <line x1=\"12\" x2=\"12\" y1=\"2\" y2=\"15\" />",
+ "chatPin": "<path d=\"M12 17v5\" /> <path d=\"M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z\" />",
+ "calendar": "<path d=\"M8 2v4\" /> <path d=\"M16 2v4\" /> <path d=\"M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8\" /> <path d=\"M3 10h18\" /> <path d=\"M16 19h6\" /> <path d=\"M19 16v6\" />",
+ "card": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\" /> <line x1=\"2\" x2=\"22\" y1=\"10\" y2=\"10\" />",
+ "cutlery": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" /> <path d=\"M7 2v20\" /> <path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\" />",
+ "hide": "<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49\" /> <path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\" /> <path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\" /> <path d=\"m2 2 20 20\" />",
+ "report": "<path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\" /> <line x1=\"4\" x2=\"4\" y1=\"22\" y2=\"15\" />"
 };
 function glyph(key,extra=''){
  const view='0 0 24 24';
@@ -2131,14 +2142,14 @@ function rememberAlerts(){
 }
 let invitationCount=0,invitationRequest=0;
 function invitationBadge(){
- return invitationCount?`<span class="invitation-badge${invitationCount>9?' wide':''}" aria-label="${invitationCount} pending date invitations">${invitationCount>99?'99+':invitationCount}</span>`:'';
+ return invitationCount?'<span class="invitation-badge" aria-hidden="true"></span>':'';
 }
 function signalInvites(dates){
  if(!dates||!user)return;
  const previousCount=invitationCount;
  invitationCount=dates.filter(d=>d.status==='pending'&&d.proposer!==user.id&&Date.parse(d.meeting_at)>Date.now()).length;
  const tab=root.querySelector('.nav [data-value="matches"]');
- if(tab&&previousCount!==invitationCount){tab.querySelector('.invitation-badge')?.remove();tab.insertAdjacentHTML('beforeend',invitationBadge())}
+ if(tab&&previousCount!==invitationCount){tab.setAttribute('aria-label',invitationCount?'Matches, pending invitations':'Matches');tab.querySelector('.invitation-badge')?.remove();tab.insertAdjacentHTML('beforeend',invitationBadge())}
 }
 async function refreshInvites(){
  if(page==='matches')return;
@@ -2207,7 +2218,7 @@ function tabTitle(){
  const total=page==='matches'?matches.length:page==='likes'?incomingTotal:null;
  return `<span class="logo wordmark tab-title" role="heading" aria-level="1">${label}${total===null?'':'<span class="likes-count">'+total+'</span>'}</span>`;
 }
-function top(setup=false){const active=page==='settings'?settingsOrigin:page;return `<header class="top">${page==='likes'&&candidateIndex>=0?'<div class="likes-header"><button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button><strong>Likes you</strong></div>':tabTitle()}${setup?'':`<nav class="nav" aria-label="Main navigation">${['discover','likes','matches','profile'].map(n=>`<button aria-current="${active===n?'page':'false'}" class="${active===n?'active':''} ${n==='profile'&&canClaim()?'gift-ready':''}"  data-action="nav" data-value="${n}" aria-label="${n[0].toUpperCase()+n.slice(1)}"><span class="nav-content">${n==="likes"?heartIcon():icon(n)}</span>${n==='matches'?invitationBadge():''}</button>`).join('')}</nav><div class="header-actions">${headerAction()}</div>`}</header>`}
+function top(setup=false){const active=page==='settings'?settingsOrigin:page;return `<header class="top">${page==='likes'&&candidateIndex>=0?'<div class="likes-header"><button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button><strong>Likes you</strong></div>':tabTitle()}${setup?'':`<nav class="nav" aria-label="Main navigation">${['discover','likes','matches','profile'].map(n=>`<button aria-current="${active===n?'page':'false'}" class="${active===n?'active':''} ${n==='profile'&&canClaim()?'gift-ready':''}"  data-action="nav" data-value="${n}" aria-label="${n==='profile'&&canClaim()?'Profile, gift available':n==='matches'&&invitationCount?'Matches, pending invitations':n[0].toUpperCase()+n.slice(1)}"><span class="nav-content">${n==="likes"?heartIcon():icon(n)}</span>${n==='matches'?invitationBadge():''}</button>`).join('')}</nav><div class="header-actions">${headerAction()}</div>`}</header>`}
 function entryHeader(action,title,stepLabel=''){
  return `<button type="button" class="entry-back" data-action="${action}" aria-label="Back">${rowArrow}</button><h1>${title}</h1>${stepLabel||brandMark()}`;
 }
@@ -2360,238 +2371,6 @@ function setupError(msg,selector){error(msg);toast(msg);const field=document.que
  else if(document.activeElement!==field)document.activeElement?.blur();
  field.focus({preventScroll:true});
 }}
-function personCard(p,own=false){const photos=(p.photos||[]).map(imgURL).filter(Boolean),idx=Math.max(0,Math.min(photoIndex,Math.max(0,photos.length-1)));return `<article class="profile-card" id="swipe-card"><div class="profile-visual" data-gallery data-count="${photos.length}" data-index="${idx}" role="region" aria-label="${E(p.name)}’s photos" ${photos.length>1?'tabindex="0"':''}><div class="profile-photo"><div class="photo-track" style="--position:${-100*idx}%">${(photos.length?photos:['']).map((src,i)=>`<div class="photo-slide" style="left:${100*i}%;width:100%" aria-hidden="${i!==idx}"><span class="avatar-fallback">${icon('profile')}<span>${src?'Photo unavailable':'No photo yet'}</span></span>${src?`<img data-await-photo decoding="async" src="${src}" alt="${E(p.name)} — photo ${i+1}" draggable="false" ${i===idx?'fetchpriority="high"':''} onerror="this.remove()">`:''}</div>`).join('')}</div></div><div class="profile-caption"><div class="identity-line"><h2>${E(p.name)}, ${E(p.birthdate?yearsOld(p.birthdate):p.age)}</h2></div></div>
- <div class="portrait-tools">${own?'':`<button class="profile-options" data-action="safety" aria-label="Report or block profile">${moreIcon}</button>`}</div>
- ${photos.length>1?`<span class="sr-only photo-status" aria-live="polite" aria-atomic="true">Photo ${idx+1} of ${photos.length}</span>
- <button class="portrait-page prev" aria-label="Previous photo" ${idx===0?'hidden':''}></button>
- <button class="portrait-page next" aria-label="Next photo" ${idx===photos.length-1?'hidden':''}></button>`:''}
- ${profileSummary(p)}</div></article>`}
-function profileSummary(p){
- const cutlery=glyph('cutlery');
- const card=glyph('card');
- const groups=[
-  ['Payment',card,[['Who pays?',payLabels[p.pay]]]],
-  ['Food',cutlery,[['My favourites',(p.likes||[]).filter(Boolean).join(', ')],['Not for me',(p.dislikes||[]).filter(Boolean).join(', ')]]],
-  ['Dating',heartIcon('token-heart dating-symbol'),[['Gender',genderLabels[p.gender]],['Interested in',genderLabels[p.want]||(p.fictional?'Everyone':'')],['Location',[p.city,p.country].filter(Boolean).join(', ')]]]
- ];
- let buttons='',panels='';
- for(const [key,symbol,rows] of groups){
-  const details=rows.filter(([,answer])=>answer?.trim()).map(([label,answer])=>`<dt>${label}</dt><dd>${E(answer)}</dd>`).join('');
-  if(!details)continue;
-  buttons+=`<button type="button" data-detail="${key}" aria-expanded="false">${symbol}${key}</button>`;
-  panels+=`<aside class="portrait-note" data-panel="${key}" aria-label="${key}" hidden><button type="button" aria-label="Close ${key}">${icon('x')}</button><dl>${details}</dl></aside>`;
- }
- return `<div class="portrait-menu">${buttons}</div>${panels}`;
-}
-function showPhoto(index,gallery=overlay.querySelector('[data-gallery]')||root.querySelector('[data-gallery]')){
- if(!gallery)return;
- const n=+gallery.dataset.count;
- if(!n)return;
- const i=Math.max(0,Math.min(index,n-1));
- const track=gallery.querySelector('.photo-track');
- track.style.setProperty('--position',(-100*i)+'%');
- photoIndex=i;gallery.dataset.index=i;
- gallery.querySelectorAll('.photo-slide').forEach((el,j)=>{
-  el.style.visibility=i===j?'visible':'hidden';
-  el.setAttribute('aria-hidden',String(j!==i));
- });
- const status=gallery.querySelector('.photo-status');
- if(status){
-  status.textContent=`Photo ${i+1} of ${n}`;
-  gallery.querySelector('.prev').hidden=i===0;
-  gallery.querySelector('.next').hidden=i===n-1;
- }
-}
-
-function bindTour(gallery,pending=[],detail=()=>{}){
- const matched=!!gallery.closest('.match-profile'),own=!!gallery.closest('.profile-tab');
- const empty=!!gallery.closest('.vacant');
- const bar=matched?document.createElement('div'):gallery.closest('section')?.querySelector('.swipe-actions');
- if(!bar||bar.classList.contains('tour'))return false;
- const photos=Number(gallery.dataset.count)||0;
- const stops=['Payment','Food','Dating'].map((key,i)=>({
-  index:Math.min(i,photos-1),key:gallery.querySelector('[data-panel="'+key+'"]')?key:''
- }));
- const total=stops.length;
- const autoLike=!matched&&!own&&!empty;
- const steps=autoLike?total+1:total;
- gallery.classList.add('exploring');
- gallery.querySelectorAll('.portrait-note button').forEach(button=>{
-  button.onclick=e=>{e.stopPropagation();detail('')};
- });
- if(matched)gallery.append(bar);
- bar.classList.add('tour');
- bar.querySelector('[data-value=yes]')?.remove();
- const bars=document.createElement('div');
- bars.className='tour-bars';bars.setAttribute('aria-hidden','true');
- bars.innerHTML='<i></i>'.repeat(total);gallery.append(bars);
- const slider=document.createElement('button');
- slider.type='button';
- slider.className='journey has-goal';
- slider.innerHTML='<span aria-hidden="true" class="like-goal">'+icon('heart')+'</span>'+
-  '<span class="progress-label filled" aria-hidden="true"></span>'+
-  '<span class="slide-thumb" aria-hidden="true">'+rowArrow+'</span>';
- bar.append(slider);
- let visibleStep=-1;
- let stage=-1,drag=null,sending=false,ignoreClick=false;
- function display(n){
-  const i=Math.max(0,Math.min(total,n));
-  if(stage===i&&visibleStep===i)return;
-  stage=i;
-  slider.classList.toggle('at-start',i===0);
-  slider.style.setProperty('--fill',100*i/steps+'%');
-  slider.style.setProperty('--fraction',i/steps);
-  slider.setAttribute('aria-label',i===total?(autoLike?'Like':'Restart preview'):'Next, '+i+' of '+total);
-  showStep(i);
- }
- function showStep(i){
-  if(visibleStep!==-1&&visibleStep!==i)haptic('threshold');
-  visibleStep=i;
-  [...bars.children].forEach((el,j)=>el.classList.toggle('done',j<i));
-  const {index,key}=i===0?{index:photos?0:-1,key:''}:stops[i-1];
-  const paint=()=>{
-   if(visibleStep!==i||!gallery.isConnected)return;
-   if(index>=0)showPhoto(index,gallery);
-   detail(key);
-  };
-  if(pending[index])pending[index].then(paint);else paint();
- }
- function browse(direction){
-  if(drag||sending)return;
-  if(stage===total){
-   showStep(1+(visibleStep-1+direction+total)%total);
-   return;
-  }
-  const next=stage+direction;
-  display(next>total?1:next<0?total:next);
- }
- slider.onpointerdown=startSlide;
- slider.onpointermove=moveSlide;
- slider.onpointerup=slider.onpointercancel=slider.onlostpointercapture=finish;
- function startSlide(e){
-  if(sending||drag||!e.isPrimary||e.button!==0)return;
-  ignoreClick=false;
-  const bounds=slider.getBoundingClientRect();
-  slider.setPointerCapture(e.pointerId);
-  const travel=Math.max(1,bounds.width-bounds.height);
-  const center=bounds.left+bounds.height/2+travel*stage/steps;
-  const offset=Math.abs(center-e.clientX)<=bounds.height/2?e.clientX-center:0;
-  drag={id:e.pointerId,start:e.clientX,stage,left:bounds.left+bounds.height/2+offset,width:travel};
- }
- function moveSlide(e){
-  if(drag?.id!==e.pointerId)return;
-  if(!ignoreClick&&Math.abs(e.clientX-drag.start)<6)return;
-  ignoreClick=true;
-  slider.classList.add('scrubbing');
-  const fraction=(e.clientX-drag.left)/drag.width;
-  display(Math.round(fraction*steps));
-  {
-   const armed=fraction>=.96&&e.clientX-drag.start>=12;
-   if(armed&&!drag.armed)haptic('threshold');
-   drag.armed=armed;
-   slider.classList.toggle('armed',armed);
-   if(armed)slider.style.setProperty('--fraction',1);
-   else slider.style.setProperty('--fraction',stage/steps);
-  }
- }
- function finish(e){
-  if(drag?.id!==e.pointerId)return;
-  const gesture=drag;
-  drag=null;
-  slider.classList.remove('scrubbing','armed');
-  slider.style.setProperty('--fraction',stage/steps);
-  if(e.type!=='pointerup'){
-   ignoreClick=true;display(gesture.stage);return;
-  }
-  if(gesture.armed&&e.clientX>=gesture.left+.96*gesture.width)void activate();
- }
- slider.onclick=e=>{
-  e.stopPropagation();
-  if(sending||drag)return;
-  if(ignoreClick&&e.detail!==0){ignoreClick=false;return}
-  if(stage===total)void activate();
-  else browse(1);
- };
- async function activate(){
-  if(sending||stage!==total||!slider.isConnected)return;
-  if(!autoLike){
-   display(0);
-   if(own)pulseVisual(gallery);
-   return;
-  }
-  sending=true;
-  try{await swipe('yes')}finally{sending=false}
- }
- function keysForTour(e){
-  if(e.repeat&&(e.key==='Enter'||e.key===' ')){e.preventDefault();return}
-  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
-   e.preventDefault();browse(e.key==='ArrowLeft'?-1:1);
-  }else if(!sending&&!drag&&(e.key==='Home'||e.key==='End')){
-   e.preventDefault();display(e.key==='Home'?0:total);
-  }
- }
- slider.onkeydown=keysForTour;
- gallery.addEventListener('click',e=>{
-  if(e.target.closest('button,a,input,.tour')||e.defaultPrevented)return;
-  const rect=gallery.getBoundingClientRect();
-  browse(e.clientX<rect.left+rect.width/2?-1:1);
- });
- gallery.addEventListener('keydown',e=>{if(e.target===gallery)keysForTour(e)});
- display(0);
- return true;
-}
-function bindGallery(){
- const gallery=overlay.querySelector('[data-gallery]')||root.querySelector('[data-gallery]');
- if(!gallery)return;
- const photo=gallery.querySelector('.profile-photo');
- const slides=[...gallery.querySelectorAll('.photo-slide')];
- const pending=slides.map((slide,i)=>{
-  const img=slide.querySelector('img');
-  if(!img?.decode||!img.hasAttribute('data-await-photo'))return null;
-  img.loading='eager';
-  return revealPhoto(img).then(()=>{pending[i]=null});
- });
- let intent=0,active='';
- function detail(key){
-  active=key;
-  for(const button of gallery.querySelectorAll('[data-detail]'))button.setAttribute('aria-expanded',String(button.dataset.detail===key));
-  for(const panel of gallery.querySelectorAll('[data-panel]')){
-   panel.hidden=panel.dataset.panel!==key;
-   if(!panel.hidden)panel.scrollTop=0;
-  }
- }
- if(bindTour(gallery,pending,detail))return;
- function step(direction){
-  const request=++intent,index=+gallery.dataset.index;
-  const next=index+direction;
-  if(next<0||next>=slides.length)return;
-  const reveal=()=>{
-   if(request!==intent||!gallery.isConnected)return;
-   countClick(direction>0?'photo-next':'photo-prev',overlay.contains(gallery));
-   showPhoto(next,gallery);
-  };
-  if(pending[next])pending[next].then(reveal);else reveal();
- }
- gallery.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&active){e.stopPropagation();gallery.querySelector('[aria-expanded=true]')?.focus();detail('')}
-  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
- });
- let start=null;
- photo.onpointerdown=e=>{start=[e.clientX,e.clientY]};
- photo.onpointercancel=()=>{start=null};
- gallery.addEventListener('click',e=>{
-  const button=e.target.closest('button');
-  if(button?.dataset.detail){detail(active===button.dataset.detail?'':button.dataset.detail);return}
-  if(button?.closest('.portrait-note')){detail('');return}
-  if(button?.classList.contains('portrait-page')){step(button.classList.contains('next')?1:-1);return}
-  if(!photo.contains(e.target))return;
-  if(start&&Math.hypot(e.clientX-start[0],e.clientY-start[1])>9){start=null;return}
-  start=null;
-  if(active){detail('');return}
-  const rect=photo.getBoundingClientRect();
-  step(e.clientX<rect.left+rect.width/2?-1:1);
- });
-}
 const nativeApp=document.documentElement.classList.contains('native-app');
 let quota=null,checkoutReady=false,checkingOut=false;
 // The original web_app flag enables the server-verified account pass on every platform.
@@ -2609,25 +2388,26 @@ const hasPlus=()=>!!quota?.expires&&Date.parse(quota.expires)>Date.now();
 const leftToday=()=>hasPlus()?Infinity:Math.max(0,quota?.balance||0);
 const canClaim=()=>!!quota&&(quota.claimable||Date.parse(quota.reset)<=Date.now());
 const giftIcon=()=>glyph('gift','gift-icon');
-function giftText(){
- if(canClaim())return 'Claim gift';
- if(!quota)return 'Gift';
- if(!Number.isFinite(Date.parse(quota.reset)))return 'Gift';
- const minutes=Math.max(1,Math.ceil((Date.parse(quota.reset)-Date.now())/60000));
- return 'Next gift in '+(minutes>=60?Math.floor(minutes/60)+'h ':'')+(minutes%60)+'m';
+function giftRemaining(){
+ const ms=Date.parse(quota?.reset)-Date.now();
+ if(!(ms>0))return '';
+ return ms>=3600000?Math.ceil(ms/3600000)+'h':Math.ceil(ms/60000)+'m';
 }
+function giftText(){
+ if(canClaim())return 'Claim 5 likes';
+ const left=giftRemaining();
+ return left?'Next gift in '+left:'Gift';
+}
+let claimingGift=false;
 function refreshGift(){
  const claim=root.querySelector('.deck-actions .claim');
  if(claim){
-  const ready=canClaim(),label=ready?'Hold to claim gift':giftText();
-  claim.disabled=!ready;
-  claim.setAttribute('aria-label',label);
+  const ready=canClaim();
+  claim.disabled=claimingGift||!ready;
+  claim.setAttribute('aria-label',giftText());
   const time=claim.querySelector('.gift-time');
-  const minutes=Math.ceil((Date.parse(quota?.reset)-Date.now())/60000);
-  if(!ready&&minutes>0){
-   time.innerHTML='Next '+giftIcon()+' in '+minutes+'m';
-   claim.setAttribute('aria-label','Next gift in '+minutes+' minutes');
-  }else time.textContent=ready?'':label;
+  const left=giftRemaining();
+  time.innerHTML=!ready&&left?'Next '+giftIcon()+' in '+left:'';
  }
  const tab=root.querySelector('.nav [data-value=profile]');
  if(tab){
@@ -2635,9 +2415,10 @@ function refreshGift(){
   tab.setAttribute('aria-label',canClaim()?'Profile, gift available':'Profile');
  }
  const btn=overlay.querySelector('.shop-reward');
- if(btn){btn.disabled=!canClaim();btn.querySelector('span').textContent=giftText()}
+ if(btn){btn.disabled=claimingGift||!canClaim();btn.querySelector('span').textContent=giftText()}
 }
 setInterval(refreshGift,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshGift()});
 function flyGift(rect){
  const el=document.createElement('div');el.className='gift-flight';el.innerHTML=heartIcon();
  const target=root.querySelector('.wallet-heart')?.getBoundingClientRect();
@@ -2648,11 +2429,13 @@ function flyGift(rect){
 const claimLabel=()=> '';
 const walletText=()=>!quota?'…':hasPlus()?'∞':String(leftToday());
 async function claimDaily(button){
- if(!canClaim())return;
+ if(claimingGift||!canClaim())return;
+ claimingGift=true;
  const owner=user.id;
  button??=root.querySelector('.claim');const rect=button?.getBoundingClientRect();if(button)button.disabled=true;
  try{const result=await rpc('claim_hearts');if(owner===user?.id){quotaRequest++;quota=result;syncWallet();if(result.awarded&&rect)for(let i=0;i<(result.amount||1);i++)setTimeout(()=>flyGift(rect),i*105);const total=overlay.querySelector('.shop-total');if(total)total.innerHTML=icon('heart')+walletText()}}
- catch{if(button)button.disabled=false;toast('Could not claim reward. Try again.')}
+ catch{toast('Could not claim reward. Try again.')}
+ finally{claimingGift=false;refreshGift()}
 }
 function walletPill(){return `<button class="wallet" data-action="premium" aria-label="Like balance and shop"><span class="wallet-heart">${icon('heart')}</span><span class="wallet-count" aria-live="polite">${walletText()}</span></button>`}
 let resetTimer;
@@ -3006,7 +2789,7 @@ const previewObserver=new IntersectionObserver(entries=>{
  }
 });
 function likesPanel(){
- 
+
  if(!incomingTotal)return `<div class="empty-likes">${quietPage('likes')}</div>`;
  return `<ul class="liked-grid">${candidates.map((p,i)=>{
   if(p.locked)return `<li><button class="liked-person locked-like" data-action="unlock-person" data-value="${E(p.id)}" aria-label="Unlock profile for 3 likes">${glyph('lock','lock-symbol')}</button></li>`;
@@ -3035,83 +2818,11 @@ function warmProfiles(){
  }
 }
 function deckShell(own=false){
- const actions=own?`<button class="deck-edit" data-action="edit" aria-label="Edit profile">${glyph('edit')}</button><button class="claim" aria-label="Hold to claim gift" ${canClaim()?'':'disabled'}><span class="reward-fill" aria-hidden="true"></span>${giftIcon()}<span class="gift-time"></span></button>`:
-  `<button aria-label="Pass">${glyph('x')}</button><button aria-label="Hold to send a like" class="charge">${heartIcon()}</button>`;
+ const actions=own?`<button class="deck-edit" data-action="edit" aria-label="Edit profile">${glyph('edit')}</button><button class="claim" aria-label="Claim 5 likes" ${canClaim()?'':'disabled'}>${giftIcon()}<span class="gift-time"></span></button>`:
+  `<button aria-label="Pass">${glyph('x')}</button><button aria-label="Like" class="charge">${heartIcon()}</button>`;
  return `${top()}<main class="deck" data-view="${page}" data-owner-view="${own}"><section class="deck-card"></section>
  <div class="deck-actions">${actions}</div></main>`;
 }
-// Touch screens implicitly capture the initial target, including nested SVGs.
-function releaseDeckPointer(e){
- const target=e.target;
- if(target.hasPointerCapture?.(e.pointerId))target.releasePointerCapture(e.pointerId);
-}
-function deckPress(button){
- const clear=()=>button.classList.remove('held');
- button.onpointerdown=e=>{
-  if(e.button!==0)return;
-  releaseDeckPointer(e);
-  button.classList.add('held');
- };
- button.onpointerleave=button.onpointercancel=button.onpointerup=button.onblur=clear;
- button.onkeydown=e=>{
-  if(['Enter',' '].includes(e.key))button.classList.add('held');
- };
- button.onkeyup=clear;
-}
-let cancelLikeHold=null;
-function bindLikeHold(button,commit){
- button.dataset.ownGesture="hold";
- const duration=650;
- let input=null,frame;
- function cancel(){
-  cancelAnimationFrame(frame);
-  input=null;
-  button.style.setProperty('--level','0%');
-  button.style.removeProperty('--reward-progress');
-  if(cancelLikeHold===cancel)cancelLikeHold=null;
- }
- function start(source){
-  if(input!==null||document.hidden||button.disabled)return;
-  input=source;
-  cancelLikeHold=cancel;
-  const began=performance.now();
-  let nextHaptic=110;
-  function tick(){
-   if(!button.isConnected||document.hidden||(root.inert&&!overlay.contains(button))||!['discover','likes','profile'].includes(page)&&!overlay.contains(button))return cancel();
-   const elapsed=performance.now()-began;
-   const progress=Math.min(1,elapsed/duration);
-   if(elapsed>=nextHaptic&&progress<1){
-    haptic('threshold');
-    nextHaptic=elapsed+120-55*progress;
-   }
-   if(button.classList.contains('claim'))button.style.setProperty('--reward-progress',String(progress));
-   else button.style.setProperty('--level',progress*100+'%');
-   if(progress<1){frame=requestAnimationFrame(tick);return}
-   cancel();
-   commit();
-  }
-  tick();
- }
- button.onpointerdown=e=>{
-  if(e.button!==0||button.disabled)return;
-  if(input!==null)cancel();
-  releaseDeckPointer(e);
-  start(e.pointerId);
- };
- button.onpointerleave=button.onpointerup=button.onpointercancel=e=>{
-  if(input===e.pointerId)cancel();
- };
- button.onkeydown=e=>{
-  if(e.key!==' '&&e.key!=='Enter')return;
-  e.preventDefault();
-  if(!e.repeat)start(e.key);
- };
- button.onkeyup=e=>{if(input===e.key)cancel()};
- button.onblur=()=>{if(typeof input==='string')cancel()};
- button.oncontextmenu=e=>e.preventDefault();
-}
-window.addEventListener('blur',()=>cancelLikeHold?.());
-document.addEventListener('visibilitychange',()=>cancelLikeHold?.());
 function bindProfileCard(card,person,readOnly,isBusy=()=>false){
  const fields=rows=>rows.map(([label,value])=>`<dt>${label}</dt><dd>${E(value||'—')}</dd>`).join('');
  const details=[
@@ -3173,19 +2884,15 @@ function bindProfileCard(card,person,readOnly,isBusy=()=>false){
  function turnAt(x){
   if(isBusy())return;
   const rect=card.getBoundingClientRect();
-  show((section+(x<rect.left+rect.width/2?5:1))%6);
+  show(section+(x<rect.left+rect.width/2?-1:1));
  }
- card.onpointerdown=e=>{
-  if(e.button!==0||e.target.closest('button'))return;
-  releaseDeckPointer(e);
-  turnAt(e.clientX);
- };
+ card.turnAt=turnAt;
  card.onclick=e=>{
-  if(e.detail===0&&!e.target.closest('button'))turnAt(e.detail?e.clientX:card.getBoundingClientRect().right);
+  if(e.detail===0&&!e.target.closest('button'))turnAt(card.getBoundingClientRect().right);
  };
 }
 function renderDeck(person,ready,own=false){
- cancelLikeHold?.();
+
  if(!person){
   root.innerHTML=deckShell(own);
   const empty=root.querySelector('.deck-card');
@@ -3197,9 +2904,9 @@ function renderDeck(person,ready,own=false){
   }
   empty.classList.add('caught');
   const city=String(profile?.city||'').trim();
-  empty.innerHTML=`${brandMark()}
+  empty.innerHTML=`${heartIcon()}
   <h2>That’s everyone for now</h2>
-  <p>Help more people meet for dinner ${city?'in '+E(city):'near you'}.</p>
+  <p>Invite friends and discover more dinner dates ${city?'in '+E(city):'near you'}.</p>
   <button type="button" class="btn secondary invite" data-action="invite-friends">
    ${glyph('share')}
    Invite friends
@@ -3213,7 +2920,7 @@ function renderDeck(person,ready,own=false){
  const [pass,like]=root.querySelectorAll('.deck-actions button');
  let busy=false;
  bindProfileCard(card,person,own,()=>busy);
- if(own){deckPress(pass);bindLikeHold(like,()=>void claimDaily());syncWallet();void fetchQuota(true);return}
+ if(own){like.onclick=()=>void claimDaily(like);syncWallet();void fetchQuota(true);return}
  card.querySelector('button').onclick=()=>{
   if(busy)return;
   safetyTarget=person;
@@ -3221,14 +2928,10 @@ function renderDeck(person,ready,own=false){
    ${settingsRow(icon('hide')+'Hide profile','block')}
    ${settingsRow(icon('report')+'Report profile','report')}`);
  };
- pass.classList.remove('held');
- deckPress(pass);
  pass.onclick=()=>decide(false);
- like.setAttribute('aria-label','Hold to like');
- like.classList.remove('full');
- bindLikeHold(like,()=>decide(true));
+ like.onclick=()=>decide(true);
  function decide(yes){
-  cancelLikeHold?.();
+
   if(busy||loading||afterMatch||pendingDecisions.has(person.id)||person!==candidates[candidateIndex])return;
   if(yes&&!leftToday()){
    void openPremium(true);return;
@@ -3239,8 +2942,8 @@ function renderDeck(person,ready,own=false){
   marker.style.color=yes?'var(--berry)':'white';
   marker.innerHTML=yes?heartIcon().replace('<svg ','<svg width="65" height="65" '):glyph('x','pass-marker');
   card.append(marker);
-  if(yes)haptic('date');
-  if(yes)like.classList.add('full');
+
+
   submitDecision(person,yes,marker);
  }
 }
@@ -3249,68 +2952,17 @@ async function submitDecision(person,yes,marker){
  const owner=user.id,people=candidates,fromLikes=page==='likes',slot=candidateIndex;
  pendingDecisions.add(person.id);
  const result=rpc('web_swipe',{target:person.id,decision:yes}).then(match=>({match}),error=>({error}));
- // Like feedback finishes independently so the next hold can start at once.
- if(yes){
-  const bounds=marker.getBoundingClientRect();
-  const previous=marker.parentElement.querySelector('img:not([hidden])');
-  if(previous){
-   const snapshot=previous.cloneNode();
-   Object.assign(snapshot.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'cover',borderRadius:'20px',zIndex:'-1'});
-   marker.prepend(snapshot);
-  }
-  Object.assign(marker.style,{position:'fixed',isolation:'isolate',inset:'auto',left:bounds.left+'px',top:bounds.top+'px',width:bounds.width+'px',height:bounds.height+'px'});
-  document.body.append(marker);
- }
- // Keep the liked photo fully visible for 400 ms, then fade for 150 ms.
- const animation=yes
-  ? marker.animate([{opacity:1},{opacity:1,offset:400/550},{opacity:0}],
-     {duration:reduceMotion()?0:550,fill:'forwards'})
-  : marker.animate([
-     {opacity:0,transform:'scale(.72)'},
-     {opacity:1,transform:'scale(1.08)',offset:.55},
-     {opacity:1,transform:'scale(1)'}
-    ],{duration:reduceMotion()?0:200,easing:'ease-out',fill:'forwards'});
-
- const active=()=>user?.id===owner&&(page==='discover'||page==='likes')&&candidates===people;
- if(active()&&marker.isConnected){
-  if(fromLikes){
-   people.splice(slot,1);
-   incomingTotal=people.length;
-   candidateIndex=-1;
-   tabState.delete('discover');
-  }else candidateIndex++;
-  tabState.delete('likes');
-  tabState.delete('matches');
-  if(yes){
-   const end=()=>{marker.remove();document.removeEventListener('pointerdown',end,true)};
-   document.addEventListener('pointerdown',end,true);
-   animation.finished.then(end,end);
-  }
-  else await animation.finished.catch(()=>{});
-  const stillVisible=marker.isConnected;
-  if(!yes)marker.remove();
-  if(stillVisible&&active()){
-   renderDiscover();
-   if(candidateIndex>=100&&!people[candidateIndex]){
-    void loadCandidates().then(()=>{if(page==='discover'&&user?.id===owner)renderDiscover()}).catch(()=>toast('Could not load profiles.'));
-   }
-  }
- }
+ const source=page;
+ const active=()=>user?.id===owner&&page===source&&candidates===people&&candidateIndex===slot&&people[slot]===person;
+ // Keep the original card mounted while a like is being checked for a match.
+ if(!yes&&!reduceMotion())await new Promise(done=>setTimeout(done,180));
  const {match,error}=await result;
  pendingDecisions.delete(person.id);
  if(user?.id!==owner)return;
  if(error){
-  if(active()){
-   if(fromLikes){
-    people.splice(Math.min(slot,people.length),0,person);
-    incomingTotal=people.length;
-    candidateIndex=people.indexOf(person);
-   }else people.splice(candidateIndex,0,person);
-   renderDiscover();
-  }else{
-   tabState.delete('discover');tabState.delete('likes');
-   if(page==='likes'&&candidateIndex<0)void navigate('likes');
-  }
+  marker.remove();
+  if(active())renderDiscover();
+  else{tabState.delete('discover');tabState.delete('likes')}
   if(error.message==='Daily like limit reached'){
    if(quota)quota.balance=0;
    void openPremium(true);
@@ -3328,7 +2980,39 @@ async function submitDecision(person,yes,marker){
    void loadMatches().then(()=>{if(page==='matches'&&!currentMatch)renderMatches()}).catch(()=>{});
   }
  }
- if(match&&['discover','likes'].includes(page)&&!overlay.firstElementChild)matchDialog(person,match);
+ tabState.delete('discover');
+ if(!active())return;
+ if(fromLikes){
+  people.splice(slot,1);incomingTotal=people.length;candidateIndex=-1;
+ }else candidateIndex++;
+ const advance=()=>{
+  if(user?.id!==owner||page!==source||candidates!==people)return;
+  renderDiscover();
+  if(!fromLikes&&candidateIndex>=100&&!people[candidateIndex]){
+   void loadCandidates().then(()=>{if(page==='discover'&&user?.id===owner)renderDiscover()}).catch(()=>toast('Could not load profiles.'));
+  }
+ };
+ if(match&&!overlay.firstElementChild){
+  marker.remove();
+  afterMatch=advance;
+  matchDialog(person,match);
+ }else{
+  if(yes&&marker.isConnected&&!reduceMotion()){
+   const bounds=marker.getBoundingClientRect();
+   const photo=marker.parentElement.querySelector('img:not([hidden])');
+   if(photo){
+    const copy=photo.cloneNode();
+    Object.assign(copy.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'cover',borderRadius:'20px',zIndex:'-1'});
+    marker.prepend(copy);
+   }
+   Object.assign(marker.style,{position:'fixed',isolation:'isolate',inset:'auto',left:bounds.left+'px',top:bounds.top+'px',width:bounds.width+'px',height:bounds.height+'px'});
+   document.body.append(marker);
+   const end=()=>{marker.remove();document.removeEventListener('pointerdown',end,true)};
+   document.addEventListener('pointerdown',end,true);
+   setTimeout(end,400);
+  }else marker.remove();
+  advance();
+ }
 }
 function renderDiscover(keepHeading=false){
  if(page==='likes'&&candidateIndex>=0&&candidates[candidateIndex]){
@@ -3339,21 +3023,15 @@ function renderDiscover(keepHeading=false){
   renderDeck(approved?candidates[candidateIndex]:null,approved);
   return;
  }
- const likes=page==='likes',count=activeFilters(discoverFilters()),ready=profile?.moderation_status==='approved',p=ready?candidates[candidateIndex]:null;const html=`${top()}<main class="app discover-page ${ready&&(!likes||p)?'has-candidate':''}">${likes?`<div class="app-heading likes-heading">${p?'<button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button>':''}<h1>Likes you</h1><span class="likes-count">${incomingTotal}</span></div>`:''}<div class="discover-layout"><section>${!ready?'<section class="status-panel"><h2>Account suspended</h2></section>':likes&&!p?likesPanel():(p?personCard(p):quietPage('discover',count))+`<div class="swipe-actions"><button class="btn secondary" data-action="swipe" data-value="no" aria-label="Pass">Pass</button><button class="btn" data-action="swipe" data-value="yes" aria-label="Like">Like</button></div>`}</section></div></main>`;
+ const html=`${top()}<main class="app discover-page"><div class="discover-layout"><section>${profile?.moderation_status==='approved'?likesPanel():'<section class="status-panel"><h2>Account suspended</h2></section>'}</section></div></main>`;
  const main=keepHeading&&root.querySelector('.discover-page');
  if(main){
   const template=document.createElement('template');template.innerHTML=html;
-  main.classList.toggle('has-candidate',ready&&(!likes||!!p));
+  main.classList.remove('has-candidate');
   main.querySelector('.discover-layout').replaceWith(template.content.querySelector('.discover-layout'));
  }else root.innerHTML=html;
  previewObserver.disconnect();
  root.querySelectorAll('.locked-like').forEach(el=>previewObserver.observe(el));
- if(p)bindGallery();
- else if(!likes&&ready){
-  const vacant=root.querySelector('.vacant .profile-visual');
-  if(vacant)bindTour(vacant);
- }
- if(!likes&&p)warmProfiles();
 }
 const pinKey=()=> 'fooddate.pin.'+user.id;
 function pinnedChats(){
@@ -3661,17 +3339,13 @@ async function openReviewTab(saved){clearTabs();
  const state={me,people,threads:[],plans:[],blocked:new Set(),seen:new Set(),passed:new Set(),dismissed:new Set(),likes:new Set(people.slice(7,10).map(p=>p.id)),plus:false,used:0};
  const at=minutes=>new Date(Date.now()+minutes*60000).toISOString();
  const likeKey='fooddate.review.wallet';
- const nextMidnight=()=>new Date().setUTCHours(24,0,0,0);
  function reviewWallet(claim=false,spend=false){
   const wallet=JSON.parse(localStorage.getItem(likeKey)||'{"balance":0}');
-  const day=nextMidnight();
-  if(wallet.day!==day){wallet.day=day;wallet.count=0}
-  const gift=wallet.count<3?3-wallet.count:wallet.count<5?5-wallet.count:1;
-  const awarded=claim&&(!wallet.reset||Date.now()>=wallet.reset)&&wallet.count<6;
+  const gift=5;
+  const awarded=claim&&(!wallet.reset||Date.now()>=wallet.reset);
   if(awarded){
-   wallet.balance+=gift;wallet.count+=gift;
-   const hours=wallet.count===3?1:wallet.count===5?2:3;
-   wallet.reset=Math.max(Date.now()+hours*3600000,wallet.count>=6?day:0);
+   wallet.balance+=gift;
+   wallet.reset=Date.now()+86400000;
   }
   if(typeof spend==='string'){
    wallet.opened??=[];
@@ -3681,7 +3355,7 @@ async function openReviewTab(saved){clearTabs();
    }
   }else if(spend){if(!wallet.balance)throw Error('Daily like limit reached');wallet.balance--}
   if(claim||spend)localStorage.setItem(likeKey,JSON.stringify(wallet));
-  return {balance:wallet.balance,awarded,amount:awarded?gift:0,gift:wallet.count===3?2:wallet.count===5?1:3,claimable:!wallet.reset||Date.now()>=wallet.reset,reset:new Date(wallet.reset||0).toISOString()};
+  return {balance:wallet.balance,awarded,amount:awarded?gift:0,gift,claimable:!wallet.reset||Date.now()>=wallet.reset,reset:new Date(wallet.reset||0).toISOString()};
 
  }
  const thread=(person,lines,minutes)=>{
@@ -4046,7 +3720,7 @@ function activateNav(p){
  void navigate(p).catch(error=>toast(error.message||'Could not open page.'));
 }
 async function navigate(p){
- cancelLikeHold?.();
+
  let beatPending=page!==p,beatAt=null;
  function showScreen(draw){
   draw();
@@ -4111,19 +3785,6 @@ function haptic(kind){
 }
 const reduceMotion=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 let afterMatch=null;
-async function advanceProfile(card,member){
-  tabState.delete('matches');tabState.delete(page==='likes'?'discover':'likes');
-  photoIndex=0;
-  if(page==='likes'){
-   candidates.splice(candidateIndex,1);candidateIndex=-1;
-   incomingTotal=Math.max(0,incomingTotal-1);
-   if(incomingTotal&&!candidates.length)await loadLikes();
-  }else{candidateIndex++;if(candidateIndex>=100&&!candidates[candidateIndex])await loadCandidates()}
-  if((card&&!card.isConnected)||user?.id!==member)return;
-  renderDiscover();
-  root.querySelector('.profile-card')?.classList.add('decision-in');
-  window.scrollTo({top:0,left:0,behavior:'instant'});
-}
 // Animate the tap independently of navigation, image loading and the decision request.
 function pulseVisual(button){
  if(!button||reduceMotion())return;
@@ -4146,48 +3807,34 @@ document.addEventListener('pointerover',e=>{
  if(button.closest('.match-row')&&!button.matches('.invite-action'))return;
  haptic('hover');
 },{capture:true,passive:true});
-// Complete touch taps on release without waiting for the WebView synthetic click.
-// Keep native scrolling, keyboard activation and hold gestures independent.
-let quickTap=null;
-const quickTarget='button,[role=button],[data-action]';
+// Fixed controls fire on contact. Leave scrolling lists, native fields and
+// range sliders to the browser. Preserve keyboard and accessibility clicks.
+const contactSelector='.nav button[data-action=nav],.deck-actions button,.shop-reward,.deck-menu,.header-actions button';
+function contact(e,x){
+ const button=e.target.closest('button');
+ const card=!button&&e.target.closest('.deck-card');
+ if(!button?.matches(contactSelector)&&!card?.turnAt)return;
+ if(e.cancelable)e.preventDefault();
+ if(card)card.turnAt(x);
+ else if(!button.disabled)button.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1}));
+}
 document.addEventListener('touchstart',e=>{
- const el=e.target.closest(quickTarget);
- // Fixed tabs do not scroll. Commit on contact and suppress the compatibility click.
- if(el?.matches('.nav button[data-action=nav]:enabled')&&e.cancelable&&e.touches.length===1){
-  e.preventDefault();
-  quickTap=null;
-  el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1}));
-  return;
- }
- // Hold controls own the entire gesture.
- if(!el||el.matches(':disabled,[aria-disabled=true],[data-own-gesture],input,select,textarea,a[href]')||
-    e.target.closest('input,textarea,select,a[href],[contenteditable=true],[role=slider]')){
-  quickTap=null;
-  return;
- }
- const touch=e.touches[0];
- quickTap=el&&e.touches.length===1?{el,x:touch.clientX,y:touch.clientY}:null;
+ if(e.touches.length===1)contact(e,e.changedTouches[0].clientX);
 },{capture:true,passive:false});
-document.addEventListener('touchmove',e=>{
- const p=e.touches[0];
- if(quickTap&&Math.hypot(p.clientX-quickTap.x,p.clientY-quickTap.y)>10)quickTap=null;
-},{capture:true,passive:true});
-document.addEventListener('touchcancel',()=>quickTap=null,true);
-document.addEventListener('touchend',e=>{
- const tap=quickTap;
- quickTap=null;
- if(!tap||!e.cancelable||!tap.el.isConnected||tap.el.disabled)return;
- const p=e.changedTouches[0];
- if(!tap.el.contains(document.elementFromPoint(p.clientX,p.clientY)))return;
- e.preventDefault();
- tap.el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1,clientX:p.clientX,clientY:p.clientY}));
-},{capture:true,passive:false});
+document.addEventListener('pointerdown',e=>{
+ if(e.button===0&&e.pointerType!=='touch')contact(e,e.clientX);
+},true);
+document.addEventListener('click',e=>{
+ if(e.isTrusted&&e.detail>0&&e.target.closest(contactSelector)){
+  e.preventDefault();e.stopImmediatePropagation();
+ }
+},true);
 // Capture before controls that handle pointerup replace their own DOM.
 function controlFeedback(target){
  if(target.closest('.match-row')&&!target.closest('.invite-action'))return;
  const control=target.closest('button,a[href],[role=button],[role=option],[role=slider],[data-action],.deck-card,select,input[type=checkbox],input[type=radio],input[type=range],input[type=submit],input[type=button]');
  if(!control||control.matches(':disabled,[aria-disabled=true],.swipe-actions [data-action=swipe]'))return;
- haptic(control.closest('.nav')?'navigation':control.matches('.deck-actions [aria-label=Pass]')?'pass':'tap');
+ haptic(control.closest('.nav')?'navigation':control.matches('.deck-actions [aria-label=Pass]')?'pass':control.matches('.deck-actions .charge')?'date':'tap');
 }
 document.addEventListener('pointerdown',e=>{
  if(e.button===0)controlFeedback(e.target);
@@ -4201,69 +3848,13 @@ document.addEventListener('click',e=>{
   (button.matches('.btn')||button.textContent.trim()?null:button.querySelector('svg'));
  pulseVisual(visual);
 },true);
-// Give touch browsers immediate feedback without triggering a decision on pointerdown.
-document.addEventListener('pointerdown',e=>{
- const button=e.target.closest('.swipe-actions button[data-action=swipe]:enabled');
- if(!button||!e.isPrimary||e.button!==0)return;
- button.classList.add('press-held');
- const release=()=>{
-  button.classList.remove('press-held');
-  for(const type of ['pointerup','pointercancel','blur'])window.removeEventListener(type,release,true);
- };
- for(const type of ['pointerup','pointercancel','blur'])window.addEventListener(type,release,true);
-},{passive:true});
-async function swipe(v){
- if(loading||afterMatch)return;
- const p=candidates[candidateIndex],member=user?.id;
- if(!p&&page==='discover'&&root.querySelector('.vacant')&&member){
-  const empty=root.querySelector('.vacant');
-  haptic(v==='yes'?'date':'pass');
-  // Commit the unanimated state before replaying, even after the animation ended.
-  empty.classList.remove('decision-in');
-  void empty.offsetWidth;
-  empty.classList.add('decision-in');
-  window.scrollTo({top:0,left:0,behavior:'instant'});
-  return;
- }
- if(!p||!member||Boolean(p.fictional)!==Boolean(review))return;
- const yes=v==='yes';
- const card=document.getElementById('swipe-card');
- loading=true;
- try{
-  if(yes&&!leftToday()){
-   haptic('threshold');void openPremium(true);return;
-  }
-  haptic(yes?'date':'pass');
-  let matchId=null;
-  {
-   matchId=await rpc('web_swipe',{target:p.id,decision:yes});
-   if(user?.id!==member)return;
-   if(yes&&quota&&!hasPlus()){quota.balance--;void fetchQuota(true).catch(()=>{})}
-  }
-  if((card&&!card.isConnected)||user?.id!==member||candidates[candidateIndex]!==p)return;
-  if(matchId){
-   tabState.clear();
-   afterMatch=()=>{
-    if(user?.id!==member||!card?.isConnected||candidates[candidateIndex]!==p)return;
-    loading=true;
-    advanceProfile(card,member).catch(()=>toast('Could not load the next profile.')).finally(()=>{loading=false});
-   };
-   matchDialog(p,matchId);
-   return;
-  }
-  await advanceProfile(card,member);
- }catch(e){
-  if(e.message==='Daily like limit reached'){if(quota)quota.balance=0;void openPremium(true)}
-  else toast(e.message||'Could not save swipe.');
- }finally{loading=false}
-}
 let overlayScroll=0;
 function bindShopReward(){
  const button=overlay.querySelector('.shop-reward');
  if(button)button.onclick=()=>void claimDaily(button);
 }
 function dialog(html){
- cancelLikeHold?.();
+
  premiumRequest++;
  if(!overlay.firstElementChild){overlayScroll=window.scrollY;document.body.style.top=-overlayScroll+'px';document.documentElement.classList.add('modal-open');root.inert=true}
  overlay.innerHTML=`<div class="dialog-bg"><section class="dialog" role="dialog" aria-modal="true">${html}</section></div>`;bindShopReward();overlay.querySelector('button')?.focus()}
@@ -4587,7 +4178,7 @@ case'start-signup':startSignup();break;case'exit-setup':if(setupBusy)break;if(si
  if(b.closest('.nav')){activateNav(v);break}
  await navigate(v);break;
 
-case'edit':editOrigin=page;closeDialog();page='edit';editing=true;draft=structuredClone(profile);step=0;renderSetup();window.scrollTo(0,0);break;case'cancel-edit':if(setupBusy)break;editing=false;draft=structuredClone(profile);if(editOrigin==='profile'){await navigate('profile');break}page='settings';renderSettings();window.scrollTo(0,0);break;case'photo-index':showPhoto(+b.dataset.index);break;case'swipe':await swipe(v);break;case'refresh-passes':case'refresh':{
+case'edit':editOrigin=page;closeDialog();page='edit';editing=true;draft=structuredClone(profile);step=0;renderSetup();window.scrollTo(0,0);break;case'cancel-edit':if(setupBusy)break;editing=false;draft=structuredClone(profile);if(editOrigin==='profile'){await navigate('profile');break}page='settings';renderSettings();window.scrollTo(0,0);break;case'refresh-passes':case'refresh':{
  const owner=user?.id;
  b.disabled=true;const label=b.textContent;b.textContent='Checking…';
  try{
