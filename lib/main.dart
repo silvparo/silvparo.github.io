@@ -3738,11 +3738,15 @@ async function submitDecision(person,yes,marker){
   Object.assign(marker.style,{position:'fixed',isolation:'isolate',inset:'auto',left:bounds.left+'px',top:bounds.top+'px',width:bounds.width+'px',height:bounds.height+'px'});
   document.body.append(marker);
  }
- const animation=marker.animate([
-  {opacity:yes?1:0,transform:yes?'none':'scale(.72)'},
-  {opacity:1,transform:yes?'none':'scale(1.08)',offset:.55},
-  {opacity:yes?0:1,transform:yes?'none':'scale(1)'}
- ],{duration:reduceMotion()?0:200,easing:'ease-out',fill:'forwards'});
+ // Keep the liked photo fully visible for 400 ms, then fade for 150 ms.
+ const animation=yes
+  ? marker.animate([{opacity:1},{opacity:1,offset:400/550},{opacity:0}],
+     {duration:reduceMotion()?0:550,fill:'forwards'})
+  : marker.animate([
+     {opacity:0,transform:'scale(.72)'},
+     {opacity:1,transform:'scale(1.08)',offset:.55},
+     {opacity:1,transform:'scale(1)'}
+    ],{duration:reduceMotion()?0:200,easing:'ease-out',fill:'forwards'});
 
  const active=()=>user?.id===owner&&(page==='discover'||page==='likes')&&candidates===people;
  if(active()&&marker.isConnected){
