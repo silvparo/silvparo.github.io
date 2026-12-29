@@ -2004,8 +2004,6 @@ body:has(.deck) #overlay *{animation:none!important;transition:none!important}
  text-align:center;padding:24px 18px;gap:0;overflow:auto;align-content:safe center
 }
 .caught .strawberry{display:block;width:48px;height:48px;margin-bottom:16px}
-.caught .berry-solid{fill:var(--berry)}
-.caught .berry-solid.berry-top{fill:var(--leaf)}
 .caught h2{margin:0;max-width:100%;font-size:clamp(20px,5.6vw,24px);line-height:1.18;text-wrap:balance}
 .caught p{margin:10px 0 0;max-width:32ch;font-size:16px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere;text-wrap:balance}
 @media(max-height:550px){.caught .strawberry{display:none}}
@@ -2157,13 +2155,6 @@ body .dialog .heart-shop .shop-reward:disabled{background:#eff0f3;color:#777b85}
 body .dialog .heart-shop .shop-reward:not(:disabled){background:var(--leaf);color:white}
 body .dialog .heart-shop .shop-reward:not(:disabled):active{background:var(--leaf-dark)}
 
-.strawberry .berry-outline{display:none}
-.strawberry .berry-solid{fill:currentColor;stroke:none}
-:is(.wallet-heart,.settings-shop-balance,.shop-total,.pack-count,.deck-confirm) .strawberry .berry-solid{fill:var(--berry)}
-:is(.wallet-heart,.settings-shop-balance,.shop-total,.pack-count,.deck-confirm) .strawberry .berry-solid.berry-top{fill:var(--leaf)}
-.nav .strawberry .berry-solid{display:none}
-.nav .strawberry .berry-outline{display:block;stroke:currentColor;fill:none}
-.nav button[aria-current=page] .strawberry .berry-outline.berry-top{stroke:var(--leaf)}
 body #root .deck-actions .charge .strawberry{width:var(--ui-icon);height:var(--ui-icon);color:white}
 
 
@@ -2209,8 +2200,6 @@ body #root .deck-actions .charge:active{filter:brightness(.97)}
  body #root .deck-actions .charge svg{transition:none}
 }
 
-.entry-head .berry-solid{fill:var(--berry)}
-.entry-head .berry-solid.berry-top{fill:var(--leaf)}
 html:has(#root>.entry),body:has(#root>.entry){overflow:hidden}
 body #root > :is(.entry,.signup-flow){
  --entry-width:var(--content-width,488px);
@@ -2292,16 +2281,12 @@ body #root>.signup-flow{
 .entry footer{text-align:center;margin-top:18px}
 .entry-brand{display:grid;justify-items:center;gap:10px;margin:10px auto 22px;font-size:32px;font-weight:800;}
 .entry-brand svg{width:68px;height:68px}
-.entry-brand .berry-solid{fill:var(--berry)}
-.entry-brand .berry-top.berry-solid{fill:var(--leaf)}
 #root .liked-grid .locked-like{display:grid;align-content:center;justify-items:center;gap:12px;overflow:hidden;isolation:isolate;position:relative;background:#535762;color:white;font-weight:650}
 #root .locked-like:after{display:none}
 .locked-like span{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .locked-like .strawberry{width:22px;height:22px}
 .gift-flight{position:fixed;pointer-events:none;z-index:999999;width:42px;height:42px}
 .gift-flight svg{width:100%;height:100%}
-.gift-flight .berry-solid{fill:var(--berry)}
-.gift-flight .berry-top.berry-solid{fill:var(--leaf)}
 #root .deck-empty.caught button.invite{display:inline-flex;align-items:center;justify-content:center;gap:9px;margin-top:22px;background:#e3e5e9;color:var(--ink);padding:0 24px;min-height:50px;border:0;border-radius:16px;text-decoration:none;font-size:16px;font-weight:650}#root .deck-empty.caught button.invite:active{background:#c4c8d0}
 #root .locked-like .lock-symbol{width:32px;height:32px;fill:none;stroke:white;stroke-width:1.8;stroke-linejoin:round;filter:drop-shadow(0 1px 3px #0003)}
 #root .locked-like[aria-busy=true] .lock-symbol{opacity:.55}
@@ -2324,7 +2309,6 @@ body #root .app:is(.inbox,.discover-page)>.likes-heading{display:none}
 body #root .deck-actions button{display:flex;align-items:center;justify-content:center;padding:0}
 body #root .deck-actions button svg{display:block;width:var(--ui-icon)!important;height:var(--ui-icon)!important;margin:0;transform:none!important;animation:none!important;transition:none!important}
 body #root .deck-actions .charge{background:linear-gradient(to top,var(--berry-dark) var(--level),var(--berry) var(--level))}
-body #root .deck-actions .charge .berry-solid{fill:white}
 body #root .deck-actions .charge:active{filter:none}
 body #root .deck-actions button:has(.gift-icon){position:relative}
 body #root .deck-card img{-webkit-user-drag:none;user-select:none}
@@ -2393,8 +2377,13 @@ body #overlay .dialog:has(.match-profile){overflow:hidden;transform:none!importa
 body #overlay .app.match-profile .match-profile-top{position:absolute;inset:auto var(--gutter) 100%;height:var(--header-height);padding:var(--system-top) 0 0;margin:0;border:0;box-shadow:none;box-sizing:border-box}
 body #overlay .app.match-profile .match-profile-top strong{font-size:var(--profile-name-size);line-height:1.15}
 body #overlay .match-profile-top .thread-back{margin-left:-12px;margin-right:4px}
-body #root .deck-empty.caught .berry-solid{fill:#000}
-body #root .deck-actions button.claim:disabled svg{display:none!important}
+body #root .deck-actions button.claim:disabled > svg{display:none!important}
+body #root .deck-actions button.claim:disabled .gift-time svg{color:inherit!important;width:20px!important;height:20px!important}
+body #root .deck-actions button.claim:disabled .gift-time{display:flex;align-items:center;justify-content:center;gap:5px;padding:0 3px;font-size:clamp(12px,3.6vw,15px);white-space:nowrap}
+body #root .deck-empty.caught .strawberry{--fruit:black;--stem:black;--seed:#f4f5f7}
+body :is(.charge,.unlock-confirm) .strawberry{--fruit:white;--stem:white;--seed:var(--berry)}
+body svg.strawberry{stroke-width:1.85;stroke-linejoin:round;stroke-linecap:round}
+
 body #root .deck-actions .claim .gift-time{padding:0 8px;font:650 15px/1.3 system-ui;text-wrap:balance;font-variant-numeric:tabular-nums}
 body #root .deck-actions .claim:enabled .gift-time{display:none}
 body #root .deck-actions .charge,body #root .deck-actions .claim{touch-action:none}
@@ -2440,7 +2429,7 @@ body #root .top>.wordmark{white-space:nowrap}
 @media(max-width:360px){body #root .top>.wordmark{font-size:21px}}
 
 </style>
-</head><body><div id="root"><div class="launch-icon"><svg width="112" height="112" xmlns="http://www.w3.org/2000/svg" viewBox="-14 -10 148 148" role="img" aria-label="FoodDate"><path fill="#ed2448" d="M60 33C44 12 19 15 9 33C1 48 7 63 20 76L56 109Q60 113 64 109L100 75A22 22 0 0 1 111 33C101 15 76 12 60 33Z"/></svg></div></div><div id="overlay"></div>
+</head><body><div id="root"><div class="launch-icon"><svg width="112" height="112" xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 30 30" role="img" aria-label="FoodDate" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="none" stroke="#13985b" d="m17 7 3.5-3.5 M17 2v5h5"/><path stroke="#ed2448" fill="#ed2448" d="M2.1 17.1a4 4 0 0 0 4.8 4.8l9-2.1a6.32 6.32 0 0 0 2.9-10.9L15 5.2A6.5 6.5 0 0 0 4.1 8.3Z"/><path fill="none" stroke="#fff" d="M8.5 9.5h.01 M12.5 8.5h.01 M7.5 13.5h.01 M11.5 12.5h.01 M15.5 11.5h.01 M6.5 17.5h.01 M10.5 16.5h.01 M14.5 15.5h.01"/></svg></div></div><div id="overlay"></div>
 <script>
 // Allow native editing and paste without exporting selected content.
 for(const type of ['copy','cut','dragstart']){
@@ -2495,11 +2484,55 @@ async function preparePhotos(people){
 }
 
 // The launcher silhouette with seed cutouts that also work on solid buttons.
-function strawberry(style='strawberry',brand=false){
- const path=brand?'M60 33C44 12 19 15 9 33C1 48 7 63 20 76L56 109Q60 113 64 109L100 75A22 22 0 0 1 111 33C101 15 76 12 60 33Z':'M60 34L52 26C40 14 21 15 11 28C1 41 4 59 16 71L56 110Q60 114 64 110L104 71C116 59 119 41 109 28C99 15 80 14 68 26Z';
- return `<svg class="${style}" viewBox="0 5 120 120" aria-hidden="true" stroke="none" fill="currentColor"><path class="berry-solid" d="${path}"/></svg>`;
+/* @lucide/lab strawberry, adapted with brand colors.
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+function strawberry(style='strawberry'){
+ return `<svg class="${style}" viewBox="0 0 24 24" aria-hidden="true" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="none" stroke="var(--stem,var(--leaf))" d="m17 7 3.5-3.5 M17 2v5h5"/><path stroke="var(--fruit,var(--berry))" fill="var(--fruit,var(--berry))" d="M2.1 17.1a4 4 0 0 0 4.8 4.8l9-2.1a6.32 6.32 0 0 0 2.9-10.9L15 5.2A6.5 6.5 0 0 0 4.1 8.3Z"/><path fill="none" stroke="var(--seed,white)" d="M8.5 9.5h.01 M12.5 8.5h.01 M7.5 13.5h.01 M11.5 12.5h.01 M15.5 11.5h.01 M6.5 17.5h.01 M10.5 16.5h.01 M14.5 15.5h.01"/></svg>`;
 }
-const brandMark=()=>strawberry('strawberry brand-mark',true);
+const brandMark=()=>strawberry('strawberry brand-mark');
 /* Lucide 0.468.0, embedded SVG paths.
 ISC License
 
@@ -3110,7 +3143,12 @@ function refreshGift(){
   const ready=canClaim(),label=ready?'Hold to claim gift':giftText();
   claim.disabled=!ready;
   claim.setAttribute('aria-label',label);
-  claim.querySelector('.gift-time').textContent=ready?'':label;
+  const time=claim.querySelector('.gift-time');
+  const minutes=Math.ceil((Date.parse(quota?.reset)-Date.now())/60000);
+  if(!ready&&minutes>0){
+   time.innerHTML='Next '+giftIcon()+' in '+minutes+'m';
+   claim.setAttribute('aria-label','Next gift in '+minutes+' minutes');
+  }else time.textContent=ready?'':label;
  }
  const tab=root.querySelector('.nav [data-value=profile]');
  if(tab){
