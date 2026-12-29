@@ -2370,23 +2370,23 @@ body .dialog:has(.heart-shop) .plus-top{margin-bottom:12px}
 :root{--deck-space:clamp(10px,2.8vw,16px);--rail-height:84px;--rail-inset:12px;--rail-width:var(--content-width)}
 @media(max-width:760px){:root{--rail-width:488px}}
 @media(max-height:600px){:root{--rail-height:64px;--rail-inset:8px}}
-body #root .deck:has(.deck-card),body #root>.entry.welcome,body #overlay .dialog .app.match-profile{
+body #root .deck:has(.deck-card,.deck-empty.caught),body #root>.entry.welcome,body #overlay .dialog .app.match-profile{
  display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);gap:0;
  position:fixed;inset:var(--header-height) 0 calc(var(--nav-height) + env(safe-area-inset-bottom) + var(--deck-space));
  width:100%;height:auto;min-height:0;max-width:calc(var(--rail-width) + 2 * var(--gutter));margin:auto;
  padding:0 var(--gutter);overflow:visible;box-sizing:border-box
 }
-body #root .deck:has(.deck-card) .deck-actions,body #root .welcome-actions{
+body #root .deck:has(.deck-card,.deck-empty.caught) .deck-actions,body #root .welcome-actions{
  grid-area:1/1;align-self:end;position:relative;z-index:4;gap:var(--rail-inset);
  margin:var(--rail-inset);height:var(--rail-height);grid-template-columns:repeat(2,minmax(0,1fr))
 }
 body #root :is(.deck-card,.welcome-hero),body #overlay .match-profile .deck-card{grid-area:1/1;min-height:0;width:100%;margin:0}
 body #root .entry .welcome-hero{padding-bottom:calc(var(--rail-height) + 24px)}
-body #root .entry .welcome-actions button.btn,body #root .deck:has(.deck-card) .deck-actions button{height:100%;border-radius:16px}
+body #root .entry .welcome-actions button.btn,body #root .deck:has(.deck-card,.deck-empty.caught) .deck-actions button{height:100%;border-radius:16px}
 body #root .welcome #notice:empty{display:none}
 body #root .welcome #notice:not(:empty){position:absolute;bottom:calc(var(--rail-height) + 28px);inset-inline:24px;text-align:center}
 body #root .inbox :is(.date-link,.conversation-list .match-row),
-body #root .deck:has(.deck-card) .deck-actions button{
+body #root .deck:has(.deck-card,.deck-empty.caught) .deck-actions button{
  box-sizing:border-box;height:var(--rail-height);min-height:var(--rail-height)
 }
 body #root .inbox .conversation-list :is(.avatar-link,.chat-link){padding-block:0;align-items:center}
@@ -2465,6 +2465,21 @@ body #overlay #location-form .filters-footer{position:static;padding:0;backgroun
 body #root .top>.wordmark{white-space:nowrap}
 @media(max-width:360px){body #root .top>.wordmark{font-size:21px}}
 
+/* Fixed action rails and scrollable lists. */
+body #root .deck-empty.caught{grid-area:1/1;width:100%;height:100%;padding:0;grid-template: minmax(0,1fr) calc(var(--rail-height) + 2 * var(--rail-inset)) / minmax(0,1fr);overflow:hidden}
+.caught-content{display:grid;justify-items:center;align-content:safe center;width:100%;min-height:0;overflow:auto;padding:20px}
+body #root .deck-actions .revisit{background:white}
+body #root .deck-actions .revisit:active{background:#e3e5e9}
+body #root .deck-actions :is(button[aria-label=Pass],button.charge){box-shadow:0 3px 12px rgba(0,0,0,.18),0 1px 3px rgba(0,0,0,.08)!important}
+body #root .deck>.deck-confirm{z-index:3;pointer-events:none}
+body #root .deck>.deck-actions{z-index:4}
+body :is(.inbox,.settings,.liked-grid,.conversation-list,.dates-list,.settings-group,.plan-options,.setup-section,[role=listbox]) button,body button.setting-row{touch-action:pan-y!important}
+body #root :is(.top,.nav,.header-actions,.deck-actions,.conversation-head,.settings,.inbox) button :is(svg.ui-glyph,svg.token-heart),body #overlay .setting-row .icon svg.ui-glyph{width:var(--ui-icon)!important;height:var(--ui-icon)!important;flex-shrink:0}
+body #overlay .dialog:has(>.unlock-confirm){padding:0!important;background:transparent;box-shadow:none;border:0;width:min(100%,340px)!important}
+body #overlay .dialog button.unlock-confirm{margin:0;display:flex;align-items:center;justify-content:center;gap:6px;height:var(--rail-height)}
+body #overlay .dialog .unlock-confirm svg.token-heart{background:transparent;border-radius:0;padding:0;width:var(--ui-icon);height:var(--ui-icon)}
+body #overlay .unlock-confirm svg.token-heart path{stroke:white;fill:white}
+body .dialog .heart-shop .shop-section-title{margin:0 0 12px}
 </style>
 </head><body><div id="root"><div class="launch-icon"><svg width="112" height="112" xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3.6 30 30" role="img" aria-label="FoodDate"><path fill="#ed2448" stroke="#ed2448" stroke-width="1.9" stroke-linejoin="round" d="M12 5.55 10.85 4.4A5.25 5.25 0 0 0 3.4 11.85L11.32 19.77Q12 20.45 12.68 19.77L20.6 11.85A5.25 5.25 0 0 0 13.15 4.4Z"/><g fill="white" transform="translate(12 11.46) scale(.10)"><g transform="rotate(-45)"><path d="M-16 -74a3 3 0 0 1 6 0v27a3.5 3.5 0 0 0 7 0v-27a3 3 0 0 1 6 0v27a3.5 3.5 0 0 0 7 0v-27a3 3 0 0 1 6 0v30Q16 -34 6 -31L6 51a6 6 0 0 1 -12 0v-82Q-16 -34 -16 -44Z"/></g><g transform="rotate(45)"><path d="M0 -79C-12 -79 -20 -63 -20 -51Q-20 -36 -6 -32L-6 51a6 6 0 0 0 12 0L6 -32Q20 -36 20 -51C20 -63 12 -79 0 -79Z"/></g></g></svg></div></div><div id="overlay"></div>
 <script>
@@ -2715,7 +2730,7 @@ function headerAction(){
 }
 let settingsOrigin='profile',editOrigin='settings';
 function tabTitle(){
- const label={profile:'Profile',likes:'Likes you',matches:'Matches'}[page];
+ const label={profile:'You',likes:'Likes you',matches:'Matches'}[page];
  if(!label)return logo();
  const total=page==='matches'?matches.length:page==='likes'?incomingTotal:null;
  return `<span class="logo wordmark tab-title" role="heading" aria-level="1">${label}${total===null?'':'<span class="likes-count">'+total+'</span>'}</span>`;
@@ -2916,8 +2931,7 @@ function refreshGift(){
   tab.classList.toggle('gift-ready',!!canClaim());
   tab.setAttribute('aria-label',canClaim()?'Profile, gift available':'Profile');
  }
- const btn=overlay.querySelector('.shop-reward');
- if(btn){btn.disabled=claimingGift||!canClaim();btn.querySelector('span').textContent=giftText()}
+
 }
 setInterval(refreshGift,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshGift()});
@@ -2935,7 +2949,7 @@ async function claimDaily(button){
  claimingGift=true;
  const owner=user.id;
  button??=root.querySelector('.claim');const rect=button?.getBoundingClientRect();if(button)button.disabled=true;
- try{const result=await rpc('claim_hearts');if(owner===user?.id){quotaRequest++;quota=result;syncWallet();if(result.awarded&&rect)for(let i=0;i<(result.amount||1);i++)setTimeout(()=>flyGift(rect),i*105);const total=overlay.querySelector('.shop-total');if(total)total.innerHTML=icon('heart')+walletText()}}
+ try{const result=await rpc('claim_hearts');if(owner===user?.id){quotaRequest++;quota=result;syncWallet();if(result.awarded&&rect)for(let i=0;i<(result.amount||1);i++)setTimeout(()=>flyGift(rect),i*105)}}
  catch{toast('Could not claim reward. Try again.')}
  finally{claimingGift=false;refreshGift()}
 }
@@ -3063,9 +3077,7 @@ function planCard(){
  const options=previewPlans.map(([amount],i)=>`<button type="button" data-action="plan-term" data-value="${i}" aria-pressed="${chosenPlan===i}"><span class="pack-count">${icon('heart')}${amount}</span><strong>${E(priceLabel(i))}</strong></button>`).join('');
  const available=!storeBusy&&!checkingOut&&quota&&(!review||appleClient)&&(nativeApp?storePrices[storeSKU(chosenPlan)]&&(appleClient||playReady):checkoutReady);
  const action=appleClient?'apple-pass':nativeApp?'google-pass':'buy-premium';
- return `<section class="pass-card heart-shop"><div class="wallet-title">Available likes<span class="shop-total">${icon('heart')}${walletText()}</span></div>
- <button class="shop-reward" aria-label="Claim free likes" ${canClaim()?'':'disabled'}>${giftIcon()}<span>${giftText()}</span></button>
- <h3 class="shop-section-title">Buy likes</h3><div class="plan-options" role="group" aria-label="Like packs">${options}</div>
+ return `<section class="pass-card heart-shop"><h3 class="shop-section-title">Buy likes</h3><div class="plan-options" role="group" aria-label="Like packs">${options}</div>
  <button class="btn full" data-action="${action}" ${available?`aria-label="Buy ${previewPlans[chosenPlan][0]} likes for ${E(priceLabel(chosenPlan))}"`:'disabled'}>${available?`<span>Buy</span><span class="buy-count">${icon('heart')}${previewPlans[chosenPlan][0]}</span><span>for ${E(priceLabel(chosenPlan))}</span>`:review&&!nativeApp?'Sign in to buy likes':review&&androidClient?'Preview only':'Purchases unavailable'}</button></section>`;
 }
 async function checkCheckout(){
@@ -3106,7 +3118,7 @@ async function openPremium(limitReached=false){
  if(!current())return;
  if(!quota){toast('Plan information unavailable. Please try again.');return}
  const panel=overlay.querySelector('.plus-content');
- if(panel){panel.innerHTML=planCard();bindShopReward()}
+ if(panel)panel.innerHTML=planCard();
 }
 function premiumPanel(content){
  return `<div class="plus-top"><strong>Shop</strong><button type="button" aria-label="Close shop" class="close-icon" data-action="close-dialog">${icon('x')}</button></div><div class="plus-content">${content}</div>`;
@@ -3427,13 +3439,13 @@ function renderDeck(person,ready,own=false){
   }
   empty.classList.add('caught');
   const city=String(profile?.city||'').trim();
-  empty.innerHTML=`${heartIcon()}
+  empty.innerHTML=`<div class="caught-content">${heartIcon()}
   <h2>That’s everyone for now</h2>
   <p>Invite friends and discover more dinner dates ${city?'in '+E(city):'near you'}.</p>
   <button type="button" class="btn secondary invite" data-action="invite-friends">
    ${glyph('share')}
    Invite friends
-  </button>`;
+  </button></div>`;
   root.querySelector('.deck-actions').innerHTML='<button type="button" class="revisit" data-action="refresh-passes">See passed profiles</button>';
   return;
  }
@@ -3490,6 +3502,20 @@ async function submitDecision(person,yes,marker){
    void loadCandidates().then(()=>{if(page==='discover'&&user?.id===owner)renderDiscover()}).catch(()=>toast('Could not load profiles.'));
   }
  };
+ // Keep the controls mounted when the next view will replace the whole deck.
+ function finishDeck(marker){
+  const deck=marker.closest('.deck');
+  if(!deck||!(fromLikes||!people[slot+1]))return false;
+  const actions=deck.querySelector('.deck-actions');
+  actions.inert=true;
+  const observer=new MutationObserver(()=>{
+   if(marker.isConnected&&deck.contains(marker))return;
+   observer.disconnect();
+   if(deck.isConnected)advance();
+  });
+  observer.observe(deck,{childList:true});
+  return true;
+ }
  function pinFeedback(rect){
    const photo=marker.parentElement.querySelector('img:not([hidden])');
    if(photo){
@@ -3498,7 +3524,7 @@ async function submitDecision(person,yes,marker){
     marker.prepend(copy);
    }
    Object.assign(marker.style,{position:'fixed',isolation:'isolate',inset:'auto',left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'});
-   document.body.append(marker);
+   marker.closest(".deck").append(marker);
 
  }
  // A pass advances synchronously. Its X is visual feedback only.
@@ -3513,7 +3539,7 @@ async function submitDecision(person,yes,marker){
    setTimeout(clear,150);
   }else marker.remove();
   selectNext();
-  advance();
+  if(!finishDeck(marker))advance();
  }
  const {match,error}=await result;
  pendingDecisions.delete(person.id);
@@ -3575,7 +3601,7 @@ async function submitDecision(person,yes,marker){
    document.addEventListener('pointerdown',interrupt,true);
    setTimeout(end,400);
   }else marker.remove();
-  advance();
+  if(!finishDeck(marker))advance();
  }
 }
 function renderDiscover(keepHeading=false){
@@ -4383,7 +4409,12 @@ document.addEventListener('pointerover',e=>{
 },{capture:true,passive:true});
 // Activate buttons on contact. Native keyboard and accessibility clicks still work.
 const contactSelector='button,[role="button"],input[type="submit"],input[type="button"]';
+// Native clicks allow the platform to cancel a tap when a list starts scrolling.
+function listControl(target){
+ return target.closest('.inbox,.settings,.liked-grid,.conversation-list,.dates-list,.settings-group,.setting-row,.plan-options,.setup-section,[role=listbox]')&&!target.closest('header,.nav,.deck-actions');
+}
 function contact(e,x){
+ if(listControl(e.target))return;
  const button=e.target.closest(contactSelector);
  const card=!button&&e.target.closest('.deck-card');
  if(!button?.matches(contactSelector)&&!card?.turnAt)return;
@@ -4399,7 +4430,7 @@ document.addEventListener('pointerdown',e=>{
  if(e.button===0&&e.pointerType!=='touch')contact(e,e.clientX);
 },true);
 document.addEventListener('click',e=>{
- if(e.isTrusted&&e.detail>0&&e.target.closest(contactSelector)){
+ if(e.isTrusted&&e.detail>0&&!listControl(e.target)&&e.target.closest(contactSelector)){
   e.preventDefault();e.stopImmediatePropagation();
  }
 },true);
@@ -4412,11 +4443,11 @@ function controlFeedback(target){
  haptic(control.closest('.nav')?'navigation':control.matches('.deck-actions [aria-label=Pass]')?'pass':control.matches('.deck-actions .charge')?'date':'tap');
 }
 document.addEventListener('pointerdown',e=>{
- if(e.button===0)controlFeedback(e.target);
+ if(e.button===0&&!listControl(e.target))controlFeedback(e.target);
 },{capture:true,passive:true});
 document.addEventListener('click',e=>{
  const button=e.target.closest('button:enabled');
- if(e.detail===0)controlFeedback(e.target);
+ if(e.detail===0||listControl(e.target))controlFeedback(e.target);
  if(!button||button.closest('.nav,.deck-actions,.portrait-menu,.portrait-page,.portrait-note'))return;
  if(button.closest('.swipe-actions'))return;
  const visual=button.matches('.liked-person')?button:button.querySelector('.avatar')||
@@ -4424,15 +4455,11 @@ document.addEventListener('click',e=>{
  pulseVisual(visual);
 },true);
 let overlayScroll=0;
-function bindShopReward(){
- const button=overlay.querySelector('.shop-reward');
- if(button)button.onclick=()=>void claimDaily(button);
-}
 function dialog(html){
 
  premiumRequest++;
  if(!overlay.firstElementChild){overlayScroll=window.scrollY;document.body.style.top=-overlayScroll+'px';document.documentElement.classList.add('modal-open');root.inert=true}
- overlay.innerHTML=`<div class="dialog-bg"><section class="dialog" role="dialog" aria-modal="true" tabindex="-1">${html}</section></div>`;bindShopReward();overlay.querySelector('.dialog')?.focus({preventScroll:true})}
+ overlay.innerHTML=`<div class="dialog-bg"><section class="dialog" role="dialog" aria-modal="true" tabindex="-1">${html}</section></div>`;overlay.querySelector('.dialog')?.focus({preventScroll:true})}
 function closeDialog(){
  premiumRequest++;
  if(!overlay.firstElementChild)return;
@@ -4667,7 +4694,7 @@ function membershipStatus(){
  return `<section class="settings-group"><h2>Shop</h2>${settingsRow('<span class="settings-shop-label">Open shop <span class="settings-shop-balance">'+icon('heart')+walletText()+'</span></span>','premium')}</section>`;
 }
 function renderFeedback(){
- root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="feedback-back" aria-label="Back to settings">${rowArrow}</button><h1>Help improve FoodDate</h1></header><main class="app settings"><form id="feedback-form" class="settings-group"><label class="field" for="feedback-message">What would you like us to improve?</label><textarea class="input" id="feedback-message" name="message" rows="6" maxlength="2000" required placeholder="Share your suggestion…"></textarea><button class="btn full" type="submit">Send feedback</button></form></main>`;
+ root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="feedback-back" aria-label="Back to settings">${rowArrow}</button><h1>Share feedback</h1></header><main class="app settings"><form id="feedback-form" class="settings-group"><label class="field" for="feedback-message">What would you like us to improve?</label><textarea class="input" id="feedback-message" name="message" rows="6" maxlength="2000" required placeholder="Share your suggestion…"></textarea><button class="btn full" type="submit">Send feedback</button></form></main>`;
 }
 async function sendFeedback(form){
  const field=form.elements.namedItem('message'),message=field.value.trim();
@@ -4681,7 +4708,7 @@ async function sendFeedback(form){
  }catch{toast('Couldn’t send feedback. Please try again.')}
  finally{field.readOnly=false}
 }
-function renderSettings(checking=false){root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="nav" data-value="${settingsOrigin}" aria-label="Back">${rowArrow}</button><h1>Settings</h1></header><main class="app settings"><!--mobile-notice-->${membershipStatus(checking)}${review?`<section class="settings-group"><h2>Test account</h2><p>Profiles, chats and dates are fictional. Nothing is sent to real members.${nativeApp?'':' No real charges are made.'} Signing in again starts fresh.</p>${settingsRow('Reset preview','reset-preview')}</section>`:''}${androidSettings()}<div class="settings-group"><h2>Account</h2><p class="muted small">${E(user.email||'')}</p>${settingsRow('Edit profile','edit')}${review?'':settingsRow('Change password','password')}</div><div class="settings-group"><h2>Privacy & safety</h2>${settingsRow('Blocked accounts','blocked')}${settingsRow('Privacy policy','legal','privacy')}${settingsRow('Terms & community guidelines','legal','terms')}${settingsRow('Help & support','legal','support')}</div><div class="settings-group">${settingsRow('Help improve FoodDate','feedback')}</div><div class="settings-group"><h2>Account management</h2>${review?'':settingsRow('Sign out','logout')}${settingsRow('Delete account permanently','delete-account','',true)}</div></main>`}
+function renderSettings(checking=false){root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="nav" data-value="${settingsOrigin}" aria-label="Back">${rowArrow}</button><h1>Settings</h1></header><main class="app settings"><!--mobile-notice-->${membershipStatus(checking)}${review?`<section class="settings-group"><h2>Test account</h2><p>Profiles, chats and dates are fictional. Nothing is sent to real members.${nativeApp?'':' No real charges are made.'} Signing in again starts fresh.</p>${settingsRow('Reset preview','reset-preview')}</section>`:''}${androidSettings()}<div class="settings-group"><h2>Account</h2><p class="muted small">${E(user.email||'')}</p>${settingsRow('Edit profile','edit')}${review?'':settingsRow('Change password','password')}</div><div class="settings-group"><h2>Privacy & safety</h2>${settingsRow('Blocked accounts','blocked')}${settingsRow('Privacy policy','legal','privacy')}${settingsRow('Terms & community guidelines','legal','terms')}${settingsRow('Help & support','legal','support')}</div><div class="settings-group">${settingsRow('Share feedback','feedback')}</div><div class="settings-group"><h2>Account management</h2>${review?'':settingsRow('Sign out','logout')}${settingsRow('Delete account permanently','delete-account','',true)}</div></main>`}
 async function rpc(name,args={}){
  if(review&&name!=='city_options')return review.action(name,args);
  const {data,error:e}=await db.rpc(name,args);if(e)throw e;return data}
@@ -4715,7 +4742,7 @@ case'retry-apple-catalog':{
  await loadStorePrices();
  if(b.isConnected){
   const panel=overlay.querySelector('.plus-content');
-  if(panel){panel.innerHTML=planCard();bindShopReward()}
+  if(panel)panel.innerHTML=planCard();
  }
  break;
 }
@@ -4778,9 +4805,9 @@ case'invite-friends':{
 case'unlock-person':{
  if(page!=='likes'||!candidates.some(p=>p.locked&&String(p.id)===v))break;
  if(quota&&quota.balance<3){await openPremium();break}
- dialog(`<div class="filters-title"><h2>Unlock profile</h2><button type="button" class="close-icon" aria-label="Close" data-action="close-dialog">${icon('x')}</button></div>
- <p class="unlock-copy">See their photos and details for 3 likes. It costs 1 more to like them back.</p>
- <button class="btn full unlock-confirm" data-action="confirm-unlock" data-value="${E(v)}">Unlock for 3 ${heartIcon()}</button>`);
+ dialog(`<button class="btn full unlock-confirm" aria-label="Unlock for 3 likes" data-action="confirm-unlock" data-value="${E(v)}">Unlock for ${heartIcon()} 3</button>`);
+ const backdrop=overlay.querySelector('.dialog-bg');
+ backdrop.onclick=e=>{if(e.target===backdrop)closeDialog()};
  break}
 case'confirm-unlock':{
  closeDialog();
