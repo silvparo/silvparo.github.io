@@ -1343,6 +1343,7 @@ body .dialog .match-choices .secondary{background:var(--secondary);border:0;colo
 .auth>.auth-footer{flex:none;width:100%;padding:12px var(--gutter) calc(20px + env(safe-area-inset-bottom))}
 .auth-footer .legal-links{margin:0}
 
+.plus-content > .inline-feedback{margin:16px 0 0;text-align:center;overflow-wrap:anywhere}
 .inline-feedback{margin:12px 0 0;color:var(--muted);font-size:14px;line-height:1.4}
 body .dialog-bg{position:fixed;inset:0;background:rgba(26,19,24,.32);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 body .app.discover-page.has-candidate .swipe-actions button.btn{height:var(--decision-height);min-height:var(--decision-height);font-size:18px;border-radius:18px;gap:10px}
@@ -2121,7 +2122,7 @@ body .dialog .heart-shop .shop-reward:disabled{background:#eff0f3;border-color:t
 .heart-shop .shop-section-title{margin:22px 0 10px;font-size:15px;font-weight:700}
 body .dialog .heart-shop .plan-options{display:grid;gap:8px;margin:0 0 16px}
 body .dialog .heart-shop .plan-options button{min-height:48px;padding:10px 14px;border-radius:12px}
-body .dialog .heart-shop>.btn{margin:0;min-height:48px}
+body .dialog .heart-shop>.btn{margin:0;min-height:48px;height:auto;white-space:normal;text-align:center;text-wrap:balance;padding:12px 14px;line-height:1.3}
 
 #root .deck-actions button.claim:enabled{
  position:relative;isolation:isolate;overflow:hidden;background:var(--berry);
@@ -2194,6 +2195,10 @@ body .dialog .heart-shop .wallet-title{display:flex;align-items:center;justify-c
 .heart-shop .shop-total svg{width:20px;height:20px}
 body .dialog .heart-shop .shop-section-title{margin:20px 0 10px;font-size:16px;}
 body .dialog .heart-shop :is(.shop-reward,.plan-options button,.btn){border-radius:14px;min-height:52px;gap:8px;font-variant-numeric:tabular-nums}
+body .dialog .heart-shop>.btn:enabled{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+body .heart-shop .buy-count{display:inline-flex;align-items:center;gap:4px}
+body .heart-shop .buy-count svg.token-heart{width:18px;height:18px;display:block}
+body .heart-shop .buy-count svg.token-heart path{fill:white;stroke:white}
 body .dialog .heart-shop>.btn:disabled{background:#eff0f3;color:#646570;opacity:1}
 /* Press feedback starts on contact. Keep motion on icons only. */
 body button,body [role=button],body [data-action]{transition-delay:0s!important;transition-duration:0s!important}
@@ -2577,6 +2582,7 @@ const countries=["Afghanistan", "Albania", "Algeria", "American Samoa", "Andorra
 // stays inside its current form or dialog.
 function inlineFeedback(t,host){
  if(!host||!t)return;
+ host=host.querySelector(':scope > .plus-content')||host;
  let note=host.querySelector(':scope > .inline-feedback');
  if(!note){
   note=document.createElement('p');note.className='inline-feedback';
@@ -3004,7 +3010,7 @@ async function applePass(action,button){
    review.creditApple(result.id,result.sku);
   }else if(result.sandbox){
    await call('finish',{...args,id:result.id});
-   if(button)button.textContent='Test purchase complete · Use review mode for test likes';
+   if(button?.isConnected)toast('Test purchase complete. Use review mode for test likes.');
    return;
   }
   else{
@@ -3049,7 +3055,9 @@ function selectPlan(i){
  option.innerHTML=planCard();
  const next=option.content.querySelector('button.btn.full');
  buy.disabled=next.disabled;
- buy.textContent=next.textContent;
+ buy.replaceChildren(...next.childNodes);
+ if(next.hasAttribute('aria-label'))buy.setAttribute('aria-label',next.getAttribute('aria-label'));
+ else buy.removeAttribute('aria-label');
 }
 function planCard(){
  const options=previewPlans.map(([amount],i)=>`<button type="button" data-action="plan-term" data-value="${i}" aria-pressed="${chosenPlan===i}"><span class="pack-count">${icon('heart')}${amount}</span><strong>${E(priceLabel(i))}</strong></button>`).join('');
@@ -3058,7 +3066,7 @@ function planCard(){
  return `<section class="pass-card heart-shop"><div class="wallet-title">Available likes<span class="shop-total">${icon('heart')}${walletText()}</span></div>
  <button class="shop-reward" aria-label="Claim free likes" ${canClaim()?'':'disabled'}>${giftIcon()}<span>${giftText()}</span></button>
  <h3 class="shop-section-title">Buy likes</h3><div class="plan-options" role="group" aria-label="Like packs">${options}</div>
- <button class="btn full" data-action="${action}" ${available?'':'disabled'}>${available?'Buy '+previewPlans[chosenPlan][0]+' · '+E(priceLabel(chosenPlan)):review&&!nativeApp?'Sign in to buy likes':review&&androidClient?'Preview only':'Purchases unavailable'}</button></section>`;
+ <button class="btn full" data-action="${action}" ${available?`aria-label="Buy ${previewPlans[chosenPlan][0]} likes for ${E(priceLabel(chosenPlan))}"`:'disabled'}>${available?`<span>Buy</span><span class="buy-count">${icon('heart')}${previewPlans[chosenPlan][0]}</span><span>for ${E(priceLabel(chosenPlan))}</span>`:review&&!nativeApp?'Sign in to buy likes':review&&androidClient?'Preview only':'Purchases unavailable'}</button></section>`;
 }
 async function checkCheckout(){
  if(review){checkoutReady=false;return}
