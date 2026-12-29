@@ -2390,6 +2390,7 @@ body #root .deck-actions button.claim:disabled > svg{display:none!important}
 body #root .deck-actions button.claim:disabled .gift-time svg{color:inherit!important;width:var(--ui-icon)!important;height:var(--ui-icon)!important}
 body #root .deck-actions button.claim:disabled .gift-time{display:flex;align-items:center;justify-content:center;gap:5px;padding:0 3px;font-size:clamp(12px,3.6vw,15px);white-space:nowrap}
 body svg.token-heart path{fill:var(--berry);stroke:var(--berry);stroke-width:1.9;stroke-linejoin:round}
+body #root .top .nav button[data-value=likes] .token-heart path{fill:none;stroke:currentColor}
 body #root .deck-actions .charge .token-heart path{fill:white;stroke:white}
 body #root .deck-empty.caught .token-heart path{fill:none;stroke:white}
 
@@ -2517,7 +2518,6 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 */
 const ico={
- "basket": "<path d=\"M3 10H21L19 18Q18.4 21 15.5 21H8.5Q5.6 21 5 18ZM6 10Q7 3 12 3Q17 3 18 10M10 14V17M14 14V17\"/>",
  "settings": "<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\" />  <circle cx=\"12\" cy=\"12\" r=\"3\" />",
  "pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" />  <circle cx=\"12\" cy=\"10\" r=\"3\" />",
  "discover": "<circle cx=\"11\" cy=\"11\" r=\"8\" />  <path d=\"m21 21-4.3-4.3\" />",
@@ -2693,7 +2693,7 @@ function tabTitle(){
  const total=page==='matches'?matches.length:page==='likes'?incomingTotal:null;
  return `<span class="logo wordmark tab-title" role="heading" aria-level="1">${label}${total===null?'':'<span class="likes-count">'+total+'</span>'}</span>`;
 }
-function top(setup=false){const active=page==='settings'?settingsOrigin:page;return `<header class="top">${page==='likes'&&candidateIndex>=0?'<div class="likes-header"><button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button><strong>Likes you</strong></div>':tabTitle()}${setup?'':`<nav class="nav" aria-label="Main navigation">${['discover','likes','matches','profile'].map(n=>`<button aria-current="${active===n?'page':'false'}" class="${active===n?'active':''} ${n==='profile'&&canClaim()?'gift-ready':''}"  data-action="nav" data-value="${n}" aria-label="${n[0].toUpperCase()+n.slice(1)}"><span class="nav-content">${icon(n==="likes"?"basket":n)}</span>${n==='matches'?invitationBadge():''}</button>`).join('')}</nav><div class="header-actions">${headerAction()}</div>`}</header>`}
+function top(setup=false){const active=page==='settings'?settingsOrigin:page;return `<header class="top">${page==='likes'&&candidateIndex>=0?'<div class="likes-header"><button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button><strong>Likes you</strong></div>':tabTitle()}${setup?'':`<nav class="nav" aria-label="Main navigation">${['discover','likes','matches','profile'].map(n=>`<button aria-current="${active===n?'page':'false'}" class="${active===n?'active':''} ${n==='profile'&&canClaim()?'gift-ready':''}"  data-action="nav" data-value="${n}" aria-label="${n[0].toUpperCase()+n.slice(1)}"><span class="nav-content">${n==="likes"?heartIcon():icon(n)}</span>${n==='matches'?invitationBadge():''}</button>`).join('')}</nav><div class="header-actions">${headerAction()}</div>`}</header>`}
 function entryHeader(action,title,stepLabel=''){
  return `<button type="button" class="entry-back" data-action="${action}" aria-label="Back">${rowArrow}</button><h1>${title}</h1>${stepLabel||brandMark()}`;
 }
