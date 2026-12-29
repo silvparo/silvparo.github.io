@@ -1821,7 +1821,16 @@ body #root .top>.tab-title{display:flex;align-items:center;gap:10px}
 body #root .tab-title .likes-count{display:inline-grid;place-items:center;min-width:32px;height:32px;padding:0 7px;border-radius:99px}
 body #root .app:is(.inbox,.discover-page)>.likes-heading{display:none}
 body #root .deck-actions button{display:flex;align-items:center;justify-content:center;padding:0}
-body #root .deck-actions button svg{display:block;width:var(--ui-icon)!important;height:var(--ui-icon)!important;margin:0;transform:none!important;animation:none!important;transition:none!important}
+/* Use one icon box without changing the size of the touch targets. */
+body #root :is(.top,.entry-head,.conversation-head,.deck-actions) button svg,
+body #root .entry-head>.token-heart,body #overlay .match-profile-top button svg{
+ display:block;flex:none;width:var(--ui-icon)!important;height:var(--ui-icon)!important;
+ min-width:var(--ui-icon);max-width:none;max-height:none;margin:0
+}
+body #root .top .header-actions :is(.wallet-heart,.icon){
+ display:grid;place-items:center;width:var(--ui-icon);height:var(--ui-icon);flex:none
+}
+body #root .deck-actions button svg{margin:0;transform:none!important;animation:none!important;transition:none!important}
 body #root .deck-actions .charge{background:linear-gradient(to top,var(--berry-dark) var(--level),var(--berry) var(--level))}
 body #root .deck-actions .charge:active{filter:none}
 body #root .deck-actions button:has(.gift-icon){position:relative}
@@ -1892,7 +1901,7 @@ body #overlay .app.match-profile .match-profile-top{position:absolute;inset:auto
 body #overlay .app.match-profile .match-profile-top strong{font-size:var(--profile-name-size);line-height:1.15}
 body #overlay .match-profile-top .thread-back{margin-left:-12px;margin-right:4px}
 body #root .deck-actions button.claim:disabled > svg{display:none!important}
-body #root .deck-actions button.claim:disabled .gift-time svg{color:inherit!important;width:20px!important;height:20px!important}
+body #root .deck-actions button.claim:disabled .gift-time svg{color:inherit!important;width:var(--ui-icon)!important;height:var(--ui-icon)!important}
 body #root .deck-actions button.claim:disabled .gift-time{display:flex;align-items:center;justify-content:center;gap:5px;padding:0 3px;font-size:clamp(12px,3.6vw,15px);white-space:nowrap}
 body svg.token-heart path{fill:var(--berry);stroke:var(--berry);stroke-width:1.9;stroke-linejoin:round}
 body #root .deck-actions .charge .token-heart path{fill:white;stroke:white}
@@ -2029,7 +2038,7 @@ const ico={
  "filters": "<path d=\"M3 7H6M12 7H21M3 17H12M18 17H21M12 7A3 3 0 1 1 6 7A3 3 0 1 1 12 7M18 17A3 3 0 1 1 12 17A3 3 0 1 1 18 17\"/>",
  "matches": "<path d=\"M8 17H7L2.5 20V9A5 5 0 0 1 7.5 4H13A5 5 0 0 1 18 9V10M14 10H18A4 4 0 0 1 22 14V21L18.5 19H14A4 4 0 0 1 10 15V14A4 4 0 0 1 14 10Z\"/>",
  "profile": "<path d=\"M16 6.7A4 4 0 1 1 8 6.7A4 4 0 1 1 16 6.7ZM12 13.5C7.5 13.5 4 16 4 19.5Q4 21.5 6.5 21.5H17.5Q20 21.5 20 19.5C20 16 16.5 13.5 12 13.5Z\"/>",
- "x": "<path d=\"M4.5 4.5L19.5 19.5M19.5 4.5L4.5 19.5\"/>",
+ "x": "<path d=\"M3 3L21 21M21 3L3 21\"/>",
  "send": "<path d=\"m5 12 7-7 7 7\" />  <path d=\"M12 19V5\" />",
  "arrow": "<path d=\"M9 5L16 12L9 19\"/>",
  "more": "<circle cx=\"12\" cy=\"12\" r=\"1\" />  <circle cx=\"19\" cy=\"12\" r=\"1\" />  <circle cx=\"5\" cy=\"12\" r=\"1\" />",
