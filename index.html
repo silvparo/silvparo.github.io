@@ -1847,7 +1847,7 @@ body #root .top .nav button.gift-ready::after{
 body #root .top .nav button.gift-ready::after{content:'';background:var(--leaf)}
 body #root .top .nav button .invitation-badge.wide{font-size:9px;}
 body svg.ui-glyph{display:block;flex:none;width:var(--ui-icon);height:var(--ui-icon);fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-body :is(#root,#overlay) svg.ui-glyph.row-arrow{width:var(--ui-icon)!important;height:var(--ui-icon)!important;stroke-width:1.55!important}
+body :is(#root,#overlay) svg.ui-glyph.row-arrow{width:var(--ui-icon)!important;height:var(--ui-icon)!important;stroke-width:1.9!important}
 body #root :is(.top .nav button[aria-current],.header-actions,.deck-actions,.thread-menu,.deck-menu) svg.ui-glyph,
 body #overlay button.close-icon svg.ui-glyph{width:var(--ui-icon);height:var(--ui-icon);fill:none;stroke:currentColor;stroke-width:1.9}
 body #root .deck-confirm svg.pass-marker{width:80px;height:80px;stroke-width:2.4}
@@ -1894,9 +1894,9 @@ body #overlay .match-profile-top .thread-back{margin-left:-12px;margin-right:4px
 body #root .deck-actions button.claim:disabled > svg{display:none!important}
 body #root .deck-actions button.claim:disabled .gift-time svg{color:inherit!important;width:20px!important;height:20px!important}
 body #root .deck-actions button.claim:disabled .gift-time{display:flex;align-items:center;justify-content:center;gap:5px;padding:0 3px;font-size:clamp(12px,3.6vw,15px);white-space:nowrap}
-body #root .deck-empty.caught .strawberry{--fruit:black;--stem:black;--seed:#f4f5f7}
-body :is(.charge,.unlock-confirm) .strawberry{--fruit:white;--stem:white;--seed:var(--berry)}
-body svg.strawberry{stroke-width:1.85;stroke-linejoin:round;stroke-linecap:round}
+body #root .deck-empty.caught .strawberry{--fruit:black;--stem:black}
+body :is(.charge,.unlock-confirm) .strawberry{--fruit:white;--stem:white}
+body svg.strawberry{fill:none!important;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
 
 body #root .deck-actions .claim .gift-time{padding:0 8px;font:650 15px/1.3 system-ui;text-wrap:balance;font-variant-numeric:tabular-nums}
 body #root .deck-actions .claim:enabled .gift-time{display:none}
@@ -1932,7 +1932,7 @@ body #root .entry.compact .entry-head{height:46px;margin-bottom:8px}
 body #root .entry.compact footer{display:none}
 body #root .deck-actions button[aria-label=Pass].held{background:#c4c8d0}
 body #root .deck-actions button[aria-label=Pass]:not(.held){background:#fff}
-body #root .deck-actions button[aria-label=Pass] svg{stroke-width:1.85}
+body :is(#root,#overlay) svg.ui-glyph{stroke-width:1.9!important;stroke-linecap:round;stroke-linejoin:round}
 body #root .deck-card .deck-info{scroll-padding-bottom:calc(var(--rail-height) + 28px)}
 body #root :is(.entry,.signup-flow) .field :is(input,textarea,select):focus{border-color:var(--berry)}
 body #root .deck-card .deck-info:not([hidden]){pointer-events:auto}
@@ -1943,7 +1943,7 @@ body #root .top>.wordmark{white-space:nowrap}
 @media(max-width:360px){body #root .top>.wordmark{font-size:21px}}
 
 </style>
-</head><body><div id="root"><div class="launch-icon"><svg width="112" height="112" xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 30 30" role="img" aria-label="FoodDate" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="none" stroke="#13985b" d="m17 7 3.5-3.5 M17 2v5h5"/><path stroke="#ed2448" fill="#ed2448" d="M2.1 17.1a4 4 0 0 0 4.8 4.8l9-2.1a6.32 6.32 0 0 0 2.9-10.9L15 5.2A6.5 6.5 0 0 0 4.1 8.3Z"/><path fill="none" stroke="#fff" d="M8.5 9.5h.01 M12.5 8.5h.01 M7.5 13.5h.01 M11.5 12.5h.01 M15.5 11.5h.01 M6.5 17.5h.01 M10.5 16.5h.01 M14.5 15.5h.01"/></svg></div></div><div id="overlay"></div>
+</head><body><div id="root"><div class="launch-icon"><svg width="112" height="112" xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 30 30" role="img" aria-label="FoodDate" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path stroke="#13985b" fill="none" d="M12 7C8.4 7 6.5 5.1 6.5 1.4C10.1 1.4 12 3.3 12 7C12 3.3 13.9 1.4 17.5 1.4C17.5 5.1 15.6 7 12 7Z"/><path stroke="#ed2448" fill="none" d="M9.3 7H14.7C19.3 7 21.6 11.4 19.2 15.2L15.5 20.7C13.9 23.2 10.1 23.2 8.5 20.7L4.8 15.2C2.4 11.4 4.7 7 9.3 7Z"/><path stroke="#ed2448" d="M8.5 11.4h.01M12 11.4h.01M15.5 11.4h.01M10.25 14.8h.01M13.75 14.8h.01M12 18.2h.01"/></svg></div></div><div id="overlay"></div>
 <script>
 // Allow native editing and paste without exporting selected content.
 for(const type of ['copy','cut','dragstart']){
@@ -1998,56 +1998,11 @@ async function preparePhotos(people){
 }
 
 // The launcher silhouette with seed cutouts that also work on solid buttons.
-/* @lucide/lab strawberry, adapted with brand colors.
-ISC License
-
-Copyright (c) 2026 Lucide Icons and Contributors
-
-Permission to use, copy, modify, and/or distribute this software for any
-purpose with or without fee is hereby granted, provided that the above
-copyright notice and this permission notice appear in all copies.
-
-THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
-WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
-MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
-ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
-WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
-ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
-OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
-
----
-
-The following Lucide icons are derived from the Feather project:
-
-airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
-
-The MIT License (MIT) (for the icons listed above)
-
-Copyright (c) 2013-present Cole Bemis
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/
 function strawberry(style='strawberry'){
- return `<svg class="${style}" viewBox="0 0 24 24" aria-hidden="true" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="none" stroke="var(--stem,var(--leaf))" d="m17 7 3.5-3.5 M17 2v5h5"/><path stroke="var(--fruit,var(--berry))" fill="var(--fruit,var(--berry))" d="M2.1 17.1a4 4 0 0 0 4.8 4.8l9-2.1a6.32 6.32 0 0 0 2.9-10.9L15 5.2A6.5 6.5 0 0 0 4.1 8.3Z"/><path fill="none" stroke="var(--seed,white)" d="M8.5 9.5h.01 M12.5 8.5h.01 M7.5 13.5h.01 M11.5 12.5h.01 M15.5 11.5h.01 M6.5 17.5h.01 M10.5 16.5h.01 M14.5 15.5h.01"/></svg>`;
+ return `<svg class="${style}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path stroke="var(--stem,var(--leaf))" fill="none" d="M12 7C8.4 7 6.5 5.1 6.5 1.4C10.1 1.4 12 3.3 12 7C12 3.3 13.9 1.4 17.5 1.4C17.5 5.1 15.6 7 12 7Z"/><path stroke="var(--fruit,var(--berry))" fill="none" d="M9.3 7H14.7C19.3 7 21.6 11.4 19.2 15.2L15.5 20.7C13.9 23.2 10.1 23.2 8.5 20.7L4.8 15.2C2.4 11.4 4.7 7 9.3 7Z"/><path stroke="var(--fruit,var(--berry))" d="M8.5 11.4h.01M12 11.4h.01M15.5 11.4h.01M10.25 14.8h.01M13.75 14.8h.01M12 18.2h.01"/></svg>`;
 }
 const brandMark=()=>strawberry('strawberry brand-mark');
-/* Lucide 0.468.0, embedded SVG paths.
+/* Lucide 0.468.0 with custom rounded paths on the same 24-unit grid.
 ISC License
 
 Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
@@ -2065,31 +2020,30 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 */
 const ico={
- "basket": "<path d=\"m15 11-1 9\" />  <path d=\"m19 11-4-7\" />  <path d=\"M2 11h20\" />  <path d=\"m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4\" />  <path d=\"M4.5 15.5h15\" />  <path d=\"m5 11 4-7\" />  <path d=\"m9 11 1 9\" />",
+ "basket": "<path d=\"M3 10H21L19 18Q18.4 21 15.5 21H8.5Q5.6 21 5 18ZM6 10Q7 3 12 3Q17 3 18 10M10 14V17M14 14V17\"/>",
  "settings": "<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\" />  <circle cx=\"12\" cy=\"12\" r=\"3\" />",
  "pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" />  <circle cx=\"12\" cy=\"10\" r=\"3\" />",
  "discover": "<circle cx=\"11\" cy=\"11\" r=\"8\" />  <path d=\"m21 21-4.3-4.3\" />",
- "filters": "<line x1=\"21\" x2=\"14\" y1=\"4\" y2=\"4\" />  <line x1=\"10\" x2=\"3\" y1=\"4\" y2=\"4\" />  <line x1=\"21\" x2=\"12\" y1=\"12\" y2=\"12\" />  <line x1=\"8\" x2=\"3\" y1=\"12\" y2=\"12\" />  <line x1=\"21\" x2=\"16\" y1=\"20\" y2=\"20\" />  <line x1=\"12\" x2=\"3\" y1=\"20\" y2=\"20\" />  <line x1=\"14\" x2=\"14\" y1=\"2\" y2=\"6\" />  <line x1=\"8\" x2=\"8\" y1=\"10\" y2=\"14\" />  <line x1=\"16\" x2=\"16\" y1=\"18\" y2=\"22\" />",
- "matches": "<path d=\"M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z\" />  <path d=\"M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1\" />",
- "profile": "<path d=\"M18 20a6 6 0 0 0-12 0\" />  <circle cx=\"12\" cy=\"10\" r=\"4\" />  <circle cx=\"12\" cy=\"12\" r=\"10\" />",
- "x": "<path d=\"M18 6 6 18\" />  <path d=\"m6 6 12 12\" />",
+ "filters": "<path d=\"M3 7H6M12 7H21M3 17H12M18 17H21M12 7A3 3 0 1 1 6 7A3 3 0 1 1 12 7M18 17A3 3 0 1 1 12 17A3 3 0 1 1 18 17\"/>",
+ "matches": "<path d=\"M8 17H7L2.5 20V9A5 5 0 0 1 7.5 4H13A5 5 0 0 1 18 9V10M14 10H18A4 4 0 0 1 22 14V21L18.5 19H14A4 4 0 0 1 10 15V14A4 4 0 0 1 14 10Z\"/>",
+ "profile": "<path d=\"M16 6.7A4 4 0 1 1 8 6.7A4 4 0 1 1 16 6.7ZM12 13.5C7.5 13.5 4 16 4 19.5Q4 21.5 6.5 21.5H17.5Q20 21.5 20 19.5C20 16 16.5 13.5 12 13.5Z\"/>",
+ "x": "<path d=\"M4.5 4.5L19.5 19.5M19.5 4.5L4.5 19.5\"/>",
  "send": "<path d=\"m5 12 7-7 7 7\" />  <path d=\"M12 19V5\" />",
- "arrow": "<path d=\"m9 18 6-6-6-6\" />",
+ "arrow": "<path d=\"M9 5L16 12L9 19\"/>",
  "more": "<circle cx=\"12\" cy=\"12\" r=\"1\" />  <circle cx=\"19\" cy=\"12\" r=\"1\" />  <circle cx=\"5\" cy=\"12\" r=\"1\" />",
- "edit": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" />  <path d=\"m15 5 4 4\" />",
- "gift": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\" />  <path d=\"M12 8v13\" />  <path d=\"M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7\" />  <path d=\"M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5\" />",
- "lock": "<circle cx=\"12\" cy=\"16\" r=\"1\" />  <rect x=\"3\" y=\"10\" width=\"18\" height=\"12\" rx=\"2\" />  <path d=\"M7 10V7a5 5 0 0 1 10 0v3\" />",
- "share": "<path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\" />  <polyline points=\"16 6 12 2 8 6\" />  <line x1=\"12\" x2=\"12\" y1=\"2\" y2=\"15\" />",
+ "edit": "<path d=\"M4 15L15.3 3.7A3.54 3.54 0 0 1 20.3 8.7L9 20L3 21ZM13.5 5.5L18.5 10.5\"/>",
+ "gift": "<path d=\"M5 12V18Q5 21 8 21H16Q19 21 19 18V12M12 8V21M5 8H19Q21 8 21 10Q21 12 19 12H5Q3 12 3 10Q3 8 5 8ZM12 8C4 8 5 2.5 8 2.5Q11 2.5 12 8Q13 2.5 16 2.5C19 2.5 20 8 12 8Z\"/>",
+ "lock": "<path d=\"M7 10V7A5 5 0 0 1 17 7V10M8 10H16Q20 10 20 14V17Q20 21 16 21H8Q4 21 4 17V14Q4 10 8 10ZM12 15V16.5\"/>",
+ "share": "<path d=\"M4 13V17Q4 21 8 21H16Q20 21 20 17V13M12 15V3M7 8L12 3L17 8\"/>",
  "chatPin": "<path d=\"M12 17v5\" />  <path d=\"M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z\" />",
- "calendar": "<path d=\"M8 2v4\" />  <path d=\"M16 2v4\" />  <path d=\"M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8\" />  <path d=\"M3 10h18\" />  <path d=\"M16 19h6\" />  <path d=\"M19 16v6\" />",
- "card": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\" />  <line x1=\"2\" x2=\"22\" y1=\"10\" y2=\"10\" />",
+ "calendar": "<path d=\"M7 2.5V6M17 2.5V6M3 10H21M8 4H16Q21 4 21 9V16Q21 21 16 21H8Q3 21 3 16V9Q3 4 8 4ZM12 13V18M9.5 15.5H14.5\"/>",
+ "card": "<path d=\"M7 4H17Q22 4 22 9V15Q22 20 17 20H7Q2 20 2 15V9Q2 4 7 4ZM2 10H22M6 15H10\"/>",
  "cutlery": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" />  <path d=\"M7 2v20\" />  <path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\" />",
  "hide": "<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49\" />  <path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\" />  <path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\" />  <path d=\"m2 2 20 20\" />",
  "report": "<path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\" />  <line x1=\"4\" x2=\"4\" y1=\"22\" y2=\"15\" />"
 };
 function glyph(key,extra=''){
- // Keep the Matches chevron's original 14-unit height in a 24-unit grid.
- const view=key==='x'&&!extra?'3 3 18 18':key==='arrow'?'1.714 1.714 20.572 20.572':'0 0 24 24';
+ const view='0 0 24 24';
  return `<svg class="ui-glyph ${extra}" viewBox="${view}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ico[key]}</svg>`;
 }
 const icon=n=>n==='heart'?strawberry():`<span class="icon">${glyph(n)}</span>`;
