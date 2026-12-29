@@ -267,6 +267,9 @@ body{font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45}h1,h
 .starter strong{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
 .starter button{display:block;margin:10px auto 0;border:1px solid var(--line);background:var(--paper);border-radius:16px;color:var(--red);font:inherit;font-weight:600;padding:12px 16px;text-align:left;max-width:100%;line-height:1.4}
 button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+#overlay .dialog:focus{outline:none}
+#overlay .dialog button.close-icon:focus-visible{outline:none}
+#overlay .dialog button.close-icon:focus-visible svg{background:var(--redlight);border-radius:50%;box-shadow:0 0 0 4px var(--redlight)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important;scroll-behavior:auto!important}}
 .setup-section .field+.field-label,.setup-section .choice+.field-label{margin-top:var(--space-4)}
 .setup-section .choice{display:flex;flex-wrap:wrap;gap:8px}
@@ -1862,7 +1865,8 @@ body svg.ui-glyph{display:block;flex:none;width:var(--ui-icon);height:var(--ui-i
 body :is(#root,#overlay) svg.ui-glyph.row-arrow{width:var(--ui-icon)!important;height:var(--ui-icon)!important;stroke-width:1.9!important}
 body #root :is(.top .nav button[aria-current],.header-actions,.deck-actions,.thread-menu,.deck-menu) svg.ui-glyph,
 body #overlay button.close-icon svg.ui-glyph{width:var(--ui-icon);height:var(--ui-icon);fill:none;stroke:currentColor;stroke-width:1.9}
-body #root .deck-confirm svg.pass-marker{width:80px;height:80px;stroke-width:2.4}
+body .deck-confirm > svg{display:block;width:65px!important;height:65px!important}
+body .deck-confirm svg.pass-marker{stroke-width:2.4!important}
 body .dialog .options-title{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
 body .dialog .options-title~.setting-row>span{display:flex;align-items:center;gap:12px;text-align:left}
 body .dialog .options-title~.setting-row .icon svg{width:22px;height:22px}
@@ -1909,7 +1913,7 @@ body #root .deck-actions button.claim:disabled .gift-time{display:flex;align-ite
 body svg.token-heart path{fill:var(--berry);stroke:var(--berry);stroke-width:1.9;stroke-linejoin:round}
 body #root .top .nav button[data-value=likes] .token-heart path{fill:none;stroke:currentColor}
 body #root .deck-actions .charge .token-heart path{fill:white;stroke:white}
-body #root .deck-empty.caught .token-heart path{fill:none;stroke:white}
+body #root .deck-empty.caught .token-heart path{fill:white;stroke:white}
 
 body #root .deck-actions .claim .gift-time{padding:0 8px;font:650 15px/1.3 system-ui;text-wrap:balance;font-variant-numeric:tabular-nums}
 body #root .deck-actions .claim:enabled .gift-time{display:none}
@@ -2054,6 +2058,7 @@ const ico={
  "filters": "<line x1=\"21\" x2=\"14\" y1=\"4\" y2=\"4\" /> <line x1=\"10\" x2=\"3\" y1=\"4\" y2=\"4\" /> <line x1=\"21\" x2=\"12\" y1=\"12\" y2=\"12\" /> <line x1=\"8\" x2=\"3\" y1=\"12\" y2=\"12\" /> <line x1=\"21\" x2=\"16\" y1=\"20\" y2=\"20\" /> <line x1=\"12\" x2=\"3\" y1=\"20\" y2=\"20\" /> <line x1=\"14\" x2=\"14\" y1=\"2\" y2=\"6\" /> <line x1=\"8\" x2=\"8\" y1=\"10\" y2=\"14\" /> <line x1=\"16\" x2=\"16\" y1=\"18\" y2=\"22\" />",
  "matches": "<path d=\"M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z\" /> <path d=\"M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1\" />",
  "profile": "<path d=\"M18 20a6 6 0 0 0-12 0\" /> <circle cx=\"12\" cy=\"10\" r=\"4\" /> <circle cx=\"12\" cy=\"12\" r=\"10\" />",
+ "pass": "<path d='M20 4 4 20M4 4l16 16' />",
  "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />",
  "send": "<path d=\"m5 12 7-7 7 7\" /> <path d=\"M12 19V5\" />",
  "arrow": "<path d=\"m9 18 6-6-6-6\" />",
@@ -2843,7 +2848,7 @@ function warmProfiles(){
 }
 function deckShell(own=false){
  const actions=own?`<button class="deck-edit" data-action="edit" aria-label="Edit profile">${glyph('edit')}</button><button class="claim" aria-label="Claim 5 likes" ${canClaim()?'':'disabled'}>${giftIcon()}<span class="gift-time"></span></button>`:
-  `<button aria-label="Pass">${glyph('x')}</button><button aria-label="Like" class="charge">${heartIcon()}</button>`;
+  `<button aria-label="Pass">${glyph('pass')}</button><button aria-label="Like" class="charge">${heartIcon()}</button>`;
  return `${top()}<main class="deck" data-view="${page}" data-owner-view="${own}"><section class="deck-card"></section>
  <div class="deck-actions">${actions}</div></main>`;
 }
@@ -2964,7 +2969,7 @@ function renderDeck(person,ready,own=false){
   const marker=document.createElement('div');
   marker.className='deck-confirm';
   marker.style.color=yes?'var(--berry)':'white';
-  marker.innerHTML=yes?heartIcon().replace('<svg ','<svg width="65" height="65" '):glyph('x','pass-marker');
+  marker.innerHTML=yes?heartIcon():glyph('pass','pass-marker');
   card.append(marker);
 
 
@@ -3933,7 +3938,7 @@ function dialog(html){
 
  premiumRequest++;
  if(!overlay.firstElementChild){overlayScroll=window.scrollY;document.body.style.top=-overlayScroll+'px';document.documentElement.classList.add('modal-open');root.inert=true}
- overlay.innerHTML=`<div class="dialog-bg"><section class="dialog" role="dialog" aria-modal="true">${html}</section></div>`;bindShopReward();overlay.querySelector('button')?.focus()}
+ overlay.innerHTML=`<div class="dialog-bg"><section class="dialog" role="dialog" aria-modal="true" tabindex="-1">${html}</section></div>`;bindShopReward();overlay.querySelector('.dialog')?.focus({preventScroll:true})}
 function closeDialog(){
  premiumRequest++;
  if(!overlay.firstElementChild)return;
