@@ -2457,7 +2457,7 @@ body #root .top>.wordmark{white-space:nowrap}
 @media(max-width:360px){body #root .top>.wordmark{font-size:21px}}
 
 </style>
-</head><body><div id="root"><div class="launch-icon"><svg width="112" height="112" xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3.6 30 30" role="img" aria-label="FoodDate"><path fill="#ed2448" stroke="#ed2448" stroke-width="1.9" stroke-linejoin="round" d="M12 5.55 10.85 4.4A5.25 5.25 0 0 0 3.4 11.85L11.32 19.77Q12 20.45 12.68 19.77L20.6 11.85A5.25 5.25 0 0 0 13.15 4.4Z"/><g fill="white" transform="translate(12 10.65) scale(.1)"><g transform="rotate(-44)"><path d="M-15 -66Q-12 -68 -11 -64L-10 -41Q-10 -38 -7 -38T-4 -41L-3 -65Q0 -70 3 -65L4 -41Q4 -38 7 -38T10 -41L11 -64Q12 -68 15 -66L17 -39C17 -26 5 -27 4 -17L6.8 56A6.8 6.8 0 0 1 -6.8 56L-4 -17C-5 -27 -17 -26 -17 -39Z"/></g><g transform="rotate(44)"><path d="M0 -67C-10 -67 -16 -53 -16 -43C-16 -25 -5 -28 -4 -17L-6.8 56A6.8 6.8 0 0 0 6.8 56L4 -17C5 -28 16 -25 16 -43C16 -53 10 -67 0 -67Z"/></g></g></svg></div></div><div id="overlay"></div>
+</head><body><div id="root"><div class="launch-icon"><svg width="112" height="112" xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3.6 30 30" role="img" aria-label="FoodDate"><path fill="#ed2448" stroke="#ed2448" stroke-width="1.9" stroke-linejoin="round" d="M12 5.55 10.85 4.4A5.25 5.25 0 0 0 3.4 11.85L11.32 19.77Q12 20.45 12.68 19.77L20.6 11.85A5.25 5.25 0 0 0 13.15 4.4Z"/><g fill="white" transform="translate(12 10.55) scale(.1)"><g transform="rotate(-43)"><path d="M-18 -64a3.5 3.5 0 0 1 7 0v23a3.75 3.75 0 0 0 7.5 0v-23a3.5 3.5 0 0 1 7 0v23a3.75 3.75 0 0 0 7.5 0v-23a3.5 3.5 0 0 1 7 0v26Q18 -26 6 -23L7 54a7 7 0 0 1 -14 0l1 -77Q-18 -26 -18 -38Z"/></g><g transform="rotate(43)"><path d="M0 -68C-11 -68 -19 -54 -19 -42Q-19 -28 -6 -23L-7 54a7 7 0 0 0 14 0L6 -23Q19 -28 19 -42C19 -54 11 -68 0 -68Z"/></g></g></svg></div></div><div id="overlay"></div>
 <script>
 // Allow native editing and paste without exporting selected content.
 for(const type of ['copy','cut','dragstart']){
@@ -2515,7 +2515,7 @@ async function preparePhotos(people){
 function heartIcon(style='token-heart'){
  return `<svg class="${style}" viewBox="0 -0.6 24 24" aria-hidden="true"><path d="M12 5.55 10.85 4.4A5.25 5.25 0 0 0 3.4 11.85L11.32 19.77Q12 20.45 12.68 19.77L20.6 11.85A5.25 5.25 0 0 0 13.15 4.4Z"/></svg>`;
 }
-const brandMark=()=>`<svg class="brand-mark" xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3.6 30 30" role="img" aria-label="FoodDate"><path fill="#ed2448" stroke="#ed2448" stroke-width="1.9" stroke-linejoin="round" d="M12 5.55 10.85 4.4A5.25 5.25 0 0 0 3.4 11.85L11.32 19.77Q12 20.45 12.68 19.77L20.6 11.85A5.25 5.25 0 0 0 13.15 4.4Z"/><g fill="white" transform="translate(12 10.65) scale(.1)"><g transform="rotate(-44)"><path d="M-15 -66Q-12 -68 -11 -64L-10 -41Q-10 -38 -7 -38T-4 -41L-3 -65Q0 -70 3 -65L4 -41Q4 -38 7 -38T10 -41L11 -64Q12 -68 15 -66L17 -39C17 -26 5 -27 4 -17L6.8 56A6.8 6.8 0 0 1 -6.8 56L-4 -17C-5 -27 -17 -26 -17 -39Z"/></g><g transform="rotate(44)"><path d="M0 -67C-10 -67 -16 -53 -16 -43C-16 -25 -5 -28 -4 -17L-6.8 56A6.8 6.8 0 0 0 6.8 56L4 -17C5 -28 16 -25 16 -43C16 -53 10 -67 0 -67Z"/></g></g></svg>`;
+const brandMark=()=>`<svg class="brand-mark" xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3.6 30 30" role="img" aria-label="FoodDate"><path fill="#ed2448" stroke="#ed2448" stroke-width="1.9" stroke-linejoin="round" d="M12 5.55 10.85 4.4A5.25 5.25 0 0 0 3.4 11.85L11.32 19.77Q12 20.45 12.68 19.77L20.6 11.85A5.25 5.25 0 0 0 13.15 4.4Z"/><g fill="white" transform="translate(12 10.55) scale(.1)"><g transform="rotate(-43)"><path d="M-18 -64a3.5 3.5 0 0 1 7 0v23a3.75 3.75 0 0 0 7.5 0v-23a3.5 3.5 0 0 1 7 0v23a3.75 3.75 0 0 0 7.5 0v-23a3.5 3.5 0 0 1 7 0v26Q18 -26 6 -23L7 54a7 7 0 0 1 -14 0l1 -77Q-18 -26 -18 -38Z"/></g><g transform="rotate(43)"><path d="M0 -68C-11 -68 -19 -54 -19 -42Q-19 -28 -6 -23L-7 54a7 7 0 0 0 14 0L6 -23Q19 -28 19 -42C19 -54 11 -68 0 -68Z"/></g></g></svg>`;
 /* Lucide 0.468.0, 24-unit grid.
 ISC License
 
@@ -2993,7 +2993,15 @@ async function applePass(action,button){
   if(result==='sandbox')return toast('This purchase requires TestFlight or the Apple sandbox.');
   if(result==='pending')return toast('Apple is waiting for purchase approval.');
   if(!result.jws)return toast('App Store purchase unavailable. Check your connection and try again.');
-  if(review){review.plus=true;saveReviewTab()}
+  if(owner!==user?.id)return;
+  if(review){
+   if(!result.sandbox||!result.id)throw Error();
+   review.creditApple(result.id,result.sku);
+  }else if(result.sandbox){
+   await call('finish',{...args,id:result.id});
+   if(button)button.textContent='Test purchase complete · Use review mode for test likes';
+   return;
+  }
   else{
    const {data,error}=await db.functions.invoke('apple-pass',{body:{jws:result.jws}});
    if(error||!data?.ok)throw Error();
@@ -3040,17 +3048,17 @@ function selectPlan(i){
 }
 function planCard(){
  const options=previewPlans.map(([amount],i)=>`<button type="button" data-action="plan-term" data-value="${i}" aria-pressed="${chosenPlan===i}"><span class="pack-count">${icon('heart')}${amount}</span><strong>${E(priceLabel(i))}</strong></button>`).join('');
- const available=!storeBusy&&!checkingOut&&quota&&!review&&(nativeApp?storePrices[storeSKU(chosenPlan)]&&(appleClient||playReady):checkoutReady);
+ const available=!storeBusy&&!checkingOut&&quota&&(!review||appleClient)&&(nativeApp?storePrices[storeSKU(chosenPlan)]&&(appleClient||playReady):checkoutReady);
  const action=appleClient?'apple-pass':nativeApp?'google-pass':'buy-premium';
  return `<section class="pass-card heart-shop"><div class="wallet-title">Available likes<span class="shop-total">${icon('heart')}${walletText()}</span></div>
  <button class="shop-reward" aria-label="Claim free likes" ${canClaim()?'':'disabled'}>${giftIcon()}<span>${giftText()}</span></button>
  <h3 class="shop-section-title">Buy likes</h3><div class="plan-options" role="group" aria-label="Like packs">${options}</div>
- <button class="btn full" data-action="${action}" ${available?'':'disabled'}>${available?'Buy '+previewPlans[chosenPlan][0]+' · '+E(priceLabel(chosenPlan)):review?'Preview only':'Purchases unavailable'}</button></section>`;
+ <button class="btn full" data-action="${action}" ${available?'':'disabled'}>${available?'Buy '+previewPlans[chosenPlan][0]+' · '+E(priceLabel(chosenPlan)):review&&!nativeApp?'Sign in to buy likes':review&&androidClient?'Preview only':'Purchases unavailable'}</button></section>`;
 }
 async function checkCheckout(){
  if(review){checkoutReady=false;return}
  checkoutReady=false;
- if(nativeApp||!user||quota?.expires||profile?.moderation_status!=='approved')return;
+ if(nativeApp||!user||hasPlus()||profile?.moderation_status!=='approved')return;
  const member=user.id;
  const {data,error}=await db.functions.invoke('premium',{body:{action:'availability'}});
  if(member===user?.id)checkoutReady=!error&&data?.heartPacks===true;
@@ -3091,7 +3099,7 @@ function premiumPanel(content){
  return `<div class="plus-top"><strong>Shop</strong><button type="button" aria-label="Close shop" class="close-icon" data-action="close-dialog">${icon('x')}</button></div><div class="plus-content">${content}</div>`;
 }
 async function buyPremium(button){
- if(review||nativeApp||checkingOut||!checkoutReady||!quota||quota.expires)return;
+ if(review||nativeApp||checkingOut||!checkoutReady||!quota||hasPlus())return;
  checkingOut=true;button.disabled=true;
  try{
   const {data,error}=await db.functions.invoke('premium',{body:{action:'checkout',hearts:Number(previewPlans[chosenPlan][0])}});
@@ -3882,6 +3890,16 @@ async function openReviewTab(saved){clearTabs();
  const state={me,people,threads:[],plans:[],blocked:new Set(),seen:new Set(),passed:new Set(),dismissed:new Set(),likes:new Set(people.slice(7,10).map(p=>p.id)),plus:false,used:0};
  const at=minutes=>new Date(Date.now()+minutes*60000).toISOString();
  const likeKey='fooddate.review.wallet';
+ state.creditApple=(id,sku)=>{
+  const count=previewPlans.find(([amount])=>'fooddate_hearts_'+amount===sku)?.[0];
+  if(!count||!id)throw Error();
+  const wallet=JSON.parse(localStorage.getItem(likeKey)||'{"balance":0}');
+  wallet.receipts??=[];
+  if(wallet.receipts.includes(id))return;
+  wallet.receipts.push(id);
+  wallet.balance+=Number(count);
+  localStorage.setItem(likeKey,JSON.stringify(wallet));
+ };
  function reviewWallet(claim=false,spend=false){
   const wallet=JSON.parse(localStorage.getItem(likeKey)||'{"balance":0}');
   const gift=5;
