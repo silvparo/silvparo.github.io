@@ -1584,6 +1584,9 @@ button,.deck-card,.top .nav button[aria-current]{touch-action:manipulation}
 .deck-card:not(:has(>img:not([hidden],[data-await-photo])))::after{display:none}
 .deck-card:not(:has(>img:not([hidden],[data-await-photo]))) > :is(.deck-bars,.deck-name,.deck-info,.deck-menu){visibility:hidden}
 .edit-head{margin-block:0!important}
+body #root .edit-head + .setup.profile-editor,
+#root .profile-editor #setup-form,
+#root .profile-editor #setup-form > .setup-section:first-child{margin-top:0;padding-top:0}
 
 body .top .header-actions .wallet .wallet-heart{display:grid;place-items:center;color:var(--berry)}
 body .top .header-actions .wallet .wallet-heart svg{fill:var(--berry);color:var(--berry);width:19px;height:19px}
@@ -1944,6 +1947,8 @@ body #root .deck-actions button[aria-label=Pass].held{background:#c4c8d0}
 body #root .deck-actions :is(button[aria-label=Pass],button.deck-edit){background:white}
 body #root .deck-actions :is(button[aria-label=Pass],button.deck-edit):active{background:#e4e5e9}
 body #root .deck-actions button.charge{background:var(--berry)}
+body #root .deck-actions .deck-edit:active,body #root .profile-editor button:active,
+body #overlay .heart-shop button:enabled:active{transition:none;filter:brightness(.92)}
 body #root .deck-actions button.charge:active,body #root .deck-actions button.claim:enabled:active{background:var(--berry-dark)}
 body #overlay .dialog:has(.match-celebration){background:white;padding:24px}
 body #overlay .match-celebration .match-choices .close-icon{top:8px;right:10px;margin:0}
@@ -2449,7 +2454,7 @@ function syncWallet(){refreshGift();
  if(remaining>0&&remaining<90000000)resetTimer=setTimeout(()=>fetchQuota(true),remaining+500);
 }
 const previewPlans=[['35','1.90'],['70','4.90'],['140','9.90']];
-let chosenPlan=0,storePrices={},storeBusy=false;
+let chosenPlan=0,storePrices={},storeBusy=false,recoveringPurchases=false;
 const appleClient=nativeApp&&document.documentElement.dataset.platform==='iOS';
 const storeSKU=i=>'fooddate_hearts_'+previewPlans[i][0];
 let playReady=false;
@@ -2494,7 +2499,7 @@ async function applePass(action,button){
  if(action==='buy'&&(!storePrices[sku]||hasPlus()))return;
  const args={owner:review?owner.replace(/^review-/, ''):owner,review:review?'yes':'no',sku};
  const call=(method,data)=>window.flutter_inappwebview.callHandler('fooddateStore',method,data);
- storeBusy=true;
+ storeBusy=true;recoveringPurchases=action==='recover';
  if(button)button.disabled=true;
  try{
   const result=await call(action,args);
@@ -2517,7 +2522,7 @@ async function applePass(action,button){
   if(page==='settings')renderSettings();
   toast('Purchase confirmed.');
  }catch{if(action==='buy')toast('Couldn’t confirm this purchase. Reopen Shop to retry verification.')}
- finally{storeBusy=false;if(button)button.disabled=!storePrices[storeSKU(chosenPlan)]}
+ finally{storeBusy=false;recoveringPurchases=false;if(button)button.disabled=!storePrices[storeSKU(chosenPlan)]}
 }
 function priceLabel(i){
  const [term,amount]=previewPlans[i];
@@ -2533,12 +2538,23 @@ async function loadStorePrices(){
  }catch{storePrices={}}
 }
 function selectPlan(i){
- if(storeBusy||checkingOut||!previewPlans[i])return;
- chosenPlan=i;overlay.querySelector('.plus-content').innerHTML=planCard();bindShopReward();
+ if((storeBusy&&!recoveringPurchases)||checkingOut||!previewPlans[i])return;
+ chosenPlan=i;
+ const shop=overlay.querySelector('.heart-shop');
+ if(!shop)return;
+ for(const pack of shop.querySelectorAll('[data-action=plan-term]')){
+  pack.setAttribute('aria-pressed',String(Number(pack.dataset.value)===i));
+ }
+ const buy=shop.querySelector('button.btn.full');
+ const option=document.createElement('template');
+ option.innerHTML=planCard();
+ const next=option.content.querySelector('button.btn.full');
+ buy.disabled=next.disabled;
+ buy.textContent=next.textContent;
 }
 function planCard(){
  const options=previewPlans.map(([amount],i)=>`<button type="button" data-action="plan-term" data-value="${i}" aria-pressed="${chosenPlan===i}"><span class="pack-count">${icon('heart')}${amount}</span><strong>${E(priceLabel(i))}</strong></button>`).join('');
- const available=quota&&!review&&(nativeApp?storePrices[storeSKU(chosenPlan)]&&(appleClient||playReady):checkoutReady);
+ const available=!storeBusy&&!checkingOut&&quota&&!review&&(nativeApp?storePrices[storeSKU(chosenPlan)]&&(appleClient||playReady):checkoutReady);
  const action=appleClient?'apple-pass':nativeApp?'google-pass':'buy-premium';
  return `<section class="pass-card heart-shop"><div class="wallet-title">Available likes<span class="shop-total">${icon('heart')}${walletText()}</span></div>
  <button class="shop-reward" aria-label="Claim free likes" ${canClaim()?'':'disabled'}>${giftIcon()}<span>${giftText()}</span></button>
@@ -2932,7 +2948,7 @@ function renderDeck(person,ready,own=false){
  like.onclick=()=>decide(true);
  function decide(yes){
 
-  if(busy||loading||afterMatch||pendingDecisions.has(person.id)||person!==candidates[candidateIndex])return;
+  if(busy||loading||afterMatch||root.inert||overlay.firstElementChild||(yes&&likeFeedback?.isConnected)||pendingDecisions.has(person.id)||person!==candidates[candidateIndex])return;
   if(yes&&!leftToday()){
    void openPremium(true);return;
   }
@@ -2947,6 +2963,7 @@ function renderDeck(person,ready,own=false){
   submitDecision(person,yes,marker);
  }
 }
+let likeFeedback=null;
 const pendingDecisions=new Set();
 async function submitDecision(person,yes,marker){
  const owner=user.id,people=candidates,fromLikes=page==='likes',slot=candidateIndex;
@@ -3007,8 +3024,16 @@ async function submitDecision(person,yes,marker){
    }
    Object.assign(marker.style,{position:'fixed',isolation:'isolate',inset:'auto',left:bounds.left+'px',top:bounds.top+'px',width:bounds.width+'px',height:bounds.height+'px'});
    document.body.append(marker);
-   const end=()=>{marker.remove();document.removeEventListener('pointerdown',end,true)};
-   document.addEventListener('pointerdown',end,true);
+   likeFeedback=marker;
+   const end=()=>{
+    marker.remove();
+    if(likeFeedback===marker)likeFeedback=null;
+    document.removeEventListener('pointerdown',interrupt,true);
+   };
+   function interrupt(e){
+    if(!e.target.closest('.deck-actions .charge'))end();
+   }
+   document.addEventListener('pointerdown',interrupt,true);
    setTimeout(end,400);
   }else marker.remove();
   advance();
@@ -3809,12 +3834,18 @@ document.addEventListener('pointerover',e=>{
 },{capture:true,passive:true});
 // Fixed controls fire on contact. Leave scrolling lists, native fields and
 // range sliders to the browser. Preserve keyboard and accessibility clicks.
-const contactSelector='.nav button[data-action=nav],.deck-actions button,.shop-reward,.deck-menu,.header-actions button';
+const contactSelector=[
+ 'header button','.nav button[data-action=nav]','.match-profile-top button',
+ 'button.entry-back','button.close-icon','.deck-actions button','.deck-menu',
+ '.heart-shop button','button[data-action=edit]','.profile-editor .choice button',
+ '.profile-editor .setup-submit'
+].join(',');
 function contact(e,x){
  const button=e.target.closest('button');
  const card=!button&&e.target.closest('.deck-card');
  if(!button?.matches(contactSelector)&&!card?.turnAt)return;
  if(e.cancelable)e.preventDefault();
+ if((root.inert&&root.contains(e.target))||button?.matches('.charge')&&(afterMatch||likeFeedback?.isConnected))return;
  if(card)card.turnAt(x);
  else if(!button.disabled)button.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1}));
 }
@@ -3833,6 +3864,7 @@ document.addEventListener('click',e=>{
 function controlFeedback(target){
  if(target.closest('.match-row')&&!target.closest('.invite-action'))return;
  const control=target.closest('button,a[href],[role=button],[role=option],[role=slider],[data-action],.deck-card,select,input[type=checkbox],input[type=radio],input[type=range],input[type=submit],input[type=button]');
+ if(control?.matches('.charge')&&(afterMatch||likeFeedback?.isConnected))return;
  if(!control||control.matches(':disabled,[aria-disabled=true],.swipe-actions [data-action=swipe]'))return;
  haptic(control.closest('.nav')?'navigation':control.matches('.deck-actions [aria-label=Pass]')?'pass':control.matches('.deck-actions .charge')?'date':'tap');
 }
