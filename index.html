@@ -1936,7 +1936,9 @@ body :is(#root,#overlay) svg.ui-glyph{stroke-width:1.9!important;stroke-linecap:
 body #root .deck-card .deck-info{scroll-padding-bottom:calc(var(--rail-height) + 28px)}
 body #root :is(.entry,.signup-flow) .field :is(input,textarea,select):focus{border-color:var(--berry)}
 body #root .deck-card .deck-info:not([hidden]){pointer-events:auto}
-body #root .deck-card,body #overlay .match-profile .deck-card{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body :is(#root,#overlay) .deck-card :is(.deck-name,.deck-bars){pointer-events:none}
+body :is(#root,#overlay) .deck-card .deck-info{touch-action:pan-y;overscroll-behavior:contain}
+body #root .deck-card,body #overlay .match-profile .deck-card{touch-action:none;-webkit-tap-highlight-color:transparent}
 body #overlay #location-form .filters-footer{position:static;padding:0;background:none;border:0;box-shadow:none}
 
 body #root .top>.wordmark{white-space:nowrap}
@@ -3029,11 +3031,16 @@ function deckShell(own=false){
  return `${top()}<main class="deck" data-view="${page}" data-owner-view="${own}"><section class="deck-card"></section>
  <div class="deck-actions">${actions}</div></main>`;
 }
+// Touch screens implicitly capture the initial target, including nested SVGs.
+function releaseDeckPointer(e){
+ const target=e.target;
+ if(target.hasPointerCapture?.(e.pointerId))target.releasePointerCapture(e.pointerId);
+}
 function deckPress(button){
  const clear=()=>button.classList.remove('held');
  button.onpointerdown=e=>{
   if(e.button!==0)return;
-  if(button.hasPointerCapture(e.pointerId))button.releasePointerCapture(e.pointerId);
+  releaseDeckPointer(e);
   button.classList.add('held');
  };
  button.onpointerleave=button.onpointercancel=button.onpointerup=button.onblur=clear;
@@ -3079,15 +3086,10 @@ function bindLikeHold(button,commit){
  button.onpointerdown=e=>{
   if(e.button!==0||button.disabled)return;
   if(input!==null)cancel();
-  button.setPointerCapture(e.pointerId);
+  releaseDeckPointer(e);
   start(e.pointerId);
  };
- button.onpointermove=e=>{
-  if(input!==e.pointerId)return;
-  const r=button.getBoundingClientRect();
-  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)cancel();
- };
- button.onpointerup=button.onpointercancel=button.onlostpointercapture=e=>{
+ button.onpointerleave=button.onpointerup=button.onpointercancel=e=>{
   if(input===e.pointerId)cancel();
  };
  button.onkeydown=e=>{
@@ -3166,6 +3168,7 @@ function bindProfileCard(card,person,readOnly,isBusy=()=>false){
  }
  card.onpointerdown=e=>{
   if(e.button!==0||e.target.closest('button'))return;
+  releaseDeckPointer(e);
   turnAt(e.clientX);
  };
  card.onclick=e=>{
