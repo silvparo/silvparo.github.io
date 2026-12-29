@@ -2381,7 +2381,7 @@ body #root .deck-actions button.claim:disabled > svg{display:none!important}
 body #root .deck-actions button.claim:disabled .gift-time svg{color:inherit!important;width:20px!important;height:20px!important}
 body #root .deck-actions button.claim:disabled .gift-time{display:flex;align-items:center;justify-content:center;gap:5px;padding:0 3px;font-size:clamp(12px,3.6vw,15px);white-space:nowrap}
 body #root .deck-empty.caught .strawberry{--fruit:black;--stem:black}
-body :is(.charge,.unlock-confirm) .strawberry{--fruit:white;--stem:white}
+body #root .deck-actions .charge .strawberry{--fruit:white;--stem:white;--berry-fill:none}
 body svg.strawberry{fill:none!important;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
 
 body #root .deck-actions .claim .gift-time{padding:0 8px;font:650 15px/1.3 system-ui;text-wrap:balance;font-variant-numeric:tabular-nums}
@@ -2409,7 +2409,7 @@ body #location-form .filters-footer{margin:4px 0 0;display:grid;gap:12px}
 body #location-form .filters-footer button.btn{min-height:52px;border-radius:16px}
 body #overlay .dialog .unlock-copy{margin:0;color:var(--muted);line-height:1.5;font-size:16px}
 body #overlay .dialog .unlock-confirm{height:54px;margin:20px 0 0;gap:6px;border-radius:16px;background:var(--berry);color:white}
-body #overlay .dialog .unlock-confirm svg{width:20px;height:20px}
+body #overlay .dialog .unlock-confirm svg{width:24px;height:24px;background:white;border-radius:50%;padding:2px;box-sizing:border-box}
 body #root :is(.entry,.signup-flow) .field :is(input:not([type=checkbox],[type=file]),textarea,select){font-size:17px!important;background:white;border-color:#dadde3;box-shadow:none;transition:none;outline:none}
 html:has(#root :is(.entry,.signup-flow)){overscroll-behavior:none;overflow-anchor:none}
 body #root>.entry:has(#auth-form),body #root>.signup-flow{position:fixed;inset:0 0 auto;height:var(--signup-height,100dvh);margin-inline:auto}
@@ -2429,7 +2429,7 @@ body #root .top>.wordmark{white-space:nowrap}
 @media(max-width:360px){body #root .top>.wordmark{font-size:21px}}
 
 </style>
-</head><body><div id="root"><div class="launch-icon"><svg width="112" height="112" xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 30 30" role="img" aria-label="FoodDate" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path stroke="#13985b" fill="none" d="M12 7C8.4 7 6.5 5.1 6.5 1.4C10.1 1.4 12 3.3 12 7C12 3.3 13.9 1.4 17.5 1.4C17.5 5.1 15.6 7 12 7Z"/><path stroke="#ed2448" fill="none" d="M9.3 7H14.7C19.3 7 21.6 11.4 19.2 15.2L15.5 20.7C13.9 23.2 10.1 23.2 8.5 20.7L4.8 15.2C2.4 11.4 4.7 7 9.3 7Z"/><path stroke="#ed2448" d="M8.5 11.4h.01M12 11.4h.01M15.5 11.4h.01M10.25 14.8h.01M13.75 14.8h.01M12 18.2h.01"/></svg></div></div><div id="overlay"></div>
+</head><body><div id="root"><div class="launch-icon"><svg width="112" height="112" xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 30 30" role="img" aria-label="FoodDate" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path stroke="#13985b" fill="#13985b" d="M12 7C8.4 7 6.5 5.1 6.5 1.4C10.1 1.4 12 3.3 12 7C12 3.3 13.9 1.4 17.5 1.4C17.5 5.1 15.6 7 12 7Z"/><path stroke="#ed2448" fill="#ed2448" d="M9.3 7H14.7C19.3 7 21.6 11.4 19.2 15.2L15.5 20.7C13.9 23.2 10.1 23.2 8.5 20.7L4.8 15.2C2.4 11.4 4.7 7 9.3 7Z"/><path stroke="white" d="M8.5 11.4h.01M12 11.4h.01M15.5 11.4h.01M10.25 14.8h.01M13.75 14.8h.01M12 18.2h.01"/></svg></div></div><div id="overlay"></div>
 <script>
 // Allow native editing and paste without exporting selected content.
 for(const type of ['copy','cut','dragstart']){
@@ -2485,7 +2485,7 @@ async function preparePhotos(people){
 
 // The launcher silhouette with seed cutouts that also work on solid buttons.
 function strawberry(style='strawberry'){
- return `<svg class="${style}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path stroke="var(--stem,var(--leaf))" fill="none" d="M12 7C8.4 7 6.5 5.1 6.5 1.4C10.1 1.4 12 3.3 12 7C12 3.3 13.9 1.4 17.5 1.4C17.5 5.1 15.6 7 12 7Z"/><path stroke="var(--fruit,var(--berry))" fill="none" d="M9.3 7H14.7C19.3 7 21.6 11.4 19.2 15.2L15.5 20.7C13.9 23.2 10.1 23.2 8.5 20.7L4.8 15.2C2.4 11.4 4.7 7 9.3 7Z"/><path stroke="var(--fruit,var(--berry))" d="M8.5 11.4h.01M12 11.4h.01M15.5 11.4h.01M10.25 14.8h.01M13.75 14.8h.01M12 18.2h.01"/></svg>`;
+ return `<svg class="${style}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path stroke="var(--stem,var(--leaf))" fill="var(--berry-fill,var(--stem,var(--leaf)))" d="M12 7C8.4 7 6.5 5.1 6.5 1.4C10.1 1.4 12 3.3 12 7C12 3.3 13.9 1.4 17.5 1.4C17.5 5.1 15.6 7 12 7Z"/><path stroke="var(--fruit,var(--berry))" fill="var(--berry-fill,var(--fruit,var(--berry)))" d="M9.3 7H14.7C19.3 7 21.6 11.4 19.2 15.2L15.5 20.7C13.9 23.2 10.1 23.2 8.5 20.7L4.8 15.2C2.4 11.4 4.7 7 9.3 7Z"/><path stroke="white" d="M8.5 11.4h.01M12 11.4h.01M15.5 11.4h.01M10.25 14.8h.01M13.75 14.8h.01M12 18.2h.01"/></svg>`;
 }
 const brandMark=()=>strawberry('strawberry brand-mark');
 /* Lucide 0.468.0 with custom rounded paths on the same 24-unit grid.
