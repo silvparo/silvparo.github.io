@@ -3434,7 +3434,7 @@ function renderDeck(person,ready,own=false){
  like.onclick=()=>decide(true);
  function decide(yes){
 
-  if(busy||loading||afterMatch||root.inert||overlay.firstElementChild||(yes&&likeFeedback?.isConnected)||pendingDecisions.has(person.id)||person!==candidates[candidateIndex])return;
+  if(busy||afterMatch||root.inert||overlay.firstElementChild||(yes&&likeFeedback?.isConnected)||pendingDecisions.has(person.id)||person!==candidates[candidateIndex])return;
   if(yes&&!leftToday()){
    void openPremium(true);return;
   }
@@ -3457,11 +3457,59 @@ async function submitDecision(person,yes,marker){
  const result=rpc('web_swipe',{target:person.id,decision:yes}).then(match=>({match}),error=>({error}));
  const source=page;
  const active=()=>user?.id===owner&&page===source&&candidates===people&&candidateIndex===slot&&people[slot]===person;
- // Keep the original card mounted while a like is being checked for a match.
- if(!yes&&!reduceMotion())await new Promise(done=>setTimeout(done,180));
+ const selectNext=()=>{
+  if(fromLikes){
+   people.splice(slot,1);incomingTotal=people.length;candidateIndex=-1;
+  }else candidateIndex++;
+ };
+ const advance=()=>{
+  if(user?.id!==owner||page!==source||candidates!==people)return;
+  renderDiscover();
+  if(!fromLikes&&candidateIndex>=100&&!people[candidateIndex]){
+   void loadCandidates().then(()=>{if(page==='discover'&&user?.id===owner)renderDiscover()}).catch(()=>toast('Could not load profiles.'));
+  }
+ };
+ function pinFeedback(rect){
+   const photo=marker.parentElement.querySelector('img:not([hidden])');
+   if(photo){
+    const copy=photo.cloneNode();
+    Object.assign(copy.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'cover',borderRadius:'20px',zIndex:'-1'});
+    marker.prepend(copy);
+   }
+   Object.assign(marker.style,{position:'fixed',isolation:'isolate',inset:'auto',left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'});
+   document.body.append(marker);
+
+ }
+ // A pass advances synchronously. Its X is visual feedback only.
+ if(!yes&&active()){
+  tabState.delete('discover');
+  tabState.delete('likes');
+  if(!reduceMotion()){
+   const rect=marker.getBoundingClientRect();
+   pinFeedback(rect);
+   const clear=()=>{marker.remove();document.removeEventListener('pointerdown',clear,true)};
+   document.addEventListener('pointerdown',clear,true);
+   setTimeout(clear,150);
+  }else marker.remove();
+  selectNext();
+  advance();
+ }
  const {match,error}=await result;
  pendingDecisions.delete(person.id);
  if(user?.id!==owner)return;
+ if(!yes){
+  if(error){
+   marker.remove();
+   clearTabs();
+   if(candidates===people){
+    people.push(person);
+    if(fromLikes)incomingTotal=people.length;
+    if(page===source&&(fromLikes?candidateIndex<0:candidateIndex===people.length-1)&&!overlay.firstElementChild&&!afterMatch)renderDiscover();
+   }
+   toast('Could not save pass. Please try again.');
+  }
+  return;
+ }
  if(error){
   marker.remove();
   if(active())renderDiscover();
@@ -3485,16 +3533,7 @@ async function submitDecision(person,yes,marker){
  }
  tabState.delete('discover');
  if(!active())return;
- if(fromLikes){
-  people.splice(slot,1);incomingTotal=people.length;candidateIndex=-1;
- }else candidateIndex++;
- const advance=()=>{
-  if(user?.id!==owner||page!==source||candidates!==people)return;
-  renderDiscover();
-  if(!fromLikes&&candidateIndex>=100&&!people[candidateIndex]){
-   void loadCandidates().then(()=>{if(page==='discover'&&user?.id===owner)renderDiscover()}).catch(()=>toast('Could not load profiles.'));
-  }
- };
+ selectNext();
  if(match&&!overlay.firstElementChild){
   marker.remove();
   afterMatch=advance;
@@ -3502,14 +3541,7 @@ async function submitDecision(person,yes,marker){
  }else{
   if(yes&&marker.isConnected&&!reduceMotion()){
    const bounds=marker.getBoundingClientRect();
-   const photo=marker.parentElement.querySelector('img:not([hidden])');
-   if(photo){
-    const copy=photo.cloneNode();
-    Object.assign(copy.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'cover',borderRadius:'20px',zIndex:'-1'});
-    marker.prepend(copy);
-   }
-   Object.assign(marker.style,{position:'fixed',isolation:'isolate',inset:'auto',left:bounds.left+'px',top:bounds.top+'px',width:bounds.width+'px',height:bounds.height+'px'});
-   document.body.append(marker);
+   pinFeedback(bounds);
    likeFeedback=marker;
    const end=()=>{
     marker.remove();
@@ -4318,22 +4350,16 @@ document.addEventListener('pointerover',e=>{
  if(button.closest('.match-row')&&!button.matches('.invite-action'))return;
  haptic('hover');
 },{capture:true,passive:true});
-// Fixed controls fire on contact. Leave scrolling lists, native fields and
-// range sliders to the browser. Preserve keyboard and accessibility clicks.
-const contactSelector=[
- 'header button','.nav button[data-action=nav]','.match-profile-top button',
- 'button.entry-back','button.close-icon','.deck-actions button','.deck-menu',
- '.heart-shop button','button[data-action=edit]','.profile-editor .choice button',
- '.profile-editor .setup-submit'
-].join(',');
+// Activate buttons on contact. Native keyboard and accessibility clicks still work.
+const contactSelector='button,[role="button"],input[type="submit"],input[type="button"]';
 function contact(e,x){
- const button=e.target.closest('button');
+ const button=e.target.closest(contactSelector);
  const card=!button&&e.target.closest('.deck-card');
  if(!button?.matches(contactSelector)&&!card?.turnAt)return;
  if(e.cancelable)e.preventDefault();
  if((root.inert&&root.contains(e.target))||button?.matches('.charge')&&(afterMatch||likeFeedback?.isConnected))return;
  if(card)card.turnAt(x);
- else if(!button.disabled)button.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1}));
+ else if(!button.disabled&&button.getAttribute('aria-disabled')!=='true')button.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1}));
 }
 document.addEventListener('touchstart',e=>{
  if(e.touches.length===1)contact(e,e.changedTouches[0].clientX);
