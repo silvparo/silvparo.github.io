@@ -1808,6 +1808,12 @@ body #root>.signup-flow{
 .entry-brand svg{width:68px;height:68px}
 #root .liked-grid .locked-like{display:grid;align-content:center;justify-items:center;gap:12px;overflow:hidden;isolation:isolate;position:relative;background:#535762;color:white;font-weight:650}
 #root .locked-like:after{display:none}
+#root .liked-grid .locked-like{grid-template:1fr auto / minmax(0,1fr);align-items:center;padding:10px;gap:0;cursor:default;box-sizing:border-box}
+#root .locked-like .unlock-inline{width:100%;display:flex;align-items:center;justify-content:center;gap:5px;border:none;border-radius:12px;min-height:44px;padding:8px 2px;color:white;background:var(--berry);font-size:clamp(12px,3.5vw,15px);font-weight:700;line-height:1.2}
+#root .locked-like .unlock-inline:active{background:var(--berry-dark)}
+#root .unlock-inline svg.token-heart{display:block;width:17px;height:17px;flex:none}
+#root .unlock-inline svg.token-heart path{fill:white;stroke:white}
+#root .unlock-inline[aria-busy=true]{opacity:.7}
 .locked-like span{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .locked-like .token-heart{width:22px;height:22px}
 .gift-flight{position:fixed;pointer-events:none;z-index:999999;width:42px;height:42px}
@@ -1847,8 +1853,6 @@ body #root .deck-actions .charge:active{filter:none}
 body #root .deck-actions button:has(.gift-icon){position:relative}
 body #root .deck-card img{-webkit-user-drag:none;user-select:none}
 body .dialog button.close-icon{margin-inline-end:-16px;min-width:48px;width:48px}
-.dialog .unlock-confirm{margin-top:20px;display:flex;align-items:center;justify-content:center;gap:8px}
-.dialog .unlock-confirm svg{width:22px;height:22px;color:white}
 html,body,body *:not(input,textarea,[contenteditable=true]){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 body input,body textarea{-webkit-user-select:text!important;user-select:text!important}
 /* Shared Lucide controls. Small inline glyphs and decision feedback keep their own sizes. */
@@ -1944,9 +1948,6 @@ body #location-form .filter-track{margin:6px 0 0}
 body #location-form .radius-ends{margin:0;font-size:13px}
 body #location-form .filters-footer{margin:4px 0 0;display:grid;gap:12px}
 body #location-form .filters-footer button.btn{min-height:52px;border-radius:16px}
-body #overlay .dialog .unlock-copy{margin:0;color:var(--muted);line-height:1.5;font-size:16px}
-body #overlay .dialog .unlock-confirm{height:54px;margin:20px 0 0;gap:6px;border-radius:16px;background:var(--berry);color:white}
-body #overlay .dialog .unlock-confirm svg{width:24px;height:24px;background:white;border-radius:50%;padding:2px;box-sizing:border-box}
 body #root :is(.entry,.signup-flow) .field :is(input:not([type=checkbox],[type=file]),textarea,select){font-size:17px!important;background:white;border-color:#dadde3;box-shadow:none;transition:none;outline:none}
 html:has(#root :is(.entry,.signup-flow)){overscroll-behavior:none;overflow-anchor:none}
 body #root>.entry:has(#auth-form),body #root>.signup-flow{position:fixed;inset:0 0 auto;height:var(--signup-height,100dvh);margin-inline:auto}
@@ -1990,10 +1991,6 @@ body #root .deck>.deck-confirm{z-index:3;pointer-events:none}
 body #root .deck>.deck-actions{z-index:4}
 body :is(.inbox,.settings,.liked-grid,.conversation-list,.dates-list,.settings-group,.plan-options,.setup-section,[role=listbox]) button,body button.setting-row{touch-action:pan-y!important}
 body #root :is(.top,.nav,.header-actions,.deck-actions,.conversation-head,.settings,.inbox) button :is(svg.ui-glyph,svg.token-heart),body #overlay .setting-row .icon svg.ui-glyph{width:var(--ui-icon)!important;height:var(--ui-icon)!important;flex-shrink:0}
-body #overlay .dialog:has(>.unlock-confirm){padding:0!important;background:transparent;box-shadow:none;border:0;width:min(100%,340px)!important}
-body #overlay .dialog button.unlock-confirm{margin:0;display:flex;align-items:center;justify-content:center;gap:6px;height:var(--rail-height)}
-body #overlay .dialog .unlock-confirm svg.token-heart{background:transparent;border-radius:0;padding:0;width:var(--ui-icon);height:var(--ui-icon)}
-body #overlay .unlock-confirm svg.token-heart path{stroke:white;fill:white}
 body .dialog .heart-shop .shop-section-title{margin:0 0 12px}
 </style>
 </head><body><div id="root"><div class="launch-icon"><svg width="112" height="112" xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3.6 30 30" role="img" aria-label="FoodDate"><path fill="#ed2448" stroke="#ed2448" stroke-width="1.9" stroke-linejoin="round" d="M12 5.55 10.85 4.4A5.25 5.25 0 0 0 3.4 11.85L11.32 19.77Q12 20.45 12.68 19.77L20.6 11.85A5.25 5.25 0 0 0 13.15 4.4Z"/><g fill="white" transform="translate(12 11.46) scale(.10)"><g transform="rotate(-45)"><path d="M-16 -74a3 3 0 0 1 6 0v27a3.5 3.5 0 0 0 7 0v-27a3 3 0 0 1 6 0v27a3.5 3.5 0 0 0 7 0v-27a3 3 0 0 1 6 0v30Q16 -34 6 -31L6 51a6 6 0 0 1 -12 0v-82Q-16 -34 -16 -44Z"/></g><g transform="rotate(45)"><path d="M0 -79C-12 -79 -20 -63 -20 -51Q-20 -36 -6 -32L-6 51a6 6 0 0 0 12 0L6 -32Q20 -36 20 -51C20 -63 12 -79 0 -79Z"/></g></g></svg></div></div><div id="overlay"></div>
@@ -2890,7 +2887,10 @@ function likesPanel(){
 
  if(!incomingTotal)return `<div class="empty-likes">${quietPage('likes')}</div>`;
  return `<ul class="liked-grid">${candidates.map((p,i)=>{
-  if(p.locked)return `<li><button class="liked-person locked-like" data-action="unlock-person" data-value="${E(p.id)}" aria-label="Unlock profile for 3 likes">${glyph('lock','lock-symbol')}</button></li>`;
+  if(p.locked)return `<li><div class="liked-person locked-like" data-value="${E(p.id)}">
+   ${glyph('lock','lock-symbol')}
+   <button type="button" class="unlock-inline" data-action="confirm-unlock" data-value="${E(p.id)}" aria-label="Unlock profile for 1 like">Unlock for ${heartIcon()} 1</button>
+  </div></li>`;
  const photo=imgURL(p.photos?.[0]);
   return `<li><button class="liked-person" data-action="open-like" data-value="${i}">
    <span class="liked-initial" aria-hidden="true">${E(p.name?.[0]||'')}</span>
@@ -3505,8 +3505,8 @@ async function openReviewTab(saved){clearTabs();
   if(typeof spend==='string'){
    wallet.opened??=[];
    if(!wallet.opened.includes(spend)){
-    if(wallet.balance<3)throw Error('Insufficient balance');
-    wallet.balance-=3;wallet.opened.push(spend);
+    if(wallet.balance<1)throw Error('Insufficient balance');
+    wallet.balance-=1;wallet.opened.push(spend);
    }
   }else if(spend){if(!wallet.balance)throw Error('Daily like limit reached');wallet.balance--}
   if(claim||spend)localStorage.setItem(likeKey,JSON.stringify(wallet));
@@ -4360,20 +4360,10 @@ case'invite-friends':{
  else if(navigator.share)await navigator.share({title:'FoodDate',text:'Join me on FoodDate!',url});
  else {await navigator.clipboard.writeText(url);b.textContent='Link copied'}}
  catch(err){if(err.name!=='AbortError')b.textContent=url}break}
-case'unlock-person':{
- if(page!=='likes'||!candidates.some(p=>p.locked&&String(p.id)===v))break;
- if(quota&&quota.balance<3){await openPremium();break}
- dialog(`<button class="btn full unlock-confirm" aria-label="Unlock for 3 likes" data-action="confirm-unlock" data-value="${E(v)}">Unlock for ${heartIcon()} 3</button>`);
- const backdrop=overlay.querySelector('.dialog-bg');
- backdrop.onclick=e=>{if(e.target===backdrop)closeDialog()};
- break}
 case'retry-reveal':case'confirm-unlock':{
- closeDialog();
- const b=[...root.querySelectorAll('.locked-like')].find(el=>el.dataset.value===v);
- if(!b)break;
  if(page!=='likes'||b.disabled||!candidates.some(p=>p.locked&&String(p.id)===v))break;
  const retry=b.dataset.action==='retry-reveal';
- if(!retry&&quota&&quota.balance<3){await openPremium();break}
+ if(!retry&&quota&&quota.balance<1){await openPremium();break}
  const owner=user.id,seq=navSequence;
  const current=()=>owner===user?.id&&seq===navSequence&&page==='likes'&&b.isConnected;
  b.disabled=true;b.setAttribute('aria-busy','true');
@@ -4399,7 +4389,7 @@ case'retry-reveal':case'confirm-unlock':{
    if(/Insufficient balance/i.test(err.message))await openPremium();
    else if(b.dataset.action==='retry-reveal'){
     b.setAttribute('aria-label','Reload unlocked profile');
-    b.textContent='Unlocked. Tap to reload';
+    b.textContent='Tap to reload';
    }else b.setAttribute('aria-label','Try unlocking again');
   }
  }finally{b.disabled=false;b.removeAttribute('aria-busy')}
