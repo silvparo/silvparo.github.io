@@ -1953,7 +1953,7 @@ body .conversation .meetup-details{gap:6px}
 body .conversation .meetup-details strong{font-size:15px;font-weight:400}
 body .conversation .meetup-details div:first-child strong{font-size:17px;font-weight:600}
 /* Discover */
-#root .deck,#root .deck *,#root .deck *::before,#root .deck *::after,
+#root .deck,#root .deck *,#root .deck *:not(.deck-card.pending-card)::before,#root .deck *::after,
 body:has(.deck) #overlay *{animation:none!important;transition:none!important}
 #root .deck{
  --deck-space:clamp(10px, 2.8vw, 16px);
