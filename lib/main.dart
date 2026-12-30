@@ -4469,7 +4469,7 @@ function listControl(target){
 function contact(e,x){
  if(listControl(e.target))return;
  const button=e.target.closest(contactSelector);
- const card=!button&&e.target.closest('.deck-card');
+ const card=button?null:e.target.closest('.deck-card');
  if(card?.classList.contains('pending-card'))return;
  if(!button?.matches(contactSelector)&&!card?.turnAt)return;
  if(e.cancelable)e.preventDefault();
