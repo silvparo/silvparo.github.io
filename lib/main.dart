@@ -3410,7 +3410,7 @@ function deckShell(own=false){
 function bindProfileCard(card,person,readOnly,isBusy=()=>false){
  const fields=rows=>rows.map(([label,value])=>`<dt>${label}</dt><dd>${E(value||'—')}</dd>`).join('');
  const details=[
-  fields([['Who pays?',payLabels[person.pay]]]),
+  fields([['Location',[person.city,person.country].filter(Boolean).join(', ')],['Who pays?',payLabels[person.pay]]]),
   fields([['Favourite food',person.likes?.join(', ')],['Food I dislike',person.dislikes?.join(', ')]]),
   fields([['Gender',genderLabels[person.gender]],['Interested in',genderLabels[person.want]||(person.fictional?'Everyone':'')]])
  ];
