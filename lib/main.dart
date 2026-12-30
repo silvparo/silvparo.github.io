@@ -4855,28 +4855,40 @@ case'unlock-person':{
  const backdrop=overlay.querySelector('.dialog-bg');
  backdrop.onclick=e=>{if(e.target===backdrop)closeDialog()};
  break}
-case'confirm-unlock':{
+case'retry-reveal':case'confirm-unlock':{
  closeDialog();
  const b=[...root.querySelectorAll('.locked-like')].find(el=>el.dataset.value===v);
  if(!b)break;
- if(page!=='likes'||b.disabled||!candidates.some(p=>p.locked&&p.id===v))break;
- if(quota&&quota.balance<3){await openPremium();break}
+ if(page!=='likes'||b.disabled||!candidates.some(p=>p.locked&&String(p.id)===v))break;
+ const retry=b.dataset.action==='retry-reveal';
+ if(!retry&&quota&&quota.balance<3){await openPremium();break}
  const owner=user.id,seq=navSequence;
  const current=()=>owner===user?.id&&seq===navSequence&&page==='likes'&&b.isConnected;
  b.disabled=true;b.setAttribute('aria-busy','true');
  try{
+  if(!retry){
   const result=await rpc('reveal_like',{person:v});
   if(owner!==user?.id)return;
-  quotaRequest++;quota=result;clearTabs();syncWallet();
+  quotaRequest++;quota=result;
+  b.dataset.action='retry-reveal';
+  }
+  // Invalidate cached rows without cancelling the active Likes view.
+  tabState.delete('likes');syncWallet();
   if(!current())return;
-  await loadLikes();
+  try{await loadLikes()}catch{
+   if(!current())return;
+   await loadLikes();
+  }
   if(!current())return;
-  candidateIndex=candidates.findIndex(p=>p.id===v&&!p.locked);
+  candidateIndex=candidates.findIndex(p=>String(p.id)===v&&!p.locked);
   photoIndex=0;renderDiscover();window.scrollTo(0,0);
  }catch(err){
   if(current()){
    if(/Insufficient balance/i.test(err.message))await openPremium();
-   else {b.setAttribute('aria-label','Try unlocking again');b.removeAttribute('aria-busy')}
+   else if(b.dataset.action==='retry-reveal'){
+    b.setAttribute('aria-label','Reload unlocked profile');
+    b.textContent='Unlocked. Tap to reload';
+   }else b.setAttribute('aria-label','Try unlocking again');
   }
  }finally{b.disabled=false;b.removeAttribute('aria-busy')}
  break}
