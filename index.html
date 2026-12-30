@@ -1860,7 +1860,7 @@ body .dialog button.close-icon{margin-inline-end:-16px;min-width:48px;width:48px
 html,body,body *:not(input,textarea,[contenteditable=true]){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 body input,body textarea{-webkit-user-select:text!important;user-select:text!important}
 /* Shared Lucide controls. Small inline glyphs and decision feedback keep their own sizes. */
-:root{--balance-size:18px;--nav-badge:20px}
+:root{--balance-size:18px;--nav-badge:13px}
 body #root .top :is(.tab-title .likes-count,.wallet .wallet-count){
  color:var(--berry);font-size:var(--balance-size);font-weight:700;line-height:1;font-variant-numeric:tabular-nums
 }
@@ -1999,14 +1999,37 @@ body .dialog .heart-shop .shop-section-title{margin:0 0 12px}
 /* Keep the final card geometry while the first photo decodes. */
 body #root .deck-card,body #root .deck-empty.caught{background-color:#f4f5f7}
 body .deck-card.pending-card{background:transparent!important;box-shadow:none;pointer-events:none}
-body .deck-card.pending-card::before{content:"";position:absolute;top:50%;left:50%;width:28px;height:28px;margin:-14px;box-sizing:border-box;border:3px solid #ffe1e6;border-top-color:var(--red,#ef2446);border-radius:50%;animation:deckSpin .75s linear infinite}
-@keyframes deckSpin{to{transform:rotate(1turn)}}
-@media(prefers-reduced-motion:reduce){body .deck-card.pending-card::before{animation:none}}
-body .deck-card.pending-card::after{content:none}
+body .deck-card.pending-card::before,body .deck-card.pending-card::after{content:none}
 body .deck-card.pending-card>*,body .deck-card.pending-card+.deck-actions{visibility:hidden!important}
 body #root :is(.avatar,.liked-person,.profile-photo):has(>img[data-await-photo]){background:#f4f5f7!important}
+body #root .logo.wordmark:not(.tab-title){display:inline-flex;align-items:center;gap:.26em}
+body #root .logo.wordmark svg.brand-mark{width:.87em;height:.87em;color:inherit;animation:none!important}
+body #root .entry .brand-mark{color:var(--berry)}
+body #root .caught-content .brand-mark{width:48px;height:48px;color:white;margin-bottom:16px}
+body #root .deck-actions [aria-label=Pass] svg.ui-glyph{stroke-width:2.2!important}
+body #root .locked-like .lock-symbol{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+body #root .locked-like .unlock-inline{grid-row:2;position:relative}
+body #root .top .nav button:is(.gift-ready)::after,body #root .top .nav button .invitation-badge{top:calc(50% - 18px);left:calc(50% + 6px)}
+body #root .match-portrait .invitation-badge{right:0;top:0}
+body #root .deck-card.pending-card{background:white!important}
+body #root :is(.inbox,.liked-grid)[aria-busy=true]{visibility:hidden}
+body #root>.inbox{position:fixed;inset:var(--header-height) 0 var(--footer-height);height:auto;min-height:0;margin:0 auto;padding-block:12px;overflow-y:auto;touch-action:pan-y;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+body #root .inbox button *{touch-action:pan-y!important}
+body #root .conversation{bottom:auto;overflow:hidden}
+body #root .conversation .chat-body{overflow-y:scroll;overscroll-behavior-y:contain;touch-action:pan-y}
+body #root .chat-body::before{content:'';display:block;top:0;left:0;width:1px;height:calc(100% + 1px);position:absolute;pointer-events:none}
+body #root .conversation .chat-body{position:relative}
+body #root .conversation:has([name=message]:focus) .chat-form{padding-block:6px}
+body #root .conversation .chat-calendar{background:var(--berry-soft,#fff2f4);color:var(--berry);border-radius:14px;display:grid;place-items:center}
+body #root .conversation .chat-calendar:active{background:#ffdce3}
+body #root .entry.philosophy{display:flex;flex-direction:column;justify-content:safe center;gap:28px}
+.philosophy h1{font-size:26px}
+.philosophy p{font-size:17px;line-height:1.55;margin:16px 0 0}
+body #root .step-buttons{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:none}
+body #root .step-buttons button.btn{margin:0;min-width:0;min-height:52px;line-height:1.2;padding:10px 4px}
+body #root .signup-flow .setup-header{justify-content:space-between}
 </style>
-</head><body><div id="root"><div class="launch-icon"><svg width="112" height="112" xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3.6 30 30" role="img" aria-label="FoodDate"><path fill="#ed2448" stroke="#ed2448" stroke-width="1.9" stroke-linejoin="round" d="M12 5.55 10.85 4.4A5.25 5.25 0 0 0 3.4 11.85L11.32 19.77Q12 20.45 12.68 19.77L20.6 11.85A5.25 5.25 0 0 0 13.15 4.4Z"/><g fill="white" transform="translate(12 11.46) scale(.10)"><g transform="rotate(-45)"><path d="M-16 -74a3 3 0 0 1 6 0v27a3.5 3.5 0 0 0 7 0v-27a3 3 0 0 1 6 0v27a3.5 3.5 0 0 0 7 0v-27a3 3 0 0 1 6 0v30Q16 -34 6 -31L6 51a6 6 0 0 1 -12 0v-82Q-16 -34 -16 -44Z"/></g><g transform="rotate(45)"><path d="M0 -79C-12 -79 -20 -63 -20 -51Q-20 -36 -6 -32L-6 51a6 6 0 0 0 12 0L6 -32Q20 -36 20 -51C20 -63 12 -79 0 -79Z"/></g></g></svg></div></div><div id="overlay"></div>
+</head><body><div id="root"><div class="launch-icon"><svg width="112" height="112" style="color:#ed2448" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" transform="translate(12 13.3) scale(.158)"><g transform="rotate(-45)"><path d="M-16 -74a3 3 0 0 1 6 0v27a3.5 3.5 0 0 0 7 0v-27a3 3 0 0 1 6 0v27a3.5 3.5 0 0 0 7 0v-27a3 3 0 0 1 6 0v30Q16 -34 6 -31L6 51a6 6 0 0 1 -12 0v-82Q-16 -34 -16 -44Z"/></g><g transform="rotate(45)"><path d="M0 -79C-12 -79 -20 -63 -20 -51Q-20 -36 -6 -32L-6 51a6 6 0 0 0 12 0L6 -32Q20 -36 20 -51C20 -63 12 -79 0 -79Z"/></g></g></svg></div></div><div id="overlay"></div>
 <script>
 // Allow native editing and paste without exporting selected content.
 for(const type of ['copy','cut','dragstart']){
@@ -2060,11 +2083,11 @@ async function preparePhotos(people){
  }
 }
 
-// The launcher silhouette with seed cutouts that also work on solid buttons.
+// Likes retain their own currency symbol.
 function heartIcon(style='token-heart'){
  return `<svg class="${style}" viewBox="0 -0.6 24 24" aria-hidden="true"><path d="M12 5.55 10.85 4.4A5.25 5.25 0 0 0 3.4 11.85L11.32 19.77Q12 20.45 12.68 19.77L20.6 11.85A5.25 5.25 0 0 0 13.15 4.4Z"/></svg>`;
 }
-const brandMark=()=>`<svg class="brand-mark" xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3.6 30 30" role="img" aria-label="FoodDate"><path fill="#ed2448" stroke="#ed2448" stroke-width="1.9" stroke-linejoin="round" d="M12 5.55 10.85 4.4A5.25 5.25 0 0 0 3.4 11.85L11.32 19.77Q12 20.45 12.68 19.77L20.6 11.85A5.25 5.25 0 0 0 13.15 4.4Z"/><g fill="white" transform="translate(12 11.46) scale(.10)"><g transform="rotate(-45)"><path d="M-16 -74a3 3 0 0 1 6 0v27a3.5 3.5 0 0 0 7 0v-27a3 3 0 0 1 6 0v27a3.5 3.5 0 0 0 7 0v-27a3 3 0 0 1 6 0v30Q16 -34 6 -31L6 51a6 6 0 0 1 -12 0v-82Q-16 -34 -16 -44Z"/></g><g transform="rotate(45)"><path d="M0 -79C-12 -79 -20 -63 -20 -51Q-20 -36 -6 -32L-6 51a6 6 0 0 0 12 0L6 -32Q20 -36 20 -51C20 -63 12 -79 0 -79Z"/></g></g></svg>`;
+const brandMark=()=>`<svg class="brand-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" transform="translate(12 13.3) scale(.158)"><g transform="rotate(-45)"><path d="M-16 -74a3 3 0 0 1 6 0v27a3.5 3.5 0 0 0 7 0v-27a3 3 0 0 1 6 0v27a3.5 3.5 0 0 0 7 0v-27a3 3 0 0 1 6 0v30Q16 -34 6 -31L6 51a6 6 0 0 1 -12 0v-82Q-16 -34 -16 -44Z"/></g><g transform="rotate(45)"><path d="M0 -79C-12 -79 -20 -63 -20 -51Q-20 -36 -6 -32L-6 51a6 6 0 0 0 12 0L6 -32Q20 -36 20 -51C20 -63 12 -79 0 -79Z"/></g></g></svg>`;
 /* Lucide 0.468.0, 24-unit grid.
 ISC License
 
@@ -2142,6 +2165,15 @@ function error(t){
  inlineFeedback(t,host);
 }
 const photoDecodes=new WeakMap();
+function prepareListImages(container,previews=[]){
+ if(!container)return;
+ const images=[...container.querySelectorAll('img[data-await-photo]')];
+ if(!images.length&&!previews.length)return;
+ container.setAttribute('aria-busy','true');
+ const show=()=>container.removeAttribute('aria-busy');
+ const timeout=setTimeout(show,6000);
+ Promise.allSettled([...images.map(revealPhoto),...previews]).then(()=>{clearTimeout(timeout);show()});
+}
 function revealPhoto(img){
  if(photoDecodes.has(img))return photoDecodes.get(img);
  const group=img.closest('.liked-grid,.inbox,.profile-photo');
@@ -2170,7 +2202,7 @@ document.addEventListener('load',e=>{
 function avatar(p){
  return `<div class="avatar">${E(p?.name?.[0]||'?')}${p?.photos?.[0]&&imgURL(p.photos[0])?`<img data-await-photo decoding="async" src="${imgURL(p.photos[0])}" alt="" onerror="this.remove()">`:''}</div>`}
 // Helvetica Neue Bold outlines shared with the oo launcher artwork.
-function logo(){return '<span class="logo wordmark" role="heading" aria-level="1">FoodDate</span>'}
+function logo(){return '<span class="logo wordmark" role="heading" aria-level="1">'+brandMark()+'FoodDate</span>'}
 let alertOwner='',alerts=[],alertRead=new Set(),alertRequest=0,alertLoaded=false;
 const alertKey=a=>[a.kind,a.chat,a.event_time].join('/');
 function alertText(a){
@@ -2249,7 +2281,7 @@ function clearAlerts(){
  invitationCount=0;invitationRequest++;
  alertRequest++;alertOwner='';alerts=[];alertRead=new Set();alertLoaded=false;
 }
-async function refreshAlerts(){
+async function refreshAlerts(includeLikes=true){
  if(!user||!profile||document.hidden)return;
  const owner=user.id;
  if(alertOwner!==owner){
@@ -2257,7 +2289,7 @@ async function refreshAlerts(){
   try{alertRead=new Set(JSON.parse(localStorage.getItem('fooddate-read-'+owner)||'[]'))}catch{}
  }
  void refreshInvites();
- void refreshLikeDot();
+ if(includeLikes)void refreshLikeDot();
  const request=++alertRequest;
  try{
   const rows=await rpc('my_alerts');
@@ -2313,10 +2345,19 @@ function entryHeader(action,title,stepLabel=''){
  return `<button type="button" class="entry-back" data-action="${action}" aria-label="Back">${rowArrow}</button><h1>${title}</h1>${stepLabel||brandMark()}`;
 }
 function entryBrand(){return `<div class="entry-brand">${brandMark()}FoodDate</div>`}
+function renderPhilosophy(){
+ root.innerHTML=`<main class="entry philosophy">
+ <section><h1>Philosophy</h1>
+ <p>Food has always brought people together. Sharing a meal allows us to slow down, engage in conversation and discover one another in a natural and meaningful way.</p>
+ <p>At FoodDate, we believe the perfect date begins at the table.</p></section>
+ <div class="step-buttons"><button type="button" class="btn secondary" data-action="welcome">Disagree</button><button type="button" class="btn" data-action="agree-philosophy">Agree</button></div>
+ </main>`;
+ window.scrollTo(0,0);
+}
 function renderAuth(){
  releaseLoginSize();loginViewport=null;
  root.innerHTML=`<main class="entry welcome">
- <section class="welcome-hero">${entryBrand()}<p>Ready for a dinner date?</p></section>
+ <section class="welcome-hero">${entryBrand()}</section>
  <div id="notice" class="notice" role="alert"></div>
  <div class="welcome-actions">
  <button type="button" class="btn secondary full" data-action="start-signup">I’m new</button>
@@ -2888,6 +2929,8 @@ async function showPreview(element,p){
  }
  const url=await previewRequests.get(p);
  if(!url){previewRequests.delete(p);return}
+ const thumb=new Image();thumb.src=url;
+ if(thumb.decode)await thumb.decode().catch(()=>{});
  if(element.isConnected)element.style.setProperty('--preview','url("'+url+'")');
 }
 const previewObserver=new IntersectionObserver(entries=>{
@@ -2959,7 +3002,7 @@ function bindProfileCard(card,person,readOnly,isBusy=()=>false){
   const cached=warmPhotos.get(src);
   const img=cached&&!cached.isConnected?cached:new Image();
   img.loading='eager';
-  img.decoding='async';
+  img.decoding='sync';
   img.fetchPriority='high';
   img.alt=person.name+' · '+(i+1);
   img.draggable=false;
@@ -3032,7 +3075,7 @@ function renderDeck(person,ready,own=false){
   }
   empty.classList.add('caught');
   const city=String(profile?.city||'').trim();
-  empty.innerHTML=`<div class="caught-content">${heartIcon()}
+  empty.innerHTML=`<div class="caught-content">${brandMark()}
   <h2>That’s everyone for now</h2>
   <p>Invite friends and discover more dinner dates ${city?'in '+E(city):'near you'}.</p>
   <button type="button" class="btn secondary invite" data-action="invite-friends">
@@ -3042,7 +3085,7 @@ function renderDeck(person,ready,own=false){
   root.querySelector('.deck-actions').innerHTML='<button type="button" class="revisit" data-action="refresh-passes">See passed profiles</button>';
   return;
  }
- if(root.querySelector('.deck')?.dataset.view!==page||root.querySelector('.deck')?.dataset.ownerView!==String(own)||!root.querySelector('.deck-actions'))root.innerHTML=deckShell(own);
+ if(root.querySelector('.deck')?.dataset.view!==page||root.querySelector('.deck')?.dataset.ownerView!==String(own)||!root.querySelector('.deck-card')||!root.querySelector('.deck-actions'))root.innerHTML=deckShell(own);
  root.querySelector('.deck').removeAttribute('aria-busy');
  const card=root.querySelector('.deck-card');
  const [pass,like]=root.querySelectorAll('.deck-actions button');
@@ -3076,12 +3119,17 @@ function renderDeck(person,ready,own=false){
  }
 }
 let likeFeedback=null;
+const pendingPasses=new Set();
 const pendingDecisions=new Set();
 async function submitDecision(person,yes,marker){
  const owner=user.id,people=candidates,fromLikes=page==='likes',slot=candidateIndex;
  pendingDecisions.add(person.id);
  if(incomingIds.has(person.id))setIncoming(Array.from(incomingIds,id=>({id})));
  const result=rpc('web_swipe',{target:person.id,decision:yes}).then(match=>({match}),error=>({error}));
+ if(!yes){
+  pendingPasses.add(result);
+  void result.then(()=>pendingPasses.delete(result));
+ }
  const source=page;
  const active=()=>user?.id===owner&&page===source&&candidates===people&&candidateIndex===slot&&people[slot]===person;
  const selectNext=()=>{
@@ -3214,7 +3262,12 @@ function renderDiscover(keepHeading=false){
   main.querySelector('.discover-layout').replaceWith(template.content.querySelector('.discover-layout'));
  }else root.innerHTML=html;
  previewObserver.disconnect();
- root.querySelectorAll('.locked-like').forEach(el=>previewObserver.observe(el));
+ const previews=[];
+ for(const el of root.querySelectorAll('.locked-like')){
+  if(el.getBoundingClientRect().top<innerHeight)previews.push(showPreview(el,candidates.find(p=>String(p.id)===el.dataset.value)));
+  else previewObserver.observe(el);
+ }
+ prepareListImages(root.querySelector('.liked-grid'),previews);
 }
 function matchSignal(id){
  const invite=plannedDates?.find(d=>d.match_id===id&&d.status==='pending'&&Date.parse(d.meeting_at)>Date.now());
@@ -3227,12 +3280,17 @@ function renderMatches(){
  const m=matches.find(x=>x.id===currentMatch);
  if(m){renderConversation(m);return}
  currentMatch=null;
+ const scroll=root.querySelector('.inbox')?.scrollTop||0;
  const realCount=matches.length;
  root.innerHTML=`${top()}<main class="app inbox"><div class="app-heading likes-heading"><h1>Matches</h1><span class="likes-count">${realCount}</span></div>
  ${datesList()}${matches.length?`<section class="conversation-list" aria-label="Conversations">${plannedDates?.some(d=>d.status==='accepted'&&Date.parse(d.meeting_at)>Date.now()&&matches.some(m=>m.id===d.match_id))?'<h2>Conversations</h2>':''}
  ${matches.map(x=>{const signal=matchSignal(x.id);return `<div class="match-row ${signal.kind}"><button class="avatar-link" aria-label="View ${E(x.person.name)}’s profile" data-action="match-profile" data-value="${E(x.id)}"><span class="match-portrait">${avatar(x.person)}</span></button><button class="chat-link" data-action="open-match" data-value="${E(x.id)}">
  <span class="meta"><strong>${E(x.person.name)}</strong><span class="snippet">${E(signal.preview||x.last||'Say hello')}</span></span>${signal.action?'':rowArrow}</button>${signal.action}</div>`}).join('')}</section>`:
  quietPage('matches')}</main>`;
+ const inbox=root.querySelector('.inbox');
+ inbox.scrollTop=scroll;
+ inbox.addEventListener('scroll',()=>{inboxLastScroll=performance.now()},{passive:true});
+ prepareListImages(inbox);
  updateChatDots();
 }
 function renderConversation(m,pending=false){
@@ -3250,6 +3308,7 @@ function renderConversation(m,pending=false){
  <input class="input" name="message" placeholder="Write a message…" maxlength="2000" required autocomplete="off" aria-label="Message">
  <button class="btn" type="submit" aria-label="Send message">${glyph('send')}</button>
  </form></main>`;
+ alignChat();
  if(pending){
   const body=root.querySelector('.chat-body');
   body.setAttribute('aria-busy','true');
@@ -3431,14 +3490,25 @@ function sizeSignup(){
  flow.classList.toggle('compact',height<610);
  flow.classList.toggle('short',height<420);
 }
+function alignChat(){
+ const chat=root.querySelector('.conversation');
+ if(!chat)return;
+ const viewport=window.visualViewport;
+ const log=chat.querySelector('.chat-body');
+ const atEnd=log.scrollHeight-log.scrollTop-log.clientHeight<40;
+ chat.style.height=Math.min(innerHeight,viewport?.height||innerHeight)+'px';
+ chat.style.top=(viewport?.offsetTop||0)+'px';
+ if(atEnd)log.scrollTop=log.scrollHeight;
+}
 function alignForm(){
+ alignChat();
  sizeSignup();
  if(root.querySelector('.signup-flow,.entry:has(#auth-form)')&&window.scrollY)window.scrollTo(0,0);
 }
 window.visualViewport?.addEventListener('resize',alignForm);
 window.visualViewport?.addEventListener('scroll',alignForm);
 document.addEventListener('focusin',()=>requestAnimationFrame(alignForm));
-window.addEventListener('resize',sizeSignup);
+window.addEventListener('resize',alignForm);
 function syncSignupPage(){
  if(editing)return;
  sizeSignup();
@@ -3453,8 +3523,14 @@ function syncSignupPage(){
  form.querySelector('.setup-submit').textContent=signupPage<last?'Next':user?'Start discovering':'Create account';
  const heading=root.querySelector('.setup-header');
  const label=sections[signupPage].querySelector('h2').textContent;
- heading.innerHTML=entryHeader(signupPage?'signup-back':'exit-setup',signupPage===0&&!user?'Create account':E(label),
-  `<span class="step-number" aria-label="Step ${signupPage+1} of ${last+1}">${signupPage+1} / ${last+1}</span>`);
+ const next=form.querySelector('.setup-submit');
+ if(!form.querySelector('.step-buttons')){
+  const actions=document.createElement('div');actions.className='step-buttons';
+  actions.innerHTML='<button type="button" class="btn secondary">Back</button>';
+  next.before(actions);actions.append(next);
+ }
+ form.querySelector('.step-buttons button').dataset.action=signupPage?'signup-back':user?'exit-setup':'philosophy-back';
+ heading.innerHTML=`<h1>${signupPage===0&&!user?'Create account':E(label)}</h1><span class="step-number" aria-label="Step ${signupPage+1} of ${last+1}">${signupPage+1} / ${last+1}</span>`;
  let track=root.querySelector('.step-track');
  if(!track){
   track=document.createElement('div');track.className='step-track';track.setAttribute('aria-hidden','true');heading.after(track);
@@ -3822,11 +3898,16 @@ async function loadCandidates(){const request=++viewRequest;if(!user)return;{con
  profile.moderation_status=status?.moderation_status||'rejected';
  candidates=[];
  if(profile.moderation_status==='approved'){
-  heartbeat();refreshAlerts();if(!nativeApp&&!checkoutReady&&!hasPlus())void checkCheckout().catch(()=>{});
+  heartbeat();refreshAlerts(false);if(!nativeApp&&!checkoutReady&&!hasPlus())void checkCheckout().catch(()=>{});
   const filters=discoverFilters();
+  const incoming=rpc('incoming_likes',{web_app:true}).catch(()=>null);
   const {data,error:e}=review?{data:swissCards(profile,filters).filter(review.available)}:await db.rpc('discover_nearby',{...filters,recent:'any'});
   if(e)throw e;
-  if(request!==viewRequest||member!==user?.id)return;candidates=(data||[]).filter(p=>p.country===profile.country&&!pendingDecisions.has(p.id));
+  const rows=await incoming;
+  if(request!==viewRequest||member!==user?.id)return;
+  if(rows?.people)setIncoming(rows.people);
+  const revealed=new Set((rows?.people||[]).filter(p=>!p.locked).map(p=>p.id));
+  candidates=(data||[]).filter(p=>!revealed.has(p.id)&&p.country===profile.country&&!pendingDecisions.has(p.id));
  }
  const batch=candidates;
  await preparePhotos([profile,...batch.slice(0,4)]);
@@ -3984,6 +4065,11 @@ function listControl(target){
  return target.closest('.inbox,.settings,.liked-grid,.conversation-list,.dates-list,.settings-group,.setting-row,.plan-options,.setup-section,[role=listbox]')&&!target.closest('header,.nav,.deck-actions');
 }
 function contact(e,x){
+ const choice=e.target.closest('#meetup-form .bill-choice label,#meetup-form summary');
+ if(choice){
+  if(e.cancelable)e.preventDefault();
+  (choice.querySelector('input')||choice).click();haptic('tap');return;
+ }
  if(listControl(e.target))return;
  const button=e.target.closest(contactSelector);
  const card=button?null:e.target.closest('.deck-card');
@@ -4001,6 +4087,7 @@ document.addEventListener('pointerdown',e=>{
  if(e.button===0&&e.pointerType!=='touch')contact(e,e.clientX);
 },true);
 document.addEventListener('click',e=>{
+ if(e.isTrusted&&e.detail>0&&e.target.closest('#meetup-form .bill-choice label,#meetup-form summary')){e.preventDefault();e.stopImmediatePropagation();return}
  if(e.isTrusted&&e.detail>0&&!listControl(e.target)&&e.target.closest(contactSelector)){
   e.preventDefault();e.stopImmediatePropagation();
  }
@@ -4343,7 +4430,9 @@ case'settings':if(!user||!profile||editing)break;
  break;case'open-login':renderLogin();break;
 case'welcome':renderAuth();break;
 case'signup-back':if(!setupBusy&&!photoBusy){signupPage--;error('');syncSignupPage();window.scrollTo(0,0)}break;
-case'start-signup':startSignup();break;case'exit-setup':if(setupBusy)break;if(signupOpen&&!user){signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();window.scrollTo(0,0)}else if(user&&!profile)await logout();break;case'legal':legal(v);break;case'safety':safetyMenu();break;case'block':dialog(`<h2>Block ${E(safetyTarget.name)}?</h2><p>You will no longer see each other in discovery or be able to chat. Existing matches and messages are removed.</p><div class="dialog-actions"><button class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" data-action="confirm-block">Block account</button></div>`);break;case'confirm-block':b.disabled=true;try{await blockPerson()}finally{b.disabled=false}break;case'blocked':await blockedList();break;case'unblock':await rpc('unblock_person',{target_id:v});await blockedList();break;case'report':dialog(`<h2>Report ${E(safetyTarget.name)}</h2><p>Your report is sent to the moderation queue.</p><form id="report-form"><div class="field"><label for="reason">Reason</label><select id="reason" name="reason" required><option value="" disabled selected>Select a reason</option>${reasonOptions.map(x=>`<option>${E(x)}</option>`).join('')}</select></div><div class="field"><label for="details">Details (optional)</label><textarea id="details" name="details" maxlength="2000"></textarea></div><div class="dialog-actions"><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" type="submit">Submit report</button></div></form>`);break;case'delete-account':dialog(`<h2>Permanently delete your account?</h2><p>Your profile, photos, matches, messages, meetup proposals and login will be deleted. This cannot be undone. Safety reports may be retained where necessary.</p>${review?'<p class="small muted">Disabled for review account</p>':''}<form id="delete-form"><div class="field"><label for="delete-password">Confirm password</label><input id="delete-password" ${review?'disabled':''} name="password" type="password" required autocomplete="current-password"></div><label class="consent"><input type="checkbox" ${review?'disabled':''} required> I understand this action is permanent.</label><div class="dialog-actions"><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" type="submit" ${review?'disabled':''}>Delete my account</button></div></form>`);break;case'password':if(review){toast('The shared reviewer password cannot be changed.');break}dialog(`<h2>Change password</h2><form id="password-form"><div class="field"><label for="old-password">Current password</label><input id="old-password" name="old" type="password" autocomplete="current-password" required></div><div class="field"><label for="new-password">New password</label><input id="new-password" name="new" type="password" autocomplete="new-password" minlength="8" required></div><div class="dialog-actions"><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" type="submit">Update password</button></div></form>`);break;case'auth-tab':authTab=v;renderAuth();break;case'push-toggle':b.disabled=true;try{await syncDevice(pushDevice()?'disable':'enable');if(page==='settings'&&user)renderSettings()}finally{b.disabled=false}break;case'logout':await logout();break;case'choice':setDraft(b.dataset.field,v);b.closest('.choice').querySelectorAll('button').forEach(el=>{const active=el===b;el.classList.toggle('selected',active);el.setAttribute('aria-pressed',String(active))});break;case'photo':if(setupBusy||photoBusy)break;photoSlot=+b.dataset.index;document.getElementById('photo-input').click();break;case'location':filterDialog();break;case'clear-location':{
+case'start-signup':renderPhilosophy();break;
+case'agree-philosophy':startSignup();break;
+case'philosophy-back':renderPhilosophy();break;case'exit-setup':if(setupBusy)break;if(signupOpen&&!user){signupOpen=false;credentials={email:'',password:'',consent:false};draft=null;renderAuth();window.scrollTo(0,0)}else if(user&&!profile)await logout();break;case'legal':legal(v);break;case'safety':safetyMenu();break;case'block':dialog(`<h2>Block ${E(safetyTarget.name)}?</h2><p>You will no longer see each other in discovery or be able to chat. Existing matches and messages are removed.</p><div class="dialog-actions"><button class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" data-action="confirm-block">Block account</button></div>`);break;case'confirm-block':b.disabled=true;try{await blockPerson()}finally{b.disabled=false}break;case'blocked':await blockedList();break;case'unblock':await rpc('unblock_person',{target_id:v});await blockedList();break;case'report':dialog(`<h2>Report ${E(safetyTarget.name)}</h2><p>Your report is sent to the moderation queue.</p><form id="report-form"><div class="field"><label for="reason">Reason</label><select id="reason" name="reason" required><option value="" disabled selected>Select a reason</option>${reasonOptions.map(x=>`<option>${E(x)}</option>`).join('')}</select></div><div class="field"><label for="details">Details (optional)</label><textarea id="details" name="details" maxlength="2000"></textarea></div><div class="dialog-actions"><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" type="submit">Submit report</button></div></form>`);break;case'delete-account':dialog(`<h2>Permanently delete your account?</h2><p>Your profile, photos, matches, messages, meetup proposals and login will be deleted. This cannot be undone. Safety reports may be retained where necessary.</p>${review?'<p class="small muted">Disabled for review account</p>':''}<form id="delete-form"><div class="field"><label for="delete-password">Confirm password</label><input id="delete-password" ${review?'disabled':''} name="password" type="password" required autocomplete="current-password"></div><label class="consent"><input type="checkbox" ${review?'disabled':''} required> I understand this action is permanent.</label><div class="dialog-actions"><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" type="submit" ${review?'disabled':''}>Delete my account</button></div></form>`);break;case'password':if(review){toast('The shared reviewer password cannot be changed.');break}dialog(`<h2>Change password</h2><form id="password-form"><div class="field"><label for="old-password">Current password</label><input id="old-password" name="old" type="password" autocomplete="current-password" required></div><div class="field"><label for="new-password">New password</label><input id="new-password" name="new" type="password" autocomplete="new-password" minlength="8" required></div><div class="dialog-actions"><button type="button" class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" type="submit">Update password</button></div></form>`);break;case'auth-tab':authTab=v;renderAuth();break;case'push-toggle':b.disabled=true;try{await syncDevice(pushDevice()?'disable':'enable');if(page==='settings'&&user)renderSettings()}finally{b.disabled=false}break;case'logout':await logout();break;case'choice':setDraft(b.dataset.field,v);b.closest('.choice').querySelectorAll('button').forEach(el=>{const active=el===b;el.classList.toggle('selected',active);el.setAttribute('aria-pressed',String(active))});break;case'photo':if(setupBusy||photoBusy)break;photoSlot=+b.dataset.index;document.getElementById('photo-input').click();break;case'location':filterDialog();break;case'clear-location':{
  const form=b.closest('#location-form');
  if(!form){await applyFilters();break}
  form.elements.radius.value=radii.length-1;
@@ -4356,7 +4445,7 @@ case'edit':editOrigin=page;closeDialog();page='edit';editing=true;draft=structur
  const owner=user?.id;
  b.disabled=true;const label=b.textContent;b.textContent='Checking…';
  try{
-  if(a==='refresh-passes'){if(page!=='discover')break;await rpc('reset_discovery_passes');clearTabs();}
+  if(a==='refresh-passes'){if(page!=='discover')break;await Promise.all([...pendingPasses]);if(page!=='discover'||owner!==user?.id)break;await rpc('reset_discovery_passes');tabState.delete('discover');}
   if(page!=='discover'||!user||user.id!==owner||editing)return;
   await loadCandidates();
   if(page==='discover'&&user?.id===owner&&!editing){
@@ -4387,15 +4476,14 @@ case'retry-reveal':case'confirm-unlock':{
   b.dataset.action='retry-reveal';
   }
   // Invalidate cached rows without cancelling the active Likes view.
-  tabState.delete('likes');syncWallet();
+  tabState.delete('discover');tabState.delete('likes');syncWallet();
   if(!current())return;
   try{await loadLikes()}catch{
    if(!current())return;
    await loadLikes();
   }
   if(!current())return;
-  candidateIndex=candidates.findIndex(p=>String(p.id)===v&&!p.locked);
-  photoIndex=0;renderDiscover();window.scrollTo(0,0);
+  candidateIndex=-1;photoIndex=0;renderDiscover(true);
  }catch(err){
   if(current()){
    if(/Insufficient balance/i.test(err.message))await openPremium();
