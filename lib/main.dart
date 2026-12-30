@@ -2472,7 +2472,7 @@ body #root .deck-empty.caught{grid-area:1/1;width:100%;height:100%;padding:0;gri
 .caught-content{display:grid;justify-items:center;align-content:safe center;width:100%;min-height:0;overflow:auto;padding:20px}
 body #root .deck-actions .revisit{background:white}
 body #root .deck-actions .revisit:active{background:#e3e5e9}
-body #root .deck-actions :is(button[aria-label=Pass],button.charge){box-shadow:0 3px 12px rgba(0,0,0,.18),0 1px 3px rgba(0,0,0,.08)!important}
+body #root .deck-actions :is(button[aria-label=Pass],button.charge,button.deck-edit,button.claim){box-shadow:0 3px 12px rgba(0,0,0,.18),0 1px 3px rgba(0,0,0,.08)!important}
 body #root .deck>.deck-confirm{z-index:3;pointer-events:none}
 body #root .deck>.deck-actions{z-index:4}
 body :is(.inbox,.settings,.liked-grid,.conversation-list,.dates-list,.settings-group,.plan-options,.setup-section,[role=listbox]) button,body button.setting-row{touch-action:pan-y!important}
