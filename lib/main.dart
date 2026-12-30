@@ -481,7 +481,7 @@ Future<void> _usageEvent(JavaScriptHandlerFunctionData call) async {
 }
 
 const _usageActions =
-    'discover likes matches profile settings edit pass date location clear-location refresh refresh-passes photo-next photo-prev photo choice open-like more-likes back-likes match-chat match-profile open-match close-chat view-match toggle-pin open-date jump-date propose-meetup meetup-response starter premium plan-term buy-premium legal safety blocked block unblock report unmatch confirm-block confirm-unmatch push-toggle password delete-account logout cancel-edit close-dialog submit-setup submit-location submit-chat submit-meetup submit-feedback submit-report submit-password submit-delete field option link button backdrop surface feedback feedback-back';
+    'discover likes matches profile settings edit pass date location clear-location refresh refresh-passes photo-next photo-prev photo choice open-like more-likes back-likes match-chat match-profile open-match close-chat view-match open-date jump-date propose-meetup meetup-response starter premium plan-term buy-premium legal safety blocked block unblock report unmatch confirm-block confirm-unmatch push-toggle password delete-account logout cancel-edit close-dialog submit-setup submit-location submit-chat submit-meetup submit-feedback submit-report submit-password submit-delete field option link button backdrop surface feedback feedback-back';
 const foodDatePage =
     r'''
 <!DOCTYPE html>
@@ -1381,8 +1381,6 @@ body .app.match-profile>.profile-card{width:calc(100% - 2 * var(--gutter));paddi
 .inbox .date-link small{font-size:14px;line-height:1.4}
 .inbox .match-portrait{position:relative;display:block}
 .inbox .match-portrait .avatar{width:64px;height:64px;margin:0}
-.inbox .chat-pin{position:absolute;right:-3px;bottom:-2px;background:var(--red);color:white;border:2px solid white;border-radius:50%;width:24px;height:24px;display:grid;place-items:center}
-.inbox .chat-pin svg{width:13px;height:13px;stroke:currentColor;stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round;transform:rotate(35deg)}
 .inbox .chat-link .meta strong{display:block;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
 .inbox .chat-link .snippet{font-size:15px;line-height:1.35;margin-top:3px}
 .inbox .chat-link .meta .date-signal{margin:7px 0 0}
@@ -2071,8 +2069,10 @@ button,.deck-card,.top .nav button[aria-current]{touch-action:manipulation}
 .auth{min-height:100svh;align-items:center}
 .auth-main{padding-block:24px!important}
 #root .deck,.deck-card,.deck-card img{animation:none!important;transition:none!important}
-.deck-card:not(:has(>img:not([hidden],[data-await-photo])))::after{display:none}
-.deck-card:not(:has(>img:not([hidden],[data-await-photo]))) > :is(.deck-bars,.deck-name,.deck-info,.deck-menu){visibility:hidden}
+.deck-card .deck-bars,.deck-card .deck-name{z-index:4}
+.deck-card button.deck-menu{z-index:5}
+.deck-card .deck-confirm:has(img)::before{content:"";position:absolute;inset:0 0 auto;height:140px;background:linear-gradient(to bottom,rgba(0,0,0,.6),transparent);z-index:-1}
+.deck-card .deck-confirm>img{z-index:-2}
 .edit-head{margin-block:0!important}
 body #root .edit-head + .setup.profile-editor,
 #root .profile-editor #setup-form,
@@ -2361,8 +2361,7 @@ body .deck-confirm svg.pass-marker{stroke-width:2.4!important}
 body .dialog .options-title{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
 body .dialog .options-title~.setting-row>span{display:flex;align-items:center;gap:12px;text-align:left}
 body .dialog .options-title~.setting-row .icon svg{width:22px;height:22px}
-body #root :is(.invite,.replace-photo,.chat-pin) svg.ui-glyph{width:20px;height:20px}
-body #root .chat-pin svg.ui-glyph{width:14px;height:14px}
+body #root :is(.invite,.replace-photo) svg.ui-glyph{width:20px;height:20px}
 /* Align the visible X with the shop content while retaining a 48px target. */
 body .dialog .plus-top button.close-icon{width:48px;min-width:48px;margin-inline-end:-16px}
 body .dialog:has(.heart-shop) .plus-top{margin-bottom:12px}
@@ -2573,7 +2572,6 @@ const ico={
  "gift": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\" /> <path d=\"M12 8v13\" /> <path d=\"M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7\" /> <path d=\"M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5\" />",
  "lock": "<circle cx=\"12\" cy=\"16\" r=\"1\" /> <rect x=\"3\" y=\"10\" width=\"18\" height=\"12\" rx=\"2\" /> <path d=\"M7 10V7a5 5 0 0 1 10 0v3\" />",
  "share": "<path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\" /> <polyline points=\"16 6 12 2 8 6\" /> <line x1=\"12\" x2=\"12\" y1=\"2\" y2=\"15\" />",
- "chatPin": "<path d=\"M12 17v5\" /> <path d=\"M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z\" />",
  "calendar": "<path d=\"M8 2v4\" /> <path d=\"M16 2v4\" /> <path d=\"M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8\" /> <path d=\"M3 10h18\" /> <path d=\"M16 19h6\" /> <path d=\"M19 16v6\" />",
  "card": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\" /> <line x1=\"2\" x2=\"22\" y1=\"10\" y2=\"10\" />",
  "cutlery": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" /> <path d=\"M7 2v20\" /> <path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\" />",
@@ -3366,11 +3364,17 @@ function bindProfileCard(card,person,readOnly,isBusy=()=>false){
   fields([['Gender',genderLabels[person.gender]],['Interested in',genderLabels[person.want]||(person.fictional?'Everyone':'')]])
  ];
  warmProfiles();
- card.innerHTML=`<div class="deck-bars">${'<i></i>'.repeat(6)}</div>
- <div class="deck-name">${E(person.name)}, ${E(person.birthdate?yearsOld(person.birthdate):person.age)}</div>
- <button class="deck-menu" aria-label="Profile options">${moreIcon}</button>
- <dl class="deck-info" hidden></dl>`;
- if(readOnly)card.querySelector('.deck-menu').remove();
+ const binding=card.photoBinding={};
+ const feedback=card.querySelector('.deck-confirm');
+ if(!card.querySelector('.deck-bars')||!!card.querySelector('.deck-menu')===readOnly){
+  card.innerHTML=`<div class="deck-bars">${'<i></i>'.repeat(6)}</div>
+   <div class="deck-name"></div>
+   ${readOnly?'':'<button class="deck-menu" aria-label="Profile options">'+moreIcon+'</button>'}
+   <dl class="deck-info" hidden></dl>`;
+ }
+ card.querySelectorAll(':scope > img').forEach(img=>img.remove());
+ const identity=card.querySelector('.deck-name');
+ const name=person.name+', '+(person.birthdate?yearsOld(person.birthdate):person.age);
  const images=person.photos.slice(0,3).map((path,i)=>{
   const src=photoLinks.get(path)?.url||imgURL(path);
   const cached=warmPhotos.get(src);
@@ -3390,9 +3394,8 @@ function bindProfileCard(card,person,readOnly,isBusy=()=>false){
   img.onerror=()=>img.remove();
   return img;
  });
- const identity=card.querySelector('.deck-name');
  if(images.some(img=>!img.src))void preparePhotos([person]).then(()=>{
-  if(!identity.isConnected)return;
+  if(!identity.isConnected||card.photoBinding!==binding)return;
   images.forEach((img,i)=>{
    const src=photoLinks.get(person.photos[i])?.url;
    if(img.src||!src)return;
@@ -3404,13 +3407,19 @@ function bindProfileCard(card,person,readOnly,isBusy=()=>false){
  }).catch(()=>{});
  const info=card.querySelector('dl'),bars=card.querySelectorAll('i');
  let section=-1;
+ function updateHeader(){
+  if(card.photoBinding!==binding)return;
+  if(identity.textContent!==name)identity.textContent=name;
+  bars.forEach((bar,i)=>bar.classList.toggle('viewed',i<=section));
+ }
+ if(feedback)feedback.onFinish=updateHeader;
  function show(index){
   if(isBusy()||index<0||index>5||section===index)return;
   const photo=index%3;
   if(section>=0&&images[section%3])images[section%3].hidden=true;
   if(images[photo])images[photo].hidden=false;
   section=index;
-  bars.forEach((bar,i)=>bar.classList.toggle('viewed',i<=index));
+  if(!feedback?.isConnected)updateHeader();
   info.hidden=index<3;
   if(!info.hidden){info.innerHTML=details[photo];info.scrollTop=0}
  }
@@ -3513,31 +3522,30 @@ async function submitDecision(person,yes,marker){
    observer.disconnect();
    if(deck.isConnected)advance();
   });
-  observer.observe(deck,{childList:true});
+  observer.observe(deck,{childList:true,subtree:true});
   return true;
  }
- function pinFeedback(rect){
-   const photo=marker.parentElement.querySelector('img:not([hidden])');
-   if(photo){
-    const copy=photo.cloneNode();
-    Object.assign(copy.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'cover',borderRadius:'20px',zIndex:'-1'});
-    marker.prepend(copy);
-   }
-   Object.assign(marker.style,{position:'fixed',isolation:'isolate',inset:'auto',left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'});
-   marker.closest(".deck").append(marker);
-
+ function pinFeedback(){
+  // Keep the outgoing photo under the existing header until feedback ends.
+  const photo=marker.parentElement.querySelector(':scope > img:not([hidden])');
+  if(photo)marker.prepend(photo);
+  marker.style.isolation='isolate';
+ }
+ function removeFeedback(){
+  marker.remove();
+  marker.onFinish?.();
+  marker.onFinish=null;
  }
  // A pass advances synchronously. Its X is visual feedback only.
  if(!yes&&active()){
   tabState.delete('discover');
   tabState.delete('likes');
   if(!reduceMotion()){
-   const rect=marker.getBoundingClientRect();
-   pinFeedback(rect);
-   const clear=()=>{marker.remove();document.removeEventListener('pointerdown',clear,true)};
+   pinFeedback();
+   const clear=()=>{removeFeedback();document.removeEventListener('pointerdown',clear,true)};
    document.addEventListener('pointerdown',clear,true);
    setTimeout(clear,150);
-  }else marker.remove();
+  }else removeFeedback();
   selectNext();
   if(!finishDeck(marker))advance();
  }
@@ -3546,7 +3554,7 @@ async function submitDecision(person,yes,marker){
  if(user?.id!==owner)return;
  if(!yes){
   if(error){
-   marker.remove();
+   removeFeedback();
    clearTabs();
    if(candidates===people){
     people.push(person);
@@ -3558,7 +3566,7 @@ async function submitDecision(person,yes,marker){
   return;
  }
  if(error){
-  marker.remove();
+  removeFeedback();
   if(active())renderDiscover();
   else{tabState.delete('discover');tabState.delete('likes')}
   if(error.message==='Daily like limit reached'){
@@ -3582,16 +3590,15 @@ async function submitDecision(person,yes,marker){
  if(!active())return;
  selectNext();
  if(match&&!overlay.firstElementChild){
-  marker.remove();
+  removeFeedback();
   afterMatch=advance;
   matchDialog(person,match);
  }else{
   if(yes&&marker.isConnected&&!reduceMotion()){
-   const bounds=marker.getBoundingClientRect();
-   pinFeedback(bounds);
+   pinFeedback();
    likeFeedback=marker;
    const end=()=>{
-    marker.remove();
+    removeFeedback();
     if(likeFeedback===marker)likeFeedback=null;
     document.removeEventListener('pointerdown',interrupt,true);
    };
@@ -3600,7 +3607,7 @@ async function submitDecision(person,yes,marker){
    }
    document.addEventListener('pointerdown',interrupt,true);
    setTimeout(end,400);
-  }else marker.remove();
+  }else removeFeedback();
   if(!finishDeck(marker))advance();
  }
 }
@@ -3623,24 +3630,6 @@ function renderDiscover(keepHeading=false){
  previewObserver.disconnect();
  root.querySelectorAll('.locked-like').forEach(el=>previewObserver.observe(el));
 }
-const pinKey=()=> 'fooddate.pin.'+user.id;
-function pinnedChats(){
- if(review)return review.pins;
- try{
-  const raw=localStorage.getItem(pinKey());
-  if(!raw)return new Set();
-  return new Set(raw.startsWith('[')?JSON.parse(raw):[raw]);
- }catch{return new Set()}
-}
-function togglePin(){
- if(!currentMatch||!user)return;
- const pins=pinnedChats(),unpin=pins.delete(currentMatch);
- if(!unpin)pins.add(currentMatch);
- if(review)saveReviewTab();
- else try{localStorage.setItem(pinKey(),JSON.stringify([...pins]))}
- catch{toast('This browser can’t save pins.');return}
- closeDialog();toast(unpin?'Chat unpinned.':'Chat pinned to the top.');
-}
 function matchSignal(id){
  const invite=plannedDates?.find(d=>d.match_id===id&&d.status==='pending'&&Date.parse(d.meeting_at)>Date.now());
  if(!invite)return {kind:'',preview:'',action:''};
@@ -3652,12 +3641,10 @@ function renderMatches(){
  const m=matches.find(x=>x.id===currentMatch);
  if(m){renderConversation(m);return}
  currentMatch=null;
- const realCount=matches.length,pins=pinnedChats();
- // my_matches already returns most recent activity first. Preserve that order within each group.
- const ordered=[...matches].sort((a,b)=>Number(pins.has(b.id))-Number(pins.has(a.id)));
+ const realCount=matches.length;
  root.innerHTML=`${top()}<main class="app inbox"><div class="app-heading likes-heading"><h1>Matches</h1><span class="likes-count">${realCount}</span></div>
  ${datesList()}${matches.length?`<section class="conversation-list" aria-label="Conversations">${plannedDates?.some(d=>d.status==='accepted'&&Date.parse(d.meeting_at)>Date.now()&&matches.some(m=>m.id===d.match_id))?'<h2>Conversations</h2>':''}
- ${ordered.map(x=>{const signal=matchSignal(x.id);return `<div class="match-row ${signal.kind}"><button class="avatar-link" aria-label="View ${E(x.person.name)}’s profile" data-action="match-profile" data-value="${E(x.id)}"><span class="match-portrait">${avatar(x.person)}${pins.has(x.id)?'<span class="chat-pin" role="img" aria-label="Pinned">'+glyph('chatPin')+'</span>':''}</span></button><button class="chat-link" data-action="open-match" data-value="${E(x.id)}">
+ ${matches.map(x=>{const signal=matchSignal(x.id);return `<div class="match-row ${signal.kind}"><button class="avatar-link" aria-label="View ${E(x.person.name)}’s profile" data-action="match-profile" data-value="${E(x.id)}"><span class="match-portrait">${avatar(x.person)}</span></button><button class="chat-link" data-action="open-match" data-value="${E(x.id)}">
  <span class="meta"><strong>${E(x.person.name)}</strong><span class="snippet">${E(signal.preview||x.last||'Say hello')}</span></span>${signal.action?'':rowArrow}</button>${signal.action}</div>`}).join('')}</section>`:
  quietPage('matches')}</main>`;
 }
@@ -3896,7 +3883,7 @@ const reviewKey='fooddate.reviewer.v1';
 function saveReviewTab(){
  if(!review||user?.email!==reviewerEmail)return;
  const {threads,plans,blocked,seen,passed,plus,used}=review;
- const snapshot={id:user.id,profile,threads,plans,likeReset:review.likeReset,pins:[...review.pins],blocked:[...blocked],seen:[...seen],passed:[...passed],dismissed:[...review.dismissed],plus,used};
+ const snapshot={id:user.id,profile,threads,plans,likeReset:review.likeReset,blocked:[...blocked],seen:[...seen],passed:[...passed],dismissed:[...review.dismissed],plus,used};
  try{localStorage.setItem(reviewKey,JSON.stringify(snapshot))}
  catch{try{localStorage.setItem(reviewKey,JSON.stringify({id:user.id}))}catch{}}
 }
@@ -3979,7 +3966,6 @@ async function openReviewTab(saved){clearTabs();
  plan(2,'pending',52,'Winterthur station clock','Sunday Brunch',true,false);
  plan(4,'declined',72,'Market square','',true,true);
  plan(5,'pending',-24,'Basel station','Ramen Bar',false,true);
- state.pins=new Set(['chat-sample-3']); // Elin
  state.addThread=thread;
  state.available=p=>!state.seen.has(p.id)&&!state.passed.has(p.id)&&!state.blocked.has(p.id);
  state.send=({match_id,body})=>{
@@ -4019,7 +4005,7 @@ async function openReviewTab(saved){clearTabs();
     const id=a.match_to_remove,person=state.threads.find(t=>t.id===id)?.person;
     if(!person)break;
     state.seen.delete(person.id);state.likes.delete(person.id);state.passed.delete(person.id);
-    state.pins.delete(id);state.plans=state.plans.filter(d=>d.match_id!==id);
+    state.plans=state.plans.filter(d=>d.match_id!==id);
     state.threads=state.threads.filter(t=>t.id!==id);break;
    }
    case 'report_person':return;
@@ -4037,7 +4023,6 @@ async function openReviewTab(saved){clearTabs();
   state.plans=saved.plans.filter(d=>activeChats.has(d.match_id));
   for(const key of ['blocked','seen','passed','dismissed'])state[key]=new Set((Array.isArray(saved[key])?saved[key]:[]).filter(id=>roster.has(id)));
   if(presetAnna)state.seen.delete(presetAnna.person.id);
-  if(Array.isArray(saved.pins))state.pins=new Set(saved.pins.filter(id=>activeChats.has(id)));
   state.plus=!!saved.plus;state.used=Number(saved.used)||0;state.likeReset=Number(saved.likeReset)||0;
  }
  review=state;user=account;profile=state.me;draft=structuredClone(profile);saveReviewTab();editing=false;signupOpen=false;page='discover';checkoutReady=false;likesShown=20;
@@ -4569,7 +4554,7 @@ async function logout(){
  if(review){
   try{localStorage.removeItem(reviewKey);sessionStorage.removeItem(reviewKey)}catch{}
   localFilters.delete(locationKey());
-  try{for(const k of [pinKey(),locationKey(),'fooddate-read-'+user.id])localStorage.removeItem(k)}catch{}
+  try{for(const k of ['fooddate.pin.'+user.id,locationKey(),'fooddate-read-'+user.id])localStorage.removeItem(k)}catch{}
   review=null;clearAlerts();stopPoll();viewRequest++;matchRequest++;afterMatch=null;closeDialog();photoLinks.clear();warmPhotos.clear();
   profile=user=draft=quota=currentMatch=safetyTarget=null;matches=[];messages=[];meetups=[];plannedDates=[];candidates=[];
   incomingTotal=likesExpiry=candidateIndex=photoIndex=0;loading=editing=signupOpen=checkoutReady=false;page='discover';renderAuth();return;
@@ -4716,7 +4701,7 @@ function targetPerson(){return page==='matches'?matches.find(m=>m.id===currentMa
 function optionsHeader(title){
  return `<div class="filters-title options-title"><h2>${E(title)}</h2><button type="button" class="close-icon" aria-label="Close" data-action="close-dialog">${icon('x')}</button></div>`;
 }
-function safetyMenu(){safetyTarget=targetPerson();if(!safetyTarget||(safetyTarget.fictional&&!review))return;dialog(`${optionsHeader(page==='matches'?'Chat options':'Profile options')}${page==='matches'&&currentMatch?settingsRow(pinnedChats().has(currentMatch)?'Unpin chat':'Pin chat to top','toggle-pin'):''}${settingsRow('Report profile or conversation','report')}${settingsRow('Block this person','block','',true)}${page==='matches'?settingsRow('Remove match','unmatch'):''}`)}
+function safetyMenu(){safetyTarget=targetPerson();if(!safetyTarget||(safetyTarget.fictional&&!review))return;dialog(`${optionsHeader(page==='matches'?'Chat options':'Profile options')}${settingsRow('Report profile or conversation','report')}${settingsRow('Block this person','block','',true)}${page==='matches'?settingsRow('Remove match','unmatch'):''}`)}
 async function blockPerson(){clearTabs();const p=safetyTarget;if(!p)return;await rpc('block_person',{target_id:p.id});closeDialog();await navigate(page==='matches'?'matches':'discover');toast('Account blocked.')}
 async function blockedList(){const list=await rpc('blocked_people');dialog(`<h2>Blocked accounts</h2>${list.length?list.map(p=>`<div class="setting-row"><span>${E(p.name)}</span><button class="btn ghost" data-action="unblock" data-value="${E(p.id)}">Unblock</button></div>`).join(''):'<p>No blocked accounts.</p>'}<button class="btn secondary full" data-action="close-dialog">Close</button>`)}
 async function deleteAccount(password){if(review){toast('Disabled for review account');return}{const {data,error:err}=await db.functions.invoke('delete-account',{body:{confirm:true,password}});if(err||!data?.deleted)throw Error('Account deletion could not finish. Please retry or contact support.');usageCommand('off');if(androidClient){localStorage.removeItem('fooddate-android');await pushCommand('disable').catch(()=>{})}await db.auth.signOut({scope:'local'})}clearAlerts();stopPoll();user=null;profile=null;draft=null;matches=[];messages=[];candidates=[];currentMatch=null;editing=false;page='discover';closeDialog();renderAuth();toast('Account deleted.')}
@@ -4837,7 +4822,7 @@ case'confirm-unlock':{
 case'open-like':if(!candidates[+v]?.locked&&!loading&&page==='likes'&&likesExpiry>Date.now()&&candidates[+v]){candidateIndex=+v;photoIndex=0;renderDiscover();window.scrollTo(0,0)}break;
 case'back-likes':if(!loading){candidateIndex=-1;renderDiscover();window.scrollTo(0,0)}break;
 case'match-profile':viewMatchProfile(v);break;
-case'toggle-pin':togglePin();break;case'open-date':await openMatch(v);
+case'open-date':await openMatch(v);
  if(currentMatch===v)document.getElementById('invitation-'+b.dataset.invitation)?.scrollIntoView({block:'center',behavior:'instant'});
  break;case'open-match':await openMatch(v);
  if(b.hasAttribute('data-invitation'))requestAnimationFrame(()=>{if(currentMatch===v)jumpToDate()});
