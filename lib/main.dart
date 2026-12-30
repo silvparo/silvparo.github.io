@@ -2472,7 +2472,8 @@ body #root :is(.top,.nav,.header-actions,.deck-actions,.conversation-head,.setti
 body #root .deck-card,body #root .deck-empty.caught{background-color:#f4f5f7}
 body .deck-card.pending-card{background:transparent!important;box-shadow:none;pointer-events:none}
 body .deck-card.pending-card::after{content:none}
-.waiting-prices{min-height:240px;position:relative}
+.waiting-prices{position:relative;display:grid}
+.waiting-prices>.heart-shop{visibility:hidden;pointer-events:none}
 body .deck-card.pending-card::before,.waiting-prices::before,body #root :is(.inbox,.liked-grid)[aria-busy=true]::before{
  content:'';visibility:visible;position:absolute;z-index:5;left:50%;top:50%;margin:-14px;width:28px;height:28px;
  box-sizing:border-box;border:3px solid #e6e6e9;border-top-color:#82828a;border-radius:50%;animation:loadingRing .8s linear infinite!important
@@ -2492,8 +2493,8 @@ body #root .top .nav button:is(.gift-ready)::after,body #root .top .nav button .
 body #root .match-portrait .invitation-badge{right:0;top:0}
 body #root .deck-card.pending-card{background:white!important}
 body #root :is(.inbox,.liked-grid)[aria-busy=true]{visibility:hidden}
-body #root>.inbox{position:fixed;inset:var(--header-height) 0 var(--footer-height);height:auto;min-height:0;margin:0 auto;padding-block:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
-body #root .inbox button *{touch-action:pan-y!important}
+body #root>:is(.inbox,.likes-list,.settings-list){position:fixed;inset:var(--header-height) 0 var(--footer-height);height:auto;min-height:0;margin:0 auto;padding-block:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+body #root :is(.inbox,.likes-list,.settings-list) button *{touch-action:pan-y!important}
 body #root .conversation{bottom:auto;overflow:hidden}
 body #root .conversation .chat-body{overflow-y:scroll;overscroll-behavior-y:contain;touch-action:pan-y}
 body #root .chat-body::before{content:'';display:block;top:0;left:0;width:1px;height:calc(100% + 1px);position:absolute;pointer-events:none}
@@ -2558,6 +2559,15 @@ body #overlay .heart-shop .plan-options button{touch-action:manipulation!importa
 body #root .step-buttons{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:none}
 body #root .step-buttons button.btn{margin:0;min-width:0;min-height:52px;line-height:1.2;padding:10px 4px}
 body #root .signup-flow .setup-header{justify-content:space-between}
+/* Keep Settings independent of page scrolling in WKWebView. */
+body #root>.settings-head:has(+.settings-list){
+ position:fixed;inset:0 0 auto;height:var(--header-height);box-sizing:border-box
+}
+body #root>.settings-head+.app.settings-list{
+ bottom:0;display:block;padding-bottom:calc(32px + env(safe-area-inset-bottom))
+}
+body #root>.app.likes-list{display:block;padding-block:0}
+body #root .top .wordmark .brand-mark path:not(:nth-child(3)){fill:currentColor}
 </style>
 </head><body><div id="root"></div><div id="overlay"></div>
 <script>
@@ -3221,7 +3231,7 @@ async function checkCheckout(){
 let premiumRequest=0;
 async function openPremium(limitReached=false){
  if(!user||!profile)return;
- dialog(premiumPanel(nativeApp?'<div class="waiting-prices" role="status" aria-label="Loading prices"></div>':planCard()));
+ dialog(premiumPanel(nativeApp?`<div class="waiting-prices" role="status" aria-label="Loading prices">${planCard()}</div>`:planCard()));
  const owner=user.id,origin=page,request=++premiumRequest,screen=root.firstElementChild;
  const current=()=>owner===user?.id&&origin===page&&request===premiumRequest&&root.firstElementChild===screen;
  if(nativeApp&&!hasPlus()){
@@ -3774,11 +3784,11 @@ function renderDiscover(keepHeading=false){
   renderDeck(approved?candidates[candidateIndex]:null,approved);
   return;
  }
- const html=`${top()}<main class="app discover-page"><div class="discover-layout"><section>${profile?.moderation_status==='approved'?likesPanel():'<section class="status-panel"><h2>Account suspended</h2></section>'}</section></div></main>`;
+ const html=`${top()}<main class="app discover-page likes-list"><div class="discover-layout"><section>${profile?.moderation_status==='approved'?likesPanel():'<section class="status-panel"><h2>Account suspended</h2></section>'}</section></div></main>`;
  const main=keepHeading&&root.querySelector('.discover-page');
  if(main){
   const template=document.createElement('template');template.innerHTML=html;
-  main.classList.remove('has-candidate');
+  main.classList.remove('has-candidate');main.classList.add('likes-list');
   main.querySelector('.discover-layout').replaceWith(template.content.querySelector('.discover-layout'));
  }else root.innerHTML=html;
  previewObserver.disconnect();
@@ -4923,7 +4933,7 @@ async function sendFeedback(form){
  }catch{toast('Couldn’t send feedback. Please try again.')}
  finally{field.readOnly=false}
 }
-function renderSettings(checking=false){root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="nav" data-value="${settingsOrigin}" aria-label="Back">${rowArrow}</button><h1>Settings</h1></header><main class="app settings"><!--mobile-notice-->${membershipStatus(checking)}${review?`<section class="settings-group"><h2>Test account</h2><p>Profiles, chats and dates are fictional. Nothing is sent to real members.${nativeApp?'':' No real charges are made.'} Signing in again starts fresh.</p>${settingsRow('Reset preview','reset-preview')}</section>`:''}${androidSettings()}<div class="settings-group"><h2>Account</h2><p class="muted small">${E(user.email||'')}</p>${settingsRow('Edit profile','edit')}${review?'':settingsRow('Change password','password')}</div><div class="settings-group"><h2>Privacy & safety</h2>${settingsRow('Blocked accounts','blocked')}${settingsRow('Privacy policy','legal','privacy')}${settingsRow('Terms & community guidelines','legal','terms')}${settingsRow('Help & support','legal','support')}</div><div class="settings-group">${settingsRow('Share feedback','feedback')}</div><div class="settings-group"><h2>Account management</h2>${settingsRow('Sign out','logout')}${settingsRow('Delete account permanently','delete-account','',true)}</div></main>`}
+function renderSettings(checking=false){const scroll=root.querySelector('.settings-list')?.scrollTop||0;root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="nav" data-value="${settingsOrigin}" aria-label="Back">${rowArrow}</button><h1>Settings</h1></header><main class="app settings settings-list"><!--mobile-notice-->${membershipStatus(checking)}${review?`<section class="settings-group"><h2>Test account</h2><p>Profiles, chats and dates are fictional. Nothing is sent to real members.${nativeApp?'':' No real charges are made.'} Signing in again starts fresh.</p>${settingsRow('Reset preview','reset-preview')}</section>`:''}${androidSettings()}<div class="settings-group"><h2>Account</h2><p class="muted small">${E(user.email||'')}</p>${settingsRow('Edit profile','edit')}${review?'':settingsRow('Change password','password')}</div><div class="settings-group"><h2>Privacy & safety</h2>${settingsRow('Blocked accounts','blocked')}${settingsRow('Privacy policy','legal','privacy')}${settingsRow('Terms & community guidelines','legal','terms')}${settingsRow('Help & support','legal','support')}</div><div class="settings-group">${settingsRow('Share feedback','feedback')}</div><div class="settings-group"><h2>Account management</h2>${settingsRow('Sign out','logout')}${settingsRow('Delete account permanently','delete-account','',true)}</div></main>`;root.querySelector('.settings-list').scrollTop=scroll}
 async function rpc(name,args={}){
  if(review&&name!=='city_options')return review.action(name,args);
  const {data,error:e}=await db.rpc(name,args);if(e)throw e;return data}
