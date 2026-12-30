@@ -19,7 +19,7 @@ Future<void> main() async {
     MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'FoodDate',
-      home: Scaffold(backgroundColor: Colors.white, body: const _AppView()),
+      home: Scaffold(resizeToAvoidBottomInset: defaultTargetPlatform != TargetPlatform.iOS, backgroundColor: Colors.white, body: const _AppView()),
     ),
   );
 }
@@ -81,8 +81,6 @@ Future<String> mobilePage() async {
       'data:image/svg+xml;base64,${base64Encode(utf8.encode(icon))}';
   return foodDatePage
       .replaceFirst('</head>', '$nativeKeyboardLayout</head>')
-      // The native splash stays visible until the first usable screen paints.
-      .replaceFirst(RegExp(r'<div class="launch-icon">.*?</div>'), '')
       .replaceFirst(
         'initial-scale=1,viewport-fit=cover',
         'initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover',
@@ -105,8 +103,7 @@ Future<String> mobilePage() async {
 // the system bars. Use the actual native insets for layout while keeping
 // the web view full-screen so modal backdrops cover those bars too.
 String withIosSafeInsets(String html, EdgeInsets insets, double windowHeight) {
-  // The Scaffold shrinks for the keyboard. Discover needs the full window
-  // from its first frame, even while the keyboard is still dismissing.
+  // Keep Discover at its full window height during keyboard dismissal.
   html = html.replaceFirst('</head>', '''
 <style>
 html.native-app[data-platform="iOS"]:has(#root .deck[data-view="discover"]) {
@@ -139,11 +136,34 @@ class _AppView extends StatefulWidget {
   State<_AppView> createState() => _AppViewState();
 }
 
-class _AppViewState extends State<_AppView> {
+class _AppViewState extends State<_AppView> with WidgetsBindingObserver {
+  InAppWebViewController? webView;
+  double lastInset = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeMetrics() {
+    if (!mounted || defaultTargetPlatform != TargetPlatform.iOS) return;
+    final view = View.of(context);
+    final inset = view.viewInsets.bottom / view.devicePixelRatio;
+    if (inset == lastInset) return;
+    lastInset = inset;
+    webView?.evaluateJavascript(
+      source: 'window.foodDateKeyboard?.($inset)',
+    ).catchError((_) => null);
+  }
+
   StreamSubscription<List<PurchaseDetails>>? playUpdates;
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    webView = null;
     playUpdates?.cancel();
     super.dispose();
   }
@@ -191,20 +211,8 @@ class _AppViewState extends State<_AppView> {
     );
   }
   late final Future<String> page = mobilePage();
-  static const splash = AssetImage('web/android-chrome-512x512.png');
   bool loading = true;
   bool failed = false;
-  bool preparing = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (preparing) return;
-    preparing = true;
-    final binding = WidgetsBinding.instance;
-    binding.deferFirstFrame();
-    precacheImage(splash, context).whenComplete(binding.allowFirstFrame);
-  }
 
   Future<void> revealWhenReady(
     InAppWebViewController controller,
@@ -230,8 +238,6 @@ class _AppViewState extends State<_AppView> {
             observer.observe(root, {childList:true});
           });
         }
-        const logo = root.querySelector('.auth-brand img');
-        if (logo) await logo.decode().catch(() => {});
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         return true;
       """,
@@ -294,6 +300,7 @@ class _AppViewState extends State<_AppView> {
                   maximumZoomScale: 1,
                 ),
                 onWebViewCreated: (controller) {
+                  webView = controller;
                   controller.addJavaScriptHandler(handlerName: 'inviteFriends', callback: (_) async {
                     final size = MediaQuery.sizeOf(context);
                     await SharePlus.instance.share(ShareParams(text: 'Join me on FoodDate! https://fooddate.app/', sharePositionOrigin: Rect.fromCenter(center: size.center(Offset.zero), width: 1, height: 1)));
@@ -401,22 +408,7 @@ class _AppViewState extends State<_AppView> {
                 },
               ),
             ),
-          if (loading)
-            Positioned.fill(
-              child: ColoredBox(
-                color: Colors.white,
-                child: const Center(
-                  child: Image(
-                    image: splash,
-                    width: 112,
-                    height: 112,
-                    fit: BoxFit.contain,
-                    alignment: Alignment.center,
-                    semanticLabel: 'FoodDate',
-                  ),
-                ),
-              ),
-            ),
+          if (loading) const Positioned.fill(child: ColoredBox(color: Colors.white)),
         ],
       );
     },
@@ -714,9 +706,6 @@ body{font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45}h1,h
 .top .logo{display:inline-flex;align-items:center;gap:5px}
 .top .logo .brand-mark{width:35px;height:35px;object-fit:contain}
 @media(max-width:760px){.auth-brand .logo .brand-mark{width:76px;height:76px}.top .logo .brand-mark{width:31px;height:31px}}
-.launch-icon{position:fixed;z-index:2147483647;inset:0;height:auto;display:flex;align-items:center;justify-content:center;background:#fff}
-.launch-icon svg{display:block;flex:none;margin:0;object-fit:contain;object-position:center}
-.launch-icon,.launch-icon svg,.auth-brand .brand-mark{animation:none!important;transition:none!important;transform:none!important;scale:1!important}
 .quota-link{color:var(--red);background:var(--redlight);border:0;border-radius:24px;padding:10px 13px;font-size:13px;font-weight:600;line-height:1.25}
 .pass-card{padding:22px;margin:0 0 20px;background:#fff5ee;border:1px solid #edd4cb;border-radius:20px;text-align:left}
 .pass-card .pass-label{color:var(--red);font-weight:700;font-size:14px}
@@ -2486,27 +2475,59 @@ body .dialog .heart-shop .shop-section-title{margin:0 0 12px}
 /* Keep the final card geometry while the first photo decodes. */
 body #root .deck-card,body #root .deck-empty.caught{background-color:#f4f5f7}
 body .deck-card.pending-card{background:transparent!important;box-shadow:none;pointer-events:none}
-body .deck-card.pending-card::before,body .deck-card.pending-card::after{content:none}
+body .deck-card.pending-card::after{content:none}
+.waiting-prices{min-height:240px;position:relative}
+body .deck-card.pending-card::before,.waiting-prices::before,body #root :is(.inbox,.liked-grid)[aria-busy=true]::before{
+ content:'';visibility:visible;position:absolute;z-index:5;left:50%;top:50%;margin:-14px;width:28px;height:28px;
+ box-sizing:border-box;border:3px solid #e6e6e9;border-top-color:#82828a;border-radius:50%;animation:loadingRing .8s linear infinite!important
+}
+body #root .liked-grid[aria-busy=true]::before{position:fixed}
+@keyframes loadingRing{to{transform:rotate(360deg)}}
 body .deck-card.pending-card>*,body .deck-card.pending-card+.deck-actions{visibility:hidden!important}
 body #root :is(.avatar,.liked-person,.profile-photo):has(>img[data-await-photo]){background:#f4f5f7!important}
 body #root .logo.wordmark:not(.tab-title){display:inline-flex;align-items:center;gap:.26em}
-body #root .logo.wordmark svg.brand-mark{width:.87em;height:.87em;color:inherit;animation:none!important}
+body #root .logo.wordmark svg.brand-mark{width:var(--ui-icon);height:var(--ui-icon);color:inherit;animation:none!important}
 body #root .entry .brand-mark{color:var(--berry)}
 body #root .caught-content .brand-mark{width:48px;height:48px;color:white;margin-bottom:16px}
-body #root .deck-actions [aria-label=Pass] svg.ui-glyph{stroke-width:2.2!important}
+body #root .deck-actions [aria-label=Pass] svg.ui-glyph{stroke-width:2.6!important}
 body #root .locked-like .lock-symbol{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
 body #root .locked-like .unlock-inline{grid-row:2;position:relative}
 body #root .top .nav button:is(.gift-ready)::after,body #root .top .nav button .invitation-badge{top:calc(50% - 18px);left:calc(50% + 6px)}
 body #root .match-portrait .invitation-badge{right:0;top:0}
 body #root .deck-card.pending-card{background:white!important}
 body #root :is(.inbox,.liked-grid)[aria-busy=true]{visibility:hidden}
-body #root>.inbox{position:fixed;inset:var(--header-height) 0 var(--footer-height);height:auto;min-height:0;margin:0 auto;padding-block:12px;overflow-y:auto;touch-action:pan-y;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+body #root>.inbox{position:fixed;inset:var(--header-height) 0 var(--footer-height);height:auto;min-height:0;margin:0 auto;padding-block:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
 body #root .inbox button *{touch-action:pan-y!important}
 body #root .conversation{bottom:auto;overflow:hidden}
 body #root .conversation .chat-body{overflow-y:scroll;overscroll-behavior-y:contain;touch-action:pan-y}
 body #root .chat-body::before{content:'';display:block;top:0;left:0;width:1px;height:calc(100% + 1px);position:absolute;pointer-events:none}
 body #root .conversation .chat-body{position:relative}
-body #root .conversation:has([name=message]:focus) .chat-form{padding-block:6px}
+body #root .conversation .chat-form{position:relative;z-index:3;will-change:transform;transform:translateY(calc(-1 * var(--keyboard-lift,0px)));padding-block:8px calc(8px + env(safe-area-inset-bottom))}
+body #root .conversation .chat-form :is(button.btn,button.chat-calendar){box-sizing:border-box;flex:0 0 var(--ui-hit);width:var(--ui-hit);height:var(--ui-hit);min-width:var(--ui-hit);min-height:var(--ui-hit);padding:0;border-radius:50%}
+body #root .conversation .chat-form button svg.ui-glyph{width:var(--ui-icon);height:var(--ui-icon)}
+body #root .chat-greeting button .avatar{width:96px;height:96px}
+body #root .conversation .chat-body{scroll-padding-bottom:var(--keyboard-lift,0px)}
+body #root .conversation .chat-body::after{content:"";position:absolute;top:100%;height:var(--keyboard-lift,0px);width:1px;pointer-events:none}
+body #root .conversation .chat-body>:last-child:not(.chat-greeting){margin-bottom:var(--keyboard-lift,0px)}
+body #root .deck-empty.caught{grid-template-rows:minmax(0,1fr)}
+body #root .deck-empty.caught button.invite{width:min(100%,270px)}
+body #root .deck-empty.caught button.revisit{margin-top:10px}
+body #root>.inbox{display:block;box-sizing:border-box;overflow-anchor:none;scroll-padding-top:0}
+body #root>.inbox :is(.dates-list,.conversation-list){display:grid;grid-template-columns:minmax(0,1fr);align-content:start;margin:0;padding:0;height:auto}
+body #root>.inbox .dates-list+.conversation-list{margin-top:20px}
+body #root>.inbox :is(.dates-list,.conversation-list)>h2{margin:0 0 10px;padding:0}
+body #root>.edit-head{position:fixed;top:var(--page-offset,0px);left:0;right:0;z-index:20;height:var(--header-height);background:white}
+body #root>.edit-head+.profile-editor{position:fixed;inset:calc(var(--header-height) + var(--page-offset,0px)) 0 auto;height:calc(var(--visible-height,100dvh) - var(--header-height));overflow-y:auto;overscroll-behavior:contain}
+body #root>.entry:has(#auth-form),body #root>.signup-flow{top:var(--page-offset,0px);height:var(--visible-height,100dvh)}
+body #root>.signup-flow #setup-form,body #root>.entry:has(#auth-form) #auth-form{min-height:0;overflow-y:auto}
+body #root>.signup-flow #setup-form .wizard-page{flex-shrink:0}
+body #root .signup-flow .step-buttons{position:sticky;bottom:0;background:white}
+body:has(#root>.conversation,#root>.edit-head,#root>.signup-flow){overflow:hidden}
+body #root .conversation{top:var(--page-offset,0px);height:var(--layout-height,100dvh)}
+body #root .conversation .chat-form:focus-within{transition:none}
+.keyboard-done{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:flex-end;background:#f6f6f8;border-top:1px solid #ddd;z-index:9999999}
+.keyboard-done button{padding:12px 20px;color:var(--berry);background:none;font-weight:600;font-size:16px}
+body #root>.edit-head+.profile-editor:focus-within{padding-bottom:64px}
 body #root .conversation .chat-calendar{background:var(--berry-soft,#fff2f4);color:var(--berry);border-radius:14px;display:grid;place-items:center}
 body #root .conversation .chat-calendar:active{background:#ffdce3}
 body #root .entry.philosophy{display:flex;flex-direction:column;justify-content:safe center;gap:28px}
@@ -2516,7 +2537,7 @@ body #root .step-buttons{display:grid;grid-template-columns:1fr 1fr;gap:12px;fle
 body #root .step-buttons button.btn{margin:0;min-width:0;min-height:52px;line-height:1.2;padding:10px 4px}
 body #root .signup-flow .setup-header{justify-content:space-between}
 </style>
-</head><body><div id="root"><div class="launch-icon"><svg width="112" height="112" style="color:#ed2448" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" transform="translate(12 12) scale(.163)"><g transform="rotate(-45)"><path d="M-16 -74a3 3 0 0 1 6 0v27a3.5 3.5 0 0 0 7 0v-27a3 3 0 0 1 6 0v27a3.5 3.5 0 0 0 7 0v-27a3 3 0 0 1 6 0v30Q16 -34 6 -31L6 82.757a6 6 0 0 1 -12 0V-31Q-16 -34 -16 -44Z"/></g><g transform="rotate(45)"><path d="M0 -85.307C-12 -85.307 -20 -69.307 -20 -57.307Q-20 -36 -6 -32L-6 82.757a6 6 0 0 0 12 0L6 -32Q20 -36 20 -57.307C20 -69.307 12 -85.307 0 -85.307Z"/></g></g></svg></div></div><div id="overlay"></div>
+</head><body><div id="root"></div><div id="overlay"></div>
 <script>
 // Allow native editing and paste without exporting selected content.
 for(const type of ['copy','cut','dragstart']){
@@ -2529,20 +2550,6 @@ for(const type of ['selectstart','contextmenu']){
 }
 </script>
 <script>
-// Keep the launch logo stationary until the first screen is ready.
-(()=>{
- const launch=document.querySelector('.launch-icon');
- if(!launch)return;
- const shown=performance.now();
- const host=launch.parentElement;
- host.before(launch);
- const observer=new MutationObserver(()=>{
-  if(!host.firstElementChild)return;
-  observer.disconnect();
-  setTimeout(()=>launch.remove(),Math.max(0,450-(performance.now()-shown)));
- });
- observer.observe(host,{childList:true});
-})();
 // Supabase public client configuration.
 // Never put a service_role key in a browser.
 const SUPABASE_URL = 'https://smbhvwlptbxccblivlos.supabase.co';
@@ -2574,7 +2581,7 @@ async function preparePhotos(people){
 function heartIcon(style='token-heart'){
  return `<svg class="${style}" viewBox="0 -0.6 24 24" aria-hidden="true"><path d="M12 5.55 10.85 4.4A5.25 5.25 0 0 0 3.4 11.85L11.32 19.77Q12 20.45 12.68 19.77L20.6 11.85A5.25 5.25 0 0 0 13.15 4.4Z"/></svg>`;
 }
-const brandMark=()=>`<svg class="brand-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" transform="translate(12 12) scale(.163)"><g transform="rotate(-45)"><path d="M-16 -74a3 3 0 0 1 6 0v27a3.5 3.5 0 0 0 7 0v-27a3 3 0 0 1 6 0v27a3.5 3.5 0 0 0 7 0v-27a3 3 0 0 1 6 0v30Q16 -34 6 -31L6 82.757a6 6 0 0 1 -12 0V-31Q-16 -34 -16 -44Z"/></g><g transform="rotate(45)"><path d="M0 -85.307C-12 -85.307 -20 -69.307 -20 -57.307Q-20 -36 -6 -32L-6 82.757a6 6 0 0 0 12 0L6 -32Q20 -36 20 -57.307C20 -69.307 12 -85.307 0 -85.307Z"/></g></g></svg>`;
+const brandMark=()=>`<svg class="brand-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3Z" /><path d="M12 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3Z" /><path d="M7 14c3.22-2.91 4.29-8.75 5-12 1.66 2.38 4.94 9 5 12" /><path d="M22 9c-4.29 0-7.14-2.33-10-7 5.71 0 10 4.67 10 7Z" /></svg>`;
 /* Lucide 0.468.0, 24-unit grid.
 ISC License
 
@@ -3192,10 +3199,11 @@ async function checkCheckout(){
 let premiumRequest=0;
 async function openPremium(limitReached=false){
  if(!user||!profile)return;
- dialog(premiumPanel(planCard()));
+ dialog(premiumPanel(nativeApp?'<div class="waiting-prices" role="status" aria-label="Loading prices"></div>':planCard()));
  const owner=user.id,origin=page,request=++premiumRequest,screen=root.firstElementChild;
  const current=()=>owner===user?.id&&origin===page&&request===premiumRequest&&root.firstElementChild===screen;
  if(nativeApp&&!hasPlus()){
+  const prices=loadStorePrices();
   if(appleClient)await applePass('recover');
   if(androidClient){
    playReady=false;
@@ -3206,7 +3214,7 @@ async function openPremium(limitReached=false){
    }catch{}
   }
   if(!current())return;
-  await loadStorePrices();
+  await prices;
   if(!current())return;
  }
  if(!quota&&review)await fetchQuota();
@@ -3217,7 +3225,7 @@ async function openPremium(limitReached=false){
   if(quota&&!nativeApp&&!hasPlus()&&!checkoutReady)await checkCheckout().catch(()=>{});
  }
  if(!current())return;
- if(!quota){toast('Plan information unavailable. Please try again.');return}
+ if(!quota){const panel=overlay.querySelector('.plus-content');if(panel)panel.textContent='Couldn’t load the shop. Please try again.';return}
  const panel=overlay.querySelector('.plus-content');
  if(panel)panel.innerHTML=planCard();
 }
@@ -3542,7 +3550,9 @@ function bindProfileCard(card,person,readOnly,isBusy=()=>false){
  function turnAt(x){
   if(isBusy())return;
   const rect=card.getBoundingClientRect();
+  const previous=section;
   show(section+(x<rect.left+rect.width/2?-1:1));
+  if(section!==previous)haptic('tap');
  }
  card.turnAt=turnAt;
  card.onclick=e=>{
@@ -3568,8 +3578,9 @@ function renderDeck(person,ready,own=false){
   <button type="button" class="btn secondary invite" data-action="invite-friends">
    ${glyph('share')}
    Invite friends
-  </button></div>`;
-  root.querySelector('.deck-actions').innerHTML='<button type="button" class="revisit" data-action="refresh-passes">See passed profiles</button>';
+  </button>
+  <button type="button" class="btn secondary invite revisit" data-action="refresh-passes">See passed profiles</button></div>`;
+  root.querySelector('.deck-actions').remove();
   return;
  }
  if(root.querySelector('.deck')?.dataset.view!==page||root.querySelector('.deck')?.dataset.ownerView!==String(own)||!root.querySelector('.deck-card')||!root.querySelector('.deck-actions'))root.innerHTML=deckShell(own);
@@ -3767,15 +3778,17 @@ function renderMatches(){
  const m=matches.find(x=>x.id===currentMatch);
  if(m){renderConversation(m);return}
  currentMatch=null;
- const scroll=root.querySelector('.inbox')?.scrollTop||0;
+ const previous=root.querySelector('.inbox');
+ const scroll=previous?.scrollTop||0;
  const realCount=matches.length;
+ const upcoming=datesList();
  root.innerHTML=`${top()}<main class="app inbox"><div class="app-heading likes-heading"><h1>Matches</h1><span class="likes-count">${realCount}</span></div>
- ${datesList()}${matches.length?`<section class="conversation-list" aria-label="Conversations">${plannedDates?.some(d=>d.status==='accepted'&&Date.parse(d.meeting_at)>Date.now()&&matches.some(m=>m.id===d.match_id))?'<h2>Conversations</h2>':''}
+ ${upcoming}${matches.length?`<section class="conversation-list" aria-label="Conversations"><h2>Conversations</h2>
  ${matches.map(x=>{const signal=matchSignal(x.id);return `<div class="match-row ${signal.kind}"><button class="avatar-link" aria-label="View ${E(x.person.name)}’s profile" data-action="match-profile" data-value="${E(x.id)}"><span class="match-portrait">${avatar(x.person)}</span></button><button class="chat-link" data-action="open-match" data-value="${E(x.id)}">
  <span class="meta"><strong>${E(x.person.name)}</strong><span class="snippet">${E(signal.preview||x.last||'Say hello')}</span></span>${signal.action?'':rowArrow}</button>${signal.action}</div>`}).join('')}</section>`:
  quietPage('matches')}</main>`;
  const inbox=root.querySelector('.inbox');
- inbox.scrollTop=scroll;
+ if(!!previous?.querySelector(".dates-list")===!!upcoming)inbox.scrollTop=Math.max(0,Math.min(scroll,inbox.scrollHeight-inbox.clientHeight));
  inbox.addEventListener('scroll',()=>{inboxLastScroll=performance.now()},{passive:true});
  prepareListImages(inbox);
  updateChatDots();
@@ -3969,32 +3982,66 @@ function rememberPending(email){try{sessionStorage.setItem('fooddate.pending-sig
 function pendingFor(email){try{const p=JSON.parse(sessionStorage.getItem('fooddate.pending-signup')||'null');if(p&&Date.now()-p.createdAt>86400000){clearPending();return null}return p&&p.email===String(email||'').toLowerCase()?p.draft:null}catch{return null}}
 function clearPending(){try{sessionStorage.removeItem('fooddate.pending-signup')}catch{}}
 let signupPage=0;
+let windowHeight=innerHeight,layoutWidth=innerWidth;
+let keyboardFrame=0,iosInset=null;
+window.foodDateKeyboard=inset=>{iosInset=inset;alignForm()};
 function sizeSignup(){
  const flow=root.querySelector('.signup-flow,.entry:has(#auth-form)');
  if(!flow)return;
- const height=Math.min(innerHeight,window.visualViewport?.height||innerHeight);
- flow.style.setProperty('--signup-height',Math.floor(height)+'px');
- flow.classList.toggle('compact',height<610);
- flow.classList.toggle('short',height<420);
+ flow.style.setProperty('--signup-height',windowHeight+'px');
+ flow.classList.toggle('compact',windowHeight<610);
+ flow.classList.toggle('short',windowHeight<420);
 }
 function alignChat(){
- const chat=root.querySelector('.conversation');
- if(!chat)return;
  const viewport=window.visualViewport;
- const log=chat.querySelector('.chat-body');
- const atEnd=log.scrollHeight-log.scrollTop-log.clientHeight<40;
- chat.style.height=Math.min(innerHeight,viewport?.height||innerHeight)+'px';
- chat.style.top=(viewport?.offsetTop||0)+'px';
- if(atEnd)log.scrollTop=log.scrollHeight;
+ const height=iosInset===null?Math.min(innerHeight,viewport?.height||innerHeight):Math.max(0,innerHeight-iosInset);
+ const offset=viewport?.offsetTop||0;
+ const focused=document.activeElement;
+ const typing=focused?.matches('input,textarea,select');
+ if(layoutWidth!==innerWidth||innerHeight>windowHeight||(!typing&&height>=windowHeight-60)){
+  layoutWidth=innerWidth;windowHeight=innerHeight;
+ }
+ const style=document.documentElement.style;
+ style.setProperty('--page-offset',offset+'px');
+ style.setProperty('--visible-height',height+'px');
+ style.setProperty('--layout-height',windowHeight+'px');
+ const chat=root.querySelector('.conversation');
+ if(chat){
+  const safe=parseFloat(getComputedStyle(chat.querySelector('.chat-form')).paddingBottom)-8;
+  const lift=Math.max(0,windowHeight-height-safe);
+  if(chat.keyboardLift!==lift){
+   chat.keyboardLift=lift;
+   chat.style.setProperty('--keyboard-lift',lift+'px');
+  }
+ }
+ let done=document.querySelector('.keyboard-done');
+ if(typing&&focused.closest('.profile-editor,#meetup-form')&&(nativeApp||windowHeight-height>90)){
+  if(!done){
+   done=document.createElement('div');done.className='keyboard-done';
+   done.innerHTML='<button type="button">Done</button>';
+   done.querySelector('button').onclick=()=>{done.field?.blur();done.remove()};
+   document.body.append(done);
+  }
+  done.field=focused;
+  done.style.bottom=Math.max(0,innerHeight-height-offset)+'px';
+ }else done?.remove();
 }
 function alignForm(){
- alignChat();
- sizeSignup();
- if(root.querySelector('.signup-flow,.entry:has(#auth-form)')&&window.scrollY)window.scrollTo(0,0);
+ if(keyboardFrame)return;
+ keyboardFrame=requestAnimationFrame(()=>{keyboardFrame=0;alignChat();sizeSignup()});
 }
 window.visualViewport?.addEventListener('resize',alignForm);
 window.visualViewport?.addEventListener('scroll',alignForm);
-document.addEventListener('focusin',()=>requestAnimationFrame(alignForm));
+document.addEventListener('focusin',e=>{
+ if(e.target.matches('.profile-editor input,#meetup-form input'))e.target.enterKeyHint='done';
+ alignForm();
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&!e.isComposing&&e.target.matches('.profile-editor input,#meetup-form input')&&e.target.getAttribute('aria-expanded')!=='true'){
+  e.preventDefault();e.target.blur();
+ }
+});
+document.addEventListener('focusout',alignForm);
 window.addEventListener('resize',alignForm);
 function syncSignupPage(){
  if(editing)return;
@@ -4582,7 +4629,7 @@ document.addEventListener('click',e=>{
 // Capture before controls that handle pointerup replace their own DOM.
 function controlFeedback(target){
  if(target.closest('.match-row')&&!target.closest('.invite-action'))return;
- const control=target.closest('button,a[href],[role=button],[role=option],[role=slider],[data-action],.deck-card,select,input[type=checkbox],input[type=radio],input[type=range],input[type=submit],input[type=button]');
+ const control=target.closest('button,a[href],[role=button],[role=option],[role=slider],[data-action],select,input[type=checkbox],input[type=radio],input[type=range],input[type=submit],input[type=button]');
  if(control?.matches('.charge')&&(afterMatch||likeFeedback?.isConnected))return;
  if(!control||control.matches(':disabled,[aria-disabled=true],.swipe-actions [data-action=swipe]'))return;
  haptic(control.closest('.nav')?'navigation':control.matches('.deck-actions [aria-label=Pass]')?'pass':control.matches('.deck-actions .charge')?'date':'tap');
