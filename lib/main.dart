@@ -2343,6 +2343,7 @@ body #root .top :is(.tab-title .likes-count,.wallet .wallet-count){
  color:var(--berry);font-size:var(--balance-size);font-weight:700;line-height:1;font-variant-numeric:tabular-nums
 }
 body #root .top .nav button[aria-current]{position:relative}
+body #root .match-portrait .invitation-badge,
 body #root .top .nav button .invitation-badge,
 body #root .top .nav button.gift-ready::after{
  box-sizing:border-box;position:absolute;top:calc(50% - 22px);left:calc(50% + 6px);
@@ -2350,6 +2351,7 @@ body #root .top .nav button.gift-ready::after{
  border:2px solid white;border-radius:50%;pointer-events:none;
  display:grid;place-items:center;color:white;background:var(--berry);font:700 11px/1 Arial;
 }
+body #root .match-portrait .invitation-badge{top:-3px;right:-3px;left:auto}
 body #root .top .nav button.gift-ready::after{content:'';background:var(--berry)}
 body #root .top .nav button .invitation-badge.wide{font-size:9px;}
 body svg.ui-glyph{display:block;flex:none;width:var(--ui-icon);height:var(--ui-icon);fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -2656,8 +2658,54 @@ function rememberAlerts(){
  try{localStorage.setItem('fooddate-read-'+alertOwner,JSON.stringify([...alertRead].slice(-150)))}catch{}
 }
 let invitationCount=0,invitationRequest=0;
-function invitationBadge(){
- return invitationCount?'<span class="invitation-badge" aria-hidden="true"></span>':'';
+function chatEvents(id){
+ const keys=alerts.filter(a=>a.chat===id&&a.kind==='message').map(alertKey);
+ for(const d of plannedDates||[]){
+  if(d.match_id===id&&d.proposer!==user.id&&d.status==='pending'&&Date.parse(d.meeting_at)>Date.now())keys.push('invite/'+id+'/'+d.id);
+ }
+ return keys;
+}
+function readChat(id){
+ if(!id||alertOwner!==user?.id||document.hidden)return;
+ for(const key of chatEvents(id))alertRead.add(key);
+ rememberAlerts();
+}
+function updateChatDots(){
+ for(const link of root.querySelectorAll('.conversation-list .chat-link')){
+  const portrait=link.closest('.match-row').querySelector('.match-portrait');
+  const unread=chatEvents(link.dataset.value).some(k=>!alertRead.has(k));
+  const dot=portrait.querySelector('.invitation-badge');
+  if(unread&&!dot)portrait.insertAdjacentHTML('beforeend','<span class="invitation-badge" aria-hidden="true"></span>');
+  if(!unread)dot?.remove();
+  if(unread)link.setAttribute('aria-description','New activity');
+  else link.removeAttribute('aria-description');
+ }
+}
+let likeDotRequest=0,likeDotOwner='',incomingIds=new Set();
+function hasIncoming(){
+ return likeDotOwner===user?.id&&incomingIds.size>0;
+}
+function setIncoming(people){
+ likeDotRequest++;
+ likeDotOwner=user?.id;
+ const next=new Set(people.map(p=>p.id).filter(id=>!pendingDecisions.has(id)&&!matches.some(m=>m.person.id===id)));
+ if(next.size!==incomingIds.size||[...next].some(id=>!incomingIds.has(id)))tabState.delete('likes');
+ incomingIds=next;
+ const tab=root.querySelector('.nav [data-value="likes"]');
+ if(!tab)return;
+ tab.setAttribute('aria-label',hasIncoming()?'Likes you, incoming likes':'Likes you');
+ const dot=tab.querySelector('.invitation-badge');
+ if(hasIncoming()&&!dot)tab.insertAdjacentHTML('beforeend',invitationBadge(true));
+ if(!hasIncoming())dot?.remove();
+}
+async function refreshLikeDot(){
+ const owner=user?.id,seq=++likeDotRequest;
+ if(!owner)return;
+ const data=await rpc('incoming_likes',{web_app:true}).catch(()=>null);
+ if(seq===likeDotRequest&&owner===user?.id&&Array.isArray(data?.people))setIncoming(data.people);
+}
+function invitationBadge(show=invitationCount){
+ return show?'<span class="invitation-badge" aria-hidden="true"></span>':'';
 }
 function signalInvites(dates){
  if(!dates||!user)return;
@@ -2673,6 +2721,7 @@ async function refreshInvites(){
  if(owner===user?.id&&n===invitationRequest&&page!=='matches')signalInvites(dates);
 }
 function clearAlerts(){
+ likeDotRequest++;likeDotOwner='';incomingIds.clear();
  invitationCount=0;invitationRequest++;
  alertRequest++;alertOwner='';alerts=[];alertRead=new Set();alertLoaded=false;
 }
@@ -2684,13 +2733,15 @@ async function refreshAlerts(){
   try{alertRead=new Set(JSON.parse(localStorage.getItem('fooddate-read-'+owner)||'[]'))}catch{}
  }
  void refreshInvites();
+ void refreshLikeDot();
  const request=++alertRequest;
  try{
   const rows=await rpc('my_alerts');
   if(request!==alertRequest||user?.id!==owner||!Array.isArray(rows))return;
   const previous=new Set(alerts.map(alertKey));
   alerts=rows;
-  for(const a of alerts)if(a.kind==='message'&&page==='matches'&&a.chat===currentMatch&&!document.hidden)alertRead.add(alertKey(a));
+  if(page==='matches'&&currentMatch)readChat(currentMatch);
+  updateChatDots();
   const fresh=alerts.find(a=>!previous.has(alertKey(a))&&!alertRead.has(alertKey(a)));
   if(fresh&&alertLoaded&&!editing&&!overlay.firstElementChild)toast(alertText(fresh));
   alertLoaded=true;rememberAlerts();return true;
@@ -2733,7 +2784,7 @@ function tabTitle(){
  const total=page==='matches'?matches.length:page==='likes'?incomingTotal:null;
  return `<span class="logo wordmark tab-title" role="heading" aria-level="1">${label}${total===null?'':'<span class="likes-count">'+total+'</span>'}</span>`;
 }
-function top(setup=false){const active=page==='settings'?settingsOrigin:page;return `<header class="top">${page==='likes'&&candidateIndex>=0?'<div class="likes-header"><button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button><strong>Likes you</strong></div>':tabTitle()}${setup?'':`<nav class="nav" aria-label="Main navigation">${['discover','likes','matches','profile'].map(n=>`<button aria-current="${active===n?'page':'false'}" class="${active===n?'active':''} ${n==='profile'&&canClaim()?'gift-ready':''}"  data-action="nav" data-value="${n}" aria-label="${n==='profile'&&canClaim()?'Profile, gift available':n==='matches'&&invitationCount?'Matches, pending invitations':n[0].toUpperCase()+n.slice(1)}"><span class="nav-content">${n==="likes"?heartIcon():icon(n)}</span>${n==='matches'?invitationBadge():''}</button>`).join('')}</nav><div class="header-actions">${headerAction()}</div>`}</header>`}
+function top(setup=false){const active=page==='settings'?settingsOrigin:page;return `<header class="top">${page==='likes'&&candidateIndex>=0?'<div class="likes-header"><button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button><strong>Likes you</strong></div>':tabTitle()}${setup?'':`<nav class="nav" aria-label="Main navigation">${['discover','likes','matches','profile'].map(n=>`<button aria-current="${active===n?'page':'false'}" class="${active===n?'active':''} ${n==='profile'&&canClaim()?'gift-ready':''}"  data-action="nav" data-value="${n}" aria-label="${n==='likes'&&hasIncoming()?'Likes you, incoming likes':n==='profile'&&canClaim()?'Profile, gift available':n==='matches'&&invitationCount?'Matches, pending invitations':n[0].toUpperCase()+n.slice(1)}"><span class="nav-content">${n==="likes"?heartIcon():icon(n)}</span>${n==='matches'?invitationBadge():n==='likes'?invitationBadge(hasIncoming()):''}</button>`).join('')}</nav><div class="header-actions">${headerAction()}</div>`}</header>`}
 function entryHeader(action,title,stepLabel=''){
  return `<button type="button" class="entry-back" data-action="${action}" aria-label="Back">${rowArrow}</button><h1>${title}</h1>${stepLabel||brandMark()}`;
 }
@@ -3277,7 +3328,7 @@ async function loadLikes(){
  await preparePhotos(people);
  if(request!==viewRequest||owner!==user?.id||page!=='likes')return;
  candidates=people.filter(p=>!deciding.has(p.id)&&!pendingDecisions.has(p.id)&&!matches.some(m=>m.person.id===p.id));
- incomingTotal=candidates.length;candidateIndex=-1;photoIndex=0;
+ setIncoming(candidates);incomingTotal=candidates.length;candidateIndex=-1;photoIndex=0;
 }
 function quietPage(kind,filters=0){
  if(kind==='discover'){
@@ -3496,6 +3547,7 @@ const pendingDecisions=new Set();
 async function submitDecision(person,yes,marker){
  const owner=user.id,people=candidates,fromLikes=page==='likes',slot=candidateIndex;
  pendingDecisions.add(person.id);
+ if(incomingIds.has(person.id))setIncoming(Array.from(incomingIds,id=>({id})));
  const result=rpc('web_swipe',{target:person.id,decision:yes}).then(match=>({match}),error=>({error}));
  const source=page;
  const active=()=>user?.id===owner&&page===source&&candidates===people&&candidateIndex===slot&&people[slot]===person;
@@ -3552,6 +3604,7 @@ async function submitDecision(person,yes,marker){
  const {match,error}=await result;
  pendingDecisions.delete(person.id);
  if(user?.id!==owner)return;
+ if(error)void refreshLikeDot();
  if(!yes){
   if(error){
    removeFeedback();
@@ -3647,6 +3700,7 @@ function renderMatches(){
  ${matches.map(x=>{const signal=matchSignal(x.id);return `<div class="match-row ${signal.kind}"><button class="avatar-link" aria-label="View ${E(x.person.name)}’s profile" data-action="match-profile" data-value="${E(x.id)}"><span class="match-portrait">${avatar(x.person)}</span></button><button class="chat-link" data-action="open-match" data-value="${E(x.id)}">
  <span class="meta"><strong>${E(x.person.name)}</strong><span class="snippet">${E(signal.preview||x.last||'Say hello')}</span></span>${signal.action?'':rowArrow}</button>${signal.action}</div>`}).join('')}</section>`:
  quietPage('matches')}</main>`;
+ updateChatDots();
 }
 function renderConversation(m,pending=false){
  const p=m.person;
@@ -3977,7 +4031,11 @@ async function openReviewTab(saved){clearTabs();
   switch(name){
    case 'claim_hearts':return reviewWallet(true);
    case 'heart_status':return reviewWallet();
-   case 'my_alerts':case 'touch_presence':return [];
+   case 'my_alerts':return state.threads.flatMap(t=>{
+    const row=t.rows.at(-1);
+    return row&&row.sender!==me.id?[{kind:'message',chat:t.id,event_time:row.created_at}]:[];
+   });
+   case 'touch_presence':return [];
    case 'reveal_like':return reviewWallet(false,String(a.person));
    case 'incoming_likes':{
     const people=state.people.filter(p=>state.available(p)&&state.likes.has(p.id)&&!state.dismissed.has(p.id));
@@ -4027,6 +4085,7 @@ async function openReviewTab(saved){clearTabs();
  }
  review=state;user=account;profile=state.me;draft=structuredClone(profile);saveReviewTab();editing=false;signupOpen=false;page='discover';checkoutReady=false;likesShown=20;
  pendingTab('discover');
+ void refreshAlerts();
  const sequence=navSequence;
  await loadCandidates();
  if(sequence===navSequence&&page==='discover')render();
@@ -4243,6 +4302,7 @@ async function loadCandidates(){const request=++viewRequest;if(!user)return;{con
  if(request!==viewRequest||member!==user?.id)return}candidateIndex=0;photoIndex=0}
 async function saveProfile(){clearTabs();if(draft.photos.length!==3)throw Error('Add all 3 profile photos.');const photos=[...draft.photos];for(let i=0;i<photos.length;i++){if(!review&&photos[i].startsWith('data:image/')){const blob=await (await fetch(photos[i])).blob();photos[i]=await storePhoto(blob)}}const row={id:user.id,name:draft.name.trim(),birthdate:draft.birthdate,gender:draft.gender,want:draft.want,country:draft.country.trim(),city:draft.city.trim(),likes:[draft.likes.join(', ').trim()],dislikes:(draft.dislikes||[]).join(', ').trim()?[(draft.dislikes||[]).join(', ').trim()]:[],pay:draft.pay,photos};if(review)review.me=row;else{const {error:e}=await db.from('profiles').upsert(row);if(e)throw e}profile={...row,moderation_status:'approved'};const wasEditing=editing;editing=false;signupOpen=false;credentials={email:'',password:'',consent:false};if(pendingFor(user.email))clearPending();if(wasEditing){await navigate('profile');return}page='discover';await loadCandidates();render()}
 async function loadMatches(){
+ if(page==='matches')void refreshAlerts();
  const owner=user.id,request=++matchRequest;
 
  const [{data,error},dates]=review?
@@ -4472,6 +4532,7 @@ async function openMatch(id){if(page!=='matches'||!matches.some(m=>m.id===id))re
   return;
  }
  if(!thread.isConnected||page!=='matches'||currentMatch!==id)return;
+ readChat(id);
  thread.querySelector('.chat-body').removeAttribute('aria-busy');
 
  thread.querySelector('.chat-form').inert=false;
@@ -4693,7 +4754,7 @@ async function sendFeedback(form){
  }catch{toast('Couldn’t send feedback. Please try again.')}
  finally{field.readOnly=false}
 }
-function renderSettings(checking=false){root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="nav" data-value="${settingsOrigin}" aria-label="Back">${rowArrow}</button><h1>Settings</h1></header><main class="app settings"><!--mobile-notice-->${membershipStatus(checking)}${review?`<section class="settings-group"><h2>Test account</h2><p>Profiles, chats and dates are fictional. Nothing is sent to real members.${nativeApp?'':' No real charges are made.'} Signing in again starts fresh.</p>${settingsRow('Reset preview','reset-preview')}</section>`:''}${androidSettings()}<div class="settings-group"><h2>Account</h2><p class="muted small">${E(user.email||'')}</p>${settingsRow('Edit profile','edit')}${review?'':settingsRow('Change password','password')}</div><div class="settings-group"><h2>Privacy & safety</h2>${settingsRow('Blocked accounts','blocked')}${settingsRow('Privacy policy','legal','privacy')}${settingsRow('Terms & community guidelines','legal','terms')}${settingsRow('Help & support','legal','support')}</div><div class="settings-group">${settingsRow('Share feedback','feedback')}</div><div class="settings-group"><h2>Account management</h2>${review?'':settingsRow('Sign out','logout')}${settingsRow('Delete account permanently','delete-account','',true)}</div></main>`}
+function renderSettings(checking=false){root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="nav" data-value="${settingsOrigin}" aria-label="Back">${rowArrow}</button><h1>Settings</h1></header><main class="app settings"><!--mobile-notice-->${membershipStatus(checking)}${review?`<section class="settings-group"><h2>Test account</h2><p>Profiles, chats and dates are fictional. Nothing is sent to real members.${nativeApp?'':' No real charges are made.'} Signing in again starts fresh.</p>${settingsRow('Reset preview','reset-preview')}</section>`:''}${androidSettings()}<div class="settings-group"><h2>Account</h2><p class="muted small">${E(user.email||'')}</p>${settingsRow('Edit profile','edit')}${review?'':settingsRow('Change password','password')}</div><div class="settings-group"><h2>Privacy & safety</h2>${settingsRow('Blocked accounts','blocked')}${settingsRow('Privacy policy','legal','privacy')}${settingsRow('Terms & community guidelines','legal','terms')}${settingsRow('Help & support','legal','support')}</div><div class="settings-group">${settingsRow('Share feedback','feedback')}</div><div class="settings-group"><h2>Account management</h2>${settingsRow('Sign out','logout')}${settingsRow('Delete account permanently','delete-account','',true)}</div></main>`}
 async function rpc(name,args={}){
  if(review&&name!=='city_options')return review.action(name,args);
  const {data,error:e}=await db.rpc(name,args);if(e)throw e;return data}
