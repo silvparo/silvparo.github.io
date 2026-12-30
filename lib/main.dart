@@ -480,7 +480,7 @@ const foodDatePage =
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-visual"><meta name="theme-color" content="#ffffff">
 <meta name="application-name" content="FoodDate">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -2113,7 +2113,6 @@ body .dialog .heart-shop .shop-reward{
  background:#fff2f4;color:var(--berry-dark);font-weight:700;text-align:left
 }
 body .dialog .heart-shop .shop-reward:disabled{background:#eff0f3;border-color:transparent;color:#777b85;opacity:1}
-.heart-shop .shop-section-title{margin:22px 0 10px;font-size:15px;font-weight:700}
 body .dialog .heart-shop .plan-options{display:grid;gap:8px;margin:0 0 16px}
 body .dialog .heart-shop .plan-options button{min-height:48px;padding:10px 14px;border-radius:12px}
 body .dialog .heart-shop>.btn{margin:0;min-height:48px;height:auto;white-space:normal;text-align:center;text-wrap:balance;padding:12px 14px;line-height:1.3}
@@ -2187,7 +2186,6 @@ body .dialog button.close-icon{padding:0;display:grid;place-items:center}
 body .dialog .heart-shop .wallet-title{display:flex;align-items:center;justify-content:space-between;font-size:16px;gap:12px;margin:0 0 16px}
 .heart-shop .shop-total{display:inline-flex;gap:6px;align-items:center;color:var(--red);font-size:18px;font-variant-numeric:tabular-nums}
 .heart-shop .shop-total svg{width:20px;height:20px}
-body .dialog .heart-shop .shop-section-title{margin:20px 0 10px;font-size:16px;}
 body .dialog .heart-shop :is(.shop-reward,.plan-options button,.btn){border-radius:14px;min-height:52px;gap:8px;font-variant-numeric:tabular-nums}
 body .dialog .heart-shop>.btn:enabled{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
 body .heart-shop .buy-count{display:inline-flex;align-items:center;gap:4px}
@@ -2213,7 +2211,7 @@ body #root > :is(.entry,.signup-flow){
  box-sizing:border-box;line-height:1.4
 }
 body #root>.entry{height:100dvh;overflow-y:auto;overscroll-behavior-y:none;scroll-padding-block:12px}
-body #root>.entry.welcome{display:flex;flex-direction:column;gap:16px;padding-top:calc(var(--system-top) + 16px)}
+
 .welcome-hero{flex:1 0 260px;display:grid;align-content:center;justify-items:center;text-align:center;background:#f5f6f8;border-radius:20px;padding:24px 12px}
 .welcome-hero p{margin:12px 0 0;font-size:17px;color:var(--muted);}
 .welcome-actions{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,2.8vw,16px)}
@@ -2277,7 +2275,6 @@ body #root>.signup-flow{
 #root .signup-flow.short .step-track{display:none}
 #root .signup-flow.short .entry-head{height:44px}
 #root .signup-flow.short #notice{margin-bottom:4px}
-#root .signup-flow.short .wizard-page:has(.field:focus-within) .field:not(:focus-within){display:none}
 #root .signup-flow.short .city-picker [role=listbox]{max-height:clamp(44px,calc(var(--signup-height) - var(--system-top) - 146px),150px)}
 #root .signup-flow.compact:not(.short) .city-picker [role=listbox]{max-height:min(180px,calc(var(--signup-height) - var(--system-top) - 260px))}
 
@@ -2369,7 +2366,7 @@ body .dialog:has(.heart-shop) .plus-top{margin-bottom:12px}
 :root{--deck-space:clamp(10px,2.8vw,16px);--rail-height:84px;--rail-inset:12px;--rail-width:var(--content-width)}
 @media(max-width:760px){:root{--rail-width:488px}}
 @media(max-height:600px){:root{--rail-height:64px;--rail-inset:8px}}
-body #root .deck:has(.deck-card,.deck-empty.caught),body #root>.entry.welcome,body #overlay .dialog .app.match-profile{
+body #root .deck:has(.deck-card,.deck-empty.caught),body #overlay .dialog .app.match-profile{
  display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);gap:0;
  position:fixed;inset:var(--header-height) 0 var(--footer-height);
  width:100%;height:auto;min-height:0;max-width:calc(var(--rail-width) + 2 * var(--gutter));margin:auto;
@@ -2469,9 +2466,8 @@ body #root .deck-actions .revisit:active{background:#e3e5e9}
 body #root .deck-actions :is(button[aria-label=Pass],button.charge,button.deck-edit,button.claim){box-shadow:none!important}
 body #root .deck>.deck-confirm{z-index:3;pointer-events:none}
 body #root .deck>.deck-actions{z-index:4}
-body :is(.inbox,.settings,.liked-grid,.conversation-list,.dates-list,.settings-group,.plan-options,.setup-section,[role=listbox]) button,body button.setting-row{touch-action:pan-y!important}
+body :is(.inbox,.settings,.liked-grid,.conversation-list,.dates-list,.settings-group,.setup-section,[role=listbox]) button,body button.setting-row{touch-action:pan-y!important}
 body #root :is(.top,.nav,.header-actions,.deck-actions,.conversation-head,.settings,.inbox) button :is(svg.ui-glyph,svg.token-heart),body #overlay .setting-row .icon svg.ui-glyph{width:var(--ui-icon)!important;height:var(--ui-icon)!important;flex-shrink:0}
-body .dialog .heart-shop .shop-section-title{margin:0 0 12px}
 /* Keep the final card geometry while the first photo decodes. */
 body #root .deck-card,body #root .deck-empty.caught{background-color:#f4f5f7}
 body .deck-card.pending-card{background:transparent!important;box-shadow:none;pointer-events:none}
@@ -2517,22 +2513,48 @@ body #root>.inbox :is(.dates-list,.conversation-list){display:grid;grid-template
 body #root>.inbox .dates-list+.conversation-list{margin-top:20px}
 body #root>.inbox :is(.dates-list,.conversation-list)>h2{margin:0 0 10px;padding:0}
 body #root>.edit-head{position:fixed;top:var(--page-offset,0px);left:0;right:0;z-index:20;height:var(--header-height);background:white}
-body #root>.edit-head+.profile-editor{position:fixed;inset:calc(var(--header-height) + var(--page-offset,0px)) 0 auto;height:calc(var(--visible-height,100dvh) - var(--header-height));overflow-y:auto;overscroll-behavior:contain}
-body #root>.entry:has(#auth-form),body #root>.signup-flow{top:var(--page-offset,0px);height:var(--visible-height,100dvh)}
+body #root>.edit-head+.profile-editor{position:fixed;inset:calc(var(--header-height) + var(--page-offset,0px)) 0 auto;height:calc(var(--layout-height,100dvh) - var(--header-height));overflow-y:auto;overscroll-behavior:contain}
+body #root>.entry:has(#auth-form),body #root>.signup-flow{top:var(--page-offset,0px);height:var(--layout-height,100dvh)}
 body #root>.signup-flow #setup-form,body #root>.entry:has(#auth-form) #auth-form{min-height:0;overflow-y:auto}
 body #root>.signup-flow #setup-form .wizard-page{flex-shrink:0}
-body #root .signup-flow .step-buttons{position:sticky;bottom:0;background:white}
+body #root .signup-flow .step-buttons{position:static;background:white}
 body:has(#root>.conversation,#root>.edit-head,#root>.signup-flow){overflow:hidden}
 body #root .conversation{top:var(--page-offset,0px);height:var(--layout-height,100dvh)}
 body #root .conversation .chat-form:focus-within{transition:none}
 .keyboard-done{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:flex-end;background:#f6f6f8;border-top:1px solid #ddd;z-index:9999999}
 .keyboard-done button{padding:12px 20px;color:var(--berry);background:none;font-weight:600;font-size:16px}
-body #root>.edit-head+.profile-editor:focus-within{padding-bottom:64px}
+body #root>.edit-head+.profile-editor:focus-within{padding-bottom:calc(64px + var(--keyboard-cover,0px));overflow-anchor:none}
 body #root .conversation .chat-calendar{background:var(--berry-soft,#fff2f4);color:var(--berry);border-radius:14px;display:grid;place-items:center}
 body #root .conversation .chat-calendar:active{background:#ffdce3}
-body #root .entry.philosophy{display:flex;flex-direction:column;justify-content:safe center;gap:28px}
-.philosophy h1{font-size:26px}
-.philosophy p{font-size:17px;line-height:1.55;margin:16px 0 0}
+/* A stable layout viewport keeps the form still while the keyboard overlays it. */
+html:has(#root>.entry),body:has(#root>.entry){overflow:hidden}
+body #root>:is(.entry,.signup-flow){
+ --entry-width:var(--content-width,488px);max-width:calc(var(--entry-width) + 2 * var(--gutter));
+ display:flex;flex-direction:column;gap:0;position:fixed;inset:var(--page-offset,0px) 0 auto;
+ height:var(--layout-height,100dvh);margin:0 auto;overflow-anchor:none;
+ padding:var(--system-top) var(--gutter) calc(20px + env(safe-area-inset-bottom))
+}
+body #root :is(.entry,.signup-flow) .entry-head{flex:none;height:60px;margin:0 0 14px}
+body #root :is(.entry,.signup-flow) .entry-head h1{font-size:24px;font-weight:750}
+body #root .entry .entry-head .brand-mark{width:26px;height:26px;color:var(--berry)}
+body #root .entry .welcome-hero{background:white;padding:0;flex:1;min-height:120px}
+body #root .entry .entry-brand{margin:0;gap:12px}
+body #root .entry.philosophy section{flex:1;overflow:auto}
+.philosophy p{font-size:17px;line-height:1.55;margin:0 0 16px}
+body #root :is(.entry,.signup-flow) .step-buttons{margin:0;gap:12px;height:auto;width:100%;align-self:stretch}
+body #root :is(.entry,.signup-flow) .step-buttons button.btn{height:54px;min-height:54px;border-radius:16px;font-size:16px;font-weight:700}
+body #root .entry #auth-form{gap:14px;align-content:start}
+body #root :is(.entry,.signup-flow) :is(#setup-form,#auth-form){overflow-anchor:none;overscroll-behavior:contain}
+body #root .entry footer{margin-top:auto;padding-top:12px}
+body #root>.entry:has(#auth-form){overflow:hidden}
+body #root>.entry:has(#auth-form) #auth-form{flex:none;overflow:visible}
+body #root .entry .login-content{min-height:0;overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none;padding:3px;margin:-3px}
+body #root .entry .login-content::after{content:"";display:block;flex:none;height:var(--keyboard-cover,0px)}
+
+body #root .signup-flow #setup-form:focus-within{scroll-padding-bottom:var(--keyboard-cover,0px)}
+body #overlay .dialog:has(.heart-shop) .plus-top{margin:0;padding-block:6px}
+body #overlay .dialog .heart-shop .plan-options{gap:8px;margin:0 0 12px}
+body #overlay .heart-shop .plan-options button{touch-action:manipulation!important;transition:none!important}
 body #root .step-buttons{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:none}
 body #root .step-buttons button.btn{margin:0;min-width:0;min-height:52px;line-height:1.2;padding:10px 4px}
 body #root .signup-flow .setup-header{justify-content:space-between}
@@ -2841,7 +2863,7 @@ function entryHeader(action,title,stepLabel=''){
 function entryBrand(){return `<div class="entry-brand">${brandMark()}FoodDate</div>`}
 function renderPhilosophy(){
  root.innerHTML=`<main class="entry philosophy">
- <section><h1>Philosophy</h1>
+ <header class="entry-head"><h1>Philosophy</h1>${brandMark()}</header><section>
  <p>Food has always brought people together. Sharing a meal allows us to slow down, engage in conversation and discover one another in a natural and meaningful way.</p>
  <p>At FoodDate, we believe the perfect date begins at the table.</p></section>
  <div class="step-buttons"><button type="button" class="btn secondary" data-action="welcome">Disagree</button><button type="button" class="btn" data-action="agree-philosophy">Agree</button></div>
@@ -2853,12 +2875,12 @@ function renderAuth(){
  root.innerHTML=`<main class="entry welcome">
  <section class="welcome-hero">${entryBrand()}</section>
  <div id="notice" class="notice" role="alert"></div>
- <div class="welcome-actions">
+ <div class="welcome-actions step-buttons">
  <button type="button" class="btn secondary full" data-action="start-signup">I’m new</button>
  <button type="button" class="btn full" data-action="open-login">Log in</button>
  </div></main>`;
 }
-function renderLogin(){releaseLoginSize();loginViewport=null;root.innerHTML=`<main class="entry"><header class="entry-head">${entryHeader('welcome','Log in')}</header><form id="auth-form"><div class="field"><label for="email">Email address</label><input id="email" autocapitalize="none" spellcheck="false" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></div><div class="field"><label for="password">Password</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" data-action="reveal" aria-controls="password" aria-label="Show password" aria-pressed="false">Show</button></div></div><div id="notice" class="notice" role="alert"></div><button class="btn full" type="submit">Log in</button></form><button type="button" class="auth-help" data-action="forgot-password">Forgot password?</button><!--mobile-notice--><footer>${legalLinks()}</footer></main>`;sizeSignup();measureLogin()}
+function renderLogin(){releaseLoginSize();loginViewport=null;root.innerHTML=`<main class="entry"><header class="entry-head"><h1>Log in</h1>${brandMark()}</header><div class="login-content"><form id="auth-form"><div class="field"><label for="email">Email address</label><input id="email" autocapitalize="none" spellcheck="false" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></div><div class="field"><label for="password">Password</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" data-action="reveal" aria-controls="password" aria-label="Show password" aria-pressed="false">Show</button></div></div><div id="notice" class="notice" role="alert"></div><div class="step-buttons"><button type="button" class="btn secondary" data-action="welcome">Back</button><button class="btn" type="submit">Log in</button></div></form><button type="button" class="auth-help" data-action="forgot-password">Forgot password?</button><!--mobile-notice--><footer>${legalLinks()}</footer></div></main>`;sizeSignup();measureLogin()}
 function yearsOld(value,today=new Date().toISOString().slice(0,10)){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(value||''))return null;
  const date=new Date(value+'T00:00:00Z');
@@ -3185,7 +3207,7 @@ function planCard(){
  const options=previewPlans.map(([amount],i)=>`<button type="button" data-action="plan-term" data-value="${i}" aria-pressed="${chosenPlan===i}"><span class="pack-count">${icon('heart')}${amount}</span><strong>${E(priceLabel(i))}</strong></button>`).join('');
  const available=!storeBusy&&!checkingOut&&quota&&(!review||appleClient)&&(nativeApp?storePrices[storeSKU(chosenPlan)]&&(appleClient||playReady):checkoutReady);
  const action=appleClient?'apple-pass':nativeApp?'google-pass':'buy-premium';
- return `<section class="pass-card heart-shop"><h3 class="shop-section-title">Buy likes</h3><div class="plan-options" role="group" aria-label="Like packs">${options}</div>
+ return `<section class="pass-card heart-shop"><div class="plan-options" role="group" aria-label="Like packs">${options}</div>
  <button class="btn full" data-action="${action}" ${available?`aria-label="Buy ${previewPlans[chosenPlan][0]} likes for ${E(priceLabel(chosenPlan))}"`:'disabled'}>${available?`<span>Buy</span><span class="buy-count">${icon('heart')}${previewPlans[chosenPlan][0]}</span><span>for ${E(priceLabel(chosenPlan))}</span>`:review&&!nativeApp?'Sign in to buy likes':review&&androidClient?'Preview only':'Purchases unavailable'}</button></section>`;
 }
 async function checkCheckout(){
@@ -3998,12 +4020,12 @@ function alignChat(){
  const offset=viewport?.offsetTop||0;
  const focused=document.activeElement;
  const typing=focused?.matches('input,textarea,select');
- if(layoutWidth!==innerWidth||innerHeight>windowHeight||(!typing&&height>=windowHeight-60)){
+ if(layoutWidth!==innerWidth||(!typing&&height>=windowHeight-60)){
   layoutWidth=innerWidth;windowHeight=innerHeight;
  }
  const style=document.documentElement.style;
  style.setProperty('--page-offset',offset+'px');
- style.setProperty('--visible-height',height+'px');
+ style.setProperty('--keyboard-cover',Math.max(0,windowHeight-height)+'px');
  style.setProperty('--layout-height',windowHeight+'px');
  const chat=root.querySelector('.conversation');
  if(chat){
@@ -4596,7 +4618,7 @@ document.addEventListener('pointerover',e=>{
 const contactSelector='button,[role="button"],input[type="submit"],input[type="button"]';
 // Native clicks allow the platform to cancel a tap when a list starts scrolling.
 function listControl(target){
- return target.closest('.inbox,.settings,.liked-grid,.conversation-list,.dates-list,.settings-group,.setting-row,.plan-options,.setup-section,[role=listbox]')&&!target.closest('header,.nav,.deck-actions');
+ return target.closest('.inbox,.settings,.liked-grid,.conversation-list,.dates-list,.settings-group,.setting-row,.setup-section,[role=listbox]')&&!target.closest('header,.nav,.deck-actions');
 }
 function contact(e,x){
  const choice=e.target.closest('#meetup-form .bill-choice label,#meetup-form summary');
