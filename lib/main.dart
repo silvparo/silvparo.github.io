@@ -114,7 +114,7 @@ html.native-app[data-platform="iOS"]:has(#root .deck[data-view="discover"]) {
 }
 html.native-app[data-platform="iOS"] #root .deck[data-view="discover"] {
   bottom:auto;
-  height:calc(${windowHeight}px - var(--header-height) - var(--nav-height) - env(safe-area-inset-bottom) - var(--deck-space));
+  height:calc(${windowHeight}px - var(--header-height) - var(--footer-height));
   --gutter:${windowHeight <= 799 ? (windowHeight * .02).clamp(12, 16) : 16}px;
 }
 </style></head>''');
@@ -1272,7 +1272,7 @@ body .top .nav button[aria-current]:focus-visible{outline-offset:-3px}
 .top:has(.nav){grid-template-columns:minmax(0,1fr) auto}
 .top .nav{
  position:fixed;inset:auto 0 0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
- width:100%;height:calc(var(--nav-height) + env(safe-area-inset-bottom));box-sizing:border-box;
+ width:100%;height:var(--footer-height);box-sizing:border-box;
  gap:0;padding:0 max(8px,calc((100% - 520px)/2)) env(safe-area-inset-bottom);
  background:white;border-top:1px solid var(--line)
 }
@@ -1809,8 +1809,9 @@ body .top,body .conversation-head,body .match-profile-top{border-bottom:0}
  :root{
  --system-top:env(safe-area-inset-top, 0px);
  --frame-gap:clamp(16px,3svh,24px);
- --nav-height:calc(26px + 2 * var(--frame-gap));
- --header-height:calc(var(--nav-height) + var(--system-top));--footer-gap:0px
+ /* Header and footer own their spacing. Only reserve the footer once. */
+ --nav-height:calc(var(--ui-icon) + 2 * var(--frame-gap));
+ --header-height:calc(var(--nav-height) + var(--system-top));--footer-height:calc(var(--nav-height) + env(safe-area-inset-bottom))
 }
 body #root>.top:has(.nav)+.app:not(.has-candidate,.profile-tab){padding-top:0}
 body #root>.conversation-head+.app.settings{padding-top:0}
@@ -1831,10 +1832,10 @@ body .top .nav button[aria-current] *{pointer-events:none}
 body .top .nav button[aria-current=page]{color:var(--red)}
 @media(hover:hover){body .top .nav button[aria-current=false]:hover{color:var(--ink)}}
 body #root>.app.discover-page:is(.has-candidate,.profile-tab){
- bottom:calc(var(--nav-height) + env(safe-area-inset-bottom) + var(--footer-gap))
+ bottom:var(--footer-height)
 }
 body #root>.top:has(.nav)+.app:not(.has-candidate,.profile-tab){
- padding-bottom:calc(var(--nav-height) + env(safe-area-inset-bottom) + var(--footer-gap) + var(--space-3))
+ padding-bottom:var(--footer-height)
 }
 body #root .inbox :is(.chat-link,.avatar-link,.date-link){
  touch-action:pan-y pinch-zoom;transition:none
@@ -1956,7 +1957,7 @@ body .conversation .meetup-details div:first-child strong{font-size:17px;font-we
 body:has(.deck) #overlay *{animation:none!important;transition:none!important}
 #root .deck{
  --deck-space:clamp(10px, 2.8vw, 16px);
- position:fixed;inset:var(--header-height) 0 calc(var(--nav-height) + env(safe-area-inset-bottom) + var(--deck-space));grid-template-columns:minmax(0,1fr);overflow:hidden;
+ position:fixed;inset:var(--header-height) 0 var(--footer-height);grid-template-columns:minmax(0,1fr);overflow:hidden;
  display:grid;grid-template-rows:minmax(0,1fr) 60px;gap:var(--deck-space);
  --deck-width:var(--content-width);
  margin-inline:auto;max-width:calc(var(--deck-width) + 2 * var(--gutter) + env(safe-area-inset-left) + env(safe-area-inset-right));
@@ -2316,7 +2317,7 @@ html.signin-resizing:has(.deck[data-view="discover"]){
  --frame-gap:clamp(16px,calc(var(--signin-height) * .03),24px)
 }
 html.signin-resizing #root .deck[data-view="discover"]{
- bottom:auto;height:calc(var(--signin-height) - var(--header-height) - var(--nav-height) - env(safe-area-inset-bottom) - var(--deck-space));
+ bottom:auto;height:calc(var(--signin-height) - var(--header-height) - var(--footer-height));
  --gutter:var(--signin-gutter)
 }
 body .top .nav button[data-value=profile]{position:relative}
@@ -2377,7 +2378,7 @@ body .dialog:has(.heart-shop) .plus-top{margin-bottom:12px}
 @media(max-height:600px){:root{--rail-height:64px;--rail-inset:8px}}
 body #root .deck:has(.deck-card,.deck-empty.caught),body #root>.entry.welcome,body #overlay .dialog .app.match-profile{
  display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);gap:0;
- position:fixed;inset:var(--header-height) 0 calc(var(--nav-height) + env(safe-area-inset-bottom) + var(--deck-space));
+ position:fixed;inset:var(--header-height) 0 var(--footer-height);
  width:100%;height:auto;min-height:0;max-width:calc(var(--rail-width) + 2 * var(--gutter));margin:auto;
  padding:0 var(--gutter);overflow:visible;box-sizing:border-box
 }
