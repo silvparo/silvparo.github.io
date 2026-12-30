@@ -1977,8 +1977,8 @@ body:has(.deck) #overlay *{animation:none!important;transition:none!important}
 .deck-card{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;background:#f3f4f6;color:white;touch-action:manipulation;min-width:0}
 .deck-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .deck-card [hidden]{display:none!important}
-.deck-card{--top-shade:linear-gradient(to bottom,rgba(0,0,0,.6),transparent 140px);--card-shade:var(--top-shade)}
-.deck>.deck-card{--card-shade:var(--top-shade),linear-gradient(to top,rgba(0,0,0,.4),transparent calc(var(--rail-height) + 92px))}
+.deck-card{--shade-stops:rgba(0,0,0,.6),transparent 140px;--top-shade:linear-gradient(to bottom,var(--shade-stops));--card-shade:var(--top-shade)}
+.deck>.deck-card{--card-shade:var(--top-shade),linear-gradient(to top,var(--shade-stops))}
 .deck>.deck-card:has(.deck-info:not([hidden])):not(:has(.deck-confirm)){--card-shade:var(--top-shade)}
 .deck-card::after{content:"";position:absolute;inset:0;background:var(--card-shade);pointer-events:none}
 .deck-bars{position:absolute;z-index:1;inset:16px 16px auto;display:flex;gap:5px}
