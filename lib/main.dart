@@ -2482,6 +2482,12 @@ body #root .deck>.deck-actions{z-index:4}
 body :is(.inbox,.settings,.liked-grid,.conversation-list,.dates-list,.settings-group,.plan-options,.setup-section,[role=listbox]) button,body button.setting-row{touch-action:pan-y!important}
 body #root :is(.top,.nav,.header-actions,.deck-actions,.conversation-head,.settings,.inbox) button :is(svg.ui-glyph,svg.token-heart),body #overlay .setting-row .icon svg.ui-glyph{width:var(--ui-icon)!important;height:var(--ui-icon)!important;flex-shrink:0}
 body .dialog .heart-shop .shop-section-title{margin:0 0 12px}
+/* Keep the final card geometry while the first photo decodes. */
+body #root .deck-card,body #root .deck-empty.caught{background-color:#f4f5f7}
+body .deck-card.pending-card{background:#f4f5f7;pointer-events:none}
+body .deck-card.pending-card::after{content:none}
+body .deck-card.pending-card>*,body .deck-card.pending-card+.deck-actions{visibility:hidden!important}
+body #root :is(.avatar,.liked-person,.profile-photo):has(>img[data-await-photo]){background:#f4f5f7!important}
 </style>
 </head><body><div id="root"><div class="launch-icon"><svg width="112" height="112" xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3.6 30 30" role="img" aria-label="FoodDate"><path fill="#ed2448" stroke="#ed2448" stroke-width="1.9" stroke-linejoin="round" d="M12 5.55 10.85 4.4A5.25 5.25 0 0 0 3.4 11.85L11.32 19.77Q12 20.45 12.68 19.77L20.6 11.85A5.25 5.25 0 0 0 13.15 4.4Z"/><g fill="white" transform="translate(12 11.46) scale(.10)"><g transform="rotate(-45)"><path d="M-16 -74a3 3 0 0 1 6 0v27a3.5 3.5 0 0 0 7 0v-27a3 3 0 0 1 6 0v27a3.5 3.5 0 0 0 7 0v-27a3 3 0 0 1 6 0v30Q16 -34 6 -31L6 51a6 6 0 0 1 -12 0v-82Q-16 -34 -16 -44Z"/></g><g transform="rotate(45)"><path d="M0 -79C-12 -79 -20 -63 -20 -51Q-20 -36 -6 -32L-6 51a6 6 0 0 0 12 0L6 -32Q20 -36 20 -51C20 -63 12 -79 0 -79Z"/></g></g></svg></div></div><div id="overlay"></div>
 <script>
@@ -3419,6 +3425,7 @@ function bindProfileCard(card,person,readOnly,isBusy=()=>false){
   fields([['Gender',genderLabels[person.gender]],['Interested in',genderLabels[person.want]||(person.fictional?'Everyone':'')]])
  ];
  warmProfiles();
+ const initial=!card.photoBinding;
  const binding=card.photoBinding={};
  const feedback=card.querySelector('.deck-confirm');
  if(!card.querySelector('.deck-bars')||!!card.querySelector('.deck-menu')===readOnly){
@@ -3449,7 +3456,7 @@ function bindProfileCard(card,person,readOnly,isBusy=()=>false){
   img.onerror=()=>img.remove();
   return img;
  });
- if(images.some(img=>!img.src))void preparePhotos([person]).then(()=>{
+ const preparing=images.some(img=>!img.src)?preparePhotos([person]).then(()=>{
   if(!identity.isConnected||card.photoBinding!==binding)return;
   images.forEach((img,i)=>{
    const src=photoLinks.get(person.photos[i])?.url;
@@ -3459,7 +3466,12 @@ function bindProfileCard(card,person,readOnly,isBusy=()=>false){
    card.prepend(img);
    void revealPhoto(img);
   });
- }).catch(()=>{});
+ }).catch(()=>{}):null;
+ if(initial&&images[0]&&(!images[0].src||images[0].hasAttribute('data-await-photo'))){
+  card.classList.add('pending-card');
+  const ready=images[0].src?revealPhoto(images[0]):preparing.then(()=>images[0].src?revealPhoto(images[0]):undefined);
+  void ready.finally(()=>{if(card.photoBinding===binding)card.classList.remove('pending-card')});
+ }else card.classList.remove('pending-card');
  const info=card.querySelector('dl'),bars=card.querySelectorAll('i');
  let section=-1;
  function updateHeader(){
@@ -3513,7 +3525,7 @@ function renderDeck(person,ready,own=false){
   root.querySelector('.deck-actions').innerHTML='<button type="button" class="revisit" data-action="refresh-passes">See passed profiles</button>';
   return;
  }
- if(root.querySelector('.deck')?.dataset.view!==page||root.querySelector('.deck')?.dataset.ownerView!==String(own)||!root.querySelector('.deck-card'))root.innerHTML=deckShell(own);
+ if(root.querySelector('.deck')?.dataset.view!==page||root.querySelector('.deck')?.dataset.ownerView!==String(own)||!root.querySelector('.deck-actions'))root.innerHTML=deckShell(own);
  root.querySelector('.deck').removeAttribute('aria-busy');
  const card=root.querySelector('.deck-card');
  const [pass,like]=root.querySelectorAll('.deck-actions button');
@@ -4349,16 +4361,8 @@ function rememberTab(){
  tabState.set(page,{owner:user.id,stamp,empty:!!root.querySelector(".quiet-hero"),people:candidates,index:candidateIndex,total:incomingTotal,expiry:likesExpiry,filters:JSON.stringify(discoverFilters())});
 }
 function pendingTab(tab){
- if(tab==='discover'||tab==='profile'){
-  root.innerHTML=deckShell(tab==='profile');
-  root.querySelector('main').setAttribute('aria-busy','true');
-  return;
- }
- const title=tab==='matches'?'Matches':tab==='likes'?'Likes you':'';
- const content=tab==='matches'?'<div class="tab-pending"><i></i><i></i><i></i></div>':
-  tab==='likes'?'<ul class="liked-grid"><li></li><li></li><li></li><li></li></ul>':'<div class="loading-profile"></div>';
- root.innerHTML=top()+'<main class="app tab-placeholder '+(tab==='matches'?'inbox':'discover-page')+'" aria-busy="true" aria-label="Loading '+tab+'">'+
-  (title?'<div class="app-heading likes-heading"><h1>'+title+'</h1></div>':'')+'<div aria-hidden="true">'+content+'</div></main>';
+ // No action controls until a profile has actually been selected.
+ root.innerHTML=top()+'<main class="deck" data-view="'+E(tab)+'" aria-busy="true" aria-label="Loading"><section class="deck-card pending-card" aria-hidden="true"></section></main>';
  window.scrollTo(0,0);
 }
 function activateNav(p){
@@ -4466,6 +4470,7 @@ function contact(e,x){
  if(listControl(e.target))return;
  const button=e.target.closest(contactSelector);
  const card=!button&&e.target.closest('.deck-card');
+ if(card?.classList.contains('pending-card'))return;
  if(!button?.matches(contactSelector)&&!card?.turnAt)return;
  if(e.cancelable)e.preventDefault();
  if((root.inert&&root.contains(e.target))||button?.matches('.charge')&&(afterMatch||likeFeedback?.isConnected))return;
