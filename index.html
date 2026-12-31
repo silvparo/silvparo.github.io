@@ -2382,7 +2382,7 @@ function headerAction(){
 }
 let settingsOrigin='profile',editOrigin='settings';
 function tabTitle(){
- const label={profile:'You',likes:'Likes you',matches:'Matches'}[page];
+ const label={discover:'Discover',profile:'You',likes:'Likes you',matches:'Matches'}[page];
  if(!label)return logo();
  const total=page==='matches'?matches.length:page==='likes'?incomingTotal:null;
  return `<span class="logo wordmark tab-title" role="heading" aria-level="1">${label}${total===null?'':'<span class="likes-count">'+total+'</span>'}</span>`;
