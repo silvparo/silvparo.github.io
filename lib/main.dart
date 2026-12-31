@@ -2569,7 +2569,14 @@ body #root>.settings-head:has(+.settings-list){
 body #root>.settings-head+.app.settings-list{
  bottom:0;display:block;padding-bottom:calc(32px + env(safe-area-inset-bottom))
 }
-body #root>.app.likes-list{display:block;padding-block:0}
+body #root>.app.likes-list{
+ display:block;padding-block:0;overflow-y:scroll;overflow-x:hidden;overflow-anchor:none;
+ overscroll-behavior-y:contain;scroll-behavior:auto;touch-action:pan-y
+}
+body #root>.app.likes-list>.discover-layout{display:block;height:auto;min-height:calc(100% + 1px);overflow:visible}
+body #root>.app.likes-list .liked-grid{touch-action:pan-y;overflow:visible}
+body #root .top .tab-title svg.brand-mark{color:var(--berry)}
+
 body #root .top .wordmark .brand-mark path:not(:nth-child(3)){fill:currentColor}
 </style>
 </head><body><div id="root"></div><div id="overlay"></div>
@@ -2867,7 +2874,7 @@ function tabTitle(){
  const label={discover:'Discover',profile:'You',likes:'Likes you',matches:'Matches'}[page];
  if(!label)return logo();
  const total=page==='matches'?matches.length:page==='likes'?incomingTotal:null;
- return `<span class="logo wordmark tab-title" role="heading" aria-level="1">${label}${total===null?'':'<span class="likes-count">'+total+'</span>'}</span>`;
+ return `<span class="logo wordmark tab-title" role="heading" aria-level="1">${page==='discover'?brandMark():''}${label}${total===null?'':'<span class="likes-count">'+total+'</span>'}</span>`;
 }
 function top(setup=false){const active=page==='settings'?settingsOrigin:page;return `<header class="top">${page==='likes'&&candidateIndex>=0?'<div class="likes-header"><button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button><strong>Likes you</strong></div>':tabTitle()}${setup?'':`<nav class="nav" aria-label="Main navigation">${['discover','likes','matches','profile'].map(n=>`<button aria-current="${active===n?'page':'false'}" class="${active===n?'active':''} ${n==='profile'&&canClaim()?'gift-ready':''}"  data-action="nav" data-value="${n}" aria-label="${n==='likes'&&hasIncoming()?'Likes you, incoming likes':n==='profile'&&canClaim()?'Profile, gift available':n==='matches'&&invitationCount?'Matches, pending invitations':n[0].toUpperCase()+n.slice(1)}"><span class="nav-content">${n==="likes"?heartIcon():icon(n)}</span>${n==='matches'?invitationBadge():n==='likes'?invitationBadge(hasIncoming()):''}</button>`).join('')}</nav><div class="header-actions">${headerAction()}</div>`}</header>`}
 function entryHeader(action,title,stepLabel=''){
@@ -4012,6 +4019,17 @@ async function submitMeetup(form){const f=new FormData(form),id=form.dataset.mat
  if(!['me','date'].includes(payer))throw Error('Choose who pays.');
  const paying=payer==='me';
  const place=String(f.get('place')).trim(),restaurant=String(f.get('restaurant')).trim(),date=new Date(`${f.get('date')}T${f.get('time')}`);if(!place||!Number.isFinite(date.getTime())||date.getTime()<=Date.now())throw Error('Choose a meeting place and a future date and time.');if(restaurant&&restaurant.toLowerCase()===place.toLowerCase())throw Error('Choose a meeting point separate from the restaurant.');await rpc('send_date_invitation',{match_key:id,place,paying,meeting_time:date.toISOString(),restaurant_name:restaurant||null});closeDialog();await Promise.all([loadMessages(id),loadMatches()]);renderMessages(true);toast('Date invitation sent.')}
+function confirmMeetup(id,status){
+ const m=meetups.find(x=>x.id===id&&x.match_id===currentMatch);
+ if(!m)return;
+ const action={accepted:'Accept date',declined:'Decline date',cancelled:meetupStatus(m)==='pending'?'Withdraw invitation':'Cancel date'}[status];
+ if(!action)return;
+ const when=new Date(m.meeting_at).toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+ dialog(`${optionsHeader(action+'?')}<p><strong>${E(m.meeting_place)}</strong><br>${E(when)}</p>
+
+ <div class="dialog-actions"><button type="button" class="btn secondary" data-action="close-dialog">Back</button>
+ <button type="button" class="btn" data-action="confirm-meetup-response" data-id="${E(id)}" data-value="${E(status)}">${action}</button></div>`);
+}
 async function respondMeetup(id,status){const matchId=currentMatch,m=meetups.find(x=>x.id===id&&x.match_id===matchId);if(!m)return;
  await rpc('respond_meetup',{meetup_key:id,new_status:status});refreshAlerts();await Promise.all([loadMessages(matchId),loadMatches()]);toast(status==='accepted'?'Meetup accepted.':status==='declined'?'Meetup declined.':'Meetup cancelled.')}
 
@@ -4144,7 +4162,7 @@ async function openReviewTab(saved){clearTabs();
  const account={id:saved?.id||'review-'+crypto.randomUUID(),email:reviewerEmail};
  const photos=[0,1,2].map(i=>{
   const key='review-photo-'+i;
-  photoLinks.set(key,{url:'https://fooddate.app/samples/portraits/11-'+i+'.jpg?v=2',until:Infinity});return key;
+  photoLinks.set(key,{url:'https://fooddate.app/samples/portraits/11-'+i+'.jpg?v=37',until:Infinity});return key;
  });
  const me={id:account.id,name:'Alex',birthdate:'1997-04-16',gender:'other',want:'all',city:'Zürich',country:'Switzerland',pay:'any',photos,likes:['Dim sum, gelato and strong coffee'],dislikes:['Liquorice'],moderation_status:'approved'};
  const people=swissCards(me,filterDefaults).sort((a,b)=>Number(a.id.slice(7))-Number(b.id.slice(7)));
@@ -4453,7 +4471,7 @@ function distance(a,b){
  return profiles.map((p,i)=>{
   const photos=[0,1,2].map(j=>{
    const key='fictional-'+i+'-'+j;
-   photoLinks.set(key,{url:'https://fooddate.app/samples/portraits/'+i+'-'+j+'.jpg?v=2',until:Infinity});
+   photoLinks.set(key,{url:'https://fooddate.app/samples/portraits/'+i+'-'+j+'.jpg?v=37',until:Infinity});
    return key;
   });
   return {...p,photos,fictional:true};
@@ -4995,7 +5013,13 @@ case'confirm-reset-preview':
 case'daily-profile':closeDialog();await navigate('profile');break;
 case'wallet-menu':await openPremium();break;
 case'claim-hearts':await claimDaily(b);break;
-case'premium':await openPremium();break;case'plan-term':selectPlan(Number(v));break;case'buy-premium':await buyPremium(b);break;case'jump-date':jumpToDate();break;case'propose-meetup':if(pinnedDate())jumpToDate();else proposeMeetup();break;case'meetup-response':b.disabled=true;try{await respondMeetup(b.dataset.id,v)}finally{b.disabled=false}break;
+case'premium':await openPremium();break;case'plan-term':selectPlan(Number(v));break;case'buy-premium':await buyPremium(b);break;case'jump-date':jumpToDate();break;case'propose-meetup':if(pinnedDate())jumpToDate();else proposeMeetup();break;case'meetup-response':confirmMeetup(b.dataset.id,v);break;
+case'confirm-meetup-response':{
+ if(b.disabled||!overlay.contains(b))break;
+ b.disabled=true;
+ try{await respondMeetup(b.dataset.id,v);if(overlay.contains(b))closeDialog()}finally{b.disabled=false}
+ break;
+}
 case'feedback':page='feedback';renderFeedback();window.scrollTo(0,0);break;
 case'feedback-back':page='settings';renderSettings();window.scrollTo(0,0);break;
 case'settings':if(!user||!profile||editing)break;
