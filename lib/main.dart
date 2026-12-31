@@ -542,7 +542,7 @@ body{overflow-x:hidden} .top{height:72px} .app{max-width:1000px;padding-top:32px
 .consent input[type="checkbox"]{appearance:auto;-webkit-appearance:auto;flex:0 0 18px;width:18px;height:18px;min-height:0;margin:1px 0 0;padding:0;accent-color:var(--red);cursor:pointer}
 .consent>span{flex:1;min-width:0;line-height:inherit}
 .consent label{font:inherit;cursor:pointer}
-.consent .safety-link{display:inline;padding:0;margin:0;border:0;border-radius:0;background:none;min-height:0;min-width:0;font:inherit;font-weight:600;line-height:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:2px;vertical-align:baseline}
+.consent .safety-link{display:inline;padding:0;margin:0;border:0;border-radius:0;background:none;min-height:0;min-width:0;font:inherit;font-weight:600;line-height:inherit;color:var(--ink);text-decoration:none;vertical-align:baseline}
 .consent .safety-link:hover{color:var(--red)}
 
 /* UI refresh: consistent component sizes and an independent photo navigator. */
@@ -584,7 +584,7 @@ body{font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45}h1,h
 .auth-box>.btn{margin-top:var(--space-3)}
 .auth-box>.btn.ghost{min-height:40px}
 .legal-links{gap:var(--space-2) var(--space-4);margin-top:var(--space-4);align-items:center}
-.legal-links .safety-link{padding:8px 0;line-height:1.4}
+.legal-links .safety-link{padding:8px 0;line-height:1.4;text-decoration:none}
 .single-setup{max-width:608px;padding:var(--space-8) var(--gutter) var(--space-10)}
 .single-setup .setup-header{gap:var(--space-3);margin:0 0 var(--space-8)}
 .single-setup .setup-header h1{margin:0}
