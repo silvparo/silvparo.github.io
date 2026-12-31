@@ -2336,6 +2336,7 @@ html,body,body *:not(input,textarea,[contenteditable=true]){-webkit-touch-callou
 body input,body textarea{-webkit-user-select:text!important;user-select:text!important}
 /* Shared Lucide controls. Small inline glyphs and decision feedback keep their own sizes. */
 :root{--balance-size:18px;--nav-badge:13px}
+body #root .top .wallet .wallet-count{min-width:1ch}
 body #root .top :is(.tab-title .likes-count,.wallet .wallet-count){
  color:var(--berry);font-size:var(--balance-size);font-weight:700;line-height:1;font-variant-numeric:tabular-nums
 }
@@ -3088,7 +3089,7 @@ function flyGift(rect){
  el.animate(reduceMotion()?[{opacity:1},{opacity:0}]:[{transform:'scale(.6)'},{transform:'translateY(-46px) scale(1.15)',offset:.38},{transform:'translate('+((target?target.left+target.width/2:x)-x)+'px,'+((target?target.top+target.height/2:y-90)-y)+'px) scale(.5)',opacity:0}],{duration:680,easing:'ease-out'}).onfinish=()=>el.remove();
 }
 const claimLabel=()=> '';
-const walletText=()=>!quota?'…':leftToday()===Infinity?'∞':String(leftToday());
+const walletText=()=>!quota?'':leftToday()===Infinity?'∞':String(leftToday());
 async function claimDaily(button){
  if(claimingGift||!canClaim())return;
  claimingGift=true;
