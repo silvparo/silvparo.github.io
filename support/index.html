@@ -1,13 +1,17 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-*{box-sizing:border-box}body{margin:0 auto;padding:0 22px;max-width:740px;font:17px/1.62 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#34353e;overflow-wrap:anywhere}
-header,footer{padding:24px 0}header{border-bottom:1px solid #ececf0;display:flex;align-items:center;justify-content:space-between;gap:12px}
-a{color:#be163d;text-underline-offset:3px}.brand{display:flex;align-items:center;gap:8px;font-weight:750;font-size:22px;text-decoration:none;color:#19191c}
-svg{width:25px;height:25px;color:#ed2249}path:not(:nth-child(3)){fill:currentColor}
-main{padding:clamp(28px,6vw,52px) 0}h1,h2{color:#19191c;line-height:1.2}h1{font-size:clamp(30px,6vw,42px);margin:0 0 20px}h2{font-size:21px;margin:32px 0 10px}h1+h2{margin-top:0}
+:root{--bg:#fff;--ink:#19191b;--muted:#656570;--line:#e7e7ec;--berry:#ed2448;--berry-dark:#bd1736;}
+*{box-sizing:border-box}body{margin:0 auto;padding:0 22px;max-width:740px;font:17px/1.62 -apple-system,BlinkMacSystemFont,Arial,sans-serif;background:var(--bg);color:var(--ink);overflow-wrap:anywhere}
+header,footer{padding:24px 0}header{border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+a{color:var(--berry-dark);font-weight:600;text-decoration:none}
+a:focus-visible{outline:2px solid var(--berry);outline-offset:3px}
+.muted{color:var(--muted)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:750;font-size:22px;color:var(--ink)}
+svg{width:25px;height:25px;color:var(--berry)}path:not(:nth-child(3)){fill:currentColor}
+main{padding:clamp(28px,6vw,52px) 0}h1,h2{color:var(--ink);line-height:1.2}h1{font-size:clamp(30px,6vw,42px);margin:0 0 20px}h2{font-size:21px;margin:32px 0 10px}h1+h2{margin-top:0}
 p{margin:0 0 16px}.muted,footer,header>a:last-child{font-size:15px}ol,ul{padding-left:24px}li{margin-bottom:10px}
-footer{border-top:1px solid #ececf0}nav{display:flex;flex-wrap:wrap;gap:0 20px}nav a{padding:10px 0}
+footer{border-top:1px solid var(--line)}nav{display:flex;flex-wrap:wrap;gap:0 20px}nav a{padding:10px 0}
 </style><title>Help &amp; support · FoodDate</title><link rel="canonical" href="https://fooddate.app/support/"><link rel="icon" href="/favicon.svg"></head><body>
 <header><a class="brand" href="/"><svg class="brand-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3Z" /><path d="M12 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3Z" /><path d="M7 14c3.22-2.91 4.29-8.75 5-12 1.66 2.38 4.94 9 5 12" /><path d="M22 9c-4.29 0-7.14-2.33-10-7 5.71 0 10 4.67 10 7Z" /></svg>FoodDate</a><a href="/">Open app</a></header>
 <main><h1>Help &amp; support</h1><p>For account, privacy, safety and copyright concerns, contact <a href="mailto:support@fooddate.app">support@fooddate.app</a>.</p><p>To report a member, use the menu on their profile or in chat. Include relevant details without sharing unnecessary private information.</p><h2>Account access</h2><p>Use Forgot password? on the login screen to reset your password. For help, email us from your registered address. Never send your password.</p><h2>Purchases</h2><p>For missing Likes, include the pack size, purchase date and order reference. Leave out payment card details.</p><p><a href="/delete-account/">How to delete your account</a></p></main><footer><nav aria-label="Information"><a href="/tos/">Terms</a><a href="/privacy/">Privacy</a><a href="/delete-account/">Account deletion</a><a href="/safety/">Safety</a><a href="/contact/">Contact</a></nav></footer></body></html>
