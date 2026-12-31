@@ -2096,7 +2096,8 @@ body #root>.app.likes-list{
 }
 body #root>.app.likes-list>.discover-layout{display:block;height:auto;min-height:calc(100% + 1px);overflow:visible}
 body #root>.app.likes-list .liked-grid{touch-action:pan-y;overflow:visible}
-body #root .top .tab-title svg.brand-mark{color:var(--berry)}
+body #root .top .tab-title svg.brand-mark{color:var(--berry);flex:none}
+@media(max-width:360px){body #root .top>.tab-title{gap:5px;font-size:20px}}
 
 body #root .top .wordmark .brand-mark path:not(:nth-child(3)){fill:currentColor}
 </style>
@@ -2395,7 +2396,7 @@ function tabTitle(){
  const label={discover:'Discover',profile:'You',likes:'Likes you',matches:'Matches'}[page];
  if(!label)return logo();
  const total=page==='matches'?matches.length:page==='likes'?incomingTotal:null;
- return `<span class="logo wordmark tab-title" role="heading" aria-level="1">${page==='discover'?brandMark():''}${label}${total===null?'':'<span class="likes-count">'+total+'</span>'}</span>`;
+ return `<span class="logo wordmark tab-title" role="heading" aria-level="1">${brandMark()}${label}${total===null?'':'<span class="likes-count">'+total+'</span>'}</span>`;
 }
 function top(setup=false){const active=page==='settings'?settingsOrigin:page;return `<header class="top">${page==='likes'&&candidateIndex>=0?'<div class="likes-header"><button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button><strong>Likes you</strong></div>':tabTitle()}${setup?'':`<nav class="nav" aria-label="Main navigation">${['discover','likes','matches','profile'].map(n=>`<button aria-current="${active===n?'page':'false'}" class="${active===n?'active':''} ${n==='profile'&&canClaim()?'gift-ready':''}"  data-action="nav" data-value="${n}" aria-label="${n==='likes'&&hasIncoming()?'Likes you, incoming likes':n==='profile'&&canClaim()?'Profile, gift available':n==='matches'&&invitationCount?'Matches, pending invitations':n[0].toUpperCase()+n.slice(1)}"><span class="nav-content">${n==="likes"?heartIcon():icon(n)}</span>${n==='matches'?invitationBadge():n==='likes'?invitationBadge(hasIncoming()):''}</button>`).join('')}</nav><div class="header-actions">${headerAction()}</div>`}</header>`}
 function entryHeader(action,title,stepLabel=''){
