@@ -1738,14 +1738,13 @@ body #root>.entry{height:100dvh;overflow-y:auto;overscroll-behavior-y:none;scrol
 .welcome-actions{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,2.8vw,16px)}
 body #root :is(.entry,.signup-flow) button.btn.full{border:0;background:var(--berry);color:white;border-radius:20px;font-size:16px;font-weight:700;margin:0;min-height:56px;width:100%;padding:12px}
 body #root .entry .welcome-actions button.btn{height:60px}
-body #root .entry .welcome-actions button.secondary{background:#eff0f3;color:var(--ink)}
+body #root :is(.entry,.signup-flow) .step-buttons button.btn.secondary{background:var(--secondary);color:var(--control-ink);border:0}
 body #root :is(.entry,.signup-flow) button.btn.full:enabled:active{filter:brightness(.87)}
 #root :is(.entry,.signup-flow) .entry-head{display:flex;align-items:center;gap:8px;height:var(--nav-height);margin:0 0 20px;padding:0}
 #root .entry-head h1{font-size:var(--profile-name-size);font-weight:750;line-height:1.12;margin:0;flex:1;color:var(--ink)}
 #root .entry-head .entry-back{display:grid;place-items:center;width:48px;height:48px;border:0;background:transparent;color:var(--control-ink);margin-left:-12px;padding:0}
 #root .entry-head .entry-back svg{width:26px;height:26px;stroke:currentColor;stroke-width:1.9;fill:none;transform:rotate(180deg)}
 #root .entry-head .brand-mark{width:28px;height:28px}
-#root .entry-head .step-number{font-size:14px;font-weight:650;color:var(--muted);font-variant-numeric:tabular-nums}
 #root .signup-flow .step-track{display:flex;gap:6px;margin:-10px 0 24px}
 .step-track i{flex:1;height:4px;border-radius:4px;background:#e6e7ea}
 .step-track i.done{background:var(--berry)}
@@ -1781,8 +1780,8 @@ body #root>.signup-flow{
 #root .signup-flow .choice{margin:0 0 12px;gap:10px}
 #root .signup-flow .choice[aria-label=pay]{grid-template-columns:1fr}
 #root .signup-flow .consent{font-size:16px;line-height:1.55;margin:0}
-#root .signup-flow #notice{margin:auto 0 12px;font-size:14px;line-height:1.3}
-#root .signup-flow #notice:empty{display:block;height:0;min-height:0;padding:0}
+#root .signup-flow #notice{background:transparent;border:0;padding:0;color:#b51c36;margin:auto 0 12px;font-size:14px;line-height:1.3}
+#root .signup-flow #notice:empty{display:block;height:0;min-height:0;padding:0;}
 #root .signup-flow #setup-form .setup-submit{flex:none;margin:0;width:100%}
 #root .signup-flow.compact{padding-bottom:8px}
 #root .signup-flow.compact .entry-head{height:48px;margin:0}
@@ -2396,8 +2395,10 @@ function renderPhilosophy(){
  root.innerHTML=`<main class="entry philosophy">
  <header class="entry-head"><h1>Philosophy</h1>${brandMark()}</header><section>
  <p>Food has always brought people together. Sharing a meal allows us to slow down, engage in conversation and discover one another in a natural and meaningful way.</p>
+ <p>Maybe you both know the best place for dumplings in town. Maybe one of you has never tried them. Either way, you already have something to talk about.</p>
+ <p>We want to make it easier to take that first step. Pick a place you’re both curious about, put your phones away and give each other time to tell a story or two.</p>
  <p>At FoodDate, we believe the perfect date begins at the table.</p></section>
- <div class="step-buttons"><button type="button" class="btn secondary" data-action="welcome">Disagree</button><button type="button" class="btn" data-action="agree-philosophy">Agree</button></div>
+ <div class="step-buttons"><button type="button" class="btn secondary" data-action="welcome">Back</button><button type="button" class="btn" data-action="agree-philosophy">Agree</button></div>
  </main>`;
  window.scrollTo(0,0);
 }
@@ -3617,7 +3618,7 @@ function syncSignupPage(){
   next.before(actions);actions.append(next);
  }
  form.querySelector('.step-buttons button').dataset.action=signupPage?'signup-back':user?'exit-setup':'philosophy-back';
- heading.innerHTML=`<h1>${signupPage===0&&!user?'Create account':E(label)}</h1><span class="step-number" aria-label="Step ${signupPage+1} of ${last+1}">${signupPage+1} / ${last+1}</span>`;
+ heading.innerHTML=`<h1>${signupPage===0&&!user?'Create account':E(label)}</h1>${brandMark()}`;
  let track=root.querySelector('.step-track');
  if(!track){
   track=document.createElement('div');track.className='step-track';track.setAttribute('aria-hidden','true');heading.after(track);
