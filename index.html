@@ -2638,7 +2638,7 @@ function syncWallet(){refreshGift();
  const remaining=Date.parse(quota?.reset)-Date.now();
  if(remaining>0&&remaining<90000000)resetTimer=setTimeout(()=>fetchQuota(true),remaining+500);
 }
-const previewPlans=[['35','3.50'],['70','6.00'],['140','10.00']];
+const previewPlans=[['35','2.90'],['70','4.90'],['140','8.90']];
 let chosenPlan=0,storePrices={},storeBusy=false,recoveringPurchases=false;
 const appleClient=nativeApp&&document.documentElement.dataset.platform==='iOS';
 const storeSKU=i=>'fooddate_hearts_'+previewPlans[i][0];
