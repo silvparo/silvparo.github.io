@@ -1747,7 +1747,6 @@ body #root :is(.entry,.signup-flow) button.btn.full:enabled:active{filter:bright
 #root .entry-head h1{font-size:var(--profile-name-size);font-weight:750;line-height:1.12;margin:0;flex:1;color:var(--ink)}
 #root .entry-head .entry-back{display:grid;place-items:center;width:48px;height:48px;border:0;background:transparent;color:var(--control-ink);margin-left:-12px;padding:0}
 #root .entry-head .entry-back svg{width:26px;height:26px;stroke:currentColor;stroke-width:1.9;fill:none;transform:rotate(180deg)}
-#root .entry-head .brand-mark{width:28px;height:28px}
 #root .signup-flow .step-track{display:flex;gap:6px;margin:-10px 0 24px}
 .step-track i{flex:1;height:4px;border-radius:4px;background:#e6e7ea}
 .step-track i.done{background:var(--berry)}
@@ -2061,7 +2060,6 @@ body #root>:is(.entry,.signup-flow){
 }
 body #root :is(.entry,.signup-flow) .entry-head{flex:none;height:60px;margin:0 0 14px}
 body #root :is(.entry,.signup-flow) .entry-head h1{font-size:24px;font-weight:750}
-body #root :is(.entry,.signup-flow) .entry-head .brand-mark{width:26px;height:26px;color:var(--berry)}
 body #root .entry .welcome-hero{background:white;padding:0;flex:1;min-height:120px}
 body #root .entry .entry-brand{margin:0;gap:12px}
 body #root .entry.philosophy section{flex:1;overflow:auto}
@@ -2096,10 +2094,8 @@ body #root>.app.likes-list{
 }
 body #root>.app.likes-list>.discover-layout{display:block;height:auto;min-height:calc(100% + 1px);overflow:visible}
 body #root>.app.likes-list .liked-grid{touch-action:pan-y;overflow:visible}
-body #root .top .tab-title svg.brand-mark{color:var(--berry);flex:none}
 @media(max-width:360px){body #root .top>.tab-title{gap:5px;font-size:20px}}
 
-body #root .top .wordmark .brand-mark path:not(:nth-child(3)){fill:currentColor}
 </style>
 </head><body><div id="root"></div><div id="overlay"></div>
 <script>
@@ -2260,7 +2256,7 @@ document.addEventListener('load',e=>{
 function avatar(p){
  return `<div class="avatar">${E(p?.name?.[0]||'?')}${p?.photos?.[0]&&imgURL(p.photos[0])?`<img data-await-photo decoding="async" src="${imgURL(p.photos[0])}" alt="" onerror="this.remove()">`:''}</div>`}
 // Helvetica Neue Bold outlines shared with the oo launcher artwork.
-function logo(){return '<span class="logo wordmark" role="heading" aria-level="1">'+brandMark()+'FoodDate</span>'}
+function logo(){return '<span class="logo wordmark" role="heading" aria-level="1">FoodDate</span>'}
 let alertOwner='',alerts=[],alertRead=new Set(),alertRequest=0,alertLoaded=false;
 const alertKey=a=>[a.kind,a.chat,a.event_time].join('/');
 function alertText(a){
@@ -2396,16 +2392,16 @@ function tabTitle(){
  const label={discover:'Discover',profile:'You',likes:'Likes you',matches:'Matches'}[page];
  if(!label)return logo();
  const total=page==='matches'?matches.length:page==='likes'?incomingTotal:null;
- return `<span class="logo wordmark tab-title" role="heading" aria-level="1">${brandMark()}${label}${total===null?'':'<span class="likes-count">'+total+'</span>'}</span>`;
+ return `<span class="logo wordmark tab-title" role="heading" aria-level="1">${label}${total===null?'':'<span class="likes-count">'+total+'</span>'}</span>`;
 }
 function top(setup=false){const active=page==='settings'?settingsOrigin:page;return `<header class="top">${page==='likes'&&candidateIndex>=0?'<div class="likes-header"><button class="thread-back" data-action="back-likes" aria-label="Back to Likes">'+rowArrow+'</button><strong>Likes you</strong></div>':tabTitle()}${setup?'':`<nav class="nav" aria-label="Main navigation">${['discover','likes','matches','profile'].map(n=>`<button aria-current="${active===n?'page':'false'}" class="${active===n?'active':''} ${n==='profile'&&canClaim()?'gift-ready':''}"  data-action="nav" data-value="${n}" aria-label="${n==='likes'&&hasIncoming()?'Likes you, incoming likes':n==='profile'&&canClaim()?'Profile, gift available':n==='matches'&&invitationCount?'Matches, pending invitations':n[0].toUpperCase()+n.slice(1)}"><span class="nav-content">${n==="likes"?heartIcon():icon(n)}</span>${n==='matches'?invitationBadge():n==='likes'?invitationBadge(hasIncoming()):''}</button>`).join('')}</nav><div class="header-actions">${headerAction()}</div>`}</header>`}
 function entryHeader(action,title,stepLabel=''){
- return `<button type="button" class="entry-back" data-action="${action}" aria-label="Back">${rowArrow}</button><h1>${title}</h1>${stepLabel||brandMark()}`;
+ return `<button type="button" class="entry-back" data-action="${action}" aria-label="Back">${rowArrow}</button><h1>${title}</h1>${stepLabel}`;
 }
 function entryBrand(){return `<div class="entry-brand">${brandMark()}FoodDate</div>`}
 function renderPhilosophy(){
  root.innerHTML=`<main class="entry philosophy">
- <header class="entry-head"><h1>Philosophy</h1>${brandMark()}</header><section>
+ <header class="entry-head"><h1>Philosophy</h1></header><section>
  <p>Food brings people together. We sit down with friends to catch up, cook for the people we love and share a meal when we have something to celebrate.</p>
  <p>We think it’s a lovely way to meet someone new, too. You pick a place, order something you like and spend a little time together.</p>
  <p>Maybe you split a pizza or share a slice of cake. Somewhere along the way, you start laughing, swapping stories and getting to know each other.</p>
@@ -2425,7 +2421,7 @@ function renderAuth(){
  <button type="button" class="btn full" data-action="open-login">Log in</button>
  </div></main>`;
 }
-function renderLogin(){releaseLoginSize();loginViewport=null;root.innerHTML=`<main class="entry"><header class="entry-head"><h1>Log in</h1>${brandMark()}</header><div class="login-content"><form id="auth-form"><div class="field"><label for="email">Email address</label><input id="email" autocapitalize="none" spellcheck="false" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></div><div class="field"><label for="password">Password</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" data-action="reveal" aria-controls="password" aria-label="Show password" aria-pressed="false">Show</button></div></div><div id="notice" class="notice" role="alert"></div><div class="step-buttons"><button type="button" class="btn secondary" data-action="welcome">Back</button><button class="btn" type="submit" aria-live="polite">Log in</button></div></form><button type="button" class="auth-help" data-action="forgot-password">Forgot password?</button><!--mobile-notice--><footer>${legalLinks()}</footer></div></main>`;sizeSignup();measureLogin()}
+function renderLogin(){releaseLoginSize();loginViewport=null;root.innerHTML=`<main class="entry"><header class="entry-head"><h1>Log in</h1></header><div class="login-content"><form id="auth-form"><div class="field"><label for="email">Email address</label><input id="email" autocapitalize="none" spellcheck="false" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></div><div class="field"><label for="password">Password</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" data-action="reveal" aria-controls="password" aria-label="Show password" aria-pressed="false">Show</button></div></div><div id="notice" class="notice" role="alert"></div><div class="step-buttons"><button type="button" class="btn secondary" data-action="welcome">Back</button><button class="btn" type="submit" aria-live="polite">Log in</button></div></form><button type="button" class="auth-help" data-action="forgot-password">Forgot password?</button><!--mobile-notice--><footer>${legalLinks()}</footer></div></main>`;sizeSignup();measureLogin()}
 function yearsOld(value,today=new Date().toISOString().slice(0,10)){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(value||''))return null;
  const date=new Date(value+'T00:00:00Z');
@@ -3642,7 +3638,7 @@ function syncSignupPage(){
   next.before(actions);actions.append(next);
  }
  form.querySelector('.step-buttons button').dataset.action=signupPage?'signup-back':user?'exit-setup':'philosophy-back';
- heading.innerHTML=`<h1>${signupPage===0&&!user?'Create account':E(label)}</h1>${brandMark()}`;
+ heading.innerHTML=`<h1>${signupPage===0&&!user?'Create account':E(label)}</h1>`;
  let track=root.querySelector('.step-track');
  if(!track){
   track=document.createElement('div');track.className='step-track';track.setAttribute('aria-hidden','true');heading.after(track);
