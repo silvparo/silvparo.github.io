@@ -1972,7 +1972,7 @@ body:has(.deck) #overlay *{animation:none!important;transition:none!important}
 .deck-card [hidden]{display:none!important}
 .deck-card{--shade-stops:rgba(0,0,0,.6),transparent 140px;--top-shade:linear-gradient(to bottom,var(--shade-stops));--card-shade:var(--top-shade)}
 .deck>.deck-card{--card-shade:var(--top-shade),linear-gradient(to top,var(--shade-stops))}
-.deck>.deck-card:has(.deck-info:not([hidden])):not(:has(.deck-confirm)){--card-shade:var(--top-shade)}
+.deck>.deck-card:has(.deck-info:not([hidden])){--card-shade:var(--top-shade)}
 .deck-card::after{content:"";position:absolute;inset:0;background:var(--card-shade);pointer-events:none}
 .deck-bars{position:absolute;z-index:1;inset:16px 16px auto;display:flex;gap:5px}
 .deck-bars i{flex:1;height:4px;border-radius:4px;background:#fff6}
@@ -2070,6 +2070,9 @@ button,.deck-card,.top .nav button[aria-current]{touch-action:manipulation}
 .deck-card button.deck-menu{z-index:5}
 .deck-card .deck-confirm:has(img)::before{content:"";position:absolute;inset:0;background:var(--card-shade);z-index:-1}
 .deck-card .deck-confirm>img{z-index:-2}
+.deck-card .deck-confirm>.deck-info{color:white;z-index:-1;pointer-events:none!important}
+.deck-card .deck-confirm:has(>.deck-info)::before{background:var(--top-shade)}
+.deck-card:has(.deck-confirm>.deck-info)>.deck-info{visibility:hidden}
 .edit-head{margin-block:0!important}
 body #root .edit-head + .setup.profile-editor,
 #root .profile-editor #setup-form,
@@ -2356,7 +2359,7 @@ body :is(#root,#overlay) svg.ui-glyph.row-arrow{width:var(--ui-icon)!important;h
 body #root :is(.top .nav button[aria-current],.header-actions,.deck-actions,.thread-menu,.deck-menu) svg.ui-glyph,
 body #overlay button.close-icon svg.ui-glyph{width:var(--ui-icon);height:var(--ui-icon);fill:none;stroke:currentColor;stroke-width:1.9}
 body .deck-confirm > svg{display:block;width:65px!important;height:65px!important}
-body .deck-confirm svg.pass-marker{stroke-width:2.4!important}
+
 body .dialog .options-title{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
 body .dialog .options-title~.setting-row>span{display:flex;align-items:center;gap:12px;text-align:left}
 body .dialog .options-title~.setting-row .icon svg{width:22px;height:22px}
@@ -2488,7 +2491,7 @@ body #root .logo.wordmark:not(.tab-title){display:inline-flex;align-items:center
 body #root .logo.wordmark svg.brand-mark{width:var(--ui-icon);height:var(--ui-icon);color:inherit;animation:none!important}
 body #root .entry .brand-mark{color:var(--berry)}
 body #root .caught-content .brand-mark{width:48px;height:48px;color:white;margin-bottom:16px}
-body #root .deck-actions [aria-label=Pass] svg.ui-glyph{stroke-width:2.6!important}
+body #root .deck-actions [aria-label=Pass] svg.ui-glyph,body #root .deck-confirm svg.pass-marker{stroke-width:2.6!important}
 body #root .locked-like .lock-symbol{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
 body #root .locked-like .unlock-inline{grid-row:2;position:relative}
 body #root .top .nav button:is(.gift-ready)::after,body #root .top .nav button .invitation-badge{top:calc(50% - 18px);left:calc(50% + 6px)}
@@ -2501,7 +2504,7 @@ body #root .conversation{bottom:auto;overflow:hidden}
 body #root .conversation .chat-body{overflow-y:scroll;overscroll-behavior-y:contain;touch-action:pan-y}
 body #root .chat-body::before{content:'';display:block;top:0;left:0;width:1px;height:calc(100% + 1px);position:absolute;pointer-events:none}
 body #root .conversation .chat-body{position:relative}
-body #root .conversation .chat-form{position:relative;z-index:3;will-change:transform;transform:translateY(calc(-1 * var(--keyboard-lift,0px)));padding-block:8px calc(8px + env(safe-area-inset-bottom))}
+body #root .conversation .chat-form{position:relative;z-index:3;will-change:transform;transition:none!important;transform:translate3d(0,calc(-1 * var(--keyboard-lift,0px)),0);padding-block:8px calc(8px + env(safe-area-inset-bottom))}
 body #root .conversation .chat-form :is(button.btn,button.chat-calendar){box-sizing:border-box;flex:0 0 var(--ui-hit);width:var(--ui-hit);height:var(--ui-hit);min-width:var(--ui-hit);min-height:var(--ui-hit);padding:0;border-radius:50%}
 body #root .conversation .chat-form button svg.ui-glyph{width:var(--ui-icon);height:var(--ui-icon)}
 body #root .chat-greeting button .avatar{width:96px;height:96px}
@@ -2620,7 +2623,7 @@ async function preparePhotos(people){
 function heartIcon(style='token-heart'){
  return `<svg class="${style}" viewBox="0 -0.6 24 24" aria-hidden="true"><path d="M12 5.55 10.85 4.4A5.25 5.25 0 0 0 3.4 11.85L11.32 19.77Q12 20.45 12.68 19.77L20.6 11.85A5.25 5.25 0 0 0 13.15 4.4Z"/></svg>`;
 }
-const brandMark=()=>`<svg class="brand-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3Z" /><path d="M12 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3Z" /><path d="M7 14c3.22-2.91 4.29-8.75 5-12 1.66 2.38 4.94 9 5 12" /><path d="M22 9c-4.29 0-7.14-2.33-10-7 5.71 0 10 4.67 10 7Z" /></svg>`;
+const brandMark=()=>`<svg class="brand-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8" /><path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0zm0 0 7 7" /><path d="m2.1 21.8 6.4-6.3" /><path d="m19 5-7 7" /></svg>`;
 /* Lucide 0.468.0, 24-unit grid.
 ISC License
 
@@ -3114,7 +3117,7 @@ function syncWallet(){refreshGift();
  const remaining=Date.parse(quota?.reset)-Date.now();
  if(remaining>0&&remaining<90000000)resetTimer=setTimeout(()=>fetchQuota(true),remaining+500);
 }
-const previewPlans=[['35','1.90'],['70','4.90'],['140','9.90']];
+const previewPlans=[['35','3.50'],['70','6.00'],['140','10.00']];
 let chosenPlan=0,storePrices={},storeBusy=false,recoveringPurchases=false;
 const appleClient=nativeApp&&document.documentElement.dataset.platform==='iOS';
 const storeSKU=i=>'fooddate_hearts_'+previewPlans[i][0];
@@ -3569,7 +3572,7 @@ function bindProfileCard(card,person,readOnly,isBusy=()=>false){
   const ready=images[0].src?revealPhoto(images[0]):preparing.then(()=>images[0].src?revealPhoto(images[0]):undefined);
   void ready.finally(()=>{if(card.photoBinding===binding)card.classList.remove('pending-card')});
  }else card.classList.remove('pending-card');
- const info=card.querySelector('dl'),bars=card.querySelectorAll('i');
+ const info=card.querySelector(':scope > dl'),bars=card.querySelectorAll('i');
  let section=-1;
  function updateHeader(){
   if(card.photoBinding!==binding)return;
@@ -3702,6 +3705,13 @@ async function submitDecision(person,yes,marker){
   // Keep the outgoing photo under the existing header until feedback ends.
   const photo=marker.parentElement.querySelector(':scope > img:not([hidden])');
   if(photo)marker.prepend(photo);
+  const caption=marker.parentElement.querySelector(':scope > .deck-info:not([hidden])');
+  if(caption){
+   const copy=caption.cloneNode(true);
+   copy.setAttribute('aria-hidden','true');
+   marker.prepend(copy);
+   copy.scrollTop=caption.scrollTop;
+  }
   marker.style.isolation='isolate';
  }
  function removeFeedback(){
@@ -3860,6 +3870,7 @@ function renderConversation(m,pending=false){
  }else renderMessages(true);
 }
 function viewMatchProfile(id=currentMatch){
+ const back=root.querySelector('.conversation-head .thread-back')?.getBoundingClientRect();
  const person=matches.find(x=>x.id===id)?.person;
  if(!person)return;
  photoIndex=0;
@@ -3867,6 +3878,11 @@ function viewMatchProfile(id=currentMatch){
  <div class="match-profile-top"><button type="button" data-action="close-dialog" class="thread-back" aria-label="${currentMatch?'Back to conversation':'Back to matches'}" >${rowArrow}</button><strong>Profile</strong></div>
  <section class="deck-card"></section>
  </main>`);
+ const profileBack=overlay.querySelector('.match-profile-top .thread-back');
+ if(back){
+  const rect=profileBack.getBoundingClientRect();
+  profileBack.style.translate=(back.left-rect.left)+'px '+(back.top-rect.top)+'px';
+ }
  bindProfileCard(overlay.querySelector(".deck-card"),person,true);
 }
 function meetupStatus(m){return m.status==='pending'&&new Date(m.meeting_at).getTime()<=Date.now()?'expired':m.status}
@@ -4037,7 +4053,12 @@ function clearPending(){try{sessionStorage.removeItem('fooddate.pending-signup')
 let signupPage=0;
 let windowHeight=innerHeight,layoutWidth=innerWidth;
 let keyboardFrame=0,iosInset=null;
-window.foodDateKeyboard=inset=>{iosInset=inset;alignForm()};
+// Flutter supplies the animated iOS inset. Apply it in the same callback.
+window.foodDateKeyboard=inset=>{
+ iosInset=inset;
+ if(root.querySelector('.conversation'))alignChat();
+ else alignForm();
+};
 function sizeSignup(){
  const flow=root.querySelector('.signup-flow,.entry:has(#auth-form)');
  if(!flow)return;
@@ -4060,7 +4081,11 @@ function alignChat(){
  style.setProperty('--layout-height',windowHeight+'px');
  const chat=root.querySelector('.conversation');
  if(chat){
-  const safe=parseFloat(getComputedStyle(chat.querySelector('.chat-form')).paddingBottom)-8;
+  if(chat.safeBottom==null||chat.safeWidth!==innerWidth){
+   chat.safeWidth=innerWidth;
+   chat.safeBottom=parseFloat(getComputedStyle(chat.querySelector('.chat-form')).paddingBottom)-8;
+  }
+  const safe=chat.safeBottom;
   const lift=Math.max(0,windowHeight-height-safe);
   if(chat.keyboardLift!==lift){
    chat.keyboardLift=lift;
