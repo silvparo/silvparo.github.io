@@ -3090,7 +3090,7 @@ function setupError(msg,selector){error(msg);toast(msg);const field=document.que
  field.focus({preventScroll:true});
 }}
 const nativeApp=document.documentElement.classList.contains('native-app');
-let quota=null,checkoutReady=false,checkingOut=false;
+let manageDoubleFor=null,quota=null,checkoutReady=false,checkingOut=false;
 // The original web_app flag enables the server-verified account pass on every platform.
 let quotaRequest=0;
 async function fetchQuota(keepOnFailure=false){
@@ -3305,7 +3305,10 @@ async function checkCheckout(){
  if(nativeApp||!user||hasPlus()||profile?.moderation_status!=='approved')return;
  const member=user.id;
  const {data,error}=await db.functions.invoke('premium',{body:{action:'availability'}});
- if(member===user?.id)checkoutReady=!error&&data?.heartPacks===true;
+ if(member===user?.id){
+ checkoutReady=!error&&data?.heartPacks===true;
+ manageDoubleFor=!error&&data?.manageDouble?member:null;
+ }
 }
 let premiumRequest=0;
 document.addEventListener('visibilitychange',async()=>{
@@ -3340,7 +3343,7 @@ async function openPremium(limitReached=false){
   if(!quota||quota.expires&&!hasPlus())await fetchQuota();
   if(!current())return;
 
-  if(quota&&!nativeApp&&!hasPlus()&&!checkoutReady)await checkCheckout().catch(()=>{});
+  if(quota&&!nativeApp&&!hasPlus())await checkCheckout().catch(()=>{});
  }
  if(!current())return;
  if(!quota){const panel=overlay.querySelector('.plus-content');if(panel)panel.textContent='Couldn’t load the shop. Please try again.';return}
@@ -3365,7 +3368,11 @@ async function handleReturn(){
  if(!['success','cancel'].includes(state))return;
  const session=query.get('session_id');
  history.replaceState(null,'',location.pathname);
- if(state==='cancel')return toast('Checkout cancelled.');
+ if(state==='cancel'){
+   const attempt=query.get('attempt');
+   if(attempt)await db.functions.invoke('premium',{body:{action:'expire',attempt}});
+   return;
+ }
  if(!/^cs_live_[a-zA-Z0-9]+$/.test(session||''))return;
  const {data,error}=await db.functions.invoke('premium',{body:{action:'verify',session}});
  await fetchQuota();render();
@@ -5075,7 +5082,34 @@ window.syncAppleOffer=()=>{
  if(storeBusy){syncOfferPending=true;return}
  void applePass('entitlement');
 };
+async function webDouble(button,term){
+ if(nativeApp||review||checkingOut||!user)return;
+ const portal=term==='portal';
+ if(!portal&&!checkoutReady)return;
+ const owner=user.id;
+ checkingOut=true;button.disabled=true;
+ try{
+  const {data,error}=await db.functions.invoke('premium',{body:{action:portal?'portal':'subscribe',term}});
+  if(owner!==user?.id)return;
+  if(data?.reason==='pending')return toast('Another checkout is open. Finish or cancel it first.');
+  if(data?.reason==='active')return toast('You already have a subscription.');
+  if(error||!data?.url||new URL(data.url).origin!==(portal?'https://billing.stripe.com':'https://checkout.stripe.com'))throw Error();
+  location.assign(data.url);
+ }catch{toast('Could not open Stripe. Please try again.')}
+ finally{checkingOut=false;button.disabled=false}
+}
 function doublePanel(){
+ if(!nativeApp){
+  const active=Date.parse(quota?.double_until)>Date.now();
+  const manage=!!user&&manageDoubleFor===user.id&&!review;
+  const disabled=(!checkoutReady||review)?'disabled':'';
+  return `<section class="double-likes"><h3>Double Likes</h3><p>Claim 10 likes instead of 5 every 24 hours.</p>
+  ${active?'<p>Active until '+new Date(quota.double_until).toLocaleDateString()+'</p>':''}
+  ${manage?'<button class="btn full" data-action="stripe-double" data-value="portal">Manage subscription</button>':active?'':`<button class="btn full" data-action="stripe-double" data-value="month" ${disabled}>Subscribe · CHF 4.90 / month</button>
+  <button class="btn full" style="margin-top:8px" data-action="stripe-double" data-value="year" ${disabled}>Subscribe · CHF 39.90 / year</button>
+  <p>${disabled?'Purchases unavailable for this account.':'Renews automatically. Cancel before renewal in Manage subscription.'}</p>`}
+  </section>`;
+ }
  if(!appleClient)return '';
  const price=storePrices[doubleSKU],annual=storePrices[annualSKU],active=Date.parse(quota?.double_until)>Date.now();
  const cta=active?'Active until '+new Date(quota.double_until).toLocaleDateString():price?'Subscribe · '+E(price)+' / month':'Currently unavailable';
@@ -5167,6 +5201,7 @@ case'retry-apple-catalog':{
 case'google-pass':await startPlay(b);break;
 case'apple-redeem':await applePass('redeem',b);break;
 case'apple-restore':await applePass('restore',b);break;
+case'stripe-double':await webDouble(b,b.dataset.value);break;
 case'double-subscribe':await applePass('buy',b,b.dataset.value==='annual'?annualSKU:doubleSKU);break;
 case'apple-pass':await applePass('buy',b);break;
 case'reset-preview':
