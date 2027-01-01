@@ -663,6 +663,9 @@ body{font-size:15px;line-height:1.45}h1,h2,h3{}.logo{font-weight:800}.icon{displ
 .reward-content{padding:0;overflow-wrap:anywhere}
 #reward-history summary{padding:16px 0 0;cursor:pointer;color:var(--muted)}
 .double-likes{margin:0 0 16px;text-align:left}
+.dialog .web-plans{margin:20px 0 0}
+.dialog .web-plans h3{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;margin:0 0 12px;font-size:17px}
+.dialog .web-plans h3 span{font-size:14px;color:var(--muted);font-weight:600}
 body .dialog .btn.full.shop-action{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:auto;min-height:52px;border-radius:14px;padding:12px;font-size:16px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
 body .dialog .btn.full.shop-action:enabled{background:var(--berry);color:white}
 body .dialog .btn.full.shop-action:enabled:active{background:var(--berry-dark)}
@@ -3402,7 +3405,7 @@ function planCard(){
  const available=!storeBusy&&!checkingOut&&quota&&(!review||appleClient)&&(nativeApp?storePrices[storeSKU(chosenPlan)]&&(appleClient||playReady):checkoutReady);
  const action=appleClient?'apple-pass':nativeApp?'google-pass':'buy-premium';
  return `<section class="pass-card heart-shop"><div class="plan-options" role="group" aria-label="Like packs">${options}</div>
- <button class="btn full shop-action" data-action="${action}" ${available?`aria-label="Buy ${previewPlans[chosenPlan][0]} likes for ${E(priceLabel(chosenPlan))}"`:'disabled'}>${available?`<span>Buy</span><span class="buy-count">${icon('heart')}${previewPlans[chosenPlan][0]}</span><span>for ${E(priceLabel(chosenPlan))}</span>`:review&&!nativeApp?'Sign in to buy likes':review&&androidClient?'Preview only':'Purchases unavailable'}</button></section>${!nativeApp||appleClient?'<button type="button" class="btn full shop-action" data-action="show-double">'+(Date.parse(quota?.double_until)>Date.now()||user&&manageDoubleFor===user.id?'Double Likes':'Subscribe to Double Likes')+'</button>':''}`;
+ <button class="btn full shop-action" data-action="${action}" ${available?`aria-label="Buy ${previewPlans[chosenPlan][0]} likes for ${E(priceLabel(chosenPlan))}"`:'disabled'}>${available?`<span>Buy</span><span class="buy-count">${icon('heart')}${previewPlans[chosenPlan][0]}</span><span>for ${E(priceLabel(chosenPlan))}</span>`:review&&!nativeApp?'Sign in to buy likes':review&&androidClient?'Preview only':'Purchases unavailable'}</button></section>${!nativeApp?doublePanel():appleClient?'<button type="button" class="btn full shop-action" data-action="show-double">'+(Date.parse(quota?.double_until)>Date.now()||user&&manageDoubleFor===user.id?'Double Likes':'Subscribe to Double Likes')+'</button>':''}`;
 }
 async function checkCheckout(){
  if(review){checkoutReady=false;return}
@@ -5211,11 +5214,11 @@ function doublePanel(){
   const active=Date.parse(quota?.double_until)>Date.now();
   const manage=!!user&&manageDoubleFor===user.id&&!review;
   const disabled=(!checkoutReady||review)?'disabled':'';
-  return `<section class="double-likes"><p>Claim 10 likes instead of 5 every 24 hours.</p>
+  return `<section class="double-likes web-plans"><h3>Double Likes <span>10 likes every 24h</span></h3>
   ${active?'<p>Active until '+new Date(quota.double_until).toLocaleDateString()+'</p>':''}
-  ${manage?'<button class="btn full shop-action" data-action="stripe-double" data-value="portal">Manage subscription</button>':active?'':`<button class="btn full shop-action" data-action="stripe-double" data-value="month" ${disabled}>Subscribe · CHF 4.90 / month</button>
-  <button class="btn full shop-action" style="margin-top:8px" data-action="stripe-double" data-value="year" ${disabled}>Subscribe · CHF 39.90 / year</button>
-  <p>${disabled?'Purchases unavailable for this account.':'Renews automatically. Cancel before renewal in Manage subscription.'}</p>`}
+  ${manage?'<button class="btn full shop-action" data-action="stripe-double" data-value="portal">Manage subscription</button>':active?'':`<button class="btn full shop-action" data-action="stripe-double" data-value="month" ${disabled}>Subscribe for CHF 4.90 / month</button>
+  <button class="btn full shop-action" style="margin-top:8px" data-action="stripe-double" data-value="year" ${disabled}>Subscribe for CHF 39.90 / year</button>
+`}
   </section>`;
  }
  if(!appleClient)return '';
