@@ -2451,7 +2451,7 @@ body #root .top .nav button[data-value=likes] .token-heart path{fill:none;stroke
 body #root .deck-actions .charge .token-heart path{fill:white;stroke:white}
 body #root .deck-empty.caught .token-heart path{fill:white;stroke:white}
 
-body #root .deck-actions .claim .gift-time{padding:0 8px;font:650 15px/1.3 system-ui;text-wrap:balance;font-variant-numeric:tabular-nums}
+body #root .deck-actions .claim .gift-time{padding:0 8px;font-weight:650;font-size:15px;line-height:1.3;text-wrap:balance;font-variant-numeric:tabular-nums}
 body #root .deck-actions .claim:enabled .gift-time{display:none}
 body #root .deck-actions .charge,body #root .deck-actions .claim{touch-action:none}
 body #root .deck-actions .charge svg{scale:1!important}
