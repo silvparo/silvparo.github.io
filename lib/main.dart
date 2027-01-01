@@ -2633,7 +2633,8 @@ body #root>.app.likes-list .liked-grid{touch-action:pan-y;overflow:visible}
 
 body #root :is(.philosophy,.signup-flow) :is(.entry-head,.setup-header) .brand-mark{color:var(--berry);width:var(--ui-icon);height:var(--ui-icon);flex:none;margin-left:auto}
 body #root .deck-actions button.deck-edit svg.ui-glyph{scale:.91!important}
-body #root>.app.inbox{overscroll-behavior-y:none;overflow-anchor:none;scroll-behavior:auto}
+body #root>.app.inbox{scroll-behavior:auto}
+body #root>.inbox>.inbox-content{min-height:calc(100% + 1px)}
 body :is(.meetup-card,.chat-body,.settings-list,.likes-list,.profile-editor) button,body button[data-action="confirm-meetup-response"]{touch-action:pan-y!important}
 /* FoodDate typeface
 Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
@@ -4022,10 +4023,8 @@ function renderMatches(){
  if(previous&&(inboxTouching.has(previous)||performance.now()-inboxLastScroll<180)){
   refreshInboxWhenIdle();return;
  }
- const realCount=matches.length;
  const upcoming=datesList();
- const rows=`<div class="app-heading likes-heading"><h1>Matches</h1><span class="likes-count">${realCount}</span></div>
- ${upcoming}${matches.length?`<section class="conversation-list" aria-label="Conversations"><h2>Conversations</h2>
+ const rows=`${upcoming}${matches.length?`<section class="conversation-list" aria-label="Conversations"><h2>Conversations</h2>
  ${matches.map(x=>{const signal=matchSignal(x.id);return `<div class="match-row ${signal.kind}"><button class="avatar-link" aria-label="View ${E(x.person.name)}’s profile" data-action="match-profile" data-value="${E(x.id)}"><span class="match-portrait">${avatar(x.person)}</span></button><button class="chat-link" data-action="open-match" data-value="${E(x.id)}">
  <span class="meta"><strong>${E(x.person.name)}</strong><span class="snippet">${E(signal.preview||x.last||'Say hello')}</span></span>${signal.action?'':rowArrow}</button>${signal.action}</div>`}).join('')}</section>`:
  quietPage('matches')}`;
@@ -4043,9 +4042,18 @@ function renderMatches(){
   if(header)header.outerHTML=top();
  }
  if(inbox.lastRows===rows){updateChatDots();return}
+ const offset=Math.max(0,inbox.scrollTop);
+ const topEdge=inbox.getBoundingClientRect().top;
+ const visible=offset>0?[...inbox.querySelectorAll('.avatar-link')].find(el=>el.getBoundingClientRect().bottom>topEdge):null;
+ const before=visible?.getBoundingClientRect().top;
  inbox.lastRows=rows;
- inbox.innerHTML=rows;
- prepareListImages(inbox);
+ inbox.innerHTML='<div class="inbox-content">'+rows+'</div>';
+ if(offset>0){
+  const anchor=visible&&[...inbox.querySelectorAll('.avatar-link')].find(el=>el.dataset.value===visible.dataset.value);
+  inbox.scrollTop=anchor?inbox.scrollTop+anchor.getBoundingClientRect().top-before:offset;
+ }
+ if(previous)inbox.querySelectorAll('img[data-await-photo]').forEach(img=>revealPhoto(img));
+ else prepareListImages(inbox);
  updateChatDots();
 }
 function renderConversation(m,pending=false){
@@ -4387,9 +4395,9 @@ async function openReviewTab(saved){clearTabs();
  const account={id:saved?.id||'review-'+crypto.randomUUID(),email:reviewerEmail};
  const photos=[0,1,2].map(i=>{
   const key='review-photo-'+i;
-  photoLinks.set(key,{url:'https://fooddate.app/samples/portraits/11-'+i+'.jpg?v=37',until:Infinity});return key;
+  photoLinks.set(key,{url:'https://fooddate.app/samples/portraits/11-'+i+'.jpg?v=51',until:Infinity});return key;
  });
- const me={id:account.id,name:'Alex',birthdate:'1997-04-16',gender:'other',want:'all',city:'Zürich',country:'Switzerland',pay:'any',photos,likes:['Dim sum, gelato and strong coffee'],dislikes:['Liquorice'],moderation_status:'approved'};
+ const me={id:account.id,name:'Alex',birthdate:'1997-04-16',gender:'man',want:'all',city:'Zürich',country:'Switzerland',pay:'any',photos,likes:['Dim sum, gelato and strong coffee'],dislikes:['Liquorice'],moderation_status:'approved'};
  const people=swissCards(me,filterDefaults).sort((a,b)=>Number(a.id.slice(7))-Number(b.id.slice(7)));
  const state={me,people,threads:[],plans:[],blocked:new Set(),seen:new Set(),passed:new Set(),dismissed:new Set(),likes:new Set(people.slice(7,10).map(p=>p.id)),plus:false,used:0};
  const at=minutes=>new Date(Date.now()+minutes*60000).toISOString();
