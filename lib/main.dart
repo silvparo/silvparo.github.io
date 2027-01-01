@@ -314,7 +314,7 @@ class _AppViewState extends State<_AppView> with WidgetsBindingObserver {
                   disableInputAccessoryView: true,
                   verticalScrollBarEnabled: false,
                   horizontalScrollBarEnabled: false,
-                  disallowOverScroll: true,
+                  disallowOverScroll: false,
                   overScrollMode: OverScrollMode.NEVER,
                   contentInsetAdjustmentBehavior:
                       ScrollViewContentInsetAdjustmentBehavior.NEVER,
@@ -1152,7 +1152,7 @@ body .top .header-actions .settings-wheel .icon svg{width:24px;height:24px;strok
 /* Keep the message pane as the sole native touch scroll surface. */
 .conversation .chat-body{
  min-height:0;overflow-y:auto;overflow-x:hidden;overflow-anchor:none;
- scroll-behavior:auto;overscroll-behavior-y:none;touch-action:pan-y pinch-zoom;
+ scroll-behavior:auto;overscroll-behavior-y:contain;touch-action:pan-y pinch-zoom;
  -webkit-overflow-scrolling:touch
 }
 body:has(.conversation){overflow:hidden;overscroll-behavior:none}
@@ -1302,7 +1302,7 @@ body .settings .plan-info .plan-details{display:grid;gap:var(--space-2);padding:
 .profile-visual .photo-slide{backface-visibility:hidden;transition:none}
 .photo-slide:has(img) .avatar-fallback{visibility:hidden}
 .profile-visual .photo-track{will-change:transform}
-.profile-visual .profile-photo{overscroll-behavior-x:none;overscroll-behavior-y:none}
+.profile-visual .profile-photo{overscroll-behavior-x:none;overscroll-behavior-y:contain}
 .profile-visual .profile-photo{touch-action:pan-y;overflow:hidden;user-select:none;-webkit-user-select:none}
 @media(prefers-reduced-motion:reduce){.profile-visual .photo-track{transition:none}}
 /* Keep the navigation and fixed actions aligned with the active tab. */
@@ -2269,7 +2269,7 @@ body #root > :is(.entry,.signup-flow){
  padding:var(--system-top) var(--gutter) calc(20px + env(safe-area-inset-bottom));
  box-sizing:border-box;line-height:1.4
 }
-body #root>.entry{height:100dvh;overflow-y:auto;overscroll-behavior-y:none;scroll-padding-block:12px}
+body #root>.entry{height:100dvh;overflow-y:auto;overscroll-behavior-y:contain;scroll-padding-block:12px}
 
 .welcome-hero{flex:1 0 260px;display:grid;align-content:center;justify-items:center;text-align:center;background:#f5f6f8;border-radius:20px;padding:24px 12px}
 .welcome-hero p{margin:12px 0 0;font-size:17px;color:var(--muted);}
@@ -2551,10 +2551,10 @@ body #root .top .nav button:is(.gift-ready)::after,body #root .top .nav button .
 body #root .match-portrait .invitation-badge{right:0;top:0}
 body #root .deck-card.pending-card{background:white!important}
 body #root :is(.inbox,.liked-grid)[aria-busy=true]{visibility:hidden}
-body #root>:is(.inbox,.likes-list,.settings-list){position:fixed;inset:var(--header-height) 0 var(--footer-height);height:auto;min-height:0;margin:0 auto;padding-block:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior-y:none;-webkit-overflow-scrolling:touch}
+body #root>:is(.inbox,.likes-list,.settings-list){position:fixed;inset:var(--header-height) 0 var(--footer-height);height:auto;min-height:0;margin:0 auto;padding-block:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
 body #root :is(.inbox,.likes-list,.settings-list) button *{touch-action:pan-y!important}
 body #root .conversation{bottom:auto;overflow:hidden}
-body #root .conversation .chat-body{overflow-y:scroll;overscroll-behavior-y:none;touch-action:pan-y}
+body #root .conversation .chat-body{overflow-y:scroll;overscroll-behavior-y:contain;touch-action:pan-y}
 
 body #root .conversation .chat-body{position:relative}
 body #root .conversation .chat-form{position:relative;z-index:3;will-change:transform;transition:none!important;transform:translate3d(0,calc(-1 * var(--keyboard-lift,0px)),0);padding-block:8px calc(8px + env(safe-area-inset-bottom))}
@@ -2629,7 +2629,7 @@ body #root>.settings-head+.app.settings-list{
 }
 body #root>.app.likes-list{
  display:block;padding-block:0;overflow-y:scroll;overflow-x:hidden;overflow-anchor:none;
- overscroll-behavior-y:none;scroll-behavior:auto;touch-action:pan-y
+ overscroll-behavior-y:contain;scroll-behavior:auto;touch-action:pan-y
 }
 body #root>.app.likes-list>.discover-layout{display:block;height:auto;min-height:100%;overflow:visible}
 body #root>.app.likes-list .liked-grid{touch-action:pan-y;overflow:visible}
@@ -2638,10 +2638,13 @@ body #root>.app.likes-list .liked-grid{touch-action:pan-y;overflow:visible}
 body #root :is(.philosophy,.signup-flow) :is(.entry-head,.setup-header) .brand-mark{color:var(--berry);width:var(--ui-icon);height:var(--ui-icon);flex:none;margin-left:auto}
 body #root .deck-actions button.deck-edit svg.ui-glyph{scale:.91!important}
 body #root>.app.inbox{scroll-behavior:auto}
-body #root>.inbox>.inbox-content{min-height:100%}
+
 body :is(.meetup-card,.chat-body,.settings-list,.likes-list,.profile-editor) button,body button[data-action="confirm-meetup-response"]{touch-action:pan-y!important}
 /* Keep a new gesture on the current surface, including during momentum. */
-#root *,#overlay *{overscroll-behavior-y:none}
+#root :is(.profile-editor,.deck-info,.entry,.signup-flow,.login-content),#overlay .dialog{overscroll-behavior-y:contain}
+/* Allow short lists to stretch without moving the outer document. */
+body #root>.inbox>.inbox-content,body #root>.app.likes-list>.discover-layout{min-height:calc(100% + 1px)}
+body #root .conversation .chat-body::before{content:"";position:absolute;inset:0 auto auto 0;height:calc(100% + 1px);width:1px;pointer-events:none}
 html:has(#root > :is(.inbox,.likes-list,.settings-list,.conversation,.profile-editor)),body:has(#root > :is(.inbox,.likes-list,.settings-list,.conversation,.profile-editor)){overflow:hidden}
 /* FoodDate typeface
 Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
@@ -4005,12 +4008,14 @@ function renderDiscover(keepHeading=false){
  if(main){
   const template=document.createElement('template');template.innerHTML=html;
   main.classList.remove('has-candidate');main.classList.add('likes-list');
+  if(deferListRefresh(main,refreshLikesWhenIdle))return;
   const offset=main.scrollTop;
   main.querySelector('.discover-layout').replaceWith(template.content.querySelector('.discover-layout'));
   if(offset>0&&main.scrollTop!==offset)main.scrollTop=offset;
   const header=root.querySelector('.top');
   if(header)header.outerHTML=top();
  }else root.innerHTML=html;
+ scrollState(root.querySelector(".likes-list"),refreshLikesWhenIdle);
  previewObserver.disconnect();
  const previews=[];
  for(const el of root.querySelectorAll('.locked-like')){
@@ -4031,9 +4036,7 @@ function renderMatches(){
  if(m){renderConversation(m);return}
  currentMatch=null;
  const previous=root.querySelector('.inbox');
- if(previous&&(inboxTouching.has(previous)||performance.now()-inboxLastScroll<180)){
-  refreshInboxWhenIdle();return;
- }
+ if(previous&&deferListRefresh(previous,refreshInboxWhenIdle))return;
  const upcoming=datesList();
  const rows=`${upcoming}${matches.length?`<section class="conversation-list" aria-label="Conversations"><h2>Conversations</h2>
  ${matches.map(x=>{const signal=matchSignal(x.id);return `<div class="match-row ${signal.kind}"><button class="avatar-link" aria-label="View ${E(x.person.name)}’s profile" data-action="match-profile" data-value="${E(x.id)}"><span class="match-portrait">${avatar(x.person)}</span></button><button class="chat-link" data-action="open-match" data-value="${E(x.id)}">
@@ -4043,11 +4046,7 @@ function renderMatches(){
  if(!inbox){
   root.innerHTML=top()+'<main class="app inbox"></main>';
   inbox=root.querySelector('.inbox');
-  inbox.addEventListener('touchstart',()=>inboxTouching.add(inbox),{passive:true});
-  for(const type of ['touchend','touchcancel'])inbox.addEventListener(type,event=>{
-   if(!event.touches.length){inboxTouching.delete(inbox);inboxLastScroll=performance.now()}
-  },{passive:true});
-  inbox.addEventListener('scroll',()=>{inboxLastScroll=performance.now()},{passive:true});
+  scrollState(inbox,refreshInboxWhenIdle);
  }else{
   const header=root.querySelector('.top');
   if(header)header.outerHTML=top();
@@ -4061,7 +4060,8 @@ function renderMatches(){
  inbox.innerHTML='<div class="inbox-content">'+rows+'</div>';
  if(offset>0){
   const anchor=visible&&[...inbox.querySelectorAll('.avatar-link')].find(el=>el.dataset.value===visible.dataset.value);
-  inbox.scrollTop=anchor?inbox.scrollTop+anchor.getBoundingClientRect().top-before:offset;
+  const delta=anchor?anchor.getBoundingClientRect().top-before:offset-inbox.scrollTop;
+  if(Math.abs(delta)>1)inbox.scrollTop+=delta;
  }
  if(previous)inbox.querySelectorAll('img[data-await-photo]').forEach(img=>revealPhoto(img));
  else prepareListImages(inbox);
@@ -4149,24 +4149,30 @@ function chatItem(message,index,items){
  return `<div class="${classes.join(' ')}">${E(message.body)}${grouped?'':'<time>'+E(time)+'</time>'}</div>`;
 }
 // Keep existing message elements in place during polling and native momentum.
-function chatScrollState(el){
- if(el.chatScrollState)return el.chatScrollState;
+function scrollState(el,refresh){
+
+ if(el.foodDateScroll)return el.foodDateScroll;
  const state={touching:false,scrolling:false,pending:false,timer:null};
- el.chatScrollState=state;
+ el.foodDateScroll=state;
  function settle(){
   clearTimeout(state.timer);
   state.timer=setTimeout(()=>{
-   if(state.touching)return;
+   if(state.touching||!el.isConnected)return;
+   // WKWebView can report offsets beyond either end while bouncing.
+   if(el.scrollTop<-.5||el.scrollTop>el.scrollHeight-el.clientHeight+.5){
+    if(state.pending)settle();
+    return;
+   }
    state.scrolling=false;
    if(state.pending&&el.isConnected){
     state.pending=false;
-    renderMessages();
+    refresh();
    }
   },160);
  }
  el.addEventListener('touchstart',()=>{state.touching=true;clearTimeout(state.timer)},{passive:true});
  for(const event of ['touchend','touchcancel'])el.addEventListener(event,()=>{
-  state.touching=false;settle();
+  state.touching=false;state.scrolling=true;settle();
  },{passive:true});
  for(const event of ['scroll','wheel'])el.addEventListener(event,()=>{
   state.scrolling=true;settle();
@@ -4177,7 +4183,7 @@ function renderMessages(force=false){
  const el=document.getElementById('chat-body');
  if(!el)return;
  updateDateSummary();
- const state=chatScrollState(el);
+ const state=scrollState(el,()=>renderMessages());
  if(!force&&(state.touching||state.scrolling)){state.pending=true;return}
  state.pending=false;
  const nearBottom=el.scrollHeight-el.scrollTop-el.clientHeight<=64;
@@ -4771,19 +4777,18 @@ async function loadMessages(id){
  }
  const g=++generation;
  let result,plans;{const [chat,meet]=await Promise.all([db.from('messages').select('id,sender,body,created_at').eq('match_id',id).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(300),db.from('meetups').select('*').eq('match_id',id).order('created_at',{ascending:false}).limit(100)]);if(chat.error)throw chat.error;if(meet.error)throw meet.error;result=(chat.data||[]).reverse();plans=meet.data||[]}if(g===generation&&currentMatch===id){messages=result;meetups=plans;renderMessages()}}
-const inboxTouching=new WeakSet();
-let inboxLastScroll=-Infinity,inboxRefreshTimer;
-window.addEventListener('scroll',()=>{
- if(page==='matches'&&!currentMatch)inboxLastScroll=performance.now();
-},{passive:true});
-function refreshInboxWhenIdle(){
- clearTimeout(inboxRefreshTimer);
- if(page!=='matches'||currentMatch||!user)return;
- const wait=inboxTouching.has(root.querySelector('.inbox'))?180:180-(performance.now()-inboxLastScroll);
- if(wait>0){inboxRefreshTimer=setTimeout(refreshInboxWhenIdle,Math.ceil(wait));return}
- renderMatches();
+function deferListRefresh(el,refresh){
+ const state=scrollState(el,refresh);
+ state.pending=state.touching||state.scrolling;
+ return state.pending;
 }
-function stopPoll(){clearTimeout(inboxRefreshTimer);clearInterval(poll);poll=null;generation++}
+function refreshInboxWhenIdle(){
+ if(page==='matches'&&!currentMatch&&user)renderMatches();
+}
+function refreshLikesWhenIdle(){
+ if(page==='likes'&&candidateIndex<0&&user)renderDiscover(true);
+}
+function stopPoll(){clearInterval(poll);poll=null;generation++}
 function startPoll(){stopPoll();poll=setInterval(async()=>{if(page!=='matches'||!user)return;try{const before=JSON.stringify([matches,plannedDates]);await loadMatches();if(page!=='matches'||!user)return;if(currentMatch&&!matches.some(m=>m.id===currentMatch)){closeDialog();currentMatch=null;messages=[];renderMatches();toast('This match is no longer available.');return}if(!currentMatch&&before!==JSON.stringify([matches,plannedDates]))refreshInboxWhenIdle();if(currentMatch)await loadMessages(currentMatch)}catch(e){console.warn(e.message)}},3500)}
 const tabState=new Map();
 let navSequence=0;
