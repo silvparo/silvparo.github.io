@@ -662,8 +662,12 @@ body{font-size:15px;line-height:1.45}h1,h2,h3{}.logo{font-weight:800}.icon{displ
 .reward-content #apple-code-form > p,.reward-content > p{font-size:15px;color:var(--muted);line-height:1.5;margin:4px 0 20px;text-wrap:pretty}
 .reward-content{padding:0;overflow-wrap:anywhere}
 #reward-history summary{padding:16px 0 0;cursor:pointer;color:var(--muted)}
-.double-likes{margin-top:20px;text-align:left}
-.double-likes h3{margin:0;font-size:18px}
+.double-likes{margin:0 0 16px;text-align:left}
+body .dialog .btn.full.shop-action{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:auto;min-height:52px;border-radius:14px;padding:12px;font-size:16px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
+body .dialog .btn.full.shop-action:enabled{background:var(--berry);color:white}
+body .dialog .btn.full.shop-action:enabled:active{background:var(--berry-dark)}
+body .dialog .btn.full.shop-action:disabled{background:var(--secondary);color:var(--muted);opacity:1}
+body .dialog .btn.full.shop-action[data-action="show-double"]{margin:12px 0 0}
 .double-likes p{font-size:14px;color:var(--muted);line-height:1.4;margin:8px 0 12px}
 .double-likes>div{display:flex;justify-content:space-between;gap:8px}
 .double-likes>div button{font-size:14px;color:var(--red);min-height:44px;background:transparent;border:0;padding:0}
@@ -3346,6 +3350,7 @@ async function applePass(action,button,subscription=null){
   if(owner!==user?.id)return;
   if([doubleSKU,annualSKU].includes(result.sku)){
    if(overlay.querySelector('#reward-history'))await showRewards();
+   if(overlay.querySelector('.double-likes'))showDouble();
    const panel=overlay.querySelector('.plus-content');
    if(panel&&!panel.querySelector('.waiting-prices'))panel.innerHTML=planCard();
    if(action==='restore')toast(quota?.gift===10?'Double Likes restored.':'No active subscription found.');
@@ -3357,7 +3362,7 @@ async function applePass(action,button,subscription=null){
   if(page==='settings')renderSettings();
   toast('Purchase confirmed.');
  }catch{if(['restore','buy'].includes(action))toast('Couldn’t confirm this purchase. Reopen Shop to retry verification.')}
- finally{storeBusy=false;recoveringPurchases=false;if(button)button.disabled=false;const shopPanel=overlay.querySelector('.plus-content');if(shopPanel&&!shopPanel.querySelector('.waiting-prices')&&shopPanel.querySelector('.double-likes'))shopPanel.innerHTML=planCard();if(syncOfferPending){syncOfferPending=false;queueMicrotask(window.syncAppleOffer)}}
+ finally{storeBusy=false;recoveringPurchases=false;if(button)button.disabled=false;const shopPanel=overlay.querySelector('.plus-content');if(shopPanel&&!shopPanel.querySelector('.waiting-prices')&&shopPanel.querySelector('.heart-shop'))shopPanel.innerHTML=planCard();if(syncOfferPending){syncOfferPending=false;queueMicrotask(window.syncAppleOffer)}}
 }
 function priceLabel(i){
  const [term,amount]=previewPlans[i];
@@ -3397,7 +3402,7 @@ function planCard(){
  const available=!storeBusy&&!checkingOut&&quota&&(!review||appleClient)&&(nativeApp?storePrices[storeSKU(chosenPlan)]&&(appleClient||playReady):checkoutReady);
  const action=appleClient?'apple-pass':nativeApp?'google-pass':'buy-premium';
  return `<section class="pass-card heart-shop"><div class="plan-options" role="group" aria-label="Like packs">${options}</div>
- <button class="btn full" data-action="${action}" ${available?`aria-label="Buy ${previewPlans[chosenPlan][0]} likes for ${E(priceLabel(chosenPlan))}"`:'disabled'}>${available?`<span>Buy</span><span class="buy-count">${icon('heart')}${previewPlans[chosenPlan][0]}</span><span>for ${E(priceLabel(chosenPlan))}</span>`:review&&!nativeApp?'Sign in to buy likes':review&&androidClient?'Preview only':'Purchases unavailable'}</button></section>${doublePanel()}`;
+ <button class="btn full shop-action" data-action="${action}" ${available?`aria-label="Buy ${previewPlans[chosenPlan][0]} likes for ${E(priceLabel(chosenPlan))}"`:'disabled'}>${available?`<span>Buy</span><span class="buy-count">${icon('heart')}${previewPlans[chosenPlan][0]}</span><span>for ${E(priceLabel(chosenPlan))}</span>`:review&&!nativeApp?'Sign in to buy likes':review&&androidClient?'Preview only':'Purchases unavailable'}</button></section>${!nativeApp||appleClient?'<button type="button" class="btn full shop-action" data-action="show-double">'+(Date.parse(quota?.double_until)>Date.now()||user&&manageDoubleFor===user.id?'Double Likes':'Subscribe to Double Likes')+'</button>':''}`;
 }
 async function checkCheckout(){
  if(review){checkoutReady=false;return}
@@ -5158,7 +5163,7 @@ function renderOwnProfile(){
  window.scrollTo(0,0);
 }
 function membershipStatus(){
- return `<section class="settings-group"><h2>Shop</h2>${settingsRow('<span class="settings-shop-label">Open shop <span class="settings-shop-balance">'+icon('heart')+walletText()+'</span></span>','premium')}</section>`;
+ return `<section class="settings-group"><h2>Shop</h2>${settingsRow('<span class="settings-shop-label">Open shop <span class="settings-shop-balance">'+icon('heart')+walletText()+'</span></span>','premium')}${appleClient?settingsRow('Restore purchases','apple-restore'):''}</section>`;
 }
 function renderFeedback(){
  root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="feedback-back" aria-label="Back to settings">${rowArrow}</button><h1>Share feedback</h1></header><main class="app settings"><form id="feedback-form" class="settings-group"><label class="field" for="feedback-message">What would you like us to improve?</label><textarea class="input" id="feedback-message" name="message" rows="6" maxlength="2000" required placeholder="Share your suggestion…"></textarea><button class="btn full" type="submit">Send feedback</button></form></main>`;
@@ -5198,27 +5203,29 @@ async function webDouble(button,term){
  }catch{toast('Could not open Stripe. Please try again.')}
  finally{checkingOut=false;button.disabled=false}
 }
+function showDouble(){
+ dialog(optionsHeader('Double Likes')+doublePanel()+'<button class="btn secondary full" data-action="premium">Back to shop</button>');
+}
 function doublePanel(){
  if(!nativeApp){
   const active=Date.parse(quota?.double_until)>Date.now();
   const manage=!!user&&manageDoubleFor===user.id&&!review;
   const disabled=(!checkoutReady||review)?'disabled':'';
-  return `<section class="double-likes"><h3>Double Likes</h3><p>Claim 10 likes instead of 5 every 24 hours.</p>
+  return `<section class="double-likes"><p>Claim 10 likes instead of 5 every 24 hours.</p>
   ${active?'<p>Active until '+new Date(quota.double_until).toLocaleDateString()+'</p>':''}
-  ${manage?'<button class="btn full" data-action="stripe-double" data-value="portal">Manage subscription</button>':active?'':`<button class="btn full" data-action="stripe-double" data-value="month" ${disabled}>Subscribe · CHF 4.90 / month</button>
-  <button class="btn full" style="margin-top:8px" data-action="stripe-double" data-value="year" ${disabled}>Subscribe · CHF 39.90 / year</button>
+  ${manage?'<button class="btn full shop-action" data-action="stripe-double" data-value="portal">Manage subscription</button>':active?'':`<button class="btn full shop-action" data-action="stripe-double" data-value="month" ${disabled}>Subscribe · CHF 4.90 / month</button>
+  <button class="btn full shop-action" style="margin-top:8px" data-action="stripe-double" data-value="year" ${disabled}>Subscribe · CHF 39.90 / year</button>
   <p>${disabled?'Purchases unavailable for this account.':'Renews automatically. Cancel before renewal in Manage subscription.'}</p>`}
   </section>`;
  }
  if(!appleClient)return '';
  const price=storePrices[doubleSKU],annual=storePrices[annualSKU],active=Date.parse(quota?.double_until)>Date.now();
  const cta=active?'Active until '+new Date(quota.double_until).toLocaleDateString():price?'Subscribe · '+E(price)+' / month':'Currently unavailable';
- return `<section class="double-likes"><h3>Double Likes</h3>
+ return `<section class="double-likes">
  <p>Claim 10 likes instead of 5 every 24 hours.</p>
- <button class="btn full" data-action="double-subscribe" ${!price||active?'disabled':''}>${cta}</button>
- ${active?'':'<button class="btn full" style="margin-top:8px" data-value="annual" data-action="double-subscribe" '+(annual?'':'disabled')+'>'+(annual?'Subscribe · '+E(annual)+' / year':'Annual plan unavailable')+'</button>'}
+ <button class="btn full shop-action" data-action="double-subscribe" ${!price||active?'disabled':''}>${cta}</button>
+ ${active?'':'<button class="btn full shop-action" style="margin-top:8px" data-value="annual" data-action="double-subscribe" '+(annual?'':'disabled')+'>'+(annual?'Subscribe · '+E(annual)+' / year':'Annual plan unavailable')+'</button>'}
  <p>Subscriptions renew automatically unless cancelled in App Store settings at least 24 hours before renewal.</p>
- <div><button data-action="apple-restore">Restore purchases</button></div>
  <div><button data-action="legal" data-value="terms">Terms of use</button><button data-action="legal" data-value="privacy">Privacy policy</button></div></section>`;
 }
 const rewardRegions={"zuerich": "Zürich", "bern": "Bern", "luzern": "Luzern", "uri": "Uri", "schwyz": "Schwyz", "obwalden": "Obwalden", "nidwalden": "Nidwalden", "glarus": "Glarus", "zug": "Zug", "freiburg": "Freiburg", "solothurn": "Solothurn", "basel-stadt": "Basel-Stadt", "basel-landschaft": "Basel-Landschaft", "schaffhausen": "Schaffhausen", "appenzell-ausserrhoden": "Appenzell Ausserrhoden", "appenzell-innerrhoden": "Appenzell Innerrhoden", "st-gallen": "St. Gallen", "graubuenden": "Graubünden", "aargau": "Aargau", "thurgau": "Thurgau", "tessin": "Tessin", "waadt": "Waadt", "wallis": "Wallis", "neuenburg": "Neuenburg", "genf": "Genf", "jura": "Jura"};
@@ -5320,7 +5327,7 @@ case'confirm-reset-preview':
 case'daily-profile':closeDialog();await navigate('profile');break;
 case'wallet-menu':await openPremium();break;
 case'claim-hearts':await claimDaily(b);break;
-case'premium':await openPremium();break;case'plan-term':selectPlan(Number(v));break;case'buy-premium':await buyPremium(b);break;case'jump-date':jumpToDate();break;case'propose-meetup':if(pinnedDate())jumpToDate();else proposeMeetup();break;case'meetup-response':confirmMeetup(b.dataset.id,v);break;
+case'show-double':showDouble();break;case'premium':await openPremium();break;case'plan-term':selectPlan(Number(v));break;case'buy-premium':await buyPremium(b);break;case'jump-date':jumpToDate();break;case'propose-meetup':if(pinnedDate())jumpToDate();else proposeMeetup();break;case'meetup-response':confirmMeetup(b.dataset.id,v);break;
 case'confirm-meetup-response':{
  if(b.disabled||!overlay.contains(b))break;
  b.disabled=true;
