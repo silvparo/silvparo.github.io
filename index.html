@@ -2135,6 +2135,21 @@ body :is(.meetup-card,.chat-body,.settings-list,.likes-list,.profile-editor) but
 body #root>.inbox>.inbox-content,body #root>.app.likes-list>.discover-layout{min-height:calc(100% + 1px)}
 body #root .conversation .chat-body::before{content:"";position:absolute;inset:0 auto auto 0;height:calc(100% + 1px);width:1px;pointer-events:none}
 html:has(#root > :is(.inbox,.likes-list,.settings-list,.conversation,.profile-editor)),body:has(#root > :is(.inbox,.likes-list,.settings-list,.conversation,.profile-editor)){overflow:hidden}
+/* Keyboard focus follows the glyph. Keep outlines for text and forced colors. */
+@media (forced-colors: none){
+ html:not(.native-app) body :is(#root,#overlay) button:is(.nav button,.wallet,.deck-actions button,.deck-menu,.chat-calendar,.chat-form button,.close-icon, [aria-label]:has(> svg:only-child)):focus-visible{
+  outline:none;
+  --focus-icon:var(--berry);
+ }
+ html:not(.native-app) body :is(#root,#overlay) button:is(.charge,.claim,.chat-form button[type=submit]):focus-visible{
+  --focus-icon:white;
+ }
+ html:not(.native-app) body :is(#root,#overlay) button:is(.nav button,.wallet,.deck-actions button,.deck-menu,.chat-calendar,.chat-form button,.close-icon, [aria-label]:has(> svg:only-child)):focus-visible svg{
+  color:var(--focus-icon)!important;
+  scale:1.14!important;
+ }
+ html:not(.native-app) #overlay .dialog button.close-icon:focus-visible svg{background:transparent;box-shadow:none}
+}
 /* FoodDate typeface
 Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
 
