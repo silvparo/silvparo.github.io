@@ -641,7 +641,7 @@ body .top .header-actions .settings-wheel .icon svg{width:24px;height:24px;strok
 /* Keep the message pane as the sole native touch scroll surface. */
 .conversation .chat-body{
  min-height:0;overflow-y:auto;overflow-x:hidden;overflow-anchor:none;
- scroll-behavior:auto;overscroll-behavior-y:contain;touch-action:pan-y pinch-zoom;
+ scroll-behavior:auto;overscroll-behavior-y:none;touch-action:pan-y pinch-zoom;
  -webkit-overflow-scrolling:touch
 }
 body:has(.conversation){overflow:hidden;overscroll-behavior:none}
@@ -791,7 +791,7 @@ body .settings .plan-info .plan-details{display:grid;gap:var(--space-2);padding:
 .profile-visual .photo-slide{backface-visibility:hidden;transition:none}
 .photo-slide:has(img) .avatar-fallback{visibility:hidden}
 .profile-visual .photo-track{will-change:transform}
-.profile-visual .profile-photo{overscroll-behavior-x:none;overscroll-behavior-y:auto}
+.profile-visual .profile-photo{overscroll-behavior-x:none;overscroll-behavior-y:none}
 .profile-visual .profile-photo{touch-action:pan-y;overflow:hidden;user-select:none;-webkit-user-select:none}
 @media(prefers-reduced-motion:reduce){.profile-visual .photo-track{transition:none}}
 /* Keep the navigation and fixed actions aligned with the active tab. */
@@ -1304,7 +1304,7 @@ body .app .portrait-page .row-arrow{color:white;filter:drop-shadow(0 1px 3px #00
 .portrait-menu button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:calc(var(--rail) - 6px);height:54px;border:0;border-radius:13px;background:white;color:var(--control-ink);font-size:11px;line-height:1.2;font-weight:600;padding:0;box-shadow:none;}
 .portrait-menu button[aria-expanded=true]{background:var(--red);color:white}
 .portrait-menu svg,.portrait-note button svg{width:var(--ui-icon);height:var(--ui-icon);fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.portrait-note{position:absolute;left:var(--edge-gap);right:calc(var(--rail) + 2 * var(--edge-gap));bottom:var(--caption);max-height:calc(100% - var(--caption) - 60px);overflow:auto;overscroll-behavior:contain;z-index:5;background:white;border-radius:16px;padding:16px;text-align:left;color:var(--ink);overflow-wrap:anywhere}
+.portrait-note{position:absolute;left:var(--edge-gap);right:calc(var(--rail) + 2 * var(--edge-gap));bottom:var(--caption);max-height:calc(100% - var(--caption) - 60px);overflow:auto;overscroll-behavior:none;z-index:5;background:white;border-radius:16px;padding:16px;text-align:left;color:var(--ink);overflow-wrap:anywhere}
 .portrait-note button{top:2px;right:2px;color:var(--control-ink)}
 .portrait-note button svg{stroke-width:2.3}
 .portrait-note dl{margin:0}
@@ -1998,7 +1998,7 @@ body #root .deck-card .deck-info{scroll-padding-bottom:calc(var(--rail-height) +
 body #root :is(.entry,.signup-flow) .field :is(input,textarea,select):focus{border-color:var(--berry)}
 body #root .deck-card .deck-info:not([hidden]){pointer-events:auto}
 body :is(#root,#overlay) .deck-card :is(.deck-name,.deck-bars){pointer-events:none}
-body :is(#root,#overlay) .deck-card .deck-info{touch-action:pan-y;overscroll-behavior:contain}
+body :is(#root,#overlay) .deck-card .deck-info{touch-action:pan-y;overscroll-behavior:none}
 body #root .deck-card,body #overlay .match-profile .deck-card{touch-action:none;-webkit-tap-highlight-color:transparent}
 body #overlay #location-form .filters-footer{position:static;padding:0;background:none;border:0;box-shadow:none}
 
@@ -2040,11 +2040,11 @@ body #root .top .nav button:is(.gift-ready)::after,body #root .top .nav button .
 body #root .match-portrait .invitation-badge{right:0;top:0}
 body #root .deck-card.pending-card{background:white!important}
 body #root :is(.inbox,.liked-grid)[aria-busy=true]{visibility:hidden}
-body #root>:is(.inbox,.likes-list,.settings-list){position:fixed;inset:var(--header-height) 0 var(--footer-height);height:auto;min-height:0;margin:0 auto;padding-block:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+body #root>:is(.inbox,.likes-list,.settings-list){position:fixed;inset:var(--header-height) 0 var(--footer-height);height:auto;min-height:0;margin:0 auto;padding-block:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior-y:none;-webkit-overflow-scrolling:touch}
 body #root :is(.inbox,.likes-list,.settings-list) button *{touch-action:pan-y!important}
 body #root .conversation{bottom:auto;overflow:hidden}
-body #root .conversation .chat-body{overflow-y:scroll;overscroll-behavior-y:contain;touch-action:pan-y}
-body #root .chat-body::before{content:'';display:block;top:0;left:0;width:1px;height:calc(100% + 1px);position:absolute;pointer-events:none}
+body #root .conversation .chat-body{overflow-y:scroll;overscroll-behavior-y:none;touch-action:pan-y}
+
 body #root .conversation .chat-body{position:relative}
 body #root .conversation .chat-form{position:relative;z-index:3;will-change:transform;transition:none!important;transform:translate3d(0,calc(-1 * var(--keyboard-lift,0px)),0);padding-block:8px calc(8px + env(safe-area-inset-bottom))}
 body #root .conversation .chat-form :is(button.btn,button.chat-calendar){box-sizing:border-box;flex:0 0 var(--ui-hit);width:var(--ui-hit);height:var(--ui-hit);min-width:var(--ui-hit);min-height:var(--ui-hit);padding:0;border-radius:50%}
@@ -2055,13 +2055,17 @@ body #root .conversation .chat-body::after{content:"";position:absolute;top:100%
 body #root .conversation .chat-body>:last-child:not(.chat-greeting){margin-bottom:var(--keyboard-lift,0px)}
 body #root .deck-empty.caught{grid-template-rows:minmax(0,1fr)}
 body #root .deck-empty.caught button.invite{width:min(100%,270px)}
-body #root .deck-empty.caught button.revisit{margin-top:10px}
+body #root .deck-empty.caught button.invite + button.invite{margin-top:10px}
+@media (hover:hover) and (pointer:fine){
+ body #root .deck-empty.caught button.invite:hover:not(:active){background:#d6d9df}
+}
+body #root .deck-empty.caught button.invite:active{background:#c4c8d0}
 body #root>.inbox{display:block;box-sizing:border-box;overflow-anchor:none;scroll-padding-top:0}
 body #root>.inbox :is(.dates-list,.conversation-list){display:grid;grid-template-columns:minmax(0,1fr);align-content:start;margin:0;padding:0;height:auto}
 body #root>.inbox .dates-list+.conversation-list{margin-top:20px}
 body #root>.inbox :is(.dates-list,.conversation-list)>h2{margin:0 0 10px;padding:0}
 body #root>.edit-head{position:fixed;top:var(--page-offset,0px);left:0;right:0;z-index:20;height:var(--header-height);background:white}
-body #root>.edit-head+.profile-editor{position:fixed;inset:calc(var(--header-height) + var(--page-offset,0px)) 0 auto;height:calc(var(--layout-height,100dvh) - var(--header-height));overflow-y:auto;overscroll-behavior:contain}
+body #root>.edit-head+.profile-editor{position:fixed;inset:calc(var(--header-height) + var(--page-offset,0px)) 0 auto;height:calc(var(--layout-height,100dvh) - var(--header-height));overflow-y:auto;overscroll-behavior:none}
 body #root>.entry:has(#auth-form),body #root>.signup-flow{top:var(--page-offset,0px);height:var(--layout-height,100dvh)}
 body #root>.signup-flow #setup-form,body #root>.entry:has(#auth-form) #auth-form{min-height:0;overflow-y:auto}
 body #root>.signup-flow #setup-form .wizard-page{flex-shrink:0}
@@ -2091,11 +2095,11 @@ body #root .entry.philosophy section{flex:1;overflow:auto}
 body #root :is(.entry,.signup-flow) .step-buttons{margin:0;gap:12px;height:auto;width:100%;align-self:stretch}
 body #root :is(.entry,.signup-flow) .step-buttons button.btn{height:54px;min-height:54px;border-radius:16px;font-size:16px;font-weight:700}
 body #root .entry #auth-form{gap:14px;align-content:start}
-body #root :is(.entry,.signup-flow) :is(#setup-form,#auth-form){overflow-anchor:none;overscroll-behavior:contain}
+body #root :is(.entry,.signup-flow) :is(#setup-form,#auth-form){overflow-anchor:none;overscroll-behavior:none}
 body #root .entry footer{margin-top:auto;padding-top:12px}
 body #root>.entry:has(#auth-form){overflow:hidden}
 body #root>.entry:has(#auth-form) #auth-form{flex:none;overflow:visible}
-body #root .entry .login-content{min-height:0;overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none;padding:3px;margin:-3px}
+body #root .entry .login-content{min-height:0;overflow-y:auto;overscroll-behavior:none;overflow-anchor:none;padding:3px;margin:-3px}
 body #root .entry .login-content::after{content:"";display:block;flex:none;height:var(--keyboard-cover,0px)}
 
 body #root .signup-flow #setup-form:focus-within{scroll-padding-bottom:var(--keyboard-cover,0px)}
@@ -2114,17 +2118,20 @@ body #root>.settings-head+.app.settings-list{
 }
 body #root>.app.likes-list{
  display:block;padding-block:0;overflow-y:scroll;overflow-x:hidden;overflow-anchor:none;
- overscroll-behavior-y:contain;scroll-behavior:auto;touch-action:pan-y
+ overscroll-behavior-y:none;scroll-behavior:auto;touch-action:pan-y
 }
-body #root>.app.likes-list>.discover-layout{display:block;height:auto;min-height:calc(100% + 1px);overflow:visible}
+body #root>.app.likes-list>.discover-layout{display:block;height:auto;min-height:100%;overflow:visible}
 body #root>.app.likes-list .liked-grid{touch-action:pan-y;overflow:visible}
 @media(max-width:360px){body #root .top>.tab-title{gap:5px;font-size:20px}}
 
 body #root :is(.philosophy,.signup-flow) :is(.entry-head,.setup-header) .brand-mark{color:var(--berry);width:var(--ui-icon);height:var(--ui-icon);flex:none;margin-left:auto}
 body #root .deck-actions button.deck-edit svg.ui-glyph{scale:.91!important}
 body #root>.app.inbox{scroll-behavior:auto}
-body #root>.inbox>.inbox-content{min-height:calc(100% + 1px)}
+body #root>.inbox>.inbox-content{min-height:100%}
 body :is(.meetup-card,.chat-body,.settings-list,.likes-list,.profile-editor) button,body button[data-action="confirm-meetup-response"]{touch-action:pan-y!important}
+/* Keep a new gesture on the current surface, including during momentum. */
+#root *,#overlay *{overscroll-behavior-y:none}
+html:has(#root > :is(.inbox,.likes-list,.settings-list,.conversation,.profile-editor)),body:has(#root > :is(.inbox,.likes-list,.settings-list,.conversation,.profile-editor)){overflow:hidden}
 /* FoodDate typeface
 Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
 
@@ -2662,7 +2669,7 @@ function bindPicker(id,model,onChange){
 function setupBreak(id,title){
  return editing?'':`</section><section class="setup-section" aria-labelledby="setup-${id}"><h2 id="setup-${id}">${title}</h2>`;
 }
-function renderSetup(){const scroll=root.querySelector('.setup')?window.scrollY:0;root.innerHTML=`${editing?`<header class="conversation-head settings-head edit-head"><button type="button" class="thread-back" data-action="cancel-edit" aria-label="Back to settings">${rowArrow}</button><h1>Edit profile</h1></header><main class="setup single-setup profile-editor">`:`<main class="setup single-setup signup-flow"><div class="setup-header entry-head">${entryHeader('exit-setup','Create your profile')}</div>`}<form id="setup-form" novalidate>${signupOpen&&!user?`<section class="setup-section" aria-labelledby="setup-account"><h2 id="setup-account">Account</h2><div class="field"><label for="signup-email">Email address</label><input id="signup-email" autocapitalize="none" spellcheck="false" data-credential="email" type="email" autocomplete="email" value="${E(credentials.email)}" placeholder="Email address" required></div><div class="field"><label for="signup-password">Password</label><div class="password-wrap"><input id="signup-password" data-credential="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required><button type="button" data-action="reveal" aria-controls="signup-password" aria-label="Show password" aria-pressed="false">Show</button></div></div></section>`:''}<section class="setup-section" aria-labelledby="setup-photos"><h2 id="setup-photos">Photos</h2>${editing?'':'<div class="field-label">Add 3 profile photos</div>'}<div class="photos">${[0,1,2].map(i=>`<div class="photo-slot" ${draft.photos[i]?'':'data-action="photo"'} data-index="${i}" ${draft.photos[i]?'':'role="button" tabindex="0"'}>${draft.photos[i]?`<img data-await-photo decoding="async" src="${imgURL(draft.photos[i])}" alt="Profile photo ${i+1}"><button type="button" class="replace-photo" data-action="photo" data-index="${i}" aria-label="Replace photo ${i+1}">${glyph('edit')}</button>`:'<span class="plus">+</span><span>Add photo</span>'}</div>`).join('')}</div><input id="photo-input" type="file" accept="image/*" hidden></section><section class="setup-section" aria-labelledby="setup-about"><h2 id="setup-about">About you</h2>${setupField('name','First name','text','maxlength="40" autocomplete="given-name"')}<div class="field"><label for="birthdate">Date of birth</label><input id="birthdate" type="date" autocomplete="bday" data-field="birthdate" min="${birthLimit(121,1)}" max="${birthLimit(18)}" value="${E(draft.birthdate||'')}" aria-describedby="age-hint" required><small class="muted" id="age-hint" aria-live="polite">${birthHint(draft.birthdate)}</small></div>${editing?'<div class="field-label">Gender</div>':setupBreak('gender','Gender')}${choice('gender',Object.fromEntries(Object.entries(genderLabels).filter(([k])=>k!=='all')))}</section><section class="setup-section" aria-labelledby="setup-food"><h2 id="setup-food">Food &amp; drink</h2><div class="field"><label for="favorite-food">What is your favourite food?</label><textarea id="favorite-food" data-field="favoriteFood" class="food-textarea" maxlength="1000" placeholder="I love homemade pasta, sushi and a good coffee…" rows="4">${E((draft.likes||[]).join(', '))}</textarea></div><div class="field"><label for="disliked-food">What food do you not like at all?</label><textarea id="disliked-food" data-field="dislikedFood" class="food-textarea" maxlength="1000" placeholder="Seafood, mushrooms, olives…" rows="4">${E((draft.dislikes||[]).join(', '))}</textarea></div></section><section class="setup-section" aria-labelledby="setup-dating"><h2 id="setup-dating">${editing?'Dating preferences':'Location'}</h2>${locationField('country')}${locationField('city')}${setupBreak('pay','The bill')}<div class="field-label">Who should pay for the date?</div>${choice('pay',payLabels)}${setupBreak('want','Dating preferences')}<div class="field-label">Who would you like to date?</div>${choice('want',genderLabels)}</section>${signupOpen&&!user?`<section class="setup-section" aria-labelledby="setup-confirm"><h2 id="setup-confirm">Almost there</h2><div class="consent"><input id="signup-consent" type="checkbox" data-credential="consent" aria-labelledby="signup-consent-text" ${credentials.consent?'checked':''} required><span id="signup-consent-text"><label for="signup-consent">I am 18 or older and agree to the</label> <button type="button" class="safety-link" data-action="legal" data-value="terms">terms</button> <label for="signup-consent">and acknowledge the</label> <button type="button" class="safety-link" data-action="legal" data-value="privacy">privacy policy</button>.</span></div></section>`:''}<div id="notice" class="notice" role="alert"></div><button type="submit" class="btn full setup-submit">${editing?'Save changes':signupOpen&&!user?'Create account':'Start discovering'}</button></form></main>`;if(!editing){
+function renderSetup(){const scroll=root.querySelector('.profile-editor')?.scrollTop||0;root.innerHTML=`${editing?`<header class="conversation-head settings-head edit-head"><button type="button" class="thread-back" data-action="cancel-edit" aria-label="Back to settings">${rowArrow}</button><h1>Edit profile</h1></header><main class="setup single-setup profile-editor">`:`<main class="setup single-setup signup-flow"><div class="setup-header entry-head">${entryHeader('exit-setup','Create your profile')}</div>`}<form id="setup-form" novalidate>${signupOpen&&!user?`<section class="setup-section" aria-labelledby="setup-account"><h2 id="setup-account">Account</h2><div class="field"><label for="signup-email">Email address</label><input id="signup-email" autocapitalize="none" spellcheck="false" data-credential="email" type="email" autocomplete="email" value="${E(credentials.email)}" placeholder="Email address" required></div><div class="field"><label for="signup-password">Password</label><div class="password-wrap"><input id="signup-password" data-credential="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required><button type="button" data-action="reveal" aria-controls="signup-password" aria-label="Show password" aria-pressed="false">Show</button></div></div></section>`:''}<section class="setup-section" aria-labelledby="setup-photos"><h2 id="setup-photos">Photos</h2>${editing?'':'<div class="field-label">Add 3 profile photos</div>'}<div class="photos">${[0,1,2].map(i=>`<div class="photo-slot" ${draft.photos[i]?'':'data-action="photo"'} data-index="${i}" ${draft.photos[i]?'':'role="button" tabindex="0"'}>${draft.photos[i]?`<img data-await-photo decoding="async" src="${imgURL(draft.photos[i])}" alt="Profile photo ${i+1}"><button type="button" class="replace-photo" data-action="photo" data-index="${i}" aria-label="Replace photo ${i+1}">${glyph('edit')}</button>`:'<span class="plus">+</span><span>Add photo</span>'}</div>`).join('')}</div><input id="photo-input" type="file" accept="image/*" hidden></section><section class="setup-section" aria-labelledby="setup-about"><h2 id="setup-about">About you</h2>${setupField('name','First name','text','maxlength="40" autocomplete="given-name"')}<div class="field"><label for="birthdate">Date of birth</label><input id="birthdate" type="date" autocomplete="bday" data-field="birthdate" min="${birthLimit(121,1)}" max="${birthLimit(18)}" value="${E(draft.birthdate||'')}" aria-describedby="age-hint" required><small class="muted" id="age-hint" aria-live="polite">${birthHint(draft.birthdate)}</small></div>${editing?'<div class="field-label">Gender</div>':setupBreak('gender','Gender')}${choice('gender',Object.fromEntries(Object.entries(genderLabels).filter(([k])=>k!=='all')))}</section><section class="setup-section" aria-labelledby="setup-food"><h2 id="setup-food">Food &amp; drink</h2><div class="field"><label for="favorite-food">What is your favourite food?</label><textarea id="favorite-food" data-field="favoriteFood" class="food-textarea" maxlength="1000" placeholder="I love homemade pasta, sushi and a good coffee…" rows="4">${E((draft.likes||[]).join(', '))}</textarea></div><div class="field"><label for="disliked-food">What food do you not like at all?</label><textarea id="disliked-food" data-field="dislikedFood" class="food-textarea" maxlength="1000" placeholder="Seafood, mushrooms, olives…" rows="4">${E((draft.dislikes||[]).join(', '))}</textarea></div></section><section class="setup-section" aria-labelledby="setup-dating"><h2 id="setup-dating">${editing?'Dating preferences':'Location'}</h2>${locationField('country')}${locationField('city')}${setupBreak('pay','The bill')}<div class="field-label">Who should pay for the date?</div>${choice('pay',payLabels)}${setupBreak('want','Dating preferences')}<div class="field-label">Who would you like to date?</div>${choice('want',genderLabels)}</section>${signupOpen&&!user?`<section class="setup-section" aria-labelledby="setup-confirm"><h2 id="setup-confirm">Almost there</h2><div class="consent"><input id="signup-consent" type="checkbox" data-credential="consent" aria-labelledby="signup-consent-text" ${credentials.consent?'checked':''} required><span id="signup-consent-text"><label for="signup-consent">I am 18 or older and agree to the</label> <button type="button" class="safety-link" data-action="legal" data-value="terms">terms</button> <label for="signup-consent">and acknowledge the</label> <button type="button" class="safety-link" data-action="legal" data-value="privacy">privacy policy</button>.</span></div></section>`:''}<div id="notice" class="notice" role="alert"></div><button type="submit" class="btn full setup-submit">${editing?'Save changes':signupOpen&&!user?'Create account':'Start discovering'}</button></form></main>`;if(!editing){
  const form=root.querySelector('#setup-form');
  // Keep the signup order consistent with validation, including after a photo update.
  form.querySelector('#setup-food').parentElement.before(form.querySelector('#setup-photos').parentElement);
@@ -2679,7 +2686,7 @@ function renderSetup(){const scroll=root.querySelector('.setup')?window.scrollY:
   });
  });
 }
-bindLocations();syncSignupPage();const pass=root.querySelector('#signup-password');if(pass)pass.value=credentials.password;if(scroll)window.scrollTo(0,scroll)}
+bindLocations();syncSignupPage();const pass=root.querySelector('#signup-password');if(pass)pass.value=credentials.password;if(scroll&&editing)root.querySelector('.profile-editor').scrollTop=scroll}
 function validateSetup(){if(signupOpen&&!user){const email=document.getElementById('signup-email');credentials.email=email.value;credentials.password=document.getElementById('signup-password').value;if(!credentials.email.trim()||!email?.validity.valid)return ['Enter a valid email address.','#signup-email'];if(credentials.password.length<8)return ['Choose a password with at least 8 characters.','#signup-password'];}if(draft.name.trim().length>40)return ['Use up to 40 characters for your name.','#name'];if(!draft.name.trim())return ['Enter your first name.','#name'];if(!validBirthdate(draft.birthdate))return ['Enter a valid birthdate. You must be 18 to 120 years old.','#birthdate'];if(!draft.gender)return ['Choose your gender.','[data-field="gender"]'];if(draft.photos.length!==3)return ['Add all 3 profile photos.','.photo-slot[data-action]'];if(!(draft.likes||[]).some(x=>x.trim()))return ['Tell us what you like to eat or drink.','#favorite-food'];if(draft.likes.join(', ').trim()===draft.dislikes.join(', ').trim())return ['Choose different foods for likes and dislikes.','#favorite-food'];if(!countries.includes(draft.country)||document.getElementById('country').value!==draft.country)return ['Select a country from the list.','#country'];if(draft.city.trim().length>80)return ['Use up to 80 characters for your city.','#city'];if(!draft.city.trim())return ['Select a city from the dropdown.','#city'];if(!draft.pay)return ['Choose your payment preference.','[data-field="pay"]'];if(!draft.want)return ['Choose who you would like to date.','[data-field="want"]'];if(signupOpen&&!user&&!credentials.consent)return ['Confirm your age and acknowledge the terms and privacy policy.','#signup-consent'];return null}
 function setupError(msg,selector){error(msg);toast(msg);const field=document.querySelector(selector);if(field){
  if(editing)field.scrollIntoView({block:'center'});
@@ -3302,7 +3309,7 @@ function renderDeck(person,ready,own=false){
    ${glyph('share')}
    Invite friends
   </button>
-  <button type="button" class="btn secondary invite revisit" data-action="refresh-passes">See passed profiles</button></div>`;
+  <button type="button" class="btn secondary invite" data-action="refresh-passes">See passed profiles</button></div>`;
   root.querySelector('.deck-actions').remove();
   return;
  }
@@ -3483,11 +3490,15 @@ function renderDiscover(keepHeading=false){
   return;
  }
  const html=`${top()}<main class="app discover-page likes-list"><div class="discover-layout"><section>${profile?.moderation_status==='approved'?likesPanel():'<section class="status-panel"><h2>Account suspended</h2></section>'}</section></div></main>`;
- const main=keepHeading&&root.querySelector('.discover-page');
+ const main=root.querySelector('.likes-list')||(keepHeading&&root.querySelector('.discover-page'));
  if(main){
   const template=document.createElement('template');template.innerHTML=html;
   main.classList.remove('has-candidate');main.classList.add('likes-list');
+  const offset=main.scrollTop;
   main.querySelector('.discover-layout').replaceWith(template.content.querySelector('.discover-layout'));
+  if(offset>0&&main.scrollTop!==offset)main.scrollTop=offset;
+  const header=root.querySelector('.top');
+  if(header)header.outerHTML=top();
  }else root.innerHTML=html;
  previewObserver.disconnect();
  const previews=[];
@@ -4854,7 +4865,10 @@ case'philosophy-back':renderPhilosophy();break;case'exit-setup':if(setupBusy)bre
 
 case'edit':editOrigin=page;closeDialog();page='edit';editing=true;draft=structuredClone(profile);step=0;renderSetup();window.scrollTo(0,0);break;case'cancel-edit':if(setupBusy)break;editing=false;draft=structuredClone(profile);if(editOrigin==='profile'){await navigate('profile');break}page='settings';renderSettings();window.scrollTo(0,0);break;case'refresh-passes':case'refresh':{
  const owner=user?.id;
- b.disabled=true;const label=b.textContent;b.textContent='Checking…';
+ if(b.getAttribute('aria-busy')==='true')break;
+ const label=b.textContent;
+ b.setAttribute('aria-busy','true');
+ if(a==='refresh'){b.disabled=true;b.textContent='Checking…'}
  try{
   if(a==='refresh-passes'){if(page!=='discover')break;await Promise.all([...pendingPasses]);if(page!=='discover'||owner!==user?.id)break;await rpc('reset_discovery_passes');tabState.delete('discover');}
   if(page!=='discover'||!user||user.id!==owner||editing)return;
@@ -4864,7 +4878,10 @@ case'edit':editOrigin=page;closeDialog();page='edit';editing=true;draft=structur
    if(a==='refresh-passes'&&root.querySelector('.deck-empty.caught'))toast('No passed profiles to show right now.');
   }
  }
- finally{b.disabled=false;b.textContent=label}break}case'close-dialog':closeDialog();break;case'match-chat':afterMatch=null;closeDialog();const opening=navigate('matches');if(!matches.some(m=>m.id===v))await opening;await openMatch(v);break;case'view-match':viewMatchProfile();break;
+ finally{
+  b.removeAttribute('aria-busy');
+  if(a==='refresh'){b.disabled=false;b.textContent=label}
+ }break}case'close-dialog':closeDialog();break;case'match-chat':afterMatch=null;closeDialog();const opening=navigate('matches');if(!matches.some(m=>m.id===v))await opening;await openMatch(v);break;case'view-match':viewMatchProfile();break;
 case'more-likes':likesShown+=20;renderDiscover();break;
 case'invite-friends':{
  const url='https://fooddate.app/';
