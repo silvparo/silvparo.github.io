@@ -147,9 +147,12 @@ body{font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45}h1,h
 .usage-control input{width:20px;height:20px;accent-color:var(--red);margin:0}
 .reward-content{padding:0 20px 20px;overflow-wrap:anywhere}
 .reward-content h3{font-size:16px;margin:16px 0 10px}
-#reward-form .input{width:100%;margin:8px 0 12px}
-#reward-form [role=status]:not(:empty){margin-top:10px;color:var(--red)}
-#reward-history,#reward-form [role=status]{font-size:14px;line-height:1.45}
+.double-likes{margin-top:20px;text-align:left}
+.double-likes h3{margin:0;font-size:18px}
+.double-likes p{font-size:14px;color:var(--muted);line-height:1.4;margin:8px 0 12px}
+.double-likes>div{display:flex;justify-content:space-between;gap:8px}
+.double-likes>div button{font-size:14px;color:var(--red);min-height:44px;background:transparent;border:0;padding:0}
+#reward-history{font-size:14px;line-height:1.45}
 #reward-history article{background:#f6f6f8;padding:14px;border-radius:16px;margin-top:8px}
 #reward-history p{margin:4px 0;color:#626272}
 #feedback-form textarea{display:block;width:100%;min-height:160px;resize:vertical;margin:10px 0 16px}
@@ -2681,6 +2684,13 @@ window.playResult=async(status,sku,purchase)=>{
   if(owner!==user?.id)return;
   await fetchQuota();
   if(owner!==user?.id)return;
+  if([doubleSKU,annualSKU].includes(result.sku)){
+   if(overlay.querySelector('#reward-history'))await showRewards();
+   const panel=overlay.querySelector('.plus-content');
+   if(panel&&!panel.querySelector('.waiting-prices'))panel.innerHTML=planCard();
+   if(action==='restore')toast(quota?.gift===10?'Double Likes restored.':'No active subscription found.');
+   return;
+  }
   tabState.delete('likes');
   if(overlay.querySelector('.plus-content'))closeDialog();
   if(page==='likes')await navigate('likes');
@@ -2689,24 +2699,32 @@ window.playResult=async(status,sku,purchase)=>{
  }catch{if(owner===user?.id)toast('Couldn’t verify your purchase. Reopen Shop to retry.')}
  finally{storeBusy=false;const b=overlay.querySelector('[data-action=google-pass]');if(b)b.disabled=!playReady||!storePrices[storeSKU(chosenPlan)]}
 };
-async function applePass(action,button){
+async function applePass(action,button,subscription=null){
  if(!appleClient||!user||storeBusy||!profile)return;
- const owner=user.id,sku=storeSKU(chosenPlan);
- if(action==='buy'&&(!storePrices[sku]||hasPlus()))return;
+ const owner=user.id,sku=subscription||storeSKU(chosenPlan);
+ if(action==='buy'&&(!storePrices[sku]||hasPlus()||(subscription&&Date.parse(quota?.double_until)>Date.now())))return;
  const args={owner:review?owner.replace(/^review-/, ''):owner,review:review?'yes':'no',sku};
  const call=(method,data)=>window.flutter_inappwebview.callHandler('fooddateStore',method,data);
  storeBusy=true;recoveringPurchases=action==='recover';
  if(button)button.disabled=true;
  try{
   const result=await call(action,args);
-  if(owner!==user?.id||!result||result==='cancelled')return;
+  if(owner!==user?.id)return;
+  if(action==='redeem'){
+   if(result==='closed')syncOfferPending=true;
+   else toast(result==='unsupported'?'Offer codes require iOS 16.3 or later.':'Could not open the App Store.');
+   return;
+  }
+  if(action==='restore'&&!result)return toast('No subscription found.');
+  if(!result||result==='cancelled')return;
   if(result==='sandbox')return toast('This purchase requires TestFlight or the Apple sandbox.');
   if(result==='pending')return toast('Apple is waiting for purchase approval.');
   if(!result.jws)return toast('App Store purchase unavailable. Check your connection and try again.');
   if(owner!==user?.id)return;
   if(review){
    if(!result.sandbox||!result.id)throw Error();
-   review.creditApple(result.id,result.sku);
+   if([doubleSKU,annualSKU].includes(result.sku))review.doubleUntil=result.expiration;
+   else review.creditApple(result.id,result.sku);
   }else if(result.sandbox){
    await call('finish',{...args,id:result.id});
    if(button?.isConnected)toast('Test purchase complete. Use review mode for test likes.');
@@ -2720,13 +2738,20 @@ async function applePass(action,button){
   if(owner!==user?.id)return;
   await fetchQuota();
   if(owner!==user?.id)return;
+  if([doubleSKU,annualSKU].includes(result.sku)){
+   if(overlay.querySelector('#reward-history'))await showRewards();
+   const panel=overlay.querySelector('.plus-content');
+   if(panel&&!panel.querySelector('.waiting-prices'))panel.innerHTML=planCard();
+   if(action==='restore')toast(quota?.gift===10?'Double Likes restored.':'No active subscription found.');
+   return;
+  }
   tabState.delete('likes');
   if(overlay.querySelector('.plus-content'))closeDialog();
   if(page==='likes')await navigate('likes');
   if(page==='settings')renderSettings();
   toast('Purchase confirmed.');
- }catch{if(action==='buy')toast('Couldn’t confirm this purchase. Reopen Shop to retry verification.')}
- finally{storeBusy=false;recoveringPurchases=false;if(button)button.disabled=!storePrices[storeSKU(chosenPlan)]}
+ }catch{if(['restore','buy'].includes(action))toast('Couldn’t confirm this purchase. Reopen Shop to retry verification.')}
+ finally{storeBusy=false;recoveringPurchases=false;if(button)button.disabled=false;const shopPanel=overlay.querySelector('.plus-content');if(shopPanel&&!shopPanel.querySelector('.waiting-prices')&&shopPanel.querySelector('.double-likes'))shopPanel.innerHTML=planCard();if(syncOfferPending){syncOfferPending=false;queueMicrotask(window.syncAppleOffer)}}
 }
 function priceLabel(i){
  const [term,amount]=previewPlans[i];
@@ -2766,7 +2791,7 @@ function planCard(){
  const available=!storeBusy&&!checkingOut&&quota&&(!review||appleClient)&&(nativeApp?storePrices[storeSKU(chosenPlan)]&&(appleClient||playReady):checkoutReady);
  const action=appleClient?'apple-pass':nativeApp?'google-pass':'buy-premium';
  return `<section class="pass-card heart-shop"><div class="plan-options" role="group" aria-label="Like packs">${options}</div>
- <button class="btn full" data-action="${action}" ${available?`aria-label="Buy ${previewPlans[chosenPlan][0]} likes for ${E(priceLabel(chosenPlan))}"`:'disabled'}>${available?`<span>Buy</span><span class="buy-count">${icon('heart')}${previewPlans[chosenPlan][0]}</span><span>for ${E(priceLabel(chosenPlan))}</span>`:review&&!nativeApp?'Sign in to buy likes':review&&androidClient?'Preview only':'Purchases unavailable'}</button></section>`;
+ <button class="btn full" data-action="${action}" ${available?`aria-label="Buy ${previewPlans[chosenPlan][0]} likes for ${E(priceLabel(chosenPlan))}"`:'disabled'}>${available?`<span>Buy</span><span class="buy-count">${icon('heart')}${previewPlans[chosenPlan][0]}</span><span>for ${E(priceLabel(chosenPlan))}</span>`:review&&!nativeApp?'Sign in to buy likes':review&&androidClient?'Preview only':'Purchases unavailable'}</button></section>${doublePanel()}`;
 }
 async function checkCheckout(){
  if(review){checkoutReady=false;return}
@@ -2791,7 +2816,7 @@ async function openPremium(limitReached=false){
  const current=()=>owner===user?.id&&origin===page&&request===premiumRequest&&root.firstElementChild===screen;
  if(nativeApp&&!hasPlus()){
   const prices=loadStorePrices();
-  if(appleClient)await applePass('recover');
+  if(appleClient){await applePass('recover');await applePass('entitlement')}
   if(androidClient){
    playReady=false;
    if(!review)try{
@@ -3707,7 +3732,7 @@ function syncSignupPage(){
  track.innerHTML=sections.map((_,i)=>i<=signupPage?'<i class="done"></i>':'<i></i>').join('');
 }
 function startSignup(){signupPage=0;signupOpen=true;credentials={email:'',password:'',consent:false};draft=blank();editing=false;renderSetup();window.scrollTo(0,0)}
-async function loadProfile(){signupPage=0;clearTabs();{const {data,error:e}=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();if(e)throw e;profile=data||null}draft=profile?structuredClone(profile):pendingFor(user.email)||blank();step=0;editing=false;signupOpen=false;page='discover';if(profile){if(appleClient)void applePass("recover");if(androidClient)void playCall('recover').catch(()=>{});syncDevice("refresh").catch(()=>{});if(pendingFor(user.email))clearPending();pendingTab('discover');const seq=navSequence;await loadCandidates();if(seq!==navSequence)return}else if(pendingFor(user.email)){try{await saveProfile();return}catch(e){renderSetup();error('Account verified. Finish saving your profile: '+e.message);return}}render()}
+async function loadProfile(){signupPage=0;clearTabs();{const {data,error:e}=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();if(e)throw e;profile=data||null}draft=profile?structuredClone(profile):pendingFor(user.email)||blank();step=0;editing=false;signupOpen=false;page='discover';if(profile){if(appleClient)void applePass('recover').then(window.syncAppleOffer);if(androidClient)void playCall('recover').catch(()=>{});syncDevice("refresh").catch(()=>{});if(pendingFor(user.email))clearPending();pendingTab('discover');const seq=navSequence;await loadCandidates();if(seq!==navSequence)return}else if(pendingFor(user.email)){try{await saveProfile();return}catch(e){renderSetup();error('Account verified. Finish saving your profile: '+e.message);return}}render()}
 // A local, disposable store-review session. No Supabase identity, mail, messages or purchases.
 const reviewerEmail='review@fooddate.example';
 let review=null;
@@ -3760,7 +3785,7 @@ async function openReviewTab(saved){clearTabs();
  };
  function reviewWallet(claim=false,spend=false){
   const wallet=JSON.parse(localStorage.getItem(likeKey)||'{"balance":0}');
-  const gift=5;
+  const gift=Date.parse(state.doubleUntil)>Date.now()?10:5;
   const awarded=claim&&(!wallet.reset||Date.now()>=wallet.reset);
   if(awarded){
    wallet.balance+=gift;
@@ -3774,7 +3799,7 @@ async function openReviewTab(saved){clearTabs();
    }
   }else if(spend){if(!wallet.balance)throw Error('Daily like limit reached');wallet.balance--}
   if(claim||spend)localStorage.setItem(likeKey,JSON.stringify(wallet));
-  return {balance:wallet.balance,awarded,amount:awarded?gift:0,gift,claimable:!wallet.reset||Date.now()>=wallet.reset,reset:new Date(wallet.reset||0).toISOString()};
+  return {double_until:state.doubleUntil,balance:wallet.balance,awarded,amount:awarded?gift:0,gift,claimable:!wallet.reset||Date.now()>=wallet.reset,reset:new Date(wallet.reset||0).toISOString()};
 
  }
  const thread=(person,lines,minutes)=>{
@@ -4535,40 +4560,39 @@ async function sendFeedback(form){
  }catch{toast('Couldn’t send feedback. Please try again.')}
  finally{field.readOnly=false}
 }
+const doubleSKU='fooddate_double_likes_month',annualSKU='fooddate_double_likes_year';
+let syncOfferPending=false;
+window.syncAppleOffer=()=>{
+ if(!appleClient||!profile||!user)return;
+ if(storeBusy){syncOfferPending=true;return}
+ void applePass('entitlement');
+};
+function doublePanel(){
+ if(!appleClient)return '';
+ const price=storePrices[doubleSKU],annual=storePrices[annualSKU],active=Date.parse(quota?.double_until)>Date.now();
+ const cta=active?'Active until '+new Date(quota.double_until).toLocaleDateString():price?'Subscribe · '+E(price)+' / month':'Currently unavailable';
+ return `<section class="double-likes"><h3>Double Likes</h3>
+ <p>Claim 10 likes instead of 5 every 24 hours.</p>
+ <button class="btn full" data-action="double-subscribe" ${!price||active?'disabled':''}>${cta}</button>
+ ${active?'':'<button class="btn full" style="margin-top:8px" data-value="annual" data-action="double-subscribe" '+(annual?'':'disabled')+'>'+(annual?'Subscribe · '+E(annual)+' / year':'Annual plan unavailable')+'</button>'}
+ <p>Subscriptions renew automatically unless cancelled in App Store settings at least 24 hours before renewal.</p>
+ <p>One-year offer codes renew at ${price?E(price):"the App Store price"} per month after the free year unless cancelled.</p><div><button data-action="apple-redeem">Redeem offer code</button><button data-action="apple-restore">Restore purchases</button></div>
+ <div><button data-action="legal" data-value="terms">Terms of use</button><button data-action="legal" data-value="privacy">Privacy policy</button></div></section>`;
+}
 function rewardSettings(){
  if(review)return '';
- return '<section class="settings-group"><h2>Community rewards</h2>'+settingsRow(nativeApp?'Your rewards':'Redeem a code','rewards')+'</section>';
-}
-function rewardHistory(list,items){
- list.innerHTML=items.length?items.map(item=>{
-  const date=value=>new Date(value).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
-  const name=item.perk==='double_gift'?'Double daily gift':'Unlimited likes';
-  const status=item.expires?(item.active?'Until ':'Expired ')+date(item.expires):'Lifetime';
-  return '<article><strong>'+name+'</strong><p>'+E(item.code)+' · '+E(date(item.redeemed))+'</p><span>'+E(status)+'</span></article>';
- }).join(''):'No codes redeemed yet.';
+ return '<section class="settings-group"><h2>Community rewards</h2>'+settingsRow('Your rewards','rewards')+'</section>';
 }
 async function showRewards(){
  dialog(optionsHeader('Community rewards')+`<div class="reward-content">
- ${nativeApp?'':'<form id="reward-form"><label class="field" for="reward-code">Community code</label><input class="input" id="reward-code" required maxlength="48" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter code"><button class="btn full" type="submit">Redeem</button><div role="status"></div></form>'}
- <h3>Redeemed codes</h3><div id="reward-history">Loading…</div></div>`);
+ ${appleClient?'<button class="btn full" data-action="premium">View Double Likes offers</button>':''}
+ <h3>Redeemed offers</h3><div id="reward-history">Loading…</div></div>`);
  const list=overlay.querySelector('#reward-history');
- try{const items=await rpc('my_rewards');if(!list.dataset.updated)rewardHistory(list,items)}
- catch{if(!list.dataset.updated)list.textContent='Could not load rewards. Reopen to retry.'}
-}
-async function redeemReward(form){
- const owner=user.id,input=form.querySelector('input'),status=form.querySelector('[role=status]'),list=overlay.querySelector('#reward-history');
- status.textContent='Checking code…';
  try{
-  const result=await rpc('redeem_reward',{input_code:input.value.trim()});
-  if(user?.id!==owner)return;
-  if(result.error){
-   status.textContent=({used:'You already redeemed this code.',active:'This benefit is already active. Your code was not used.',limit:'Try again in a minute.'})[result.error]||'This code is invalid or no longer available.';
-   return;
-  }
-  quotaRequest++;quota=result.wallet;syncWallet();
-  list.dataset.updated='1';rewardHistory(list,result.history);
-  input.value='';status.textContent='Reward activated.';
- }catch{status.textContent='Could not verify this code. Check your rewards and try again.'}
+  const items=await rpc('my_rewards');
+  const date=value=>new Date(value).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+  list.innerHTML=items.length?items.map(item=>'<article><strong>Double Likes</strong><p>App Store · '+E(date(item.redeemed))+'</p><span>'+(item.active?'Active until '+E(date(item.expires)):'Inactive')+'</span></article>').join(''):'No offers redeemed yet.';
+ }catch{list.textContent='Could not load rewards. Reopen to retry.'}
 }
 function renderSettings(checking=false){const scroll=root.querySelector('.settings-list')?.scrollTop||0;root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="nav" data-value="${settingsOrigin}" aria-label="Back">${rowArrow}</button><h1>Settings</h1></header><main class="app settings settings-list"><!--mobile-notice-->${membershipStatus(checking)}${rewardSettings()}${review?`<section class="settings-group"><h2>Test account</h2><p>Profiles, chats and dates are fictional. Nothing is sent to real members.${nativeApp?'':' No real charges are made.'} Signing in again starts fresh.</p>${settingsRow('Reset preview','reset-preview')}</section>`:''}${androidSettings()}<div class="settings-group"><h2>Account</h2><p class="muted small">${E(user.email||'')}</p>${settingsRow('Edit profile','edit')}${review?'':settingsRow('Change password','password')}</div><div class="settings-group"><h2>Privacy & safety</h2>${settingsRow('Blocked accounts','blocked')}${settingsRow('Privacy policy','legal','privacy')}${settingsRow('Terms & community guidelines','legal','terms')}${settingsRow('Help & support','legal','support')}</div><div class="settings-group">${settingsRow('Share feedback','feedback')}</div><div class="settings-group"><h2>Account management</h2>${settingsRow('Sign out','logout')}${settingsRow('Delete account permanently','delete-account','',true)}</div></main>`;root.querySelector('.settings-list').scrollTop=scroll}
 async function rpc(name,args={}){
@@ -4609,6 +4633,9 @@ case'retry-apple-catalog':{
  break;
 }
 case'google-pass':await startPlay(b);break;
+case'apple-redeem':await applePass('redeem',b);break;
+case'apple-restore':await applePass('restore',b);break;
+case'double-subscribe':await applePass('buy',b,b.dataset.value==='annual'?annualSKU:doubleSKU);break;
 case'apple-pass':await applePass('buy',b);break;
 case'reset-preview':
  if(review&&!storeBusy)dialog(`<h2>Reset preview?</h2><p>Restore the original profiles, likes, matches and chats. Your preview changes will be cleared.</p><button class="btn full" data-action="confirm-reset-preview">Reset preview</button><button class="btn full secondary" data-action="close-dialog">Cancel</button>`);
@@ -4715,7 +4742,7 @@ case'open-date':await openMatch(v);
  if(b.hasAttribute('data-invitation'))requestAnimationFrame(()=>{if(currentMatch===v)jumpToDate()});
  break;case'close-chat':currentMatch=null;generation++;messages=[];renderMatches();
  await loadMatches().catch(()=>{});if(page==='matches'&&!currentMatch)renderMatches();break;case'unmatch':dialog(`<h2>Remove this match?</h2><p>This permanently deletes the chat for both of you. You may see each other in Discover again.</p><div class="dialog-actions"><button class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" data-action="confirm-unmatch">Remove match</button></div>`);break;case'confirm-unmatch':b.disabled=true;try{await removeMatch()}finally{b.disabled=false}break}}catch(err){error(err.message||'Something went wrong.')}});
-document.addEventListener('submit',async e=>{e.preventDefault();const form=e.target;const btn=form.querySelector('button[type=submit]');if(btn?.disabled)return;if(btn)btn.disabled=true;try{if(form.id==='reward-form')await redeemReward(form);else if(form.id==='request-reset')await requestReset(form);else if(form.id==='finish-reset')await finishReset(form);else if(form.id==='feedback-form'){await sendFeedback(form)}else if(form.id==='location-form'){await applyFilters(form)}else if(form.id==='setup-form'){if(setupBusy||photoBusy){error('Please finish adding your photo first.');return}const invalid=validateSetup();
+document.addEventListener('submit',async e=>{e.preventDefault();const form=e.target;const btn=form.querySelector('button[type=submit]');if(btn?.disabled)return;if(btn)btn.disabled=true;try{if(form.id==='request-reset')await requestReset(form);else if(form.id==='finish-reset')await finishReset(form);else if(form.id==='feedback-form'){await sendFeedback(form)}else if(form.id==='location-form'){await applyFilters(form)}else if(form.id==='setup-form'){if(setupBusy||photoBusy){error('Please finish adding your photo first.');return}const invalid=validateSetup();
  if(!editing){
   const sections=[...form.querySelectorAll(':scope > .setup-section')];
   const field=invalid&&form.querySelector(invalid[1]);
