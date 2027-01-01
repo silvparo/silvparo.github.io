@@ -2011,7 +2011,7 @@ body #root :is(.avatar,.liked-person,.profile-photo):has(>img[data-await-photo])
 body #root .logo.wordmark:not(.tab-title){display:inline-flex;align-items:center;gap:.26em}
 body #root .logo.wordmark svg.brand-mark{width:var(--ui-icon);height:var(--ui-icon);color:inherit;animation:none!important}
 body #root .entry .brand-mark{color:var(--berry)}
-body #root .caught-content .brand-mark{width:48px;height:48px;color:white;margin-bottom:16px}
+body #root .caught-content .brand-mark{width:48px;height:48px;color:#000;margin-bottom:16px}
 body #root .deck-actions [aria-label=Pass] svg.ui-glyph,body #root .deck-confirm svg.pass-marker{stroke-width:2.6!important}
 body #root .locked-like .lock-symbol{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
 body #root .locked-like .unlock-inline{grid-row:2;position:relative}
@@ -2099,6 +2099,10 @@ body #root>.app.likes-list>.discover-layout{display:block;height:auto;min-height
 body #root>.app.likes-list .liked-grid{touch-action:pan-y;overflow:visible}
 @media(max-width:360px){body #root .top>.tab-title{gap:5px;font-size:20px}}
 
+body #root :is(.philosophy,.signup-flow) :is(.entry-head,.setup-header) .brand-mark{color:var(--berry);width:var(--ui-icon);height:var(--ui-icon);flex:none;margin-left:auto}
+body #root .deck-actions button.deck-edit svg.ui-glyph{scale:.91!important}
+body #root>.app.inbox{overscroll-behavior-y:none;overflow-anchor:none;scroll-behavior:auto}
+body :is(.meetup-card,.chat-body,.settings-list,.likes-list,.profile-editor) button,body button[data-action="confirm-meetup-response"]{touch-action:pan-y!important}
 </style>
 </head><body><div id="root"></div><div id="overlay"></div>
 <script>
@@ -2404,7 +2408,7 @@ function entryHeader(action,title,stepLabel=''){
 function entryBrand(){return `<div class="entry-brand">${brandMark()}FoodDate</div>`}
 function renderPhilosophy(){
  root.innerHTML=`<main class="entry philosophy">
- <header class="entry-head"><h1>Philosophy</h1></header><section>
+ <header class="entry-head"><h1>Philosophy</h1>${brandMark()}</header><section>
  <p>Food brings people together. We sit down with friends to catch up, cook for the people we love and share a meal when we have something to celebrate.</p>
  <p>We think it’s a lovely way to meet someone new, too. You pick a place, order something you like and spend a little time together.</p>
  <p>Maybe you split a pizza or share a slice of cake. Somewhere along the way, you start laughing, swapping stories and getting to know each other.</p>
@@ -2721,14 +2725,17 @@ function priceLabel(i){
  const [term,amount]=previewPlans[i];
  return nativeApp?storePrices[storeSKU(i)]||'Unavailable':'CHF '+amount;
 }
+let catalogRequest=0;
 async function loadStorePrices(){
  if(!nativeApp)return;
+ const request=++catalogRequest;
  try{
-  storePrices=await Promise.race([
+  const prices=await Promise.race([
    window.flutter_inappwebview.callHandler('fooddateCatalog'),
    new Promise(resolve=>setTimeout(()=>resolve({}),2500))
   ])||{};
- }catch{storePrices={}}
+  if(request===catalogRequest)storePrices=prices||{};
+ }catch{if(request===catalogRequest)storePrices={}}
 }
 function selectPlan(i){
  if((storeBusy&&!recoveringPurchases)||checkingOut||!previewPlans[i])return;
@@ -2763,6 +2770,13 @@ async function checkCheckout(){
  if(member===user?.id)checkoutReady=!error&&data?.heartPacks===true;
 }
 let premiumRequest=0;
+document.addEventListener('visibilitychange',async()=>{
+ if(document.hidden||!appleClient||storeBusy||!overlay.querySelector('.heart-shop')||overlay.querySelector('.waiting-prices'))return;
+ const panel=overlay.querySelector('.plus-content'),request=premiumRequest;
+ if(!panel)return;
+ await loadStorePrices();
+ if(panel.isConnected&&request===premiumRequest&&!storeBusy)panel.innerHTML=planCard();
+});
 async function openPremium(limitReached=false){
  if(!user||!profile)return;
  dialog(premiumPanel(nativeApp?`<div class="waiting-prices" role="status" aria-label="Loading prices">${planCard()}</div>`:planCard()));
@@ -3352,17 +3366,32 @@ function renderMatches(){
  if(m){renderConversation(m);return}
  currentMatch=null;
  const previous=root.querySelector('.inbox');
- const scroll=previous?.scrollTop||0;
+ if(previous&&(inboxTouching.has(previous)||performance.now()-inboxLastScroll<180)){
+  refreshInboxWhenIdle();return;
+ }
  const realCount=matches.length;
  const upcoming=datesList();
- root.innerHTML=`${top()}<main class="app inbox"><div class="app-heading likes-heading"><h1>Matches</h1><span class="likes-count">${realCount}</span></div>
+ const rows=`<div class="app-heading likes-heading"><h1>Matches</h1><span class="likes-count">${realCount}</span></div>
  ${upcoming}${matches.length?`<section class="conversation-list" aria-label="Conversations"><h2>Conversations</h2>
  ${matches.map(x=>{const signal=matchSignal(x.id);return `<div class="match-row ${signal.kind}"><button class="avatar-link" aria-label="View ${E(x.person.name)}’s profile" data-action="match-profile" data-value="${E(x.id)}"><span class="match-portrait">${avatar(x.person)}</span></button><button class="chat-link" data-action="open-match" data-value="${E(x.id)}">
  <span class="meta"><strong>${E(x.person.name)}</strong><span class="snippet">${E(signal.preview||x.last||'Say hello')}</span></span>${signal.action?'':rowArrow}</button>${signal.action}</div>`}).join('')}</section>`:
- quietPage('matches')}</main>`;
- const inbox=root.querySelector('.inbox');
- if(!!previous?.querySelector(".dates-list")===!!upcoming)inbox.scrollTop=Math.max(0,Math.min(scroll,inbox.scrollHeight-inbox.clientHeight));
- inbox.addEventListener('scroll',()=>{inboxLastScroll=performance.now()},{passive:true});
+ quietPage('matches')}`;
+ let inbox=previous;
+ if(!inbox){
+  root.innerHTML=top()+'<main class="app inbox"></main>';
+  inbox=root.querySelector('.inbox');
+  inbox.addEventListener('touchstart',()=>inboxTouching.add(inbox),{passive:true});
+  for(const type of ['touchend','touchcancel'])inbox.addEventListener(type,event=>{
+   if(!event.touches.length){inboxTouching.delete(inbox);inboxLastScroll=performance.now()}
+  },{passive:true});
+  inbox.addEventListener('scroll',()=>{inboxLastScroll=performance.now()},{passive:true});
+ }else{
+  const header=root.querySelector('.top');
+  if(header)header.outerHTML=top();
+ }
+ if(inbox.lastRows===rows){updateChatDots();return}
+ inbox.lastRows=rows;
+ inbox.innerHTML=rows;
  prepareListImages(inbox);
  updateChatDots();
 }
@@ -3663,7 +3692,7 @@ function syncSignupPage(){
   next.before(actions);actions.append(next);
  }
  form.querySelector('.step-buttons button').dataset.action=signupPage?'signup-back':user?'exit-setup':'philosophy-back';
- heading.innerHTML=`<h1>${signupPage===0&&!user?'Create account':E(label)}</h1>`;
+ heading.innerHTML=`<h1>${signupPage===0&&!user?'Create account':E(label)}</h1>${brandMark()}`;
  let track=root.querySelector('.step-track');
  if(!track){
   track=document.createElement('div');track.className='step-track';track.setAttribute('aria-hidden','true');heading.after(track);
@@ -4070,6 +4099,7 @@ async function loadMessages(id){
  }
  const g=++generation;
  let result,plans;{const [chat,meet]=await Promise.all([db.from('messages').select('id,sender,body,created_at').eq('match_id',id).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(300),db.from('meetups').select('*').eq('match_id',id).order('created_at',{ascending:false}).limit(100)]);if(chat.error)throw chat.error;if(meet.error)throw meet.error;result=(chat.data||[]).reverse();plans=meet.data||[]}if(g===generation&&currentMatch===id){messages=result;meetups=plans;renderMessages()}}
+const inboxTouching=new WeakSet();
 let inboxLastScroll=-Infinity,inboxRefreshTimer;
 window.addEventListener('scroll',()=>{
  if(page==='matches'&&!currentMatch)inboxLastScroll=performance.now();
@@ -4077,7 +4107,7 @@ window.addEventListener('scroll',()=>{
 function refreshInboxWhenIdle(){
  clearTimeout(inboxRefreshTimer);
  if(page!=='matches'||currentMatch||!user)return;
- const wait=180-(performance.now()-inboxLastScroll);
+ const wait=inboxTouching.has(root.querySelector('.inbox'))?180:180-(performance.now()-inboxLastScroll);
  if(wait>0){inboxRefreshTimer=setTimeout(refreshInboxWhenIdle,Math.ceil(wait));return}
  renderMatches();
 }
@@ -4195,7 +4225,7 @@ document.addEventListener('pointerover',e=>{
 const contactSelector='button,[role="button"],input[type="submit"],input[type="button"]';
 // Native clicks allow the platform to cancel a tap when a list starts scrolling.
 function listControl(target){
- return target.closest('.inbox,.settings,.liked-grid,.conversation-list,.dates-list,.settings-group,.setting-row,.setup-section,[role=listbox]')&&!target.closest('header,.nav,.deck-actions');
+ return target.closest('.chat-body,.meetup-card,[data-action=confirm-meetup-response],.inbox,.settings-list,.likes-list,.profile-editor,.settings,.liked-grid,.conversation-list,.dates-list,.settings-group,.setting-row,.setup-section,[role=listbox]')&&!target.closest('header,.nav,.deck-actions');
 }
 function contact(e,x){
  const choice=e.target.closest('#meetup-form .bill-choice label,#meetup-form summary');
