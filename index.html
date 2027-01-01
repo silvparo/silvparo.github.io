@@ -145,6 +145,8 @@ body{font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45}h1,h
 .settings-group>p{padding:0 0 var(--space-3);overflow-wrap:anywhere}
 .usage-control{display:flex;gap:12px;align-items:center;min-height:48px;font-weight:600;cursor:pointer}
 .usage-control input{width:20px;height:20px;accent-color:var(--red);margin:0}
+#apple-code-form .input{width:100%;font-size:16px;margin-top:8px}
+.reward-content p{font-size:14px;color:var(--muted);line-height:1.45;margin:12px 0}
 .reward-content{padding:0 20px 20px;overflow-wrap:anywhere}
 .reward-content h3{font-size:16px;margin:16px 0 10px}
 .double-likes{margin-top:20px;text-align:left}
@@ -2684,13 +2686,6 @@ window.playResult=async(status,sku,purchase)=>{
   if(owner!==user?.id)return;
   await fetchQuota();
   if(owner!==user?.id)return;
-  if([doubleSKU,annualSKU].includes(result.sku)){
-   if(overlay.querySelector('#reward-history'))await showRewards();
-   const panel=overlay.querySelector('.plus-content');
-   if(panel&&!panel.querySelector('.waiting-prices'))panel.innerHTML=planCard();
-   if(action==='restore')toast(quota?.gift===10?'Double Likes restored.':'No active subscription found.');
-   return;
-  }
   tabState.delete('likes');
   if(overlay.querySelector('.plus-content'))closeDialog();
   if(page==='likes')await navigate('likes');
@@ -2816,7 +2811,7 @@ async function openPremium(limitReached=false){
  const current=()=>owner===user?.id&&origin===page&&request===premiumRequest&&root.firstElementChild===screen;
  if(nativeApp&&!hasPlus()){
   const prices=loadStorePrices();
-  if(appleClient){await applePass('recover');await applePass('entitlement')}
+  if(appleClient)await applePass('recover')
   if(androidClient){
    playReady=false;
    if(!review)try{
@@ -4576,18 +4571,27 @@ function doublePanel(){
  <button class="btn full" data-action="double-subscribe" ${!price||active?'disabled':''}>${cta}</button>
  ${active?'':'<button class="btn full" style="margin-top:8px" data-value="annual" data-action="double-subscribe" '+(annual?'':'disabled')+'>'+(annual?'Subscribe · '+E(annual)+' / year':'Annual plan unavailable')+'</button>'}
  <p>Subscriptions renew automatically unless cancelled in App Store settings at least 24 hours before renewal.</p>
- <p>One-year offer codes renew at ${price?E(price):"the App Store price"} per month after the free year unless cancelled.</p><div><button data-action="apple-redeem">Redeem offer code</button><button data-action="apple-restore">Restore purchases</button></div>
+ <div><button data-action="apple-restore">Restore purchases</button></div>
  <div><button data-action="legal" data-value="terms">Terms of use</button><button data-action="legal" data-value="privacy">Privacy policy</button></div></section>`;
 }
 function rewardSettings(){
- if(review)return '';
- return '<section class="settings-group"><h2>Community rewards</h2>'+settingsRow('Your rewards','rewards')+'</section>';
+ if(review&&androidClient)return '';
+ return '<section class="settings-group"><h2>Community rewards</h2>'+settingsRow(androidClient?'Your rewards':'Redeem code','rewards')+'</section>';
 }
 async function showRewards(){
  dialog(optionsHeader('Community rewards')+`<div class="reward-content">
- ${appleClient?'<button class="btn full" data-action="premium">View Double Likes offers</button>':''}
+ ${appleClient?`<p>Community Year gives you Double Likes free for one year. After that, it renews monthly at <span id="offer-price">${E(storePrices[doubleSKU]||'the price shown by Apple')}</span> unless you cancel at least 24 hours before renewal.</p><button class="btn full" data-action="apple-redeem">Redeem code</button>`:''}
+ ${!nativeApp?`<form id="apple-code-form">
+ <label class="field" for="apple-code">Redeem code</label>
+ <input class="input" id="apple-code" required maxlength="64" pattern="[A-Za-z0-9]+" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Enter your App Store code">
+ <p>Confirm your offer in the App Store on your iPhone. Then open FoodDate with this account to sync your reward.</p>
+ <p>Community Year renews monthly at the price shown by Apple after one free year unless cancelled at least 24 hours before renewal.</p>
+ <button type="submit" class="btn full">Continue to App Store</button></form>`:''}
  <h3>Redeemed offers</h3><div id="reward-history">Loading…</div></div>`);
  const list=overlay.querySelector('#reward-history');
+ const price=overlay.querySelector('#offer-price');
+ if(price&&!storePrices[doubleSKU])void loadStorePrices().then(()=>{if(storePrices[doubleSKU])price.textContent=storePrices[doubleSKU]});
+ if(review){list.textContent=review.doubleUntil?'Double Likes · Sandbox':'No offers redeemed yet.';return}
  try{
   const items=await rpc('my_rewards');
   const date=value=>new Date(value).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
@@ -4742,7 +4746,11 @@ case'open-date':await openMatch(v);
  if(b.hasAttribute('data-invitation'))requestAnimationFrame(()=>{if(currentMatch===v)jumpToDate()});
  break;case'close-chat':currentMatch=null;generation++;messages=[];renderMatches();
  await loadMatches().catch(()=>{});if(page==='matches'&&!currentMatch)renderMatches();break;case'unmatch':dialog(`<h2>Remove this match?</h2><p>This permanently deletes the chat for both of you. You may see each other in Discover again.</p><div class="dialog-actions"><button class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" data-action="confirm-unmatch">Remove match</button></div>`);break;case'confirm-unmatch':b.disabled=true;try{await removeMatch()}finally{b.disabled=false}break}}catch(err){error(err.message||'Something went wrong.')}});
-document.addEventListener('submit',async e=>{e.preventDefault();const form=e.target;const btn=form.querySelector('button[type=submit]');if(btn?.disabled)return;if(btn)btn.disabled=true;try{if(form.id==='request-reset')await requestReset(form);else if(form.id==='finish-reset')await finishReset(form);else if(form.id==='feedback-form'){await sendFeedback(form)}else if(form.id==='location-form'){await applyFilters(form)}else if(form.id==='setup-form'){if(setupBusy||photoBusy){error('Please finish adding your photo first.');return}const invalid=validateSetup();
+document.addEventListener('submit',async e=>{e.preventDefault();const form=e.target;const btn=form.querySelector('button[type=submit]');if(btn?.disabled)return;if(btn)btn.disabled=true;try{if(form.id==='apple-code-form'&&!nativeApp){
+ const code=form.querySelector('input').value.trim();
+ if(/^[a-zA-Z0-9]{1,64}$/.test(code))location.assign('https://apps.apple.com/redeem?ctx=offercodes&id=6850673489&code='+encodeURIComponent(code));
+ return;
+ }else if(form.id==='request-reset')await requestReset(form);else if(form.id==='finish-reset')await finishReset(form);else if(form.id==='feedback-form'){await sendFeedback(form)}else if(form.id==='location-form'){await applyFilters(form)}else if(form.id==='setup-form'){if(setupBusy||photoBusy){error('Please finish adding your photo first.');return}const invalid=validateSetup();
  if(!editing){
   const sections=[...form.querySelectorAll(':scope > .setup-section')];
   const field=invalid&&form.querySelector(invalid[1]);
