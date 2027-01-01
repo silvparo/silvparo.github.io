@@ -139,12 +139,27 @@ class _AppView extends StatefulWidget {
 class _AppViewState extends State<_AppView> with WidgetsBindingObserver {
   InAppWebViewController? webView;
   double lastInset = 0;
+  static const links = MethodChannel('fooddate/links');
+
+  Future<void> openRewardLink() async {
+    if (loading || failed || webView == null || defaultTargetPlatform != TargetPlatform.iOS) return;
+    final slug = await links.invokeMethod<String>('take');
+    if (slug != null && mounted) {
+      await webView?.callAsyncJavaScript(
+        functionBody: 'window.receiveRewardLink(slug);',
+        arguments: {'slug': slug},
+      );
+    }
+  }
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     if (defaultTargetPlatform == TargetPlatform.iOS) {
+      links.setMethodCallHandler((call) async {
+        if (call.method == 'available') await openRewardLink();
+      });
       const MethodChannel('fooddate/store').setMethodCallHandler((call) async {
         if (call.method == 'offerAvailable') {
           await webView?.evaluateJavascript(source: 'window.syncAppleOffer?.()');
@@ -171,6 +186,7 @@ class _AppViewState extends State<_AppView> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     if (defaultTargetPlatform == TargetPlatform.iOS) {
+      links.setMethodCallHandler(null);
       const MethodChannel('fooddate/store').setMethodCallHandler(null);
     }
     webView = null;
@@ -258,6 +274,7 @@ class _AppViewState extends State<_AppView> with WidgetsBindingObserver {
           failed = result?.value != true;
           loading = false;
         });
+        await openRewardLink();
       }
     } catch (_) {
       if (mounted) setState(() => failed = true);
@@ -639,10 +656,10 @@ body{font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45}h1,h
 .settings-group>p{padding:0 0 var(--space-3);overflow-wrap:anywhere}
 .usage-control{display:flex;gap:12px;align-items:center;min-height:48px;font-weight:600;cursor:pointer}
 .usage-control input{width:20px;height:20px;accent-color:var(--red);margin:0}
-#apple-code-form .input{width:100%;font-size:16px;margin-top:8px}
+#apple-code-form .input{width:100%;font-size:16px;margin-top:0}
 .reward-content p{font-size:14px;color:var(--muted);line-height:1.45;margin:12px 0}
-.reward-content{padding:0 20px 20px;overflow-wrap:anywhere}
-.reward-content h3{font-size:16px;margin:16px 0 10px}
+.reward-content{padding:0;overflow-wrap:anywhere}
+#reward-history summary{padding:16px 0 0;cursor:pointer;color:var(--muted)}
 .double-likes{margin-top:20px;text-align:left}
 .double-likes h3{margin:0;font-size:18px}
 .double-likes p{font-size:14px;color:var(--muted);line-height:1.4;margin:8px 0 12px}
@@ -4117,7 +4134,7 @@ function confirmMeetup(id,status){
 async function respondMeetup(id,status){const matchId=currentMatch,m=meetups.find(x=>x.id===id&&x.match_id===matchId);if(!m)return;
  await rpc('respond_meetup',{meetup_key:id,new_status:status});refreshAlerts();await Promise.all([loadMessages(matchId),loadMatches()]);toast(status==='accepted'?'Meetup accepted.':status==='declined'?'Meetup declined.':'Meetup cancelled.')}
 
-function render(){if(!user&&signupOpen)renderSetup();else if(!user)renderAuth();else if(!profile||editing)renderSetup();else if(page==='profile')renderOwnProfile();else if(page==='settings')renderSettings();else if(page==='feedback')renderFeedback();else if(page==='discover')renderDiscover();else if(page==='matches')renderMatches();else renderDiscover()}
+function render(){queueMicrotask(openPendingReward);if(!user&&signupOpen)renderSetup();else if(!user)renderAuth();else if(!profile||editing)renderSetup();else if(page==='profile')renderOwnProfile();else if(page==='settings')renderSettings();else if(page==='feedback')renderFeedback();else if(page==='discover')renderDiscover();else if(page==='matches')renderMatches();else renderDiscover()}
 function rememberPending(email){try{sessionStorage.setItem('fooddate.pending-signup',JSON.stringify({email,draft,createdAt:Date.now()}));return true}catch{return false}}
 function pendingFor(email){try{const p=JSON.parse(sessionStorage.getItem('fooddate.pending-signup')||'null');if(p&&Date.now()-p.createdAt>86400000){clearPending();return null}return p&&p.email===String(email||'').toLowerCase()?p.draft:null}catch{return null}}
 function clearPending(){try{sessionStorage.removeItem('fooddate.pending-signup')}catch{}}
@@ -4807,7 +4824,7 @@ function closeDialog(){
  if(!overlay.firstElementChild)return;
  const advance=overlay.querySelector('[data-action="match-chat"]')?afterMatch:null;
  afterMatch=null;
- overlay.innerHTML='';root.inert=false;document.documentElement.classList.remove('modal-open');document.body.style.top='';window.scrollTo(0,overlayScroll);advance?.();
+ overlay.innerHTML='';root.inert=false;document.documentElement.classList.remove('modal-open');document.body.style.top='';window.scrollTo(0,overlayScroll);advance?.();queueMicrotask(openPendingReward);
 }
 function matchDialog(p,id){
  dialog(`<div class="match-celebration">
@@ -5070,28 +5087,43 @@ function doublePanel(){
  <div><button data-action="apple-restore">Restore purchases</button></div>
  <div><button data-action="legal" data-value="terms">Terms of use</button><button data-action="legal" data-value="privacy">Privacy policy</button></div></section>`;
 }
+const rewardRegions={"zuerich": "Zürich", "bern": "Bern", "luzern": "Luzern", "uri": "Uri", "schwyz": "Schwyz", "obwalden": "Obwalden", "nidwalden": "Nidwalden", "glarus": "Glarus", "zug": "Zug", "freiburg": "Freiburg", "solothurn": "Solothurn", "basel-stadt": "Basel-Stadt", "basel-landschaft": "Basel-Landschaft", "schaffhausen": "Schaffhausen", "appenzell-ausserrhoden": "Appenzell Ausserrhoden", "appenzell-innerrhoden": "Appenzell Innerrhoden", "st-gallen": "St. Gallen", "graubuenden": "Graubünden", "aargau": "Aargau", "thurgau": "Thurgau", "tessin": "Tessin", "waadt": "Waadt", "wallis": "Wallis", "neuenburg": "Neuenburg", "genf": "Genf", "jura": "Jura"};
+let pendingRewardRegion=null;
+function openPendingReward(){
+ if(!pendingRewardRegion||!user||!profile||editing||overlay.firstElementChild)return;
+ const region=pendingRewardRegion;
+ pendingRewardRegion=null;
+ void showRewards(region);
+}
+window.receiveRewardLink=slug=>{
+ if(!Object.hasOwn(rewardRegions,slug))return;
+ pendingRewardRegion=rewardRegions[slug];
+ openPendingReward();
+};
+if(!nativeApp){
+ const region=new URLSearchParams(location.search).get('reward');
+ if(region)window.receiveRewardLink(region);
+}
 function rewardSettings(){
  if(review&&androidClient)return '';
  return '<section class="settings-group"><h2>Community rewards</h2>'+settingsRow(androidClient?'Your rewards':'Redeem code','rewards')+'</section>';
 }
-async function showRewards(){
- dialog(optionsHeader('Community rewards')+`<div class="reward-content">
- ${appleClient?`<p>Community Year gives you Double Likes free for one year. After that, it renews monthly at <span id="offer-price">${E(storePrices[doubleSKU]||'the price shown by Apple')}</span> unless you cancel at least 24 hours before renewal.</p><button class="btn full" data-action="apple-redeem">Redeem code</button>`:''}
+async function showRewards(region=null){
+ const terms=`<p>Double Likes is free for one year, then renews monthly at <span id="offer-price">${E(storePrices[doubleSKU]||'the App Store price')}</span> unless cancelled.</p>`;
+ dialog(optionsHeader(region||'Redeem code')+`<div class="reward-content">
+ ${appleClient?terms+'<button class="btn full" data-action="apple-redeem">Redeem in App Store</button>':''}
  ${!nativeApp?`<form id="apple-code-form">
- <label class="field" for="apple-code">Redeem code</label>
- <input class="input" id="apple-code" required maxlength="64" pattern="[A-Za-z0-9]+" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Enter your App Store code">
- <p>Confirm your offer in the App Store on your iPhone. Then open FoodDate with this account to sync your reward.</p>
- <p>Community Year renews monthly at the price shown by Apple after one free year unless cancelled at least 24 hours before renewal.</p>
- <button type="submit" class="btn full">Continue to App Store</button></form>`:''}
- <h3>Redeemed offers</h3><div id="reward-history">Loading…</div></div>`);
+ <input class="input" id="apple-code" aria-label="App Store code" required maxlength="64" pattern="[A-Za-z0-9]+" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Enter code">
+ ${terms}<button type="submit" class="btn full">Continue to App Store</button></form>`:''}
+ <div id="reward-history"></div></div>`);
  const list=overlay.querySelector('#reward-history');
  const price=overlay.querySelector('#offer-price');
- if(price&&!storePrices[doubleSKU])void loadStorePrices().then(()=>{if(storePrices[doubleSKU])price.textContent=storePrices[doubleSKU]});
- if(review){list.textContent=review.doubleUntil?'Double Likes · Sandbox':'No offers redeemed yet.';return}
+ if(appleClient&&price&&!storePrices[doubleSKU])void loadStorePrices().then(()=>{if(storePrices[doubleSKU])price.textContent=storePrices[doubleSKU]});
+ if(review){list.textContent=review.doubleUntil?'Double Likes · Sandbox':'';return}
  try{
   const items=await rpc('my_rewards');
   const date=value=>new Date(value).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
-  list.innerHTML=items.length?items.map(item=>'<article><strong>Double Likes</strong><p>App Store · '+E(date(item.redeemed))+'</p><span>'+(item.active?'Active until '+E(date(item.expires)):'Inactive')+'</span></article>').join(''):'No offers redeemed yet.';
+  list.innerHTML=items.length?'<details><summary>Redeemed offers ('+items.length+')</summary>'+items.map(item=>'<article>Double Likes · '+E(date(item.redeemed))+'<br>'+(item.active?'Active until '+E(date(item.expires)):'Inactive')+'</article>').join('')+'</details>':androidClient?'No offers redeemed yet.':'';
  }catch{list.textContent='Could not load rewards. Reopen to retry.'}
 }
 function renderSettings(checking=false){const scroll=root.querySelector('.settings-list')?.scrollTop||0;root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="nav" data-value="${settingsOrigin}" aria-label="Back">${rowArrow}</button><h1>Settings</h1></header><main class="app settings settings-list"><!--mobile-notice-->${membershipStatus(checking)}${rewardSettings()}${review?`<section class="settings-group"><h2>Test account</h2><p>Profiles, chats and dates are fictional. Nothing is sent to real members.${nativeApp?'':' No real charges are made.'} Signing in again starts fresh.</p>${settingsRow('Reset preview','reset-preview')}</section>`:''}${androidSettings()}<div class="settings-group"><h2>Account</h2><p class="muted small">${E(user.email||'')}</p>${settingsRow('Edit profile','edit')}${review?'':settingsRow('Change password','password')}</div><div class="settings-group"><h2>Privacy & safety</h2>${settingsRow('Blocked accounts','blocked')}${settingsRow('Privacy policy','legal','privacy')}${settingsRow('Terms & community guidelines','legal','terms')}${settingsRow('Help & support','legal','support')}</div><div class="settings-group">${settingsRow('Share feedback','feedback')}</div><div class="settings-group"><h2>Account management</h2>${settingsRow('Sign out','logout')}${settingsRow('Delete account permanently','delete-account','',true)}</div></main>`;root.querySelector('.settings-list').scrollTop=scroll}
