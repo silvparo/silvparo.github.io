@@ -628,6 +628,13 @@ body{font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45}h1,h
 .settings-group>p{padding:0 0 var(--space-3);overflow-wrap:anywhere}
 .usage-control{display:flex;gap:12px;align-items:center;min-height:48px;font-weight:600;cursor:pointer}
 .usage-control input{width:20px;height:20px;accent-color:var(--red);margin:0}
+.reward-content{padding:0 20px 20px;overflow-wrap:anywhere}
+.reward-content h3{font-size:16px;margin:16px 0 10px}
+#reward-form .input{width:100%;margin:8px 0 12px}
+#reward-form [role=status]:not(:empty){margin-top:10px;color:var(--red)}
+#reward-history,#reward-form [role=status]{font-size:14px;line-height:1.45}
+#reward-history article{background:#f6f6f8;padding:14px;border-radius:16px;margin-top:8px}
+#reward-history p{margin:4px 0;color:#626272}
 #feedback-form textarea{display:block;width:100%;min-height:160px;resize:vertical;margin:10px 0 16px}
 .setting-row{padding:var(--space-4) 0;gap:var(--space-3);min-height:52px;line-height:1.4}
 .match-list-title{padding:var(--space-4)}
@@ -3072,7 +3079,7 @@ function giftRemaining(){
  return ms>=3600000?Math.ceil(ms/3600000)+'h':Math.ceil(ms/60000)+'m';
 }
 function giftText(){
- if(canClaim())return 'Claim 5 likes';
+ if(canClaim())return 'Claim '+(quota?.gift||5)+' likes';
  const left=giftRemaining();
  return left?'Next gift in '+left:'Gift';
 }
@@ -3530,7 +3537,7 @@ function warmProfiles(){
  }
 }
 function deckShell(own=false){
- const actions=own?`<button class="deck-edit" data-action="edit" aria-label="Edit profile">${glyph('edit')}</button><button class="claim" aria-label="Claim 5 likes" ${canClaim()?'':'disabled'}>${giftIcon()}<span class="gift-time"></span></button>`:
+ const actions=own?`<button class="deck-edit" data-action="edit" aria-label="Edit profile">${glyph('edit')}</button><button class="claim" aria-label="${giftText()}" ${canClaim()?'':'disabled'}>${giftIcon()}<span class="gift-time"></span></button>`:
   `<button aria-label="Pass">${glyph('pass')}</button><button aria-label="Like" class="charge">${heartIcon()}</button>`;
  return `${top()}<main class="deck" data-view="${page}" data-owner-view="${own}"><section class="deck-card"></section>
  <div class="deck-actions">${actions}</div></main>`;
@@ -5013,7 +5020,42 @@ async function sendFeedback(form){
  }catch{toast('Couldn’t send feedback. Please try again.')}
  finally{field.readOnly=false}
 }
-function renderSettings(checking=false){const scroll=root.querySelector('.settings-list')?.scrollTop||0;root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="nav" data-value="${settingsOrigin}" aria-label="Back">${rowArrow}</button><h1>Settings</h1></header><main class="app settings settings-list"><!--mobile-notice-->${membershipStatus(checking)}${review?`<section class="settings-group"><h2>Test account</h2><p>Profiles, chats and dates are fictional. Nothing is sent to real members.${nativeApp?'':' No real charges are made.'} Signing in again starts fresh.</p>${settingsRow('Reset preview','reset-preview')}</section>`:''}${androidSettings()}<div class="settings-group"><h2>Account</h2><p class="muted small">${E(user.email||'')}</p>${settingsRow('Edit profile','edit')}${review?'':settingsRow('Change password','password')}</div><div class="settings-group"><h2>Privacy & safety</h2>${settingsRow('Blocked accounts','blocked')}${settingsRow('Privacy policy','legal','privacy')}${settingsRow('Terms & community guidelines','legal','terms')}${settingsRow('Help & support','legal','support')}</div><div class="settings-group">${settingsRow('Share feedback','feedback')}</div><div class="settings-group"><h2>Account management</h2>${settingsRow('Sign out','logout')}${settingsRow('Delete account permanently','delete-account','',true)}</div></main>`;root.querySelector('.settings-list').scrollTop=scroll}
+function rewardSettings(){
+ if(review)return '';
+ return '<section class="settings-group"><h2>Community rewards</h2>'+settingsRow(nativeApp?'Your rewards':'Redeem a code','rewards')+'</section>';
+}
+function rewardHistory(list,items){
+ list.innerHTML=items.length?items.map(item=>{
+  const date=value=>new Date(value).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+  const name=item.perk==='double_gift'?'Double daily gift':'Unlimited likes';
+  const status=item.expires?(item.active?'Until ':'Expired ')+date(item.expires):'Lifetime';
+  return '<article><strong>'+name+'</strong><p>'+E(item.code)+' · '+E(date(item.redeemed))+'</p><span>'+E(status)+'</span></article>';
+ }).join(''):'No codes redeemed yet.';
+}
+async function showRewards(){
+ dialog(optionsHeader('Community rewards')+`<div class="reward-content">
+ ${nativeApp?'':'<form id="reward-form"><label class="field" for="reward-code">Community code</label><input class="input" id="reward-code" required maxlength="48" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter code"><button class="btn full" type="submit">Redeem</button><div role="status"></div></form>'}
+ <h3>Redeemed codes</h3><div id="reward-history">Loading…</div></div>`);
+ const list=overlay.querySelector('#reward-history');
+ try{const items=await rpc('my_rewards');if(!list.dataset.updated)rewardHistory(list,items)}
+ catch{if(!list.dataset.updated)list.textContent='Could not load rewards. Reopen to retry.'}
+}
+async function redeemReward(form){
+ const owner=user.id,input=form.querySelector('input'),status=form.querySelector('[role=status]'),list=overlay.querySelector('#reward-history');
+ status.textContent='Checking code…';
+ try{
+  const result=await rpc('redeem_reward',{input_code:input.value.trim()});
+  if(user?.id!==owner)return;
+  if(result.error){
+   status.textContent=({used:'You already redeemed this code.',active:'This benefit is already active. Your code was not used.',limit:'Try again in a minute.'})[result.error]||'This code is invalid or no longer available.';
+   return;
+  }
+  quotaRequest++;quota=result.wallet;syncWallet();
+  list.dataset.updated='1';rewardHistory(list,result.history);
+  input.value='';status.textContent='Reward activated.';
+ }catch{status.textContent='Could not verify this code. Check your rewards and try again.'}
+}
+function renderSettings(checking=false){const scroll=root.querySelector('.settings-list')?.scrollTop||0;root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="nav" data-value="${settingsOrigin}" aria-label="Back">${rowArrow}</button><h1>Settings</h1></header><main class="app settings settings-list"><!--mobile-notice-->${membershipStatus(checking)}${rewardSettings()}${review?`<section class="settings-group"><h2>Test account</h2><p>Profiles, chats and dates are fictional. Nothing is sent to real members.${nativeApp?'':' No real charges are made.'} Signing in again starts fresh.</p>${settingsRow('Reset preview','reset-preview')}</section>`:''}${androidSettings()}<div class="settings-group"><h2>Account</h2><p class="muted small">${E(user.email||'')}</p>${settingsRow('Edit profile','edit')}${review?'':settingsRow('Change password','password')}</div><div class="settings-group"><h2>Privacy & safety</h2>${settingsRow('Blocked accounts','blocked')}${settingsRow('Privacy policy','legal','privacy')}${settingsRow('Terms & community guidelines','legal','terms')}${settingsRow('Help & support','legal','support')}</div><div class="settings-group">${settingsRow('Share feedback','feedback')}</div><div class="settings-group"><h2>Account management</h2>${settingsRow('Sign out','logout')}${settingsRow('Delete account permanently','delete-account','',true)}</div></main>`;root.querySelector('.settings-list').scrollTop=scroll}
 async function rpc(name,args={}){
  if(review&&name!=='city_options')return review.action(name,args);
  const {data,error:e}=await db.rpc(name,args);if(e)throw e;return data}
@@ -5076,6 +5118,7 @@ case'confirm-meetup-response':{
  try{await respondMeetup(b.dataset.id,v);if(overlay.contains(b))closeDialog()}finally{b.disabled=false}
  break;
 }
+case'rewards':showRewards();break;
 case'feedback':page='feedback';renderFeedback();window.scrollTo(0,0);break;
 case'feedback-back':page='settings';renderSettings();window.scrollTo(0,0);break;
 case'settings':if(!user||!profile||editing)break;
@@ -5157,7 +5200,7 @@ case'open-date':await openMatch(v);
  if(b.hasAttribute('data-invitation'))requestAnimationFrame(()=>{if(currentMatch===v)jumpToDate()});
  break;case'close-chat':currentMatch=null;generation++;messages=[];renderMatches();
  await loadMatches().catch(()=>{});if(page==='matches'&&!currentMatch)renderMatches();break;case'unmatch':dialog(`<h2>Remove this match?</h2><p>This permanently deletes the chat for both of you. You may see each other in Discover again.</p><div class="dialog-actions"><button class="btn secondary full" data-action="close-dialog">Cancel</button><button class="btn full" data-action="confirm-unmatch">Remove match</button></div>`);break;case'confirm-unmatch':b.disabled=true;try{await removeMatch()}finally{b.disabled=false}break}}catch(err){error(err.message||'Something went wrong.')}});
-document.addEventListener('submit',async e=>{e.preventDefault();const form=e.target;const btn=form.querySelector('button[type=submit]');if(btn?.disabled)return;if(btn)btn.disabled=true;try{if(form.id==='request-reset')await requestReset(form);else if(form.id==='finish-reset')await finishReset(form);else if(form.id==='feedback-form'){await sendFeedback(form)}else if(form.id==='location-form'){await applyFilters(form)}else if(form.id==='setup-form'){if(setupBusy||photoBusy){error('Please finish adding your photo first.');return}const invalid=validateSetup();
+document.addEventListener('submit',async e=>{e.preventDefault();const form=e.target;const btn=form.querySelector('button[type=submit]');if(btn?.disabled)return;if(btn)btn.disabled=true;try{if(form.id==='reward-form')await redeemReward(form);else if(form.id==='request-reset')await requestReset(form);else if(form.id==='finish-reset')await finishReset(form);else if(form.id==='feedback-form'){await sendFeedback(form)}else if(form.id==='location-form'){await applyFilters(form)}else if(form.id==='setup-form'){if(setupBusy||photoBusy){error('Please finish adding your photo first.');return}const invalid=validateSetup();
  if(!editing){
   const sections=[...form.querySelectorAll(':scope > .setup-section')];
   const field=invalid&&form.querySelector(invalid[1]);
