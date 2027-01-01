@@ -2648,14 +2648,14 @@ body #root .conversation .chat-body::before{content:"";position:absolute;inset:0
 html:has(#root > :is(.inbox,.likes-list,.settings-list,.conversation,.profile-editor)),body:has(#root > :is(.inbox,.likes-list,.settings-list,.conversation,.profile-editor)){overflow:hidden}
 /* Keyboard focus follows the glyph. Keep outlines for text and forced colors. */
 @media (forced-colors: none){
- html:not(.native-app) body :is(#root,#overlay) button:is(.nav button,.wallet,.deck-actions button,.deck-menu,.chat-calendar,.chat-form button,.close-icon, [aria-label]:has(> svg:only-child)):focus-visible{
+ html:not(.native-app) body :is(#root,#overlay) :is(button,a,[role="button"]):is(.nav button,.wallet,.deck-actions button,.deck-menu,.chat-calendar,.chat-form button,.close-icon,:has(> .icon:only-child),[aria-label]:has(svg):not(.btn,.unlock-inline,.thread-person)):focus-visible{
   outline:none;
   --focus-icon:var(--berry);
  }
  html:not(.native-app) body :is(#root,#overlay) button:is(.charge,.claim,.chat-form button[type=submit]):focus-visible{
   --focus-icon:white;
  }
- html:not(.native-app) body :is(#root,#overlay) button:is(.nav button,.wallet,.deck-actions button,.deck-menu,.chat-calendar,.chat-form button,.close-icon, [aria-label]:has(> svg:only-child)):focus-visible svg{
+ html:not(.native-app) body :is(#root,#overlay) :is(button,a,[role="button"]):is(.nav button,.wallet,.deck-actions button,.deck-menu,.chat-calendar,.chat-form button,.close-icon,:has(> .icon:only-child),[aria-label]:has(svg):not(.btn,.unlock-inline,.thread-person)):focus-visible svg{
   color:var(--focus-icon)!important;
   scale:1.14!important;
  }
