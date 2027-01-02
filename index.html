@@ -1860,7 +1860,8 @@ html.signin-resizing #root .deck[data-view="discover"]{
 }
 body .top .nav button[data-value=profile]{position:relative}
 body #root .top>.tab-title{display:flex;align-items:center;gap:10px}
-body #root .tab-title .likes-count{display:inline-grid;place-items:center;min-width:32px;height:32px;padding:0 7px;border-radius:99px}
+/* Nunito digits sit 1px above the line box center at 20px. */
+body #root .tab-title .likes-count{display:inline-grid;place-items:center;min-width:32px;height:32px;padding:2px 7px 0;border-radius:99px}
 body #root .app:is(.inbox,.discover-page)>.likes-heading{display:none}
 body #root .deck-actions button{display:flex;align-items:center;justify-content:center;padding:0}
 /* Use one icon box without changing the size of the touch targets. */
