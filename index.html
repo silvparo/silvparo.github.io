@@ -2118,7 +2118,7 @@ body #root>.settings-head:has(+.settings-list){
 body #root>.settings-head+.app.settings-list{
  bottom:0;display:block;padding-bottom:calc(32px + env(safe-area-inset-bottom))
 }
-body #root>.app.likes-list{
+body #root>.app:is(.likes-list,.inbox){
  display:block;padding-block:0;overflow-y:scroll;overflow-x:hidden;overflow-anchor:none;
  overscroll-behavior-y:contain;scroll-behavior:auto;touch-action:pan-y
 }
@@ -2128,7 +2128,6 @@ body #root>.app.likes-list .liked-grid{touch-action:pan-y;overflow:visible}
 
 body #root :is(.philosophy,.signup-flow) :is(.entry-head,.setup-header) .brand-mark{color:var(--berry);width:var(--ui-icon);height:var(--ui-icon);flex:none;margin-left:auto}
 body #root .deck-actions button.deck-edit svg.ui-glyph{scale:.91!important}
-body #root>.app.inbox{scroll-behavior:auto;overflow-x:hidden;overflow-y:scroll;touch-action:pan-y}
 
 body :is(.meetup-card,.chat-body,.settings-list,.likes-list,.profile-editor) button,body button[data-action="confirm-meetup-response"]{touch-action:pan-y!important}
 /* Keep a new gesture on the current surface, including during momentum. */
@@ -3543,44 +3542,6 @@ function matchSignal(id){
  const label=mine?'View':'Respond';
  return {kind:mine?'sent':'incoming',preview:mine?'Invite sent':'Date invitation',action:`<button class="invite-action" data-action="open-match" data-invitation data-value="${E(id)}" aria-label="${mine?'View sent invitation':'Respond to invitation'}">${label}</button>`};
 }
-// Native scrolling within the list. Only animate the pull beyond the top.
-function enableInboxPull(el){
- if(!CSS.supports('overscroll-behavior-y','none'))return;
- let pull=0,lastY=null,frame=0,time=0;
- function paint(y){
-  pull=y;
-  if(el.firstElementChild)el.firstElementChild.style.transform=y?'translate3d(0,'+y+'px,0)':'';
- }
- function step(now){
-  if(!el.isConnected)return;
-  const next=pull*Math.exp(-(now-time)/85);
-  time=now;
-  if(next<0.4){paint(0);frame=0;return}
-  paint(next);frame=requestAnimationFrame(step);
- }
- function release(){
-  lastY=null;
-  if(frame||!pull)return;
-  time=performance.now();frame=requestAnimationFrame(step);
- }
- el.addEventListener('touchstart',e=>{
-  if(e.touches.length!==1){release();return}
-  cancelAnimationFrame(frame);frame=0;
-  lastY=e.touches[0].clientY;
- },{passive:true});
- el.addEventListener('touchmove',e=>{
-  if(lastY===null||e.touches.length!==1)return;
-  const y=e.touches[0].clientY,dy=y-lastY;
-  lastY=y;
-  if(el.scrollTop>0||(!pull&&dy<=0))return;
-  if(e.cancelable)e.preventDefault();
-  const next=pull+dy*(dy>0 ? .48/(1+pull/55):1);
-  paint(Math.max(0,Math.min(112,next)));
-  if(next<0&&e.cancelable)el.scrollTop=-next;
- },{passive:false});
- for(const name of ['touchend','touchcancel'])el.addEventListener(name,release,{passive:true});
- el.style.overscrollBehaviorY='none';
-}
 function renderMatches(){
  const m=matches.find(x=>x.id===currentMatch);
  if(m){renderConversation(m);return}
@@ -3597,23 +3558,16 @@ function renderMatches(){
   root.innerHTML=top()+'<main class="app inbox"></main>';
   inbox=root.querySelector('.inbox');
   scrollState(inbox,refreshInboxWhenIdle);
-  enableInboxPull(inbox);
  }else{
   const header=root.querySelector('.top');
   if(header)header.outerHTML=top();
  }
  if(inbox.lastRows===rows){updateChatDots();return}
- const offset=Math.max(0,inbox.scrollTop);
- const topEdge=inbox.getBoundingClientRect().top;
- const visible=offset>0?[...inbox.querySelectorAll('.avatar-link')].find(el=>el.getBoundingClientRect().bottom>topEdge):null;
- const before=visible?.getBoundingClientRect().top;
+ // Preserve the scroll surface and its native offset even if rows reorder.
  inbox.lastRows=rows;
- inbox.innerHTML='<div class="inbox-content">'+rows+'</div>';
- if(offset>0){
-  const anchor=visible&&[...inbox.querySelectorAll('.avatar-link')].find(el=>el.dataset.value===visible.dataset.value);
-  const delta=anchor?anchor.getBoundingClientRect().top-before:offset-inbox.scrollTop;
-  if(Math.abs(delta)>1)inbox.scrollTop+=delta;
- }
+ const content=inbox.firstElementChild||inbox.appendChild(document.createElement('div'));
+ content.className='inbox-content';
+ content.innerHTML=rows;
  if(previous)inbox.querySelectorAll('img[data-await-photo]').forEach(img=>revealPhoto(img));
  else prepareListImages(inbox);
  updateChatDots();
@@ -3700,6 +3654,9 @@ function chatItem(message,index,items){
  return `<div class="${classes.join(' ')}">${E(message.body)}${grouped?'':'<time>'+E(time)+'</time>'}</div>`;
 }
 // Keep existing message elements in place during polling and native momentum.
+function bouncing(el){
+ return el.scrollTop<0||el.scrollTop>Math.max(0,el.scrollHeight-el.clientHeight)+.5;
+}
 function scrollState(el,refresh){
 
  if(el.foodDateScroll)return el.foodDateScroll;
@@ -3709,9 +3666,8 @@ function scrollState(el,refresh){
   clearTimeout(state.timer);
   state.timer=setTimeout(()=>{
    if(state.touching||!el.isConnected)return;
-   if(el.querySelector(':scope > .inbox-content')?.style.transform){settle();return}
    // WKWebView can report offsets beyond either end while bouncing.
-   if(el.scrollTop<-.5||el.scrollTop>el.scrollHeight-el.clientHeight+.5){
+   if(bouncing(el)){
     if(state.pending)settle();
     return;
    }
@@ -3722,8 +3678,10 @@ function scrollState(el,refresh){
    }
   },160);
  }
+ state.settle=settle;
  el.addEventListener('touchstart',()=>{state.touching=true;clearTimeout(state.timer)},{passive:true});
- for(const event of ['touchend','touchcancel'])el.addEventListener(event,()=>{
+ for(const event of ['touchend','touchcancel'])el.addEventListener(event,e=>{
+  if(e.touches?.length)return;
   state.touching=false;state.scrolling=true;settle();
  },{passive:true});
  for(const event of ['scroll','wheel'])el.addEventListener(event,()=>{
@@ -4333,7 +4291,8 @@ async function loadMessages(id){
  let result,plans;{const [chat,meet]=await Promise.all([db.from('messages').select('id,sender,body,created_at').eq('match_id',id).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(300),db.from('meetups').select('*').eq('match_id',id).order('created_at',{ascending:false}).limit(100)]);if(chat.error)throw chat.error;if(meet.error)throw meet.error;result=(chat.data||[]).reverse();plans=meet.data||[]}if(g===generation&&currentMatch===id){messages=result;meetups=plans;renderMessages()}}
 function deferListRefresh(el,refresh){
  const state=scrollState(el,refresh);
- state.pending=state.touching||state.scrolling;
+ state.pending=state.touching||state.scrolling||bouncing(el);
+ if(state.pending&&!state.touching)state.settle();
  return state.pending;
 }
 function refreshInboxWhenIdle(){
