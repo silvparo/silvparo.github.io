@@ -2128,7 +2128,7 @@ body #root>.app.likes-list .liked-grid{touch-action:pan-y;overflow:visible}
 
 body #root :is(.philosophy,.signup-flow) :is(.entry-head,.setup-header) .brand-mark{color:var(--berry);width:var(--ui-icon);height:var(--ui-icon);flex:none;margin-left:auto}
 body #root .deck-actions button.deck-edit svg.ui-glyph{scale:.91!important}
-body #root>.app.inbox{scroll-behavior:auto}
+body #root>.app.inbox{scroll-behavior:auto;overflow-x:hidden;overflow-y:scroll;touch-action:pan-y}
 
 body :is(.meetup-card,.chat-body,.settings-list,.likes-list,.profile-editor) button,body button[data-action="confirm-meetup-response"]{touch-action:pan-y!important}
 /* Keep a new gesture on the current surface, including during momentum. */
@@ -2845,7 +2845,7 @@ async function applePass(action,button,subscription=null){
    else toast(result==='unsupported'?'Offer codes require iOS 16.3 or later.':'Could not open the App Store.');
    return;
   }
-  if(action==='restore'&&!result)return toast('No subscription found.');
+  if(action==='restore'&&!result)return toast('No gift pass found.');
   if(!result||result==='cancelled')return;
   if(result==='sandbox')return toast('This purchase requires TestFlight or the Apple sandbox.');
   if(result==='pending')return toast('Apple is waiting for purchase approval.');
@@ -2853,7 +2853,7 @@ async function applePass(action,button,subscription=null){
   if(owner!==user?.id)return;
   if(review){
    if(!result.sandbox||!result.id)throw Error();
-   if([doubleSKU,annualSKU].includes(result.sku))review.doubleUntil=result.expiration;
+   if([doubleSKU,annualSKU,"fooddate_double_likes_month","fooddate_double_likes_year"].includes(result.sku))review.doubleUntil=result.expiration;
    else review.creditApple(result.id,result.sku);
   }else if(result.sandbox){
    await call('finish',{...args,id:result.id});
@@ -2868,12 +2868,12 @@ async function applePass(action,button,subscription=null){
   if(owner!==user?.id)return;
   await fetchQuota();
   if(owner!==user?.id)return;
-  if([doubleSKU,annualSKU].includes(result.sku)){
+  if([doubleSKU,annualSKU,"fooddate_double_likes_month","fooddate_double_likes_year"].includes(result.sku)){
    if(overlay.querySelector('#reward-history'))await showRewards();
 
    const panel=overlay.querySelector('.plus-content');
    if(panel&&!panel.querySelector('.waiting-prices'))panel.innerHTML=planCard();
-   if(action==='restore')toast(quota?.gift===10?'2× Gift Box restored.':'No active subscription found.');
+   if(action==='restore')toast(quota?.gift===10?'2× Gift Box restored.':'No active gift pass found.');
    return;
   }
   tabState.delete('likes');
@@ -3537,6 +3537,44 @@ function matchSignal(id){
  const label=mine?'View':'Respond';
  return {kind:mine?'sent':'incoming',preview:mine?'Invite sent':'Date invitation',action:`<button class="invite-action" data-action="open-match" data-invitation data-value="${E(id)}" aria-label="${mine?'View sent invitation':'Respond to invitation'}">${label}</button>`};
 }
+// Native scrolling within the list. Only animate the pull beyond the top.
+function enableInboxPull(el){
+ if(!CSS.supports('overscroll-behavior-y','none'))return;
+ let pull=0,lastY=null,frame=0,time=0;
+ function paint(y){
+  pull=y;
+  if(el.firstElementChild)el.firstElementChild.style.transform=y?'translate3d(0,'+y+'px,0)':'';
+ }
+ function step(now){
+  if(!el.isConnected)return;
+  const next=pull*Math.exp(-(now-time)/85);
+  time=now;
+  if(next<0.4){paint(0);frame=0;return}
+  paint(next);frame=requestAnimationFrame(step);
+ }
+ function release(){
+  lastY=null;
+  if(frame||!pull)return;
+  time=performance.now();frame=requestAnimationFrame(step);
+ }
+ el.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1){release();return}
+  cancelAnimationFrame(frame);frame=0;
+  lastY=e.touches[0].clientY;
+ },{passive:true});
+ el.addEventListener('touchmove',e=>{
+  if(lastY===null||e.touches.length!==1)return;
+  const y=e.touches[0].clientY,dy=y-lastY;
+  lastY=y;
+  if(el.scrollTop>0||(!pull&&dy<=0))return;
+  if(e.cancelable)e.preventDefault();
+  const next=pull+dy*(dy>0 ? .48/(1+pull/55):1);
+  paint(Math.max(0,Math.min(112,next)));
+  if(next<0&&e.cancelable)el.scrollTop=-next;
+ },{passive:false});
+ for(const name of ['touchend','touchcancel'])el.addEventListener(name,release,{passive:true});
+ el.style.overscrollBehaviorY='none';
+}
 function renderMatches(){
  const m=matches.find(x=>x.id===currentMatch);
  if(m){renderConversation(m);return}
@@ -3553,6 +3591,7 @@ function renderMatches(){
   root.innerHTML=top()+'<main class="app inbox"></main>';
   inbox=root.querySelector('.inbox');
   scrollState(inbox,refreshInboxWhenIdle);
+  enableInboxPull(inbox);
  }else{
   const header=root.querySelector('.top');
   if(header)header.outerHTML=top();
@@ -3664,6 +3703,7 @@ function scrollState(el,refresh){
   clearTimeout(state.timer);
   state.timer=setTimeout(()=>{
    if(state.touching||!el.isConnected)return;
+   if(el.querySelector(':scope > .inbox-content')?.style.transform){settle();return}
    // WKWebView can report offsets beyond either end while bouncing.
    if(el.scrollTop<-.5||el.scrollTop>el.scrollHeight-el.clientHeight+.5){
     if(state.pending)settle();
@@ -4696,7 +4736,7 @@ function renderOwnProfile(){
  window.scrollTo(0,0);
 }
 function membershipStatus(){
- return `<section class="settings-group"><h2>Shop</h2>${settingsRow('<span class="settings-shop-label">Open shop <span class="settings-shop-balance">'+icon('heart')+walletText()+'</span></span>','premium')}${appleClient?settingsRow('Restore purchases','apple-restore'):''}</section>`;
+ return `<section class="settings-group"><h2>Shop</h2>${settingsRow('<span class="settings-shop-label">Open shop <span class="settings-shop-balance">'+icon('heart')+walletText()+'</span></span>','premium')}</section>`;
 }
 function renderFeedback(){
  root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="feedback-back" aria-label="Back to settings">${rowArrow}</button><h1>Share feedback</h1></header><main class="app settings"><form id="feedback-form" class="settings-group"><label class="field" for="feedback-message">What would you like us to improve?</label><textarea class="input" id="feedback-message" name="message" rows="6" maxlength="2000" required placeholder="Share your suggestion…"></textarea><button class="btn full" type="submit">Send feedback</button></form></main>`;
@@ -4713,7 +4753,7 @@ async function sendFeedback(form){
  }catch{toast('Couldn’t send feedback. Please try again.')}
  finally{field.readOnly=false}
 }
-const doubleSKU='fooddate_double_likes_month',annualSKU='fooddate_double_likes_year';
+const doubleSKU='fooddate_gift_30d',annualSKU='fooddate_gift_365d';
 let syncOfferPending=false;
 window.syncAppleOffer=()=>{
  if(!appleClient||!profile||!user)return;
@@ -4727,10 +4767,10 @@ async function webDouble(button,term){
  const owner=user.id;
  checkingOut=true;button.disabled=true;
  try{
-  const {data,error}=await db.functions.invoke('premium',{body:{action:portal?'portal':'subscribe',term}});
+  const {data,error}=await db.functions.invoke('premium',{body:{action:portal?'portal':'gift-pass',term}});
   if(owner!==user?.id)return;
   if(data?.reason==='pending')return toast('Another checkout is open. Finish or cancel it first.');
-  if(data?.reason==='active')return toast('You already have a subscription.');
+  if(data?.reason==='active')return toast('You already have an active gift pass.');
   if(error||!data?.url||new URL(data.url).origin!==(portal?'https://billing.stripe.com':'https://checkout.stripe.com'))throw Error();
   location.assign(data.url);
  }catch{toast('Could not open Stripe. Please try again.')}
@@ -4746,19 +4786,19 @@ function doublePanel(){
   const disabled=(!checkoutReady||review)?'disabled':'';
   return `<section class="double-likes web-plans">${giftPlanHeading()}
   ${active?'<p>Active until '+new Date(quota.double_until).toLocaleDateString()+'</p>':''}
-  ${manage?'<button class="btn full shop-action" data-action="stripe-double" data-value="portal">Manage subscription</button>':active?'':`<button class="btn full shop-action" data-action="stripe-double" data-value="month" ${disabled}>Subscribe for CHF 4.90 / month</button>
-  <button class="btn full shop-action" style="margin-top:8px" data-action="stripe-double" data-value="year" ${disabled}>Subscribe for CHF 39.90 / year</button>
+  ${manage?'<button class="btn full shop-action" data-action="stripe-double" data-value="portal">Manage subscription</button>':active?'':`<button class="btn full shop-action" data-action="stripe-double" data-value="month" ${disabled}>30 days for CHF 4.90</button>
+  <button class="btn full shop-action" style="margin-top:8px" data-action="stripe-double" data-value="year" ${disabled}>365 days for CHF 39.90</button>
 `}
   </section>`;
  }
  if(!appleClient)return '';
  const price=storePrices[doubleSKU],annual=storePrices[annualSKU],active=Date.parse(quota?.double_until)>Date.now();
- const cta=active?'Active until '+new Date(quota.double_until).toLocaleDateString():price?'Subscribe for '+E(price)+' / month':'Currently unavailable';
+ const cta=active?'Active until '+new Date(quota.double_until).toLocaleDateString():price?'30 days for '+E(price):'Currently unavailable';
  return `<section class="double-likes web-plans">${giftPlanHeading()}
- <button class="btn full shop-action" data-action="double-subscribe" ${!price||active?'disabled':''}>${cta}</button>
- ${active?'':'<button class="btn full shop-action" style="margin-top:8px" data-value="annual" data-action="double-subscribe" '+(annual?'':'disabled')+'>'+(annual?'Subscribe for '+E(annual)+' / year':'Annual plan unavailable')+'</button>'}
- <p>Auto-renews unless cancelled in App Store settings.</p>
- <div><button data-action="legal" data-value="terms">Terms of use</button><button data-action="legal" data-value="privacy">Privacy policy</button></div></section>`;
+ <button class="btn full shop-action" data-action="gift-pass-buy" ${!price||active?'disabled':''}>${cta}</button>
+ ${active?'':'<button class="btn full shop-action" style="margin-top:8px" data-value="annual" data-action="gift-pass-buy" '+(annual?'':'disabled')+'>'+(annual?'365 days for '+E(annual):'365-day pass unavailable')+'</button>'}
+
+ </section>`;
 }
 const rewardRegions={"zuerich": "Zürich", "bern": "Bern", "luzern": "Luzern", "uri": "Uri", "schwyz": "Schwyz", "obwalden": "Obwalden", "nidwalden": "Nidwalden", "glarus": "Glarus", "zug": "Zug", "freiburg": "Freiburg", "solothurn": "Solothurn", "basel-stadt": "Basel-Stadt", "basel-landschaft": "Basel-Landschaft", "schaffhausen": "Schaffhausen", "appenzell-ausserrhoden": "Appenzell Ausserrhoden", "appenzell-innerrhoden": "Appenzell Innerrhoden", "st-gallen": "St. Gallen", "graubuenden": "Graubünden", "aargau": "Aargau", "thurgau": "Thurgau", "tessin": "Tessin", "waadt": "Waadt", "wallis": "Wallis", "neuenburg": "Neuenburg", "genf": "Genf", "jura": "Jura"};
 let pendingRewardRegion=null;
@@ -4782,7 +4822,7 @@ function rewardSettings(){
  return '<section class="settings-group"><h2>Community rewards</h2>'+settingsRow(androidClient?'Your rewards':'Redeem code','rewards')+'</section>';
 }
 async function showRewards(region=null){
- const terms=`<p>2× Gift Box is free for one year, then renews monthly at <span id="offer-price">${E(storePrices[doubleSKU]||'the App Store price')}</span> unless cancelled.</p>`;
+ const terms='<p>Check the offer details in the App Store before redeeming.</p>';
  dialog(optionsHeader(region||'Redeem code')+`<div class="reward-content">
  ${appleClient?terms+'<button class="btn full" data-action="apple-redeem">Redeem in App Store</button>':''}
  ${!nativeApp?`<form id="apple-code-form">
@@ -4790,8 +4830,6 @@ async function showRewards(region=null){
  ${terms}<button type="submit" class="btn full">Continue to App Store</button></form>`:''}
  <div id="reward-history"></div></div>`);
  const list=overlay.querySelector('#reward-history');
- const price=overlay.querySelector('#offer-price');
- if(appleClient&&price&&!storePrices[doubleSKU])void loadStorePrices().then(()=>{if(storePrices[doubleSKU])price.textContent=storePrices[doubleSKU]});
  if(review){list.textContent=review.doubleUntil?'2× Gift Box · Sandbox':'';return}
  try{
   const items=await rpc('my_rewards');
@@ -4799,7 +4837,7 @@ async function showRewards(region=null){
   list.innerHTML=items.length?'<details><summary>Redeemed offers ('+items.length+')</summary>'+items.map(item=>'<article>2× Gift Box · '+E(date(item.redeemed))+'<br>'+(item.active?'Active until '+E(date(item.expires)):'Inactive')+'</article>').join('')+'</details>':androidClient?'No offers redeemed yet.':'';
  }catch{list.textContent='Could not load rewards. Reopen to retry.'}
 }
-function renderSettings(checking=false){const scroll=root.querySelector('.settings-list')?.scrollTop||0;root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="nav" data-value="${settingsOrigin}" aria-label="Back">${rowArrow}</button><h1>Settings</h1></header><main class="app settings settings-list"><!--mobile-notice-->${membershipStatus(checking)}${rewardSettings()}${review?`<section class="settings-group"><h2>Test account</h2><p>Profiles, chats and dates are fictional. Nothing is sent to real members.${nativeApp?'':' No real charges are made.'} Signing in again starts fresh.</p>${settingsRow('Reset preview','reset-preview')}</section>`:''}${androidSettings()}<div class="settings-group"><h2>Account</h2><p class="muted small">${E(user.email||'')}</p>${settingsRow('Edit profile','edit')}${review?'':settingsRow('Change password','password')}</div><div class="settings-group"><h2>Privacy & safety</h2>${settingsRow('Blocked accounts','blocked')}${settingsRow('Privacy policy','legal','privacy')}${settingsRow('Terms & community guidelines','legal','terms')}${settingsRow('Help & support','legal','support')}</div><div class="settings-group">${settingsRow('Share feedback','feedback')}</div><div class="settings-group"><h2>Account management</h2>${settingsRow('Sign out','logout')}${settingsRow('Delete account permanently','delete-account','',true)}</div></main>`;root.querySelector('.settings-list').scrollTop=scroll}
+function renderSettings(checking=false){const scroll=root.querySelector('.settings-list')?.scrollTop||0;root.innerHTML=`<header class="conversation-head settings-head"><button type="button" class="thread-back" data-action="nav" data-value="${settingsOrigin}" aria-label="Back">${rowArrow}</button><h1>Settings</h1></header><main class="app settings settings-list"><!--mobile-notice-->${membershipStatus(checking)}${rewardSettings()}${review?`<section class="settings-group"><h2>Test account</h2><p>Profiles, chats and dates are fictional. Nothing is sent to real members.${nativeApp?'':' No real charges are made.'} Signing in again starts fresh.</p>${settingsRow('Reset preview','reset-preview')}</section>`:''}${androidSettings()}<div class="settings-group"><h2>Account</h2><p class="muted small">${E(user.email||'')}</p>${settingsRow('Edit profile','edit')}${review?'':settingsRow('Change password','password')}</div><div class="settings-group"><h2>Privacy & safety</h2>${settingsRow('Blocked accounts','blocked')}${settingsRow('Privacy policy','legal','privacy')}${settingsRow('Terms & community guidelines','legal','terms')}${settingsRow('Help & support','legal','support')}</div><div class="settings-group">${settingsRow('Share feedback','feedback')}</div><div class="settings-group"><h2>Account management</h2>${appleClient?settingsRow('Restore purchases','apple-restore'):''}${settingsRow('Sign out','logout')}${settingsRow('Delete account permanently','delete-account','',true)}</div></main>`;root.querySelector('.settings-list').scrollTop=scroll}
 async function rpc(name,args={}){
  if(review&&name!=='city_options')return review.action(name,args);
  const {data,error:e}=await db.rpc(name,args);if(e)throw e;return data}
@@ -4846,7 +4884,7 @@ case'google-pass':await startPlay(b);break;
 case'apple-redeem':await applePass('redeem',b);break;
 case'apple-restore':await applePass('restore',b);break;
 case'stripe-double':await webDouble(b,b.dataset.value);break;
-case'double-subscribe':await applePass('buy',b,b.dataset.value==='annual'?annualSKU:doubleSKU);break;
+case'gift-pass-buy':await applePass('buy',b,b.dataset.value==='annual'?annualSKU:doubleSKU);break;
 case'apple-pass':await applePass('buy',b);break;
 case'reset-preview':
  if(review&&!storeBusy)dialog(`<h2>Reset preview?</h2><p>Restore the original profiles, likes, matches and chats. Your preview changes will be cleared.</p><button class="btn full" data-action="confirm-reset-preview">Reset preview</button><button class="btn full secondary" data-action="close-dialog">Cancel</button>`);
