@@ -363,7 +363,7 @@ class _AppViewState extends State<_AppView> with WidgetsBindingObserver {
                         'fooddate_hearts_35',
                         'fooddate_hearts_70',
                         'fooddate_hearts_140',
-                        if (defaultTargetPlatform == TargetPlatform.iOS) ...['fooddate_gift_30d', 'fooddate_gift_365d'],
+                        if (defaultTargetPlatform == TargetPlatform.iOS) ...['fooddate_gift_1_2', 'fooddate_gift_1_3', 'fooddate_gift_1_4', 'fooddate_gift_2_3', 'fooddate_gift_2_4', 'fooddate_gift_3_4'],
                       });
                       return {
                         for (final item in catalog.productDetails)
@@ -3364,7 +3364,13 @@ async function applePass(action,button,subscription=null){
   if(owner!==user?.id)return;
   if(review){
    if(!result.sandbox||!result.id)throw Error();
-   if([doubleSKU,annualSKU,"fooddate_double_likes_month","fooddate_double_likes_year"].includes(result.sku))review.doubleUntil=result.expiration;
+   if(/^fooddate_gift_[123]_[234]$/.test(result.sku)){
+    const receipts=JSON.parse(localStorage.getItem('reviewGifts:'+owner)||'{}');
+    receipts[result.sku]=!result.revoked;
+    localStorage.setItem('reviewGifts:'+owner,JSON.stringify(receipts));
+    review.factor=1;
+    for(const key of Object.keys(receipts).sort())if(receipts[key]&&Number(key.at(-3))<=review.factor)review.factor=Math.max(review.factor,Number(key.at(-1)));
+   }else if([doubleSKU,annualSKU,"fooddate_double_likes_month","fooddate_double_likes_year"].includes(result.sku))review.doubleUntil=result.expiration;
    else review.creditApple(result.id,result.sku);
   }else if(result.sandbox){
    await call('finish',{...args,id:result.id});
@@ -3379,12 +3385,12 @@ async function applePass(action,button,subscription=null){
   if(owner!==user?.id)return;
   await fetchQuota();
   if(owner!==user?.id)return;
-  if([doubleSKU,annualSKU,"fooddate_double_likes_month","fooddate_double_likes_year"].includes(result.sku)){
+  if(result.sku.startsWith('fooddate_gift_')||[doubleSKU,annualSKU,"fooddate_double_likes_month","fooddate_double_likes_year"].includes(result.sku)){
    if(overlay.querySelector('#reward-history'))await showRewards();
 
    const panel=overlay.querySelector('.plus-content');
    if(panel&&!panel.querySelector('.waiting-prices'))panel.innerHTML=planCard();
-   if(action==='restore')toast(quota?.gift===10?'2× Gift Box restored.':'No active gift pass found.');
+   if(action==='restore')toast(quota?.gift>5?'Gift multiplier restored.':'No active gift pass found.');
    return;
   }
   tabState.delete('likes');
@@ -4490,7 +4496,7 @@ async function openReviewTab(saved){clearTabs();
   const wallet=JSON.parse(localStorage.getItem(likeKey)||'{"balance":0}');
   if(wallet.reset&&!wallet.halfDay)wallet.reset-=43200000;
   wallet.halfDay=true;
-  const gift=Date.parse(state.doubleUntil)>Date.now()?10:5;
+  const gift=5*Math.max(state.factor||1,Date.parse(state.doubleUntil)>Date.now()?2:1);
   const awarded=claim&&(!wallet.reset||Date.now()>=wallet.reset);
   if(awarded){
    wallet.balance+=gift;
@@ -4504,7 +4510,7 @@ async function openReviewTab(saved){clearTabs();
    }
   }else if(spend){if(!wallet.balance)throw Error('Daily like limit reached');wallet.balance--}
   if(claim||spend)localStorage.setItem(likeKey,JSON.stringify(wallet));
-  return {double_until:state.doubleUntil,balance:wallet.balance,awarded,amount:awarded?gift:0,gift,claimable:!wallet.reset||Date.now()>=wallet.reset,reset:new Date(wallet.reset||0).toISOString()};
+  return {gift_factor:state.factor||1,double_until:state.doubleUntil,balance:wallet.balance,awarded,amount:awarded?gift:0,gift,claimable:!wallet.reset||Date.now()>=wallet.reset,reset:new Date(wallet.reset||0).toISOString()};
 
  }
  const thread=(person,lines,minutes)=>{
@@ -5280,7 +5286,7 @@ async function webDouble(button,term){
  const owner=user.id;
  checkingOut=true;button.disabled=true;
  try{
-  const {data,error}=await db.functions.invoke('premium',{body:{action:portal?'portal':'gift-pass',term}});
+  const {data,error}=await db.functions.invoke('premium',{body:{action:portal?'portal':'gift-upgrade',term}});
   if(owner!==user?.id)return;
   if(data?.reason==='pending')return toast('Another checkout is open. Finish or cancel it first.');
   if(data?.reason==='active')return toast('You already have an active gift pass.');
@@ -5289,29 +5295,21 @@ async function webDouble(button,term){
  }catch{toast('Could not open Stripe. Please try again.')}
  finally{checkingOut=false;button.disabled=false}
 }
-function giftPlanHeading(){
- return `<h3><strong aria-label="Double gift">2× ${giftIcon()}</strong><span>10 likes every 12h</span></h3>`;
-}
 function doublePanel(){
- if(!nativeApp){
-  const active=Date.parse(quota?.double_until)>Date.now();
-  const manage=!!user&&manageDoubleFor===user.id&&!review;
-  const disabled=(!checkoutReady||review)?'disabled':'';
-  return `<section class="double-likes web-plans">${giftPlanHeading()}
-  ${active?'<p>Active until '+new Date(quota.double_until).toLocaleDateString()+'</p>':''}
-  ${manage?'<button class="btn full shop-action" data-action="stripe-double" data-value="portal">Manage subscription</button>':active?'':`<button class="btn full shop-action" data-action="stripe-double" data-value="month" ${disabled}>30 days for CHF 4.90</button>
-  <button class="btn full shop-action" style="margin-top:8px" data-action="stripe-double" data-value="year" ${disabled}>365 days for CHF 39.90</button>
-`}
-  </section>`;
- }
- if(!appleClient)return '';
- const price=storePrices[doubleSKU],annual=storePrices[annualSKU],active=Date.parse(quota?.double_until)>Date.now();
- const cta=active?'Active until '+new Date(quota.double_until).toLocaleDateString():price?'30 days for '+E(price):'Currently unavailable';
- return `<section class="double-likes web-plans">${giftPlanHeading()}
- <button class="btn full shop-action" data-action="gift-pass-buy" ${!price||active?'disabled':''}>${cta}</button>
- ${active?'':'<button class="btn full shop-action" style="margin-top:8px" data-value="annual" data-action="gift-pass-buy" '+(annual?'':'disabled')+'>'+(annual?'365 days for '+E(annual):'365-day pass unavailable')+'</button>'}
-
- </section>`;
+ if(nativeApp&&!appleClient)return '';
+ const factor=Number(quota?.gift_factor||1);
+ const prices=[0,0,3990,6990,8990];
+ const active=Date.parse(quota?.double_until)>Date.now();
+ const manage=!nativeApp&&user&&manageDoubleFor===user.id&&!review;
+ const buttons=[2,3,4].filter(t=>t>factor).map(t=>{
+  const term=factor+'_'+t;
+  const price=appleClient?storePrices['fooddate_gift_'+term]:'CHF '+((prices[t]-prices[factor])/100).toFixed(2);
+  const enabled=quota&&price&&!storeBusy&&!checkingOut&&(appleClient||(!review&&checkoutReady));
+  return `<button class="btn full shop-action" data-action="${appleClient?'gift-pass-buy':'stripe-double'}" data-value="${term}" ${enabled?'':'disabled'}>${t}× for life — ${price?E(price):'Unavailable'}</button>`;
+ }).join('');
+ return `<section class="double-likes web-plans"><h3><strong>${giftIcon()} Gift Likes Claim Multiplicator</strong></h3>
+ <p>${factor>1?factor+'× active. ':''}${factor===4?'Claim 20 likes every 12 hours.':active?'Active until '+new Date(quota.double_until).toLocaleDateString():'Every 12 hours, claim '+[2,3,4].filter(t=>t>factor).map(t=>t*5).join(' / ')+' likes.'}</p>
+ ${manage?'<button class="btn full shop-action" data-action="stripe-double" data-value="portal">Manage subscription</button>':active?'':buttons}</section>`;
 }
 const rewardRegions={"zuerich": "Zürich", "bern": "Bern", "luzern": "Luzern", "uri": "Uri", "schwyz": "Schwyz", "obwalden": "Obwalden", "nidwalden": "Nidwalden", "glarus": "Glarus", "zug": "Zug", "freiburg": "Freiburg", "solothurn": "Solothurn", "basel-stadt": "Basel-Stadt", "basel-landschaft": "Basel-Landschaft", "schaffhausen": "Schaffhausen", "appenzell-ausserrhoden": "Appenzell Ausserrhoden", "appenzell-innerrhoden": "Appenzell Innerrhoden", "st-gallen": "St. Gallen", "graubuenden": "Graubünden", "aargau": "Aargau", "thurgau": "Thurgau", "tessin": "Tessin", "waadt": "Waadt", "wallis": "Wallis", "neuenburg": "Neuenburg", "genf": "Genf", "jura": "Jura"};
 let pendingRewardRegion=null;
@@ -5397,7 +5395,7 @@ case'google-pass':await startPlay(b);break;
 case'apple-redeem':await applePass('redeem',b);break;
 case'apple-restore':await applePass('restore',b);break;
 case'stripe-double':await webDouble(b,b.dataset.value);break;
-case'gift-pass-buy':await applePass('buy',b,b.dataset.value==='annual'?annualSKU:doubleSKU);break;
+case'gift-pass-buy':await applePass('buy',b,'fooddate_gift_'+b.dataset.value);break;
 case'apple-pass':await applePass('buy',b);break;
 case'reset-preview':
  if(review&&!storeBusy)dialog(`<h2>Reset preview?</h2><p>Restore the original profiles, likes, matches and chats. Your preview changes will be cleared.</p><button class="btn full" data-action="confirm-reset-preview">Reset preview</button><button class="btn full secondary" data-action="close-dialog">Cancel</button>`);
